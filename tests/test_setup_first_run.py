@@ -14,6 +14,8 @@ Three runs of the real setup.py, each with a throwaway HOME:
   2. no ~/.raiwork, --tool claude -> skills in ~/.claude/skills, still no ~/.raiwork
   3. ~/.raiwork exists          -> skills in ~/.raiwork/skills, as before
   4. a stale --tool claude copy -> --check advises "--tool claude", and that repairs it
+  5. a copy with no .git (a Download ZIP) -> installs, and says the hooks are skipped
+     rather than reporting a blocking FAIL for a hook you cannot have
 
 Stdlib only.
 
@@ -49,6 +51,19 @@ def run(home: pathlib.Path, *args: str) -> tuple[int, str]:
     r = subprocess.run([sys.executable, str(REPO / "setup.py"), *args],
                        capture_output=True, text=True, env=env, timeout=300, cwd=REPO)
     return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)
+
+
+def run_in(repo: pathlib.Path, home: pathlib.Path, *args: str) -> tuple[int, str]:
+    """Run a copy of the repo at `repo`. Used to stage a tree with no .git in it."""
+    env = dict(os.environ, HOME=str(home), NO_COLOR="1")
+    r = subprocess.run([sys.executable, str(repo / "setup.py"), *args],
+                       capture_output=True, text=True, env=env, timeout=300, cwd=repo)
+    return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)
+
+
+def staged_copy_without_git(dest: pathlib.Path) -> None:
+    """Copy the working tree, minus `.git`, exactly as a Download ZIP gives it."""
+    shutil.copytree(REPO, dest, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__"))
 
 
 def main() -> int:
@@ -99,6 +114,22 @@ def main() -> int:
             run(home, *advice[0].split()[2:])
         chk("following the advice repairs the copy",
             skill.read_text(encoding="utf-8") == original)
+
+        print("--- 5. a Download ZIP has no .git: install must not report a failure ---")
+        zip_src = tmp / "zip-src"
+        staged_copy_without_git(zip_src)
+        home = tmp / "h5"
+        home.mkdir()
+        rc, out = run_in(zip_src, home, "--tool", "agents")
+        chk("exits 0 without git", rc == 0, f"rc={rc}\n{out[-600:]}")
+        chk("no FAIL line without git", not re.search(r"^\s*FAIL\b", out, re.M),
+            "\n".join(ln for ln in out.splitlines() if "FAIL" in ln)[:300])
+        chk("says the hooks were skipped, not that something broke",
+            "no git checkout" in out)
+        chk("still installs every skill", (home / ".agents" / "skills" / "tun-new"
+            / "SKILL.md").is_file())
+        chk("the mutation holds: the same copy WITH git does look for hooks",
+            "no git checkout" not in run(home, "--tool", "agents")[1])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

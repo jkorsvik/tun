@@ -23,10 +23,16 @@ setup instructions and links to `llms.txt`.)*
 
 ### 1. Coding assistant (Claude Code, Copilot, VS Code, Cursor, Codex, Gemini CLI, Windsurf, OpenCode, RAIWork)
 
-Clone the repository, then install the open [Agent Skills](https://agentskills.io/specification)
-for your tool (on Windows, use `py -3` instead of `python3`):
+Get the files, then install the open [Agent Skills](https://agentskills.io/specification)
+for your tool (on Windows, use `py -3` instead of `python3`).
 
-| Tool | Run in the repository |
+**No git?** You do not need it. Open <https://github.com/jkorsvik/tun>, choose
+**Code → Download ZIP**, and extract it. Everything in the toolkit is ordinary files.
+Then open a terminal **inside the extracted folder** — the one holding `setup.py` — and
+run the command for your tool. Opening it one level up gives
+`can't open file 'setup.py'`, which is the step people get wrong.
+
+| Tool | Run in the extracted folder |
 |---|---|
 | Detect installed tools automatically | `python3 setup.py --tool auto` |
 | Claude Code | `python3 setup.py --tool claude` |
