@@ -28,7 +28,13 @@ open [Agent Skills](https://agentskills.io/specification) for it (on Windows, us
 instead of `python3`). [the AI recipes](docs/ai-recipes/README.md) carry the platform-specific
 steps and the same synthetic build to check against:
 
-| Tool | Run in the repository |
+**No git?** You do not need it. Open <https://github.com/jkorsvik/tun>, choose
+**Code → Download ZIP**, and extract it. Everything in the toolkit is ordinary files.
+Then open a terminal **inside the extracted folder** — the one holding `setup.py` — and
+run the command for your tool. Opening it one level up gives
+`can't open file 'setup.py'`, which is the step people get wrong.
+
+| Tool | Run in the extracted folder |
 |---|---|
 | Detect installed tools automatically | `python3 setup.py --tool auto` |
 | Claude Code | `python3 setup.py --tool claude` |

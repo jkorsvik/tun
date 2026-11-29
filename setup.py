@@ -480,6 +480,35 @@ def check_repo() -> None:
 HOOKS_REL = "tools/hooks"
 
 
+def is_git_checkout() -> bool:
+    """True when this directory is the top of a git work tree.
+
+    A ZIP download has no `.git`, and that is a supported way to install: the skills, the
+    builders and the templates are all ordinary files. Without this check the hooks step
+    runs `git config` on a non-repo and reports a blocking FAIL, which reads to a new user
+    as "the install broke" when nothing did.
+
+    `rev-parse --is-inside-work-tree` is not enough: it is also true for a ZIP extracted
+    into a subdirectory of someone else's repository, and then `git config` would write
+    `core.hooksPath = tools/hooks` into that unrelated repository. Compare the top level
+    with this directory instead.
+    """
+    if not shutil.which("git"):
+        return False
+    try:
+        out = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, timeout=10)
+    except Exception:
+        return False
+    if out.returncode != 0:
+        return False
+    try:
+        top = Path(out.stdout.strip()).resolve()
+    except OSError:
+        return False
+    return os.path.normcase(str(top)) == os.path.normcase(str(REPO))
+
+
 def _hooks_path() -> str | None:
     try:
         out = subprocess.run(["git", "-C", str(REPO), "config", "--get", "core.hooksPath"],
@@ -492,6 +521,12 @@ def _hooks_path() -> str | None:
 def install_hooks(check_only: bool) -> None:
     section("Git hooks")
     global blocking
+    if not is_git_checkout():
+        # A ZIP download, or a copy made without .git. Nothing to hook into, and the
+        # builders do not need one: the gates run from check_all.py too. Say so once and
+        # move on, rather than reporting a failure the user cannot act on.
+        ok("no git checkout", "hooks skipped — a ZIP download has none, and the builders do not need one")
+        return
     hook = REPO / HOOKS_REL / "pre-commit"
     if not hook.exists():
         bad("tools/hooks/pre-commit", "MISSING"); blocking += 1

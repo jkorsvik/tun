@@ -60,7 +60,14 @@ git clone https://github.com/jkorsvik/tun.git
 cd tun
 ```
 
-No git yet? Use `winget install Git.Git` on Windows or `xcode-select --install` on macOS.
+No git yet? You do not need it. Open <https://github.com/jkorsvik/tun>, choose
+**Code → Download ZIP**, and extract it somewhere you can write, such as your home folder.
+Then `cd` into the extracted folder — the one that contains `setup.py` — and every command
+below works unchanged. Pointing your terminal at the folder *above* it is the one mistake
+that stops people, because the error reads `can't open file 'setup.py'`.
+
+If you would rather install git, use `winget install Git.Git` on Windows or
+`xcode-select --install` on macOS.
 
 ### Step 3. Build the example
 

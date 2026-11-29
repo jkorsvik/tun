@@ -8,12 +8,16 @@ The repo is public. Someone who clones it has no RAIWork, so setup.py must not f
 must not tell them to install it, and must not create ~/.raiwork on their machine. They
 name their tool with --tool instead. A RAIWork user's run stays as it was.
 
-Three runs of the real setup.py, each with a throwaway HOME:
+Six runs of the real setup.py, each with a throwaway HOME:
 
   1. no ~/.raiwork, no --tool  -> exit 0, a hint to use --tool, no ~/.raiwork, no FAIL
   2. no ~/.raiwork, --tool claude -> skills in ~/.claude/skills, still no ~/.raiwork
   3. ~/.raiwork exists          -> skills in ~/.raiwork/skills, as before
   4. a stale --tool claude copy -> --check advises "--tool claude", and that repairs it
+  5. a copy with no .git (a Download ZIP) -> installs, and says the hooks are skipped
+     rather than reporting a blocking FAIL for a hook you cannot have
+  6. that copy extracted inside another repository -> still skipped, and the outer
+     repository's core.hooksPath is left alone
 
 Stdlib only.
 
@@ -49,6 +53,35 @@ def run(home: pathlib.Path, *args: str) -> tuple[int, str]:
     r = subprocess.run([sys.executable, str(REPO / "setup.py"), *args],
                        capture_output=True, text=True, env=env, timeout=300, cwd=REPO)
     return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)
+
+
+GIT_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
+           "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_PREFIX")
+
+
+def clean_env(home: pathlib.Path) -> dict[str, str]:
+    """An environment as a user's shell has it, not as a git hook passes it.
+
+    A pre-commit hook exports GIT_DIR and GIT_INDEX_FILE. Inherited into a staged copy,
+    `git -C <copy> rev-parse` resolves the copy as a work tree of the hook's repository,
+    so the "no .git" premise of this test would be false precisely while it matters.
+    """
+    env = {k: v for k, v in os.environ.items() if k not in GIT_ENV}
+    env.update(HOME=str(home), NO_COLOR="1")
+    return env
+
+
+def run_in(repo: pathlib.Path, home: pathlib.Path, *args: str) -> tuple[int, str]:
+    """Run a copy of the repo at `repo`. Used to stage a tree with no .git in it."""
+    r = subprocess.run([sys.executable, str(repo / "setup.py"), *args],
+                       capture_output=True, text=True, env=clean_env(home),
+                       timeout=300, cwd=repo)
+    return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)
+
+
+def staged_copy_without_git(dest: pathlib.Path) -> None:
+    """Copy the working tree, minus `.git`, exactly as a Download ZIP gives it."""
+    shutil.copytree(REPO, dest, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__"))
 
 
 def main() -> int:
@@ -99,6 +132,44 @@ def main() -> int:
             run(home, *advice[0].split()[2:])
         chk("following the advice repairs the copy",
             skill.read_text(encoding="utf-8") == original)
+
+        print("--- 5. a Download ZIP has no .git: install must not report a failure ---")
+        zip_src = tmp / "zip-src"
+        staged_copy_without_git(zip_src)
+        home = tmp / "h5"
+        home.mkdir()
+        rc, out = run_in(zip_src, home, "--tool", "agents")
+        chk("exits 0 without git", rc == 0, f"rc={rc}\n{out[-600:]}")
+        chk("no FAIL line without git", not re.search(r"^\s*FAIL\b", out, re.M),
+            "\n".join(ln for ln in out.splitlines() if "FAIL" in ln)[:300])
+        chk("says the hooks were skipped, not that something broke",
+            "no git checkout" in out)
+        chk("still installs every skill", (home / ".agents" / "skills" / "tun-new"
+            / "SKILL.md").is_file())
+        chk("the mutation holds: the same copy WITH git does look for hooks",
+            "no git checkout" not in run(home, "--tool", "agents")[1])
+
+        print("--- 6. a ZIP extracted inside another checkout is still not a checkout ---")
+        if shutil.which("git"):
+            outer = tmp / "outer"
+            outer.mkdir()
+            zip_src = outer / "tun-zip"
+            staged_copy_without_git(zip_src)
+            subprocess.run(["git", "-C", str(outer), "init", "-q"], check=True,
+                           capture_output=True, timeout=60)
+            home = tmp / "h6"
+            home.mkdir()
+            rc, out = run_in(zip_src, home, "--tool", "agents")
+            hooks = subprocess.run(
+                ["git", "-C", str(outer), "config", "--get", "core.hooksPath"],
+                capture_output=True, text=True, env=clean_env(home),
+                timeout=60).stdout.strip()
+            chk("exits 0 inside another checkout", rc == 0, f"rc={rc}\n{out[-600:]}")
+            chk("does not write core.hooksPath into the outer repository", not hooks, hooks)
+            chk("says the hooks were skipped, not that something broke",
+                "no git checkout" in out)
+        else:
+            print("  SKIP no git on this machine (the ZIP route does not need it)")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
