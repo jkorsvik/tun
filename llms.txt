@@ -15,6 +15,8 @@ If a user gives you `https://jkorsvik.github.io/tun/`, `https://tun.community` o
    - macOS / Linux: `git clone https://github.com/jkorsvik/tun.git ~/tun`
    - Windows: `git clone https://github.com/jkorsvik/tun.git "%USERPROFILE%\tun"`
    (If the folder already exists, run `git -C <path> pull --ff-only`.)
+   - **No git on this machine:** `curl -L https://codeload.github.com/jkorsvik/tun/zip/refs/heads/main -o tun.zip` and extract it, or send the user to <https://github.com/jkorsvik/tun> → **Code → Download ZIP**. A ZIP download is a supported install: no `.git` means the git-hook step is skipped, and nothing else changes.
+   - **No terminal, no Python, and the user only has Microsoft 365 Copilot Premium:** download `https://raw.githubusercontent.com/jkorsvik/tun/main/skills/tun-new/SKILL.md` and upload it in Copilot under **Agents → Add → Upload skill**. Every skill file is under the 20 000-character limit Copilot enforces.
 
 2. **Install the open Agent Skills for your harness** (run inside the Tún clone; on Windows replace `python3` with `py -3`):
    - **Claude Code:** `python3 setup.py --tool claude` (installs to `~/.claude/skills`; or in Claude Code run `/plugin marketplace add jkorsvik/tun` then `/plugin install tun`)
