@@ -439,21 +439,32 @@ HOOKS_REL = "tools/hooks"
 
 
 def is_git_checkout() -> bool:
-    """True when this directory is inside a git work tree.
+    """True when this directory is the top of a git work tree.
 
     A ZIP download has no `.git`, and that is a supported way to install: the skills, the
     builders and the templates are all ordinary files. Without this check the hooks step
     runs `git config` on a non-repo and reports a blocking FAIL, which reads to a new user
     as "the install broke" when nothing did.
+
+    `rev-parse --is-inside-work-tree` is not enough: it is also true for a ZIP extracted
+    into a subdirectory of someone else's repository, and then `git config` would write
+    `core.hooksPath = tools/hooks` into that unrelated repository. Compare the top level
+    with this directory instead.
     """
     if not shutil.which("git"):
         return False
     try:
-        out = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--is-inside-work-tree"],
+        out = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--show-toplevel"],
                              capture_output=True, text=True, timeout=10)
     except Exception:
         return False
-    return out.returncode == 0 and out.stdout.strip() == "true"
+    if out.returncode != 0:
+        return False
+    try:
+        top = Path(out.stdout.strip()).resolve()
+    except OSError:
+        return False
+    return os.path.normcase(str(top)) == os.path.normcase(str(REPO))
 
 
 def _hooks_path() -> str | None:
