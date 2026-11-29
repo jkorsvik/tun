@@ -23,8 +23,10 @@ setup instructions and links to `llms.txt`.)*
 
 ### 1. Coding assistant (Claude Code, Copilot, VS Code, Cursor, Codex, Gemini CLI, Windsurf, OpenCode, RAIWork)
 
-Get the files, then install the open [Agent Skills](https://agentskills.io/specification)
-for your tool (on Windows, use `py -3` instead of `python3`).
+Get the toolkit by ZIP or Git — [Install Tún for your tool](INSTALL.md) — then install the
+open [Agent Skills](https://agentskills.io/specification) for it (on Windows, use `py -3`
+instead of `python3`). [the AI recipes](docs/ai-recipes/README.md) carry the platform-specific
+steps and the same synthetic build to check against:
 
 **No git?** You do not need it. Open <https://github.com/jkorsvik/tun>, choose
 **Code → Download ZIP**, and extract it. Everything in the toolkit is ordinary files.
@@ -67,11 +69,11 @@ Invoke them as `/tun-...` or just describe what you want in Norwegian or English
 
 ### 2. No AI: build an example with Python
 
-You need Git and Python 3.9 or newer. On Windows, use `py -3` instead of `python3`.
+[Get the toolkit by ZIP or Git](INSTALL.md#get-the-toolkit). Use Python 3.12 or later for this guide. The build commands below run from the extracted or cloned folder. On Windows, use PowerShell and `py -3`.
+
+macOS or Linux:
 
 ```bash
-git clone https://github.com/jkorsvik/tun.git
-cd tun
 python3 tools/build_dashboard.py \
   --data examples/01-hello-dashboard/salgsdata.csv \
   --title "Salg per region og produkt 2026" \
@@ -82,7 +84,13 @@ python3 tools/build_dashboard.py \
   --out work/demo.html
 ```
 
-Open `work/demo.html` in your browser. On Windows, `start work\demo.html` does the same.
+Open `work/demo.html` in your browser. On Windows, paste the following single line into PowerShell instead of the macOS/Linux command above:
+
+```powershell
+py -3 tools/build_dashboard.py --data examples/01-hello-dashboard/salgsdata.csv --title "Salg per region og produkt 2026" --dimension Produkt --measure Belop --time Maaned --filters Region,Produkt,Kanal --source "Eksempeldata (syntetisk) - salgsdata.csv" --requested-by "Prosjekteier" --out work/demo.html
+```
+
+Then run `Invoke-Item work/demo.html` to open the file.
 
 The builders use only the Python standard library. There is no package installation or
 server to start.
@@ -121,7 +129,7 @@ Split the data and give each audience its own file and folder when permissions d
 
 ## For AI agents sent here by a user
 
-1. Clone `https://github.com/jkorsvik/tun.git` if not already inside a checkout (for example `~/tun` or `%USERPROFILE%\tun`).
+1. Get the toolkit: clone `https://github.com/jkorsvik/tun.git` (for example `~/tun` or `%USERPROFILE%\tun`) or download and extract the ZIP. Both are supported; [Install Tún](INSTALL.md#get-the-toolkit) names the folder to stand in.
 2. Run `python3 setup.py --tool <your-harness>` (`py -3` on Windows; use `claude`, `cursor`, `windsurf`, `agents` for Codex/Gemini CLI/Copilot/VS Code/OpenCode/Goose/Amp, or `auto`).
 3. Confirm the smoke test succeeded; when the user asks you to build an artefact from their own folder, resolve `<repo>/tools/...` from `.installed-by-tun` and write outputs into the user's folder (never commit or write real data inside the Tún repo).
 4. Reply in the user's language with a short welcome: what Tún produces, the main `tun-*` verbs above, the folder-permission rule, and an offer to build their first file now.

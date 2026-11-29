@@ -4,8 +4,14 @@
 HTML artefacts, distributed through SharePoint and OneDrive, openable by anyone who can
 open the folder, with no Power BI licence, no workspace, no capacity and no admin approval.
 
-**New here? [Start here](START-HERE.md).** Try the [live Explorer](https://jkorsvik.github.io/tun/),
-or make your first file with Python, Claude Code, Codex, Gemini CLI, Copilot, ChatGPT or Grok.
+**New here? [Install Tún](INSTALL.md) · [Choose an AI recipe](docs/ai-recipes/README.md) · [Start here](START-HERE.md).** Try the [live Explorer](https://jkorsvik.github.io/tun/).
+
+| What you use | How to start |
+|---|---|
+| Browser only | Download the `.html` file and open it. Nothing to install. |
+| RAIWork | Search for **Tún** in Marketplace and select **Install**. |
+| Windows, macOS or Linux | [Download the toolkit ZIP and use Python](INSTALL.md#get-the-toolkit). |
+| AI chat or coding assistant | [Choose your tool](docs/ai-recipes/README.md). Follow a recipe that produces and checks the same reference dashboard. |
 
 ---
 
@@ -80,6 +86,9 @@ for its harness, and greet you with the verbs (`tun-help`, `tun-new`, `tun-data`
 | Cursor (personal + Cloud Agents sync) | `python3 setup.py --tool cursor` |
 | Windsurf | `python3 setup.py --tool windsurf` |
 | RAIWork | `python3 setup.py` (when RAIWork is installed) |
+
+For the platform-specific route — including a Download ZIP with no git, and one recipe per
+assistant — see [Install Tún](INSTALL.md) and [the AI recipes](docs/ai-recipes/README.md).
 
 Tested on 2026-10-08: Gemini CLI and Claude Code load every skill. Codex is checked in its
 source code, the rest in each tool's own docs ([docs/28](docs/28-prior-art.md)).

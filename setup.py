@@ -13,6 +13,8 @@ macOS assumptions. Works on Windows, macOS and Linux. Stdlib only.
     python3 setup.py --tool claude   # Claude Code (~/.claude/skills)
     python3 setup.py --tool agents   # Codex, Gemini CLI, Copilot, VS Code, Cursor, Windsurf, OpenCode
     python3 setup.py --tool cursor   # Cursor personal + Cloud Agents sync (~/.cursor/skills)
+    python3 setup.py --install --tool claude      # only Tún skills, no developer checks
+    python3 setup.py --install --tool claude --check  # inspect without changes
     python3 setup.py --check         # check only, change nothing (reports stale copies)
     python3 setup.py --link          # symlink instead of copy, for editing the skills
     python3 setup.py --hooks         # install the pre-commit gate, then exit
@@ -149,7 +151,7 @@ def _drift(src: Path, dst: Path) -> int:
     return len(set(a) ^ set(b)) + sum(1 for k in set(a) & set(b) if a[k] != b[k])
 
 
-def _install_copy(src: Path, dst: Path) -> None:
+def _install_copy(src: Path, dst: Path, *, marker_note: str | None = None) -> None:
     if dst.is_symlink():
         dst.unlink()
     elif dst.exists():
@@ -160,11 +162,14 @@ def _install_copy(src: Path, dst: Path) -> None:
     # this function exists to remove, and it is silent when it happens.
     if dst.is_symlink() or dst.resolve() == src.resolve():
         raise OSError(f"refusing to write the install marker through a link: {dst}")
+    note = marker_note or ("Edit the skill in that repo and re-run setup.py; "
+                           "edits made here are overwritten.\n")
     (dst / MARKER).write_text(
         f"Installed by {PY_CMD} setup.py. Safe to delete.\n"
         f"repo: {REPO}\n"
         f"source: {src}\n"
-        "Edit the skill in that repo and re-run setup.py; edits made here are overwritten.\n"
+        f"{note}",
+        encoding="utf-8",
     )
 
 
@@ -312,6 +317,43 @@ def install_skills(check_only: bool, use_symlinks: bool = False,
     if not check_only and not use_symlinks:
         print(f"  {D}note: these are copies. Edit the skill in this repo, then re-run"
               f"\n        this script. `--check` reports copies that have gone stale.{Z}")
+
+
+def install_project_skills(tool: str, check_only: bool) -> int:
+    """Install only Tún skills for the selected assistant. Keep every existing copy."""
+    skills_dir = TOOLS[tool]
+    sources = sorted(p.parent for p in (REPO / "skills").glob("tun-*/SKILL.md"))
+    if not sources:
+        bad("Tún skills", "not found; extract the complete toolkit ZIP first")
+        return 1
+    print(f"Tún skills for {tool}: {skills_dir}")
+    failures = 0
+    for src in sources:
+        dst = skills_dir / src.name
+        try:
+            if dst.is_symlink() or dst.exists():
+                if not dst.is_symlink() and dst.is_dir() and _drift(src, dst) == 0:
+                    ok(src.name, "files match this toolkit")
+                    continue
+                warn(src.name, f"existing skill differs or is not a regular folder; kept: {dst}")
+            elif check_only:
+                bad(src.name, "not installed")
+            else:
+                skills_dir.mkdir(parents=True, exist_ok=True)
+                _install_copy(
+                    src, dst,
+                    marker_note="This copy does not update itself. "
+                                "Use INSTALL.md to check or replace it.\n")
+                ok(src.name, "installed")
+                continue
+        except OSError as exc:
+            bad(src.name, str(exc))
+        failures += 1
+    if failures:
+        print("See INSTALL.md for missing skills and existing copies. No existing skill was replaced.")
+    else:
+        print("Keep this toolkit folder. Open it in your assistant, then use the recipe in INSTALL.md.")
+    return int(failures != 0)
 
 
 def _remove(path: Path) -> None:
@@ -689,7 +731,22 @@ def main() -> int:
                          "cursor = ~/.cursor/skills (Cursor + Cloud Agents sync), "
                          "copilot = ~/.copilot/skills, gemini = ~/.gemini/skills, "
                          "windsurf = ~/.codeium/windsurf/skills")
+    ap.add_argument("--install", action="store_true",
+                    help="copy only Tún skills for one explicit assistant, no developer "
+                         "checks. Takes one --tool value, aliases allowed; not auto or "
+                         "raiwork (RAIWork uses Marketplace, see INSTALL.md)")
     args = ap.parse_args()
+    if args.install:
+        # One explicit assistant. `auto` and `raiwork` are not ordinary keys in TOOLS:
+        # auto expands to a detection result, and RAIWork is installed from Marketplace.
+        # Passing either through used to reach TOOLS["auto"] and raise KeyError.
+        chosen = TOOL_ALIASES.get(args.tool[0], args.tool[0]) if len(args.tool) == 1 else ""
+        if args.hooks or args.link or chosen not in TOOLS or chosen == "raiwork":
+            ap.error("use --install --tool claude or --install --tool agents (aliases "
+                     "such as codex are accepted); --install takes one explicit "
+                     "assistant, not auto or raiwork. For RAIWork, use Marketplace "
+                     "(see INSTALL.md)")
+        return install_project_skills(chosen, args.check)
 
     print(f"{B}Tún setup + check{Z}  {D}({platform.system()}, {REPO}){Z}")
     if args.hooks:
