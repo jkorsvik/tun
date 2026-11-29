@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Tún AI recipe contract: 1; fixture SHA-256: 6e3624f80e3329c053b5594b48391083684446fea94f90c12de83a23426e57be; canonical output SHA-256: 9adfa645c8bf50eb785db71719f4f11ac01ac4b3972580c471c0f2f5196ff788 -->
+<!-- Tún AI recipe contract: 1; fixture SHA-256: 6e3624f80e3329c053b5594b48391083684446fea94f90c12de83a23426e57be; canonical output SHA-256: eed2a3ef6365beb58f537e948a0284d07b74ea79fc1beac9b49189f0087e56cf -->
 <!--
   Copyright (C) 2026 The Tún authors (see AUTHORS.md)
   This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
@@ -377,7 +377,7 @@ table{display:block;max-width:100%;overflow-x:auto}
      =========================================================================== -->
 <script>
 window.DASHBOARD_DATA=[{"Category":"Traffic","Count":3,"Month":"2026-01"},{"Category":"Weather","Count":1,"Month":"2026-01"},{"Category":"Traffic","Count":2,"Month":"2026-02"},{"Category":"Calendar","Count":4,"Month":"2026-02"}];
-window.DASHBOARD_META={"generated": "2026-02-01 12:00 UTC", "source": "Synthetic Tún recipe fixture (excuses.csv)", "rows": 4};
+window.DASHBOARD_META={"generated":"2026-02-01 12:00 UTC","source":"Synthetic Tún recipe fixture (excuses.csv)","rows":4};
 </script>
 <script>
 const DATA = window.DASHBOARD_DATA || [];
@@ -810,7 +810,7 @@ function readFile(file){
     // backticks / ${ would break a template literal, so ship JSON — always safe
     const body =
       "// Data file for this dashboard. Replace this file to update the numbers.\n" +
-      "// Generated " + new Date().toISOString() + " from " + (DATA_META.source || "unknown source") + "\n" +
+      "// Generated " + new Date().toISOString() + " from " + String(DATA_META.source || "unknown source").replace(/[\r\n\u2028\u2029]/g, " ") + "\n" +
       "window.DASHBOARD_DATA=" + JSON.stringify(LIVE) + ";\n" +
       "window.DASHBOARD_META=" + JSON.stringify({
         generated: DATA_META.generated, source: DATA_META.source, rows: LIVE.length }) + ";\n";

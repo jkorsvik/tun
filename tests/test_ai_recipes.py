@@ -65,7 +65,13 @@ class Recipes(unittest.TestCase):
         self.assertEqual(skill.read_text(encoding="utf-8"), "My own notes")
         self.run_cli("setup.py", "--install", "--tool", "agents")
         self.assertTrue((self.home / ".agents/skills/tun-new/SKILL.md").is_file())
+        self.run_cli("setup.py", "--install", "--tool", "codex")
+        self.assertTrue((self.home / ".agents/skills/tun-new/SKILL.md").is_file())
+        # #34 made `auto` a --tool choice, but it expands to a list; --install needs one
+        # explicit folder. Passing it through must be an argparse refusal, not a KeyError.
+        self.run_cli("setup.py", "--install", "--tool", "auto", code=2)
         self.run_cli("setup.py", "--install", "--tool", "raiwork", code=2)
+        self.run_cli("setup.py", "--install", "--tool", "claude", "--tool", "agents", code=2)
 
     def test_build_check_and_mutations_in_zip(self):
         self.assertIn("Built", self.run_cli("tools/ai_recipe.py", "build"))
