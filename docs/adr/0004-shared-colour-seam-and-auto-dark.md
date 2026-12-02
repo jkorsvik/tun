@@ -10,9 +10,9 @@ Templates originally carried 9–40 hand-written hex values each. When dark mode
 
 ## Decision
 
-1. All shipped artefact templates consume one shared token seam in `tools/tokens/` via [`tun_tokens.load_token_css(auto_dark=True)`](../../tools/tun_tokens.py).
-2. System dark mode is emitted as `@media screen and (prefers-color-scheme: dark)` scoped to `:root:not([data-theme])` — zero JavaScript required, while preserving explicit user theme choices and white-paper print output.
-3. Exceptions (printable one-pager, projected slide decks, and the Explorer chrome) are explicitly enumerated with reasons in [`tests/test_dark_scheme_gate.py`](../../tests/test_dark_scheme_gate.py).
+1. All shipped artefact templates consume one shared token seam in `tools/tokens/` (including `--select-chevron`) via `tun_tokens.load_token_css(auto_dark=True)` (`tools/tun_tokens.py`).
+2. `tun_tokens.auto_dark_css()` emits token overrides inside `@media screen and (prefers-color-scheme: dark)` scoped to `:root:not([data-theme])` — zero JavaScript required, while preserving explicit `data-theme="light"|"dark"` overrides and white-paper print output. Interactive templates supporting `[data-theme]` pair `:root[data-theme="dark"]` with `:root:not([data-theme])` for local overrides; toggleless static chart templates scope local dark rules to `@media screen and (prefers-color-scheme: dark)`.
+3. Exceptions (printable one-pager, projected slide decks, and the Explorer chrome) are explicitly enumerated with reasons in `tests/test_dark_scheme_gate.py`.
 4. Public Tún pages (`tun.community`, Explorer) share the single visual identity defined in [`docs/35-visual-identity.md`](../35-visual-identity.md).
 
 ## Consequences
@@ -23,6 +23,6 @@ Templates originally carried 9–40 hand-written hex values each. When dark mode
 
 ## Enforcement
 
-- [`tools/check_token_contrast.py`](../../tools/check_token_contrast.py) + [`tests/test_token_contrast.py`](../../tests/test_token_contrast.py) measure every declared token pair against WCAG 2.2 AA.
-- [`tests/test_token_contract.py`](../../tests/test_token_contract.py) verifies plugin palettes supply all required token slots.
-- [`tests/test_dark_scheme_gate.py`](../../tests/test_dark_scheme_gate.py) runs `verify_a11y.py --dark` against every required follower and rejects unaccounted templates.
+- `tools/check_token_contrast.py` + `tests/test_token_contrast.py` measure every declared token pair (and `--select-chevron` stroke) against WCAG 2.2 AA.
+- `tests/test_token_contract.py` verifies plugin palettes supply all required token slots.
+- `tests/test_dark_scheme_gate.py` runs `verify_a11y.py --dark` against every required follower and rejects unaccounted templates.

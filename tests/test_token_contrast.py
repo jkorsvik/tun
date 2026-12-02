@@ -208,6 +208,28 @@ chk("order does not matter",
 chk("a 3-digit hex expands", cc.to_rgb("#fff"), (255, 255, 255))
 chk("a non-hex colour is refused rather than guessed", cc.to_rgb("rgba(0,0,0,.5)"), None)
 
+print("\nmutation control 5: a dark --select-chevron stroke with low contrast is caught")
+tmp5 = pathlib.Path(tempfile.mkdtemp(prefix="tun-contrast-chev-"))
+try:
+    for name in ("status-semantic.css", "theme-light.css", "theme-dark.css"):
+        shutil.copy2(real_tokens / name, tmp5 / name)
+    dark5 = tmp5 / "theme-dark.css"
+    orig5 = dark5.read_text(encoding="utf-8")
+    mut5 = orig5.replace("stroke='%23DCE6F5'", "stroke='%23333333'")
+    chk("the chevron mutation applied to theme-dark.css", mut5 != orig5, True)
+    dark5.write_text(mut5, encoding="utf-8")
+    tok.CORE_TOKENS = tmp5
+    try:
+        chk("low-contrast dark chevron fails both dark surfaces",
+            failures(cc.measure(neutral)),
+            [("dark", "--select-chevron stroke on --bg"),
+             ("dark", "--select-chevron stroke on --panel")])
+    finally:
+        tok.CORE_TOKENS = real_tokens
+finally:
+    shutil.rmtree(tmp5, ignore_errors=True)
+    tok.CORE_TOKENS = real_tokens
+
 print("\n" + "-" * 66)
 print(f"{passed} passed, {failed} failed")
 raise SystemExit(1 if failed else 0)

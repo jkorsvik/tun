@@ -162,10 +162,9 @@ What is ours, and ours only:
 ## One technical rule that applies to everything you write
 
 Never write the letters that open a script element as running text, in any file, not
-even in a comment. Row 25 in
-[`docs/01-tenant-constraints.md`](../../docs/01-tenant-constraints.md): a text scan at the
-tenant disables all script execution in the file if those letters appear anywhere in it.
-Say "the sidecar file" or "the script element" instead.
+even in a comment. Row 25 in `docs/01-tenant-constraints.md` in the Tún checkout: a text
+scan at the tenant disables all script execution in the file if those letters appear
+anywhere in it. Say "the sidecar file" or "the script element" instead.
 
 Need a standalone prompt for a colleague using plain chat with no installed skills? Hand
 over [`quick-prompt.md`](quick-prompt.md) in this folder.

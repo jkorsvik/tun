@@ -49,17 +49,23 @@ REPO = Path(__file__).resolve().parent
 HOME = Path.home()
 RAIWORK = HOME / ".raiwork"
 SKILLS_DIR = RAIWORK / "skills"
-# --tool name -> the folder that tool reads. Same files everywhere; see the docstring.
-TOOLS = {
-    "raiwork": SKILLS_DIR,
-    "agents": HOME / ".agents" / "skills",
-    "claude": HOME / ".claude" / "skills",
-    "cursor": HOME / ".cursor" / "skills",
-    "copilot": HOME / ".copilot" / "skills",
-    "gemini": HOME / ".gemini" / "skills",
-    "windsurf": HOME / ".codeium" / "windsurf" / "skills",
+# --tool name -> relative path under HOME. Same files everywhere; see the docstring.
+TOOL_RELPATHS = {
+    "raiwork": Path(".raiwork/skills"),
+    "agents": Path(".agents/skills"),
+    "claude": Path(".claude/skills"),
+    "cursor": Path(".cursor/skills"),
+    "copilot": Path(".copilot/skills"),
+    "gemini": Path(".gemini/skills"),
+    "windsurf": Path(".codeium/windsurf/skills"),
 }
-# Harnesses that read ~/.agents/skills directly (docs/28). Accepting their own names means
+
+
+def tool_dir(tool: str, home: Path = HOME) -> Path:
+    return home / TOOL_RELPATHS[tool]
+
+
+# Harnesses that read ~/.agents/skills directly. Accepting their own names means
 # an AI agent asked to install Tún never fails argparse by naming itself.
 TOOL_ALIASES = {
     "codex": "agents",
@@ -69,7 +75,7 @@ TOOL_ALIASES = {
     "amp": "agents",
     "antigravity": "agents",
 }
-TOOL_CHOICES = (*TOOLS, *TOOL_ALIASES, "auto")
+TOOL_CHOICES = (*TOOL_RELPATHS, *TOOL_ALIASES, "auto")
 IS_WIN = platform.system() == "Windows"
 IS_MAC = platform.system() == "Darwin"
 # How a person on this machine starts Python. `python3` does not exist on Windows unless the
@@ -149,6 +155,15 @@ def _drift(src: Path, dst: Path) -> int:
     return len(set(a) ^ set(b)) + sum(1 for k in set(a) & set(b) if a[k] != b[k])
 
 
+def _marker_content(src: Path) -> str:
+    return (
+        f"Installed by {PY_CMD} setup.py. Safe to delete.\n"
+        f"repo: {REPO}\n"
+        f"source: {src}\n"
+        "Edit the skill in that repo and re-run setup.py; edits made here are overwritten.\n"
+    )
+
+
 def _install_copy(src: Path, dst: Path) -> None:
     if dst.is_symlink():
         dst.unlink()
@@ -160,12 +175,7 @@ def _install_copy(src: Path, dst: Path) -> None:
     # this function exists to remove, and it is silent when it happens.
     if dst.is_symlink() or dst.resolve() == src.resolve():
         raise OSError(f"refusing to write the install marker through a link: {dst}")
-    (dst / MARKER).write_text(
-        f"Installed by {PY_CMD} setup.py. Safe to delete.\n"
-        f"repo: {REPO}\n"
-        f"source: {src}\n"
-        "Edit the skill in that repo and re-run setup.py; edits made here are overwritten.\n"
-    )
+    (dst / MARKER).write_text(_marker_content(src), encoding="utf-8")
 
 
 def _cleanup_renamed(sources: list[tuple[str, Path]], check_only: bool,
@@ -194,10 +204,10 @@ def _cleanup_renamed(sources: list[tuple[str, Path]], check_only: bool,
             ok(label, "removed — no longer a skill in this repo")
 
 
-def _rerun(skills_dir: Path) -> str:
+def _rerun(skills_dir: Path, home: Path = HOME) -> str:
     """The command that repairs skills_dir. RAIWork's folder is the default; any other
     tool's folder needs its --tool, or the advice would install nothing."""
-    tool = next((k for k, v in TOOLS.items() if v == skills_dir and k != "raiwork"), None)
+    tool = next((k for k in TOOL_RELPATHS if tool_dir(k, home) == skills_dir and k != "raiwork"), None)
     return PY_CMD + " setup.py" + (f" --tool {tool}" if tool else "")
 
 
@@ -241,11 +251,17 @@ def install_skills(check_only: bool, use_symlinks: bool = False,
         dst = skills_dir / src.name
 
         # Whose is it? Answer this before touching anything.
-        ours_link = dst.is_symlink() and Path(os.readlink(dst)).resolve() == src.resolve()
+        try:
+            ours_link = dst.is_symlink() and dst.resolve() == src.resolve()
+        except OSError:
+            ours_link = False
         foreign_link = dst.is_symlink() and not ours_link
         ours_copy = _is_ours(dst)
         user_own = dst.is_dir() and not dst.is_symlink() and not ours_copy
         old_marker = ours_copy and not (dst / MARKER).is_file()
+        stale_marker = (ours_copy and not old_marker
+                        and (dst / MARKER).read_text(encoding="utf-8", errors="replace")
+                        != _marker_content(src))
 
         if check_only:
             if foreign_link:
@@ -262,6 +278,9 @@ def install_skills(check_only: bool, use_symlinks: bool = False,
                 elif old_marker:
                     warn(label, "up to date, but carries the old install marker")
                     fix(f"{_rerun(skills_dir)}   # replaces the old marker")
+                elif stale_marker:
+                    warn(label, "up to date, but install marker points elsewhere or lacks repo:")
+                    fix(f"{_rerun(skills_dir)}   # refreshes the install marker")
                 else:
                     ok(label, "installed, up to date")
             elif user_own:
@@ -299,12 +318,13 @@ def install_skills(check_only: bool, use_symlinks: bool = False,
             continue
 
         try:
-            if ours_copy and not old_marker and _drift(src, dst) == 0:
+            if ours_copy and not old_marker and not stale_marker and _drift(src, dst) == 0:
                 ok(label, "already installed"); continue
             was_link = ours_link
             _install_copy(src, dst)
             ok(label, "migrated from symlink to copy" if was_link else
-                      "upgraded from the old install marker" if old_marker else "installed")
+                      "upgraded from the old install marker" if old_marker else
+                      "refreshed install marker" if stale_marker else "installed")
         except OSError as e:
             bad(label, f"could not install: {e}")
             blocking += 1
@@ -582,32 +602,71 @@ def smoke() -> None:
             fix(f"{PY_CMD} tools/verify_dashboard.py <a built dashboard>   # see detail")
 
 
-def detect_tools(home: Path = HOME) -> list[str]:
-    """Choose skill folders from the AI tool directories present in `home`.
+def _has_our_install(skills_dir: Path) -> bool:
+    """True when `skills_dir` already holds at least one Tún copy or repo symlink."""
+    if not skills_dir.is_dir():
+        return False
+    skills_root = (REPO / "skills").resolve()
+    for d in skills_dir.iterdir():
+        if _is_ours(d):
+            return True
+        if d.is_symlink():
+            try:
+                if d.resolve().is_relative_to(skills_root):
+                    return True
+            except OSError:
+                pass
+    return False
 
-    Codex, Gemini CLI, GitHub Copilot, VS Code, Cursor (local), Windsurf and OpenCode all
-    read `~/.agents/skills`, so one install there serves all of them without duplicating
-    entries in tools that scan multiple folders. Claude Code needs `~/.claude/skills`;
-    RAIWork needs `~/.raiwork/skills`. When no tool folder exists yet, fall back to
-    `agents` so `--tool auto` on a fresh machine still installs a usable skill set.
+
+def installed_tools(home: Path = HOME) -> list[str]:
+    """Canonical `TOOL_RELPATHS` keys that already hold Tún skills in `home`."""
+    return [k for k in TOOL_RELPATHS if _has_our_install(tool_dir(k, home))]
+
+
+def detect_tools(home: Path = HOME) -> list[str]:
+    """Choose a non-overlapping set of skill folders for the AI tools in `home`.
+
+    VS Code and OpenCode read both `~/.claude/skills` and `~/.agents/skills`; Cursor reads
+    `~/.cursor/skills`, `~/.claude/skills` and `~/.agents/skills`; Windsurf, Copilot and
+    Gemini CLI read their dedicated folder and `~/.agents/skills`. So `agents` is added only
+    when an existing Tún install already lives there, when a harness is not already covered
+    by `claude` or a dedicated install, or when no tool folder exists yet.
     """
+    already = set(installed_tools(home))
     found: list[str] = []
-    if (home / ".raiwork").exists():
+    if (home / ".raiwork").exists() or "raiwork" in already:
         found.append("raiwork")
-    if (home / ".claude").exists():
+    if (home / ".claude").exists() or "claude" in already:
         found.append("claude")
-    agents_markers = (
-        ".agents", ".codex", ".gemini", ".copilot", ".cursor",
-        ".codeium", ".vscode", ".config/opencode",
+    for dedicated in ("cursor", "windsurf", "copilot", "gemini"):
+        if dedicated in already:
+            found.append(dedicated)
+    has_claude = "claude" in found
+    need_agents = (
+        "agents" in already
+        or (home / ".codex").exists()
+        or (any((home / rel).exists() for rel in (".vscode", ".config/opencode")) and not has_claude)
+        or ((home / ".cursor").exists() and "cursor" not in already and not has_claude)
+        or any((home / rel).exists() and tool not in already
+               for rel, tool in ((".codeium", "windsurf"), (".copilot", "copilot"), (".gemini", "gemini")))
+        or not found
     )
-    if any((home / rel).exists() for rel in agents_markers) or not found:
+    if need_agents:
         found.append("agents")
-    return found
+    return list(dict.fromkeys(found))
 
 
 def resolve_tools(requested: list[str], home: Path = HOME) -> list[str]:
-    """Expand `auto` and tool aliases into deduplicated canonical `TOOLS` keys."""
+    """Expand `auto` and tool aliases into deduplicated canonical `TOOL_RELPATHS` keys.
+
+    With no `--tool` given, include RAIWork (when `~/.raiwork` exists) plus any tool folder
+    already carrying Tún skills, so bare `setup.py` and `setup.py --check` inspect and
+    refresh non-RAIWork installs without creating unrequested folders.
+    """
     out: list[str] = ["raiwork"] if (home / ".raiwork").exists() else []
+    if not requested:
+        out.extend(installed_tools(home))
     for name in requested:
         if name == "auto":
             out.extend(detect_tools(home))
@@ -618,16 +677,17 @@ def resolve_tools(requested: list[str], home: Path = HOME) -> list[str]:
 
 def print_welcome() -> None:
     print(f"{G}Tún skills are ready.{Z} Use these verbs from any folder:\n")
-    print("  tun-help             orient, choose a shape, and see what it costs")
-    print("  tun-new              build a self-contained HTML artefact from CSV, Excel or JSON")
-    print("  tun-data             refresh the numbers in an existing artefact")
-    print("  tun-verify           open the file in a real browser and check the screenshot")
-    print("  tun-publish          share via SharePoint, OneDrive or Atlassian Artifacts")
-    print("  tun-process          draw a swimlane process diagram as one HTML file")
-    print("  tun-review           let readers flag a row and read their comments back")
-    print("  tun-host             decide between a portable file, a static host or a backend")
-    print("  tun-powerbi-escape   move a report off Power BI into a portable file")
-    print("  tun-feedback         log feedback locally or prepare a GitHub issue\n")
+    print("  tun-help                orient, choose a shape, and see what it costs")
+    print("  tun-new                 build a self-contained HTML artefact from CSV, Excel or JSON")
+    print("  tun-data                refresh the numbers in an existing artefact")
+    print("  tun-verify              open the file in a real browser and check the screenshot")
+    print("  tun-publish             share via SharePoint, OneDrive or Atlassian Artifacts")
+    print("  tun-process             draw a swimlane process diagram as one HTML file")
+    print("  tun-review              let readers flag a row and read their comments back")
+    print("  tun-host                decide between a portable file, a static host or a backend")
+    print("  tun-powerbi-escape      move a report off Power BI into a portable file")
+    print("  tun-for-communicators   turn figures or milestones into a brief, timeline or deck")
+    print("  tun-feedback            log feedback locally or prepare a GitHub issue\n")
     print("  Try asking your AI assistant:\n")
     print('    "Use tun-new to build a dashboard from examples/01-hello-dashboard/salgsdata.csv')
     print('     showing amounts by product and the trend over months, filterable by region."\n')
@@ -649,7 +709,7 @@ def main() -> int:
                          "included when ~/.raiwork exists): "
                          "auto = detect installed tools (falls back to ~/.agents/skills), "
                          "agents = ~/.agents/skills (Codex, Gemini CLI, Copilot, VS Code, "
-                         "Cursor, Windsurf, OpenCode; aliases: codex, vscode, opencode, goose, amp), "
+                         "Cursor, Windsurf, OpenCode; aliases: codex, vscode, opencode, goose, amp, antigravity), "
                          "claude = ~/.claude/skills (Claude Code), "
                          "cursor = ~/.cursor/skills (Cursor + Cloud Agents sync), "
                          "copilot = ~/.copilot/skills, gemini = ~/.gemini/skills, "
@@ -670,17 +730,19 @@ def main() -> int:
     # RAIWork gets the skills when it is installed, as before. Anyone else names
     # their tool (or `--tool auto`); with neither, say how instead of failing on a tool
     # they never had.
-    tools = resolve_tools(args.tool)
+    tools = resolve_tools(args.tool, HOME)
     if not tools:
         section("Skills")
         warn("no AI tool chosen", "skills not installed")
         fix(f"Install the skills for your AI tool: {PY_CMD} setup.py --tool auto "
             "(or --tool claude, --tool agents, --tool cursor)")
     for tool in tools:
-        install_skills(args.check, use_symlinks=args.link, skills_dir=TOOLS[tool])
-    if "claude" in tools and "agents" in tools and not args.check:
-        print(f"  {D}note: VS Code and OpenCode read both ~/.claude/skills and ~/.agents/skills;"
-              f"\n        if skills appear twice there, keep only the folder you need.{Z}")
+        install_skills(args.check, use_symlinks=args.link, skills_dir=tool_dir(tool, HOME))
+    overlap = sorted(set(tools) & {"claude", "cursor", "windsurf", "copilot", "gemini"})
+    if not args.check and (("agents" in tools and overlap) or {"claude", "cursor"} <= set(tools)):
+        shown = ", ".join(_show(tool_dir(t, HOME)) for t in tools if t != "raiwork")
+        print(f"  {D}note: tools that scan multiple skill folders (VS Code, Cursor, Windsurf, OpenCode)"
+              f"\n        may list skills twice when both are populated ({shown}).{Z}")
     check_mcp()
     check_onedrive()
     smoke()

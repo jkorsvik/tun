@@ -61,7 +61,7 @@ HOST = """<!doctype html><meta charset="utf-8">
 
 MEASURE = """sel => [...document.querySelectorAll(sel)].map(s => ({
   id: s.id || s.parentElement.id,
-  vb: s.hasAttribute("viewBox") && s.viewBox && s.viewBox.baseVal ? Math.round(s.viewBox.baseVal.width) : null,
+  vb: s.childElementCount > 0 && s.hasAttribute("viewBox") && s.viewBox && s.viewBox.baseVal ? Math.round(s.viewBox.baseVal.width) : null,
   px: Math.round(s.getBoundingClientRect().width)
 }))"""
 
@@ -169,6 +169,21 @@ def main() -> int:
                 else:
                     check(f"{label}: the suite notices the missing fix ({detail})", not all(right))
                 ctx.close()
+
+            # Paired dashboard opened alone (without data.js) must not throw TypeError on resize.
+            paired_src = ROOT / "examples" / "02-paired-dashboard" / "dash.html"
+            solo_dash = tmp / "solo-paired-dash.html"
+            shutil.copy2(paired_src, solo_dash)
+            ctx = browser.new_context(viewport={"width": 900, "height": 640})
+            page = ctx.new_page()
+            solo_errors: list[str] = []
+            page.on("pageerror", lambda e: solo_errors.append(str(e)))
+            page.goto(solo_dash.as_uri())
+            page.set_viewport_size({"width": 620, "height": 500})
+            page.wait_for_timeout(200)
+            check("paired dash.html without data.js: zero pageerror on load + resize",
+                  not solo_errors, "; ".join(solo_errors[:3]))
+            ctx.close()
             browser.close()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

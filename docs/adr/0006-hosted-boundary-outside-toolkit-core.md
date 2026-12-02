@@ -12,7 +12,7 @@ Some teams ask for live databases, multi-user form writes, server-enforced sign-
 
 1. No server, backend framework, database, or job runner enters the Tún toolkit core.
 2. Read-only snapshots and static interactive views remain Tier 1 self-contained files (which may also be deployed on static HTTPS hosts).
-3. When shared writes, server-enforced authorisation, or live APIs are genuinely needed, build a separate small application outside the toolkit core, routed through [`skills/tun-host/SKILL.md`](../../skills/tun-host/SKILL.md), and pair it with a static snapshot export (demonstrated in [`examples/56-functional-app/`](../../examples/56-functional-app/)).
+3. When shared writes, server-enforced authorisation, or live APIs are genuinely needed, build a separate small application outside the toolkit core, routed through [`skills/tun-host/SKILL.md`](../../skills/tun-host/SKILL.md), and pair it with a static snapshot export (demonstrated in [`examples/56-functional-app/README.md`](../../examples/56-functional-app/README.md)).
 
 ## Consequences
 
@@ -22,5 +22,5 @@ Some teams ask for live databases, multi-user form writes, server-enforced sign-
 
 ## Enforcement
 
-- [`tests/test_skill_routes.py`](../../tests/test_skill_routes.py) asserts that `tun-help` and `tun-publish` route hosted/backend requests to `tun-host` and that `docs/36-hosting-and-functional-apps.md` preserves the no-server-in-core boundary.
-- [`tests/test_functional_app.py`](../../tests/test_functional_app.py) verifies the reference hybrid app and its script-free snapshot export.
+- `tests/test_skill_routes.py` asserts that `tun-help` and `tun-publish` route hosted/backend requests to `tun-host` and that `docs/36-hosting-and-functional-apps.md` preserves the no-server-in-core boundary.
+- `tests/test_functional_app.py` verifies the reference hybrid app and its script-free snapshot export.

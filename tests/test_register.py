@@ -249,14 +249,14 @@ def main(argv: list[str] | None = None) -> int:
                 f"{engine}: {values[:5]}")
 
             p.fill("#q", "Drift")
-            p.wait_for_timeout(200)
+            p.wait_for_function("document.querySelector('#count').textContent.includes('av')", timeout=2500)
             filtered = p.eval_on_selector_all("#tbl tbody tr", "e => e.length")
             count = p.eval_on_selector("#count", "e => e.textContent")
             chk(0 < filtered <= meta["pageSize"] and "av" in count,
                 "a search filters the list and the count follows", f"{engine}: {count}")
 
             p.fill("#q", "zzzzz")
-            p.wait_for_timeout(200)
+            p.wait_for_function("document.querySelector('#count').textContent.trim().startsWith('0')", timeout=2500)
             body = p.eval_on_selector("#tbl tbody", "e => e.textContent.trim()")
             chk("Ingen rader" in body or "No rows" in body,
                 "a search that matches nothing says so in words", f"{engine}: {body[:40]}")
@@ -264,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
                 "and the count reads zero rather than lying", engine)
 
             p.fill("#q", "")
-            p.wait_for_timeout(200)
+            p.wait_for_function("!document.querySelector('#count').textContent.trim().startsWith('0')", timeout=2500)
             p.click("#next")
             p.wait_for_timeout(150)
             chk(p.eval_on_selector("#count", "e => e.textContent").split()[0] == "51\u2013100",

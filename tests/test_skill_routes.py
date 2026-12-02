@@ -37,9 +37,11 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 TOOLS = ROOT / "tools"
+sys.path.insert(0, str(TOOLS))
+import tun_core  # noqa: E402
 
 # Builders deliberately named by no skill: they are not artefacts, they are called by the
-# others. A reason, not a shrug.
+# others (`tun_core.BUILDER_HELPERS` is the shared source of truth).
 NOT_A_ROUTE = {
     "build_size.py": "a post-build size check the builders call, never something a user asks for",
     "build_stamp.py": "the provenance clock the builders share, never invoked on its own",
@@ -124,6 +126,8 @@ def main() -> int:
     chk(len(texts) >= 11, "every skill and reference file was read", f"{len(texts)} file(s)")
     chk(len(found_builders) >= 15, "every builder was found", f"{len(found_builders)} builder(s)")
     chk(all(len(t) > 200 for t in texts.values()), "no skill file came back empty")
+    chk(set(NOT_A_ROUTE) == tun_core.BUILDER_HELPERS,
+        "NOT_A_ROUTE matches tun_core.BUILDER_HELPERS")
     orphans = unlinked_references(texts)
     chk(not orphans, "every supporting skill doc is linked from its SKILL.md", ", ".join(orphans))
     fake_orphan = {
@@ -166,17 +170,13 @@ def main() -> int:
     chk(checked >= 40, "the flag scan found the routes it was meant to read", f"{checked} flag(s)")
 
     print("\n5. the checks would fail if the routes went away")
-    # A builder nobody names must be reported.
-    probe = TOOLS / "build_zzz_probe.py"
-    probe.write_text("print()\n", encoding="utf-8")
-    try:
-        seen = builders()
-        unrouted = [p.name for p in seen
-                    if p.name not in NOT_A_ROUTE and not route_text(p.name, texts)]
-        chk("build_zzz_probe.py" in unrouted,
-            "a new builder with no route is reported at once", str(unrouted[-2:]))
-    finally:
-        probe.unlink()
+    # A builder nobody names must be reported (checked in memory so parallel runs never see
+    # a transient file inside tools/).
+    seen = [*found_builders, TOOLS / "build_zzz_probe.py"]
+    unrouted = [p.name for p in seen
+                if p.name not in NOT_A_ROUTE and not route_text(p.name, texts)]
+    chk("build_zzz_probe.py" in unrouted,
+        "a new builder with no route is reported at once", str(unrouted[-2:]))
 
     # A route that disappears must be reported.
     victim = "build_cohort.py"
@@ -200,7 +200,7 @@ def main() -> int:
     chk(not hosting_route_gaps(help_text, publish_text),
         "tun-help and tun-publish both hand hosting requests to tun-host",
         "; ".join(hosting_route_gaps(help_text, publish_text)))
-    chk("../../docs/36-hosting-and-functional-apps.md" in host_text,
+    chk("docs/36-hosting-and-functional-apps.md" in host_text,
         "tun-host links its architecture and host checks")
     chk(all(target in doc_text for target in
             ("08-generic-artifact-model.md", "23-hosted-route-it-brief.md"))

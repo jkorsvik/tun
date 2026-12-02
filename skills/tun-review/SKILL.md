@@ -19,9 +19,11 @@ There are two directions, and the skill does whichever the situation asks for.
 
 ## Where the tools are
 
-In the Tún checkout. The installed copy of this skill has a `.installed-by-tun` file whose
-`source:` line names `<checkout>/skills/tun-review`; the checkout is two levels up. Run
-every command below from the checkout.
+In the Tún checkout. Read `repo:` from `.installed-by-tun` next to this `SKILL.md` (or, if
+absent under `--link` or a plugin install, resolve this `SKILL.md`'s real path and walk up
+to the directory containing `tools/tun_core.py` — three levels up from
+`skills/tun-review/SKILL.md`). Run `<repo>/tools/...` and keep user artefacts and review
+reports in the user's folder — never inside the Tún repository.
 
 - `tools/build_dashboard.py --annotate` adds the layer to the rows dashboard.
 - `tools/read_review.py` reads a block back and writes the report.

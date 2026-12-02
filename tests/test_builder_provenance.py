@@ -204,7 +204,8 @@ def main() -> int:
     # routes to START-HERE.md instead of duplicating its command, so the short guide is
     # the required location and the README is still checked if a command appears there.
     for rel in ("AGENTS.md", "START-HERE.md", "examples/03-cube-dashboard/README.md",
-                "docs/07-portable-cube.md", "skills/tun-new/SKILL.md", "README.md"):
+                "docs/07-portable-cube.md", "skills/tun-new/SKILL.md",
+                "skills/tun-new/shapes.md", "README.md"):
         cmds = documented_commands(rel)
         if rel != "README.md":
             chk(f"{rel}: has at least one builder command", bool(cmds))

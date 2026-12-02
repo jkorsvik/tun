@@ -11,8 +11,8 @@ The primary user works on Windows without a developer toolchain, virtualenv work
 ## Decision
 
 1. Every builder in `tools/` uses **Python 3.9+ standard library only** — no `pip` install, no bundler, no shell scripts, and no symlink assumptions.
-2. Shared table reading, locale-safe number parsing, `</script>`-safe JSON encoding, and exit-2 refusals live in one module: [`tools/tun_core.py`](../../tools/tun_core.py).
-3. Shared clock pinning (`SOURCE_DATE_EPOCH`) lives in [`tools/build_stamp.py`](../../tools/build_stamp.py) and shared Tier 1 size limits live in [`tools/build_size.py`](../../tools/build_size.py).
+2. Shared table reading, locale-safe number parsing, `</script>`-safe JSON encoding, single-pass template filling (`fill_template()`), and exit-2 refusals live in one module: `tools/tun_core.py`.
+3. Shared clock pinning (`SOURCE_DATE_EPOCH`) lives in `tools/build_stamp.py` and shared Tier 1 size limits live in `tools/build_size.py`.
 4. External dependencies (Playwright for browser verification) are isolated to the optional `verify` extra managed with `uv`, never required to build an artefact.
 
 ## Consequences
@@ -23,6 +23,6 @@ The primary user works on Windows without a developer toolchain, virtualenv work
 
 ## Enforcement
 
-- [`tests/test_shared_core.py`](../../tests/test_shared_core.py) proves builders use `tun_core` and prevents duplicate local number parsers.
-- [`tests/test_source_date_epoch.py`](../../tests/test_source_date_epoch.py) proves pinned builds are byte-identical across timezones.
-- [`tests/test_onboarding.py`](../../tests/test_onboarding.py) verifies documented Windows and Unix commands use real flags and zero extra packages.
+- `tests/test_shared_core.py` proves builders use `tun_core` (`fill_template`, `read_rows`, `to_number`, `die`) and prevents duplicate local parsers or multi-pass `.replace()` loops.
+- `tests/test_source_date_epoch.py` proves pinned builds are byte-identical across timezones.
+- `tests/test_onboarding.py` verifies documented Windows and Unix commands use real flags and zero extra packages.

@@ -1122,55 +1122,56 @@ DELIBERATE_NB_CHANGES = [
      b'    font-family:"' + _NK + b'",'),
 ]
 
-# 2026-11-26: re-pinned after hardening script-embedded JSON via tun_core.as_script_json
-# across build_dashboard, build_cube_dashboard and build_survey_dashboard (closing
-# </script> breakout XSS) and adding light-stroke dark-mode select chevrons to the five
-# templates that style <select> with appearance:none.
+# 2026-12-01: re-pinned after moving `--select-chevron` onto `tools/tokens/theme-{light,dark}.css`,
+# adding `:root[data-theme="dark"]` overrides to the five `<select>` templates, escaping
+# `c.label` / `c.value` at `renderKpis()` and guarding `renderCharts()` / `ResizeObserver` when
+# `data.js` is absent in `single-file-dashboard.html`, and switching `data.js` emission to
+# `as_script_json`. `fx-deck` (off-seam) is unchanged vs `origin/main`.
 BASELINE = {
     "fx-deck/fx-deck.html": "cde971c4b080887b2b7b1c446f48ed0b5d63a3c7fcb7fb1466c446cfa24342a0",
-    "dash-bundled/dash-bundled.html": "b0bf9155a82e6863acb577bf0a001d82fe6adc6c44975720a042184b103318fe",
-    "dash-paired/paired/dash.html": "2cc2948681e66d64582eb6ab6d46dc56c71d170a01c0ffbbf5c13b9b71159b52",
+    "dash-bundled/dash-bundled.html": "c945a4e953ac294129e4ffbd49eb720bd7d180e39b45567248da5a565b6e2637",
+    "dash-paired/paired/dash.html": "a1ec238a2db8512a1fd6ea5e467d8ae75041f925854c7475f2951be0b948fcce",
     "dash-paired/paired/data.js": "35713a604fb90dd269c35b033e73054f6e4353f43ab7f381ef051e7d20dab78a",
-    "dash-feedback/dash-feedback.html": "b83931e8dd6ae4d50ce2f6e02b315c5df157c1253f4b528cde43466ef49d4071",
+    "dash-feedback/dash-feedback.html": "342ed4af36cae6282d2e876e74688d7be0e688b08c19162b701d187a0da07dc7",
     # New artefact 2026-10-25 (the scorecard, ROADMAP A24): its first build, pinned so any
     # change to its nb output is visible.
-    "scorecard/scorecard.html": "9175c9a7b790c4c4fbc7fc045f201268c22ed07dd31817c2966374d79bc0a030",
+    "scorecard/scorecard.html": "f6344d77719f46340ae52ebf442a9f4dbd614210925b4a6930a633f5cbd67dd2",
     # New artefact 2026-10-24 (the distribution page, ROADMAP A23): there is no older
     # builder to compare against, so this hash is its first build, pinned so that any
     # change to its nb output is visible.
-    "distribution/distribution.html": "1b531d556aac62612ac576d3622399de83a26219edbe67204e0a51e7fb1adc8a",
+    "distribution/distribution.html": "395f423de252efb5a8527d7814b4ea25833989d6d022de46a4495210cd308dd3",
     # New artefact 2026-10-24: there is no older builder to compare against, so this
     # hash is its first build, pinned so that any change to its nb output is visible.
     # Re-pinned the same day (ROADMAP A22, the review layer on the comparison). The proof
     # is a line diff of the old and new builds: six `data-col` attributes on the headers,
     # `id="tbl"` on the table, and two attribute writes in the row script. Nothing else in
     # the file moved, and no visible text changed.
-    "compare/compare.html": "1a024b649c827edd9b1d805feeadb8c0f3737aa93a8ff0b25ba5ba238da742bd",
-    "index/index.html": "1d35c55136a1b5afc598c24128c809566cafe79b6fabcc33a94b516364dd7263",
+    "compare/compare.html": "d71ec910fb4f8e6bc0a1e8b52ef52dee567e1c5e3ca5153ab98c7d80e84e02ce",
+    "index/index.html": "d0de019abc5eceb9bc707574643fbced79fe42791a06f44d6cd378290ce7e703",
     # New artefact 2026-10-24: its first build, pinned so a change to its nb output is
     # visible. No older builder exists to compare it against.
-    "timeline/timeline.html": "e6e92c53c9c77ce51489fb2f9ae1911ecf9c0a0f9e9bce4216b5bdc4b1802693",
-    "cube/cube.html": "8bd90b6802361288c53542ac59635dba0d99347b53e0a3adcc0f4b102b0408f3",
-    "cube-feedback/cube-feedback.html": "7acd95b98ab5d85b64eaf5b5da220c0f25bce4889db73587569af08016275497",
-    "process/process.html": "3112b3d1ccda91d7e0fb253700f6577af964ccc7b29f225f11b9b77405d3e422",
-    "fx-dash/fx-dash.html": "f4242ec55408233abf7116de5aa6655239e6de1df192dac4061d6f455575f03d",
-    "fx-dash-paired/fxp/dash.html": "c73bdaaa620734aae8e2f5880b4c7f43ef9a59331942195e4426fafe410ab99c",
+    "timeline/timeline.html": "58ec304e5a7a844e8021873dc1445ccca5455fad802490df1a3d138cc07456ca",
+    "cube/cube.html": "19f812ea2e9f41944fbcc1b19a7927cfca146547c5e34237dd3aa665d107ad00",
+    "cube-feedback/cube-feedback.html": "df1babac1b463e72fb5dc51ab355707c86ad1b6b1f0f92616d5debbbc26bcb24",
+    "process/process.html": "4f44ae00491ca6d0d050bcdae011be1d1491b8ca41ac7de9b8474b24839e1bd3",
+    "fx-dash/fx-dash.html": "3660595085124ea0c4adce5a9aad76465f6ca83a3e2fd0ed2d477ce064ef1290",
+    "fx-dash-paired/fxp/dash.html": "bf1af34119e01fc3295b3dc26822127f723fc7b232af11c95087901f78f92f75",
     "fx-dash-paired/fxp/data.js": "b780577d6b85764ed4e15a5de4d81bdcdafca25565bbfe7521276ab5efdf4ecd",
-    "fx-dash-notime/fx-dash-notime.html": "fa54bc95366db99f91e82e3a1f62bfd04a6b803dc82f10fd19954d2e09f2ee0d",
-    "fx-cube/fx-cube.html": "56d4dc8b901d92ce8ac722586141a574490512d2181658d44ebd54b81596a700",
-    "fx-process/fx-process.html": "e3fe3d7851c2ef22a57a9a5dc1fa152b1c040c0196c695869a4b980961c4bf94",
+    "fx-dash-notime/fx-dash-notime.html": "a238b2cbe139129e1f7f5cfe63aed99b4286ea177c17a93ba98ce3130496d769",
+    "fx-cube/fx-cube.html": "be316bbc30d34eaa49399fec127aa88658d4beba143b03ecf92c01404ccd67eb",
+    "fx-process/fx-process.html": "9730a41cc2ce80d4d1fab5a550519b30b867ad17182222367dd535334d2fce26",
     # the survey board (2026-10-24): a new artefact, so its nb output is frozen here
     # 2026-10-24: the survey template gained a cross-tab block (table, its CSS, the
     # note a filter shows), so the two survey builds below moved and nothing else did.
-    "survey/survey.html": "7ecb749f2a5e96ad2c3a42ba4565ed573bc14315864910746d5d01decc02d855",
+    "survey/survey.html": "3b17ee591f2ef9660db9da27334913a35fa9bda366b984f76af5d742401de5a3",
     # the register (2026-10-24): a new artefact, so its nb output is frozen here.
     # 2026-10-24: the register gained group bands (--group-by): the band CSS, the group
     # constant, the comparator clause and the band renderer are in every build, and the
     # group strings and the groupCol fact only when the build groups. So the hash below
     # moved and nothing else did; no probe in section 6 builds this template, which is
     # why it is re-pinned here rather than paired.
-    "register/register.html": "3013f82f63e2ad8bc2c2b880aae975a168696e9996921ffe7f25c65ab83c668a",
-    "fx-survey/fx-survey.html": "a33df5c970f97a406e19422528672894bc709fba8a7e2df051eaca9fcfe096ee",
+    "register/register.html": "41f4ea1d42a117cbe4e4088a6d9e818df5d39bbc0ba0b4acc169b3d590fa0f61",
+    "fx-survey/fx-survey.html": "06aef692696d45cd31b17f8c372f4e6f452ba641babe358c347893e820f7bf09",
 }
 
 FORBIDDEN_IN_EN = ("'", '"', "\\", "`", "${")   # would break the string or comment it lands in

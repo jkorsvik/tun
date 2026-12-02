@@ -14,8 +14,10 @@ tooling at all, and if that fits, say so instead of doing it for them — it mak
 self-sufficient, which is worth more than one refresh.
 
 **Toolkit path:** Commands in `tools/` live in the Tún checkout (`repo:` in
-`.installed-by-tun` next to this `SKILL.md`, or `TUN_HOME`). Write refreshed files in the
-user's folder, never inside the Tún repository.
+`.installed-by-tun` next to this `SKILL.md`, or if absent resolve this `SKILL.md`'s real
+path and walk up to the directory containing `tools/tun_core.py` — three levels up from
+`skills/tun-data/SKILL.md`). Write refreshed files in the user's folder, never inside the
+Tún repository.
 
 ## The no-tooling routes (offer these first)
 

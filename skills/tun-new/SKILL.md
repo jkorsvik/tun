@@ -13,7 +13,9 @@ data inlined, no server, no CDN. See `docs/02-architecture.md`.
 
 **Toolkit path:** Commands below (`python3 tools/...`) are relative to the Tún checkout.
 When working in another folder, read `repo:` from `.installed-by-tun` next to this
-`SKILL.md` (or `TUN_HOME`), run `<repo>/tools/...`, and write outputs in the user's
+`SKILL.md` (or, if absent under `--link` or a plugin install, resolve this `SKILL.md`'s
+real path and walk up to the directory containing `tools/tun_core.py` — three levels up
+from `skills/tun-new/SKILL.md`), run `<repo>/tools/...`, and write outputs in the user's
 current folder — never inside the Tún repository.
 
 Tell the user this up front, in one line:
@@ -151,7 +153,7 @@ fixes it, and it makes the dashboard faster too.
 Before defaulting to `build_dashboard.py`, check whether the user's question matches a
 dedicated shape below. **Read [`shapes.md`](shapes.md) in this folder** before running any
 of these builders — it holds the exact flags, refusals and caveats to state up front
-(full chooser: [`../../docs/33-artefact-shapes.md`](../../docs/33-artefact-shapes.md)).
+(full chooser in the checkout: `docs/33-artefact-shapes.md`).
 
 | When the question is… | Shape | Builder |
 |---|---|---|

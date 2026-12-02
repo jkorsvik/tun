@@ -13,8 +13,10 @@ it works on *someone else's* machine, opened from *their* folder, with no server
 only way to know that is to do it.
 
 **Toolkit path:** Verifiers under `tools/` live in the Tún checkout (`repo:` in
-`.installed-by-tun` next to this `SKILL.md`, or `TUN_HOME`). Run `<repo>/tools/verify_*.py`
-against the artefact in the user's folder.
+`.installed-by-tun` next to this `SKILL.md`, or if absent resolve this `SKILL.md`'s real
+path and walk up to the directory containing `tools/tun_core.py` — three levels up from
+`skills/tun-verify/SKILL.md`). Run `<repo>/tools/verify_*.py` against the artefact in the
+user's folder.
 
 `tools/verify_dashboard.py` composes two layers (see `docs/08-generic-artifact-model.md`):
 a generic core (`tools/verify_standalone_core.py` — self-contained, size, no leftover

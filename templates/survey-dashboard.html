@@ -72,7 +72,7 @@ main{max-width:78rem;margin:0 auto;padding:1.5rem}
      every iPhone a 22 px target. appearance:none gives the box back to the stylesheet,
      and the chevron is drawn below instead. */
   -webkit-appearance:none;appearance:none;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image:var(--select-chevron);
   background-repeat:no-repeat;background-position:right .5rem center;background-size:.75rem .5rem}
 .controls button{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;padding:.5rem 1rem;
   border:1px solid var(--brand);border-radius:.25rem;background:var(--panel);color:var(--brand);cursor:pointer}
@@ -125,9 +125,9 @@ footer a{color:var(--brand)}
    a slot by its LIGHT role is the header band, which fills with --brand-dark and writes
    --on-brand on it: two darks in dark, 1.39:1. It uses the pair the theme defines for a
    brand fill. */
+:root[data-theme="dark"] header{background:var(--brand);color:var(--on-brand)}
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]) header{background:var(--brand);color:var(--on-brand)}
-  :root:not([data-theme]) .controls select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 }
 @media print{
   body{background:#fff}

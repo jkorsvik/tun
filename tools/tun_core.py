@@ -2,14 +2,12 @@
 # Copyright (C) 2026 The Tún authors (see AUTHORS.md)
 # This file is part of Tún. Licence: GNU AGPL v3 or later, see LICENSE.
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""What every builder does before it draws anything: read a table, read a number, stop.
+"""Shared builder primitives: read a table, parse a number, escape inline JSON, fill a template, stop.
 
-Five builders grew their own copy of this and the copies drifted, which is how a number
-became wrong by a thousand on one of them (see `to_number` below). One home, stdlib only,
-so the next artefact kind inherits the behaviour instead of re-deciding it.
-
-Nothing here knows about a dashboard, a template, or a browser. It reads files and turns
-text into values, and it stops the build with one message in one shape.
+Five builders grew their own copy of table and number parsing and the copies drifted, which is
+how a number became wrong by a thousand on one of them (see `to_number` below). One stdlib-only
+home holds the input readers, `<script>` JSON escaping (`as_script_json`), single-pass template
+substitution (`fill_template`), and `die()` so every artefact kind inherits the same rules.
 """
 from __future__ import annotations
 
@@ -196,3 +194,47 @@ def strip_licence_header(text: str) -> str:
                                   stripped[:end]):
             return stripped[end + 3:].lstrip("\r\n")
     return text
+
+
+#: Internal `tools/build_*.py` modules called by builders rather than invoked as artefact shapes.
+BUILDER_HELPERS = frozenset({"build_size.py", "build_stamp.py"})
+
+_TOKEN_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
+_ANY_PLACEHOLDER_RE = re.compile(r"\{\{(?:T:[a-z0-9_]+|[A-Z0-9_]+)\}\}")
+
+
+def fill_template(
+    template: str,
+    mapping: dict[str, object],
+    *,
+    check_leftover: bool = True,
+    check_unused: bool = False,
+    on_error: str = "die",
+) -> str:
+    """Substitute `{{TOKEN}}` placeholders in a single pass so replacement values are never re-scanned.
+
+    Keys may be bare (`"TITLE"`) or braced (`"{{TITLE}}"`). Single-pass `_TOKEN_RE.sub` ensures
+    user data holding `{{DATA_BLOCK}}` or `{{FEEDBACK_BLOCK}}` is never expanded into another slot,
+    and `check_leftover` refuses any remaining `{{UPPER}}` or `{{T:key}}` via `die()` (exit 2).
+    """
+    norm: dict[str, str] = {}
+    for k, v in mapping.items():
+        name = k[2:-2] if (k.startswith("{{") and k.endswith("}}")) else k
+        norm[name] = str(v)
+    if check_unused:
+        present = set(_TOKEN_RE.findall(template))
+        extra = sorted(set(norm) - present)
+        if extra:
+            msg = f"builder placeholders missing from template: {['{{' + x + '}}' for x in extra]}"
+            if on_error == "die":
+                die(msg)
+            raise ValueError(msg)
+    rendered = _TOKEN_RE.sub(lambda m: norm.get(m.group(1), m.group(0)), template)
+    if check_leftover:
+        leftover = sorted(set(_ANY_PLACEHOLDER_RE.findall(rendered)))
+        if leftover:
+            msg = f"template placeholders not substituted: {leftover}"
+            if on_error == "die":
+                die(msg)
+            raise ValueError(msg)
+    return rendered

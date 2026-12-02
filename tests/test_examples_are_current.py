@@ -132,13 +132,16 @@ def run(root: pathlib.Path, quiet: bool = False) -> int:
             # A quoted title is one argument. Splitting on whitespace turns
             # --title "Henvendelser per arsak" into four and argparse refuses it.
             words = shlex.split(command)
-            prose_flags = {"--source", "--title", "--requested-by",
-                           "--before-label", "--after-label", "--target-note"}
-            inputs = [
-                t for i, t in enumerate(words)
-                if t.endswith((".csv", ".json")) and not t.startswith("-")
-                and (i == 0 or words[i - 1] not in prose_flags)
-            ]
+            inputs: list[str] = []
+            for i, tok in enumerate(words):
+                if tok in ("--data", "--before", "--after") and i + 1 < len(words):
+                    val = words[i + 1]
+                    if val.endswith((".csv", ".json")) and not val.startswith("-"):
+                        inputs.append(val)
+                elif tok.startswith(("--data=", "--before=", "--after=")):
+                    val = tok.split("=", 1)[1]
+                    if val.endswith((".csv", ".json")) and not val.startswith("-"):
+                        inputs.append(val)
             for out_rel in outs_of(command):
                 if not tracked(root, out_rel):
                     skipped.append((folder.name, f"{out_rel} is not committed"))
@@ -181,8 +184,9 @@ def mutation_control() -> int:
 
     A two-output README is exactly the case that hid a stale page: the first
     artefact matched, so the gate called the example current. Build a throwaway
-    tree with a README that names two artefacts, make the second one stale, and
-    require the gate to read both and to fail.
+    tree with a README that names two artefacts (including a prose `--source` ending
+    in `.csv`, which previously caused examples 01/02/29 to be skipped), make the
+    second one stale, and require the gate to read both and to fail.
     """
     failures = 0
 
@@ -204,14 +208,14 @@ def mutation_control() -> int:
         builder.write_text(
             "import argparse, pathlib\n"
             "p = argparse.ArgumentParser()\n"
-            "p.add_argument('--out'); p.add_argument('--word')\n"
+            "p.add_argument('--out'); p.add_argument('--word'); p.add_argument('--source', default='')\n"
             "a = p.parse_args()\n"
             "pathlib.Path(a.out).parent.mkdir(parents=True, exist_ok=True)\n"
             "pathlib.Path(a.out).write_text(a.word, encoding='utf-8')\n", encoding="utf-8")
         (ex / "README.md").write_text(
             "```bash\n"
-            "python3 tools/build_two.py --word first --out examples/99-mutation/a.html\n"
-            "python3 tools/build_two.py --word second --out examples/99-mutation/b.html\n"
+            'python3 tools/build_two.py --source "Synthetic — salgsdata.csv" --word first --out examples/99-mutation/a.html\n'
+            'python3 tools/build_two.py --source "Synthetic — salgsdata.csv" --word second --out examples/99-mutation/b.html\n'
             "```\n", encoding="utf-8")
         (ex / "a.html").write_text("first", encoding="utf-8")
         (ex / "b.html").write_text("STALE", encoding="utf-8")
@@ -227,7 +231,7 @@ def mutation_control() -> int:
                     for c in commands for o in outs_of(c)]
         chk("the fresh artefact matches", verdicts[0], None)
         chk("the stale one is named", verdicts[1], "stale: examples/99-mutation/b.html")
-        chk("the gate fails the tree", run(root, quiet=True), 1)
+        chk("the gate fails the tree even when --source ends in .csv", run(root, quiet=True), 1)
 
     print(f"mutation control: {'PASS' if not failures else 'FAIL'} ({failures} problem(s))")
     return 0 if not failures else 1

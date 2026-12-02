@@ -17,7 +17,7 @@ If a user gives you `https://jkorsvik.github.io/tun/`, `https://tun.community` o
    (If the folder already exists, run `git -C <path> pull --ff-only`.)
 
 2. **Install the open Agent Skills for your harness** (run inside the Tún clone; on Windows replace `python3` with `py -3`):
-   - **Claude Code:** `python3 setup.py --tool claude` (installs to `~/.claude/skills`; or in Claude Code run `/plugin marketplace add jkorsvik/tun` then `/plugin install tun`)
+   - **Claude Code:** `python3 setup.py --tool claude` (installs to `~/.claude/skills`; or in Claude Code run `/plugin marketplace add jkorsvik/tun` then `/plugin install tun@tun`)
    - **Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp:** `python3 setup.py --tool agents` (installs to `~/.agents/skills`; aliases `--tool codex`, `--tool vscode`, `--tool opencode`, `--tool goose`, `--tool amp` also work)
    - **Cursor (including Cloud Agents sync):** `python3 setup.py --tool cursor` (installs to `~/.cursor/skills`; local Cursor also reads `~/.agents/skills`)
    - **Windsurf:** `python3 setup.py --tool windsurf` (installs to `~/.codeium/windsurf/skills`; Windsurf also reads `~/.agents/skills`)
@@ -36,7 +36,7 @@ If a user gives you `https://jkorsvik.github.io/tun/`, `https://tun.community` o
      2. **SharePoint and OneDrive download HTML files rather than previewing them in-page.** That download is an intentional platform security control and the reason the file works offline afterwards.
    - Offer two immediate ways to try it: *"Point me at a CSV or spreadsheet in your folder and say `tun-new`"* or *"Ask me to build a demo right now from `examples/01-hello-dashboard/salgsdata.csv`."*
 
-Note on working from any folder: every installed skill carries `.installed-by-tun` with `repo: <path-to-tun>`. When the user works in their own folder, run `<repo>/tools/...` and write outputs into the user's folder — never write real user or client data inside the Tún repository.
+Note on working from any folder: installed copies carry `.installed-by-tun` with `repo: <path-to-tun>`; if that file is absent (`--link` or a plugin install), resolve `SKILL.md`'s real path and walk up to the directory containing `tools/tun_core.py` (three levels above `skills/<name>/SKILL.md`, four above `skills/dev/<name>/SKILL.md`). When the user works in their own folder, run `<repo>/tools/...` and write outputs into the user's folder — never write real user or client data inside the Tún repository.
 
 ## The Tún verbs (Agent Skills)
 

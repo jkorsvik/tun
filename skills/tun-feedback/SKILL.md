@@ -19,10 +19,10 @@ Two paths, one per audience:
 
 ## Where the tool is
 
-`tools/tun_feedback.py` in the Tún checkout. The installed copy of this skill has a
-`.installed-by-tun` file whose `source:` line names
-`<checkout>/skills/tun-feedback`; the checkout is two levels up. Run every command below
-from the checkout.
+`tools/tun_feedback.py` in the Tún checkout. Read `repo:` from `.installed-by-tun` next to
+this `SKILL.md` (or, if absent under `--link` or a plugin install, resolve this `SKILL.md`'s
+real path and walk up to the directory containing `tools/tun_core.py` — three levels up
+from `skills/tun-feedback/SKILL.md`) and invoke `<repo>/tools/tun_feedback.py`.
 
 ## When it runs
 

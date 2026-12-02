@@ -55,13 +55,17 @@ files = subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True
 files = [f for f in files if not f.startswith("internal/")]
 sources = [f for f in files if is_source(f)]
 runtime = [f for f in sources if is_runtime(f)]
-# The header pass runs at export (add_headers.py), so this suite's subject is the published
-# tree and only the caller knows which tree it is looking at. TUN_REQUIRE_HEADERS=1 declares
-# it; without the declaration the suite says so and does nothing. A tree that is halfway
-# headed, as a working tree becomes once a new file is written in the published style, is
-# not evidence either way, which is why the state is declared rather than sniffed. export.sh
-# sets it, so a header pass that silently did nothing cannot pass as an export.
-if os.environ.get("TUN_REQUIRE_HEADERS") != "1":
+# In the private pre-export tree (`internal/` present), headers are added at export time
+# (`export.sh` sets `TUN_REQUIRE_HEADERS=1`). In the published repository (`LICENSE` and
+# `COPYING.ARTEFACT-EXCEPTION` present, no `internal/`), headers are already live on every
+# commit and must never be skipped unless `TUN_REQUIRE_HEADERS=0` explicitly opts out.
+published_tree = (
+    (REPO / "LICENSE").is_file()
+    and (REPO / "COPYING.ARTEFACT-EXCEPTION").is_file()
+    and not (REPO / "internal").is_dir()
+)
+env_flag = os.environ.get("TUN_REQUIRE_HEADERS")
+if env_flag == "0" or (env_flag != "1" and not published_tree):
     print(f"scope: {len(sources)} source file(s), {len(runtime)} of them Artefact Runtime")
     print("SKIP this tree has not declared itself published (TUN_REQUIRE_HEADERS=1)")
     raise SystemExit(0)

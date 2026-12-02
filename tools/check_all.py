@@ -77,9 +77,12 @@ FAST = (
     # Docs are filed by reader, and a filing nobody checks becomes a pile again. Pure text,
     # no browser, 0.2 s.
     "tests/test_docs_readers.py",
-    # Architecture decisions and cross-tool AI bootstrap/verb manifests are pure text (<0.2 s).
+    # Architecture decisions, licence headers, skill routes, token contrast, and AI bootstrap manifests are pure text (<1 s).
     "tests/test_adrs.py",
     "tests/test_agent_bootstrap.py",
+    "tests/test_licence_headers.py",
+    "tests/test_skill_routes.py",
+    "tests/test_token_contrast.py",
 )
 
 

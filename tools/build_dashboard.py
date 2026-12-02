@@ -42,7 +42,7 @@ import review_layer  # noqa: E402
 import tun_core  # noqa: E402
 import tun_tokens  # noqa: E402
 from tun_tokens import strip_css_comments  # noqa: E402
-from tun_core import NOT_STATED, as_script_json, die  # noqa: E402
+from tun_core import NOT_STATED, as_script_json, die, fill_template  # noqa: E402
 
 TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "templates" / "single-file-dashboard.html"
 # The strings table is named, not derived from TEMPLATE: a test points TEMPLATE at a copy.
@@ -75,8 +75,8 @@ def kpi_cards(args, t: dict[str, str]) -> str:
     """The body of the `cards` array in renderKpis(), one card per line.
 
     With neither --kpis nor --measure-kind it is the four cards the template always had,
-    with their old labels, so a build without the new flags is byte for byte what it was.
-    Exits with a message when a card is unknown, needs --time, or misleads for a rate."""
+    with their old labels (`renderKpis()` escapes `c.label` at the `innerHTML` sink).
+    Exits when a card is unknown, needs --time, or misleads."""
     if not args.kpis and not args.measure_kind:
         return ("    { label: `" + t["kpi_total"] + " ${META.measure}`, value: fmt(total) },\n"
                 '    { label: "' + t["kpi_rows"] + '", value: fmt(rows.length) },\n'
@@ -100,8 +100,8 @@ def kpi_cards(args, t: dict[str, str]) -> str:
     for k in kinds:
         key, value = KPI_CARDS[k]
         label = i18n.fill(t[key], measure=args.measure, dimension=args.dimension, time=args.time)
-        # The label lands in innerHTML, inside a script: escape it for both.
-        label = as_script_json(html.escape(label, quote=False))
+        # Escaped for the <script> literal here; renderKpis() runs esc(c.label) for HTML.
+        label = as_script_json(label)
         lines.append(f"    {{ label: {label}, value: {value} }}")
     return ",\n".join(lines)
 
@@ -260,34 +260,21 @@ def main() -> None:
                                              dimension=args.dimension)),
         "CHART2_TITLE": html.escape(i18n.fill(t["chart2_title"], measure=args.measure, time=args.time)
                                     if args.time else t["chart2_default"]),
-        # Holds column names, so it goes in late, like the feedback block below.
         "KPI_CARDS": cards_js,
-        # Late on purpose: holds reader-facing text (the title), and no later replacement
-        # should get a chance to rewrite a token inside it.
         "FEEDBACK_BLOCK": feedback,
-        # Last: holds arbitrary cell values from the input file, so no later placeholder
-        # substitution can touch user data.
         "DATA_BLOCK": data_block,
     }
+    for token, value in (("DIMENSION_COL_JSON", args.dimension), ("TIME_COL_JSON", args.time),
+                         ("MEASURE_COL_JSON", args.measure)):
+        subs[token] = as_script_json(value)
+    subs["SOURCE_DESCRIPTION_JSON"] = as_script_json(source_name)
 
     # The colours come from tools/tokens/: one seam with every other artefact. auto_dark:
     # a reader whose system is dark gets a dark dashboard with no script.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css)))
-    # The three column names and the source fallback sit inside a JavaScript string, so they
-    # are substituted on their quoted form, before the HTML pass below can escape them.
-    for token, value in (("DIMENSION_COL", args.dimension), ("TIME_COL", args.time),
-                         ("MEASURE_COL", args.measure)):
-        page = page.replace('"{{' + token + '}}"', as_script_json(value))
-    page = page.replace('DATA_META.source || "{{SOURCE_DESCRIPTION}}"',
-                        "DATA_META.source || " + as_script_json(source_name))
-    for key, value in subs.items():
-        page = page.replace("{{" + key + "}}", str(value))
-
-    leftover = sorted(set(re.findall(r"\{\{[A-Z0-9_]+\}\}", page)))
-    if leftover:
-        die(f"template placeholders not substituted: {leftover}")
+    subs["TOKEN_CSS"] = strip_css_comments(token_css)
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = fill_template(skeleton, subs)
 
     if args.annotate:
         # The review round trip (docs/31): the reader comments on a row and copies a text
@@ -323,9 +310,10 @@ def main() -> None:
     args.out.write_text(page, encoding="utf-8")
 
     if data_path is not None:
+        one_line = lambda s: re.sub(r"[\r\n\u2028\u2029]+", " ", s)
         data_path.write_text(
-            "// Data for " + args.out.name + " — replace this file to update the dashboard.\n"
-            "// Generated " + now + " from " + (args.source or args.data.name) + "\n"
+            "// Data for " + one_line(args.out.name) + " — replace this file to update the dashboard.\n"
+            "// Generated " + one_line(now) + " from " + one_line(args.source or args.data.name) + "\n"
             f"window.DASHBOARD_DATA={payload};\n"
             f"window.DASHBOARD_META={meta_js};\n",
             encoding="utf-8")

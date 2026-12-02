@@ -90,12 +90,11 @@ echo "pre-commit: tenant-constraint gates"
 # --- always: fast (well under a second) and covers every tracked file -----------------
 # check_tree.py runs the real-data gate as well as the row gates, so there is one command
 # here rather than two that could drift apart.
-# The always-on set lives in tools/check_all.py, next to the full list (ROADMAP C1, C3):
-# the same eleven gates as before, run at the same time instead of one after another.
-# The list is named there rather than here so a suite cannot be added to `tests/` and
-# silently left out of the hook, and check_all.py refuses to start if one of the eleven
-# has gone missing.
-run "always-on gates (11 suites, in parallel)" "$PY" tools/check_all.py --fast
+# The always-on set lives in tools/check_all.py, next to the full list (ROADMAP C1, C3),
+# and runs in parallel. The list is named there rather than here so a suite cannot be
+# added to `tests/` and silently left out of the hook, and check_all.py refuses to start
+# if any entry in FAST has gone missing.
+run "always-on gates (in parallel)" "$PY" tools/check_all.py --fast
 
 # --- only when their inputs are staged, to keep the hook worth running ----------------
 if printf '%s\n' "$STAGED" | grep -q '^tools/'; then

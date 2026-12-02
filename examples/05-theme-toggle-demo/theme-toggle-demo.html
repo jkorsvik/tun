@@ -17,7 +17,7 @@
   Tema-demo: lys/mørk-bryter
   PROVENANCE
     Source data : none — synthetic KPI numbers, not a real report
-    Built       : 2026-01-02 03:04
+    Built       : 2026-10-24 10:00
     Requested by: en kollega
     Built by    : RAIWork, per docs/09-usability-and-navigation-principles.md
     Repo        : tun
@@ -32,257 +32,78 @@
   Tier 1, STANDALONE: fully self-contained, no server, no CDN.
 -->
 <style>
-/* ==========================================================================
-   Palette: neutral (core default)
-
-   The eight semantic slots the theme files consume, with values that belong to
-   nobody. This file is what makes core shippable without a brand plugin: with
-   plugins/ empty, a build still produces a coherent artefact rather than an
-   artefact full of unresolved var() references, which would render as
-   invisible or wrong colours and pass every other gate.
-
-   A brand plugin replaces this file by providing `tokens` (see
-   docs/22-plugin-contract.md). It does not patch it.
-
-   The values are a deliberately plain slate-and-amber pair: legible, adequate
-   contrast, and obviously not any real organisation's brand. They are an
-   example, not a recommendation. Do not treat them as a design system.
-   ========================================================================== */
 :root{
-  --palette-ink:             #111418;  /* body text */
-  --palette-surface:         #FFFFFF;  /* page background */
-  --palette-primary:         #2B4C7E;  /* primary data colour, links, focus */
-  --palette-primary-dark:    #1B3559;  /* header background */
-  --palette-primary-darkest: #0E1C2E;  /* darkest surface */
-  --palette-primary-on-dark: #9CC0E8;  /* primary data colour on a dark surface: 6.54:1 on
-                                          #1B3559, 9.08:1 on #0E1C2E. A lightened slate, not
-                                          an inversion: the hue is kept so a chart's primary
-                                          series is recognisably the same series in both themes */
-  --palette-accent:          #B8860B;  /* secondary series, decorative only */
-  --palette-accent-light:    #E8D48B;  /* highlight on dark */
-  --palette-on-dark:         #F7F5EF;  /* text on a dark surface */
+  --palette-ink:             #111418;
+  --palette-surface:         #FFFFFF;
+  --palette-primary:         #2B4C7E;
+  --palette-primary-dark:    #1B3559;
+  --palette-primary-darkest: #0E1C2E;
+  --palette-primary-on-dark: #9CC0E8;
+  --palette-accent:          #B8860B;
+  --palette-accent-light:    #E8D48B;
+  --palette-on-dark:         #F7F5EF;
 }
-
-/* ==========================================================================
-   Status / semantic colour tokens — positive, negative, neutral
-   ==========================================================================
-   Source : the design system "UX / functional" colour category
-            (the brand's design-system colour documentation),
-            distinct from the "Profile" marketing palette. NOT touched by the
-            2026 brand refresh documented in the active palette — confirmed
-            still live on that page as of this writing.
-
-   Why this file exists instead of reusing the brand palette for status
-   colour: the 2026 Profile palette has no red/orange left at all, and its
-   sole accent (Purple) is explicitly "microscopic decoration only" per
-   the brand presentation skill's SKILL.md — not fit for a KPI delta a reader must parse
-   at a glance. These UX/functional tokens exist specifically for
-   error/success signalling inside the design system's own components, so they are the
-   more directly applicable authority for a dashboard's status colour.
-
-   Contrast measured against #FFFFFF (WCAG 2.2 text minimum is 4.5:1):
-     Fire Red      #dc2a2a  ->  4.76:1  PASS
-     Success Green #007b5e  ->  5.26:1  PASS
-   For comparison, the 2026 Profile greens fail this job:
-     purple   #00CC88 ->  2.10:1  FAIL (below even the 3:1 icon minimum)
-     orange  #E8912D ->  3.22:1  FAIL for text (passes for icons only)
-
-   DECIDED 2026-09-11 — approved for dashboard status colour, not exclusively. Field
-   evidence: an unrelated external dashboard, benchmarked via html-sammenligning,
-   independently chose the identical Fire Red (#dc2a2a) for its own negative status
-   signal. the brand presentation skill's "not brand-sanctioned, ask [design owner]" caveat was
-   written for marketing/presentation material and does not block a dashboard's
-   functional status colour. This approval names one confirmed-good, WCAG-AA-passing
-   combination — it does not forbid a different tested pair being approved later for a
-   specific project; see docs/09-usability-and-navigation-principles.md §3.
-
-   Per WCAG 2.2 criterion 1.4.1 (Use of Color): colour alone must never be the only
-   signal. Pair these with an icon or text label (e.g. an arrow, or the words
-   "opp"/"ned"), not colour by itself.
-   ========================================================================== */
 :root{
-  --status-negative:          #dc2a2a; /* Fire Red — text, icon, delta value */
-  --status-negative-bg:       #fdeeee; /* Fire Red 8% — row/card background tint only */
-  --status-positive:          #007b5e; /* Success Green — text, icon, delta value */
-  --status-positive-bg-25:    #e9f8f4; /* light blue 25% — background tint only */
-  --status-positive-bg-12:    #f4fbf9; /* light blue 12% — subtler background tint */
-  --status-neutral:           #737373; /* Black 55% — no change / n.a. */
+  --status-negative:          #dc2a2a;
+  --status-negative-bg:       #fdeeee;
+  --status-positive:          #007b5e;
+  --status-positive-bg-25:    #e9f8f4;
+  --status-positive-bg-12:    #f4fbf9;
+  --status-neutral:           #737373;
 }
-
-/* ==========================================================================
-   Theme: light (default)
-   ==========================================================================
-   Maps the semantic roles the templates already use (--ink, --muted, --bg,
-   --brand, etc.) onto the active palette (palette-neutral.css, or a brand plugin's tokens/palette.css) and status-semantic.css, instead of
-   each template hardcoding its own hex values as it does today.
-
-   WIRED INTO the builders that inline tokens: build_process_diagram.py and
-   build_index.py both call tun_tokens.load_token_css(), which is the load
-   order below. The templates that still hardcode their own hexes are listed in
-   ROADMAP A34.
-   Load order: the active palette (palette-neutral.css, or a brand plugin's
-   tokens/palette.css), then status-semantic.css, then this file (so the
-   palette- and status- prefixed variables it references already exist).
-
-   Rationale for a light default: a dashboard is read repeatedly and at
-   length — Nielsen Norman Group and general dashboard-UX guidance favour a
-   neutral, low-chroma background with colour reserved for data, not the
-   bold colour-dominant background a presentation theme documents for slides.
-   See docs/09-usability-and-navigation-principles.md §4.
-   ========================================================================== */
 :root,
 :root[data-theme="light"]{
-  --ink:        var(--palette-ink);      /* body text */
-  --muted:      #666666;               /* labels, axis text: Black 60%, 5.4:1 on --panel (Black 55% was 4.46:1, under AA) */
-  --line:       #ebebeb;               /* borders, gridlines — Black 8% */
+  --ink:        var(--palette-ink);
+  --muted:      #666666;
+  --line:       #ebebeb;
   --bg:         var(--palette-surface);
-  --panel:      #f8f8f8;               /* cards, filter bar — Black 3% */
-  --brand:      var(--palette-primary);        /* primary data colour, links, focus */
-  /* Text drawn ON a --brand fill (an active tab, a selected nav button). It is a role of
-     its own because the right colour differs per theme and no component should guess:
-     white on the light theme's dark primary is 8.61:1, and the same white on the dark
-     theme's light primary would be 1.89:1. Measured in both themes by
-     tools/check_token_contrast.py. */
+  --panel:      #f8f8f8;
+  --brand:      var(--palette-primary);
   --on-brand:   var(--palette-surface);
-  --brand-dark: var(--palette-primary-dark);    /* header background */
-  /* The soft brand tint: a hover wash, a note box, a group band. Light uses a pale tint
-     with dark ink on it. --on-brand-soft exists because the right text colour there is not
-     --on-brand: this is a tint, not a fill, and dark ink is what reads on a pale wash. */
+  --brand-dark: var(--palette-primary-dark);
   --brand-soft: #e3f0ef;
   --on-brand-soft: var(--brand-dark);
-  /* A hairline inside a card, one step lighter than --line. */
   --rule:       #ececec;
-  --series-2:   var(--palette-accent);     /* secondary chart series — decorative use only, not text */
-
-  /* Categorical series: the five blocks a survey bar paints its answer options with. They
-     sit beside each other in one stacked bar and the table under it repeats every number,
-     so the bar is not the only carrier: 3:1 against the panel is a floor, not a goal.
-     Light keeps three of the five values the survey shipped with; two were too pale to be a
-     colour on a white panel (2.49:1 and 2.14:1) and are one step deeper here (3.83:1 and
-     3.42:1), same hues. Closest pair deltaE 13.7 (--cat-1 and --cat-3, two teals). */
-  --cat-1: #2F5D9E;   /* blue */
-  --cat-2: #1a8f66;   /* purple, one step deeper */
-  --cat-3: #1B2A4A;   /* purple */
-  --cat-4: #5f8f89;   /* the pale tint of the same family, one step deeper */
-  --cat-5: #dc2a2a;   /* Fire Red: the outlier answer, never the only signal */
-
+  --series-2:   var(--palette-accent);
+  --cat-1: #2F5D9E;
+  --cat-2: #1a8f66;
+  --cat-3: #1B2A4A;
+  --cat-4: #5f8f89;
+  --cat-5: #dc2a2a;
   --ok:    var(--status-positive);
   --ok-bg: var(--status-positive-bg-12);
   --bad:   var(--status-negative);
-  /* --bad as TEXT on the page, rather than as a fill or a chip. Fire Red itself is 4.49:1 on
-     --panel, which is under AA by 0.01; on white it is 4.76:1, which is how it passed for so
-     long. A text variant is the same hue, one step darker: 4.82:1 on --panel, 5.12:1 on white. */
   --bad-ink: #d42626;
-  /* Fire Red on its own 8% tint is 4.22:1, under AA (axe 4.14, 2026-10-10). On white it
-     is 4.76:1, so the negative chip uses the surface, as theme-dark.css already does. */
-  /* A negative WASH, distinct from --bad-bg, which is a badge fill: a delta chip letters
-     --bad-ink on this. Fire Red 8%, the value the dashboard used before the seam. */
   --bad-soft:  #fdeeee;
   --bad-bg:var(--palette-surface);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-
-/* ==========================================================================
-   Theme: dark (the system route, plus the opt-in attribute)
-   ==========================================================================
-   Reuses the one dark aesthetic the brand already has designed — the
-   Ocean/Emerald background + Light Yellow text pattern documented in the
-   the brand's presentation skill for slides — rather than inventing a new dark
-   theme from scratch.
-
-   STATUS: shipped, not a demo. Two routes reach these declarations:
-     1. No script: a template's own `@media (prefers-color-scheme: dark)` block
-        paints a reader whose operating system is dark and who has chosen no
-        theme of their own. tools/build_process_diagram.py inlines this file
-        via tun_tokens.load_token_css(auto_dark=True), and
-        examples/23-process-diagram/ is the first production artefact to use it.
-     2. Opt-in: [data-theme="dark"] on <html> or <body>, toggled by a script —
-        see examples/05-theme-toggle-demo/ for that wiring.
-
-   A role or surface that cannot inherit these tokens is remapped in the
-   template's own dark block, and tools/check_token_contrast.py measures it
-   there. tests/test_dark_scheme_gate.py holds REQUIRED_FOLLOWERS: a builder on
-   that list may not stop following the system setting. See
-   docs/09-usability-and-navigation-principles.md §4.
-
-   MEASURED by tools/check_token_contrast.py (WCAG 2.2 AA: 4.5:1 for text,
-   3:1 for non-text). Numbers below are against the neutral palette's dark
-   surface; the darker surface and the brand palette are both higher.
-     --brand on --bg          6.54:1  PASS   (was 1.43:1 — see below)
-     --ok on --bg             6.37:1  PASS   (was 2.35:1)
-     --bad on --bg            4.89:1  PASS   (was 2.59:1)
-     --ink on --ok-bg        12.54:1  PASS   (was 1.04:1, invisible)
-     --ink on --bad-bg       12.62:1  PASS   (was 1.04:1, invisible)
-     --muted on --bg          7.88:1  PASS
-   ========================================================================== */
 :root[data-theme="dark"]{
-  --ink:        var(--palette-on-dark); /* "the new white" — text on dark bg */
-  --muted:      #DCE6F5;                 /* blue 30% — dimmed label text on dark bg */
-  --line:       #1B2A4A;                 /* subtle separator, darker than panel */
+  --ink:        var(--palette-on-dark);
+  --muted:      #DCE6F5;
+  --line:       #1B2A4A;
   --bg:         var(--palette-primary-dark);
   --panel:      var(--palette-primary-darkest);
   --brand:      var(--palette-primary-on-dark);
-  /* Text on a --brand fill is the page background: dark navy on the light-on-dark
-     primary measures 6.54:1. White would measure 1.89:1, which is what an active tab
-     rendered before this role existed. */
   --on-brand:   var(--bg);
   --brand-dark: var(--palette-primary-darkest);
-  /* A dark tint of the brand, and the text that reads on it. --brand-dark is the wrong
-     choice there: it is the darkest surface in this theme, so a band filled with the tint
-     and lettered with --brand-dark is dark on dark. Measured: --on-brand-soft on
-     --brand-soft is 6.49:1 in the neutral palette, and --ink on it is 11.24:1. */
   --brand-soft: #123a44;
   --on-brand-soft: var(--palette-on-dark);
-  /* A hairline inside a card, a step up from --panel rather than the --line separator. */
   --rule:       #1d4a52;
   --series-2:   var(--palette-accent-light);
-
-  /* The same five blocks on a dark panel: every one clears 7.5:1 against the panel and
-     4.3:1 against the bar's track, and the closest pair is deltaE 34.5, so the segments
-     separate better here than in light. Same hue family as light (two teals, a green, a
-     sand, a red) so a reader who knows the chart in light still reads it here. */
   --cat-1: #7FD4C8;
   --cat-2: #8FD98A;
   --cat-3: #E8D48B;
   --cat-4: #B9C7E8;
   --cat-5: #FF8A8A;
-
-  /* --brand is the primary colour *as read on a dark surface*. The light
-     theme's --palette-primary is chosen to sit on white and is nearly
-     invisible here: measured 1.43:1 against the dark background. Core
-     therefore requires a light-on-dark primary of its own — see the ninth
-     slot in docs/22-plugin-contract.md — and this theme consumes it. */
-
-  /* Status colours are read as TEXT on the dark page in several templates
-     (templates/process-diagram.html .flag-note, the waterfall chart's
-     negative fill), so they are re-picked for a dark background instead of
-     inheriting the light-theme values. Measured against both dark surfaces:
-       --ok  #66ccb0  ->  6.37:1 on the dark bg, 6.59:1 on the darkest
-       --bad #ff7a7a  ->  4.89:1 on the dark bg, 5.06:1 on the darkest
-     The hue family is kept (a light tint of Success Green and of Fire Red)
-     so a reader still reads "green means good" without checking a legend. */
-
-  /* The chip BACKGROUNDS are dark tints, not the light near-white tints the
-     light theme uses. That earlier choice ("a light chip on a dark page is a
-     deliberate, conventional pattern") was made when chip text was assumed to
-     be dark; templates render chip text as var(--ink), which in this theme is
-     light. Measured: light ink on those light chips is 1.04:1 — the chip
-     label was invisible. A dark tint of the same status hue keeps the light
-     ink at 12.5:1 and keeps the status colour recognisable.
-       --ok-bg  #12332c  -> --ink 12.54:1, --ok border 7.05:1
-       --bad-bg #4a2026  -> --ink 12.62:1, --bad border 5.45:1 */
   --ok:    #66ccb0;
   --ok-bg: #12332c;
   --bad:   #ff7a7a;
-  /* Already a light tint on a dark page, 6.01:1 on --bg and 7.24:1 on --panel, so the text
-     role is the same colour here rather than a second value nobody measured. */
   --bad-ink: var(--bad);
   --bad-soft: #4a2026;
   --bad-bg:#4a2026;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-
-/* Generated by tun_tokens.auto_dark_css() from theme-dark.css: the same
-   declarations, applied when the reader's system asks for dark and they have
-   chosen no theme of their own. Do not edit here; edit theme-dark.css. */
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]){
     --ink: var(--palette-on-dark);
@@ -308,9 +129,9 @@
     --bad-ink: var(--bad);
     --bad-soft: #4a2026;
     --bad-bg: #4a2026;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
-
 
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -399,7 +220,7 @@
        eller ikke i det hele tatt når filen kopieres til OneDrive, er ikke målt.</p>
   </section>
   <div class="note">
-    Byggetidspunkt: 2026-01-02 03:04 · generert av <code>build_theme_toggle_demo.py</code>,
+    Byggetidspunkt: 2026-10-24 10:00 · generert av <code>build_theme_toggle_demo.py</code>,
     aldri håndskrevet · tokens hentet fra <code>tools/tokens/*.css</code> ved bygg,
     ikke lastet av denne filen ved åpning.
   </div>

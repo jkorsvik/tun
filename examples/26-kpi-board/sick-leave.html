@@ -99,6 +99,7 @@
   --bad-ink: #d42626;
   --bad-soft:  #fdeeee;
   --bad-bg:var(--palette-surface);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"]{
   --ink:        var(--palette-on-dark);
@@ -124,6 +125,7 @@
   --bad-ink: var(--bad);
   --bad-soft: #4a2026;
   --bad-bg:#4a2026;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]){
@@ -150,6 +152,7 @@
     --bad-ink: var(--bad);
     --bad-soft: #4a2026;
     --bad-bg: #4a2026;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
   :root{
@@ -196,7 +199,7 @@
      the chevron below replaces the one the native control drew. Without this the
      44 px touch minimum above exists in Chromium only. */
   .controls select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;
-    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image:var(--select-chevron);
     background-repeat:no-repeat;background-position:right .5rem center;
     background-size:.75rem .5rem}
   .controls button{min-width:auto;cursor:pointer}
@@ -307,9 +310,9 @@
      on white inverts once the surface behind it goes dark. --brand-dark is the darkest
      surface in the dark theme, so a KPI figure lettered with it disappears into its own card
      (measured 1.00:1). It becomes --brand there, the light-on-dark teal. */
+  :root[data-theme="dark"] .kpi .value{color:var(--brand)}
   @media screen and (prefers-color-scheme: dark){
     :root:not([data-theme]) .kpi .value{color:var(--brand)}
-    :root:not([data-theme]) .controls select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
   }
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
@@ -692,7 +695,7 @@ function renderKpis(rows) {
     { label: "Enhet (count)", value: fmt(dims) }
   ];
   $("kpis").innerHTML = cards.map(c =>
-    `<div class="kpi"><div class="label">${c.label}</div><div class="value">${c.value}</div></div>`).join("");
+    `<div class="kpi"><div class="label">${esc(c.label)}</div><div class="value">${esc(c.value)}</div></div>`).join("");
 }
 
 /* ---------- table --------------------------------------------------------- */
@@ -851,12 +854,15 @@ function readFile(file){
   $("pick").onchange = e => { if (e.target.files[0]) readFile(e.target.files[0]); };
 
   $("export").onclick = () => {
-    // backticks / ${ would break a template literal, so ship JSON — always safe
+    const safeJson = v => JSON.stringify(v)
+      .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const srcLine = String(DATA_META.source || "unknown source").replace(/[\r\n\u2028\u2029]+/g, " ");
     const body =
       "// Data file for this dashboard. Replace this file to update the numbers.\n" +
-      "// Generated " + new Date().toISOString() + " from " + (DATA_META.source || "unknown source") + "\n" +
-      "window.DASHBOARD_DATA=" + JSON.stringify(LIVE) + ";\n" +
-      "window.DASHBOARD_META=" + JSON.stringify({
+      "// Generated " + new Date().toISOString() + " from " + srcLine + "\n" +
+      "window.DASHBOARD_DATA=" + safeJson(LIVE) + ";\n" +
+      "window.DASHBOARD_META=" + safeJson({
         generated: DATA_META.generated, source: DATA_META.source, rows: LIVE.length }) + ";\n";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([body], { type: "text/javascript" }));
@@ -867,6 +873,7 @@ function readFile(file){
 
 /* ---------- render loop --------------------------------------------------- */
 function renderCharts(rows) {
+  if (!$("chart1")) return;
   barChart("chart1", groupSum(rows, META.dimension, META.measure), { limit: 12 });
   if (META.timeColumn) {
     const byTime = groupSum(rows, META.timeColumn, META.measure)
@@ -896,23 +903,6 @@ const queueChartRedraw = () => {
   cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(() => renderCharts(visibleRows()));
 };
-addEventListener("resize", queueChartRedraw);
-if (typeof ResizeObserver === "function") {
-  const seenW = new WeakMap();
-  const chartObserver = new ResizeObserver(entries => {
-    const widthChanged = entries.some(e => {
-      const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
-      seenW.set(e.target, w);
-      return was !== undefined && w !== was;
-    });
-    if (widthChanged) queueChartRedraw();
-  });
-  ["chart1", "chart2"].forEach(id => {
-    const el = $(id);
-    seenW.set(el, Math.round(el.getBoundingClientRect().width));
-    chartObserver.observe(el);
-  });
-}
 
 (function footNote(){
   const el = document.getElementById("footnote"); if (!el) return;
@@ -941,6 +931,23 @@ if (!Array.isArray(LIVE) || !LIVE.length) {
 } else {
   renderControls();
   render();
+  addEventListener("resize", queueChartRedraw);
+  if (typeof ResizeObserver === "function") {
+    const seenW = new WeakMap();
+    const chartObserver = new ResizeObserver(entries => {
+      const widthChanged = entries.some(e => {
+        const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
+        seenW.set(e.target, w);
+        return was !== undefined && w !== was;
+      });
+      if (widthChanged) queueChartRedraw();
+    });
+    ["chart1", "chart2"].forEach(id => {
+      const el = $(id);
+      seenW.set(el, Math.round(el.getBoundingClientRect().width));
+      chartObserver.observe(el);
+    });
+  }
 }
 </script>
 </body>

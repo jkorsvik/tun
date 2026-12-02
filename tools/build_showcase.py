@@ -47,13 +47,11 @@ sys.path.insert(0, str(HERE))
 
 import build_stamp  # noqa: E402
 import tun_brand  # noqa: E402
-from tun_core import as_script_json  # noqa: E402
+from tun_core import BUILDER_HELPERS, as_script_json, fill_template  # noqa: E402
 import i18n  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "showcase.html"
 STRINGS = "showcase"
-# Internal helpers shared by builders, not artefact builders a reader can invoke.
-HELPER_MODULES = frozenset({"build_size.py", "build_stamp.py"})
 
 HEADING = re.compile(r"^#\s+(.+?)\s*$", re.M)
 BASH = re.compile(r"```(?:bash|sh|console)\n(.*?)```", re.S)
@@ -172,7 +170,8 @@ def inline_siblings(page: pathlib.Path) -> bytes:
         candidate = folder / match.group(1)
         if not candidate.is_file():
             return match.group(0)
-        body = candidate.read_text(encoding="utf-8", errors="replace")
+        body = re.sub(r"(?i)</(script)", r"<\\/\1",
+                      candidate.read_text(encoding="utf-8", errors="replace"))
         folded += 1
         return f"<script>\n{body}\n</script>"
 
@@ -181,7 +180,8 @@ def inline_siblings(page: pathlib.Path) -> bytes:
         candidate = folder / match.group(1)
         if not candidate.is_file() or candidate.suffix != ".css":
             return match.group(0)
-        body = candidate.read_text(encoding="utf-8", errors="replace")
+        body = re.sub(r"(?i)</(style)", r"<\\/\1",
+                      candidate.read_text(encoding="utf-8", errors="replace"))
         folded += 1
         return f"<style>\n{body}\n</style>"
 
@@ -264,6 +264,8 @@ def main(argv: list[str] | None = None) -> int:
     shots = shoot([e["page"] for e in with_page], args.width, args.height, args.quality)
 
     tables = i18n.load_all(STRINGS)
+    for tbl in tables.values():
+        tbl["count_all"] = i18n.fill(tbl["count_all"], n=len(examples))
     strings = tables[args.start_lang]
     cards, embedded, compressed = [], 0, 0
     for ex in examples:
@@ -294,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
             f'<p>{html.escape(ex["purpose"])}</p>{command}</div></li>')
 
     builder_paths = [p for p in (ROOT / "tools").glob("build_*.py")
-                     if p.is_file() and p.name not in HELPER_MODULES]
+                     if p.is_file() and p.name not in BUILDER_HELPERS]
     builders = len(builder_paths)
     suites = len(list((ROOT / "tests").glob("test_*.py")))
     values = {"chip_examples": len(examples), "chip_builders": builders,
@@ -315,31 +317,33 @@ def main(argv: list[str] | None = None) -> int:
                       for p in ROOT.glob(glob) if p.is_file() and p.name not in exclude)
 
     things = "".join([
-        column("col_builders", stems("tools/build_*.py", "build_", HELPER_MODULES)),
+        column("col_builders", stems("tools/build_*.py", "build_", BUILDER_HELPERS)),
         column("col_skills", sorted(p.parent.name for p in (ROOT / "skills").rglob("SKILL.md"))),
         column("col_suites", stems("tests/test_*.py", "test_")),
         column("col_docs", stems("docs/*.md", "")),
     ])
 
     newest = max(with_page, key=lambda e: e["page"].stat().st_mtime)["page"]
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), strings)
-            .replace("{{LANG_JSON}}", as_script_json(tables))
-            .replace("{{START_LANG}}", as_script_json(args.start_lang))
-            .replace("{{TITLE}}", html.escape(args.title))
-            .replace("{{CHIPS}}", chips)
-            .replace("{{TECH_STATS}}", tech_stats)
-            .replace("{{THINGS}}", things)
-            .replace("{{CARDS}}", "\n".join(cards))
-            .replace("{{COUNT_ONE_JS}}", as_script_json(strings["count_one"]))
-            .replace("{{COUNT_MANY_JS}}", as_script_json(strings["count_many"]))
-            .replace("{{SOURCE_DESCRIPTION}}", html.escape(args.source))
-            .replace("{{EXTRACT_TIMESTAMP}}", build_stamp.from_mtime(newest, "%Y-%m-%d %H:%M", aware=False))
-            .replace("{{BUILD_TIMESTAMP}}", build_stamp.naive())
-            .replace("{{REQUESTED_BY}}", html.escape(args.requested_by))
-            .replace("{{ROWS_INLINED}}",
-                     f"{len(with_page)} runnable artefact(s) of {len(examples)}, "
-                     f"{embedded / 1e6:.1f} MB of page carried gzip-compressed in this file"))
-    page = page.replace("{{T:count_all}}", i18n.fill(strings["count_all"], n=len(examples)))
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), strings)
+    page = fill_template(skeleton, {
+        "LANG_JSON": as_script_json(tables),
+        "START_LANG": as_script_json(args.start_lang),
+        "TITLE": html.escape(args.title),
+        "CHIPS": chips,
+        "TECH_STATS": tech_stats,
+        "THINGS": things,
+        "CARDS": "\n".join(cards),
+        "COUNT_ONE_JS": as_script_json(strings["count_one"]),
+        "COUNT_MANY_JS": as_script_json(strings["count_many"]),
+        "SOURCE_DESCRIPTION": html.escape(args.source),
+        "EXTRACT_TIMESTAMP": build_stamp.from_mtime(newest, "%Y-%m-%d %H:%M", aware=False),
+        "BUILD_TIMESTAMP": build_stamp.naive(),
+        "REQUESTED_BY": html.escape(args.requested_by),
+        "ROWS_INLINED": (
+            f"{len(with_page)} runnable artefact(s) of {len(examples)}, "
+            f"{embedded / 1e6:.1f} MB of page carried gzip-compressed in this file"
+        ),
+    })
 
     target = pathlib.Path(args.out)
     target.parent.mkdir(parents=True, exist_ok=True)

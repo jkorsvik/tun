@@ -99,6 +99,7 @@
   --bad-ink: #d42626;
   --bad-soft:  #fdeeee;
   --bad-bg:var(--palette-surface);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"]{
   --ink:        var(--palette-on-dark);
@@ -124,6 +125,7 @@
   --bad-ink: var(--bad);
   --bad-soft: #4a2026;
   --bad-bg:#4a2026;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]){
@@ -150,6 +152,7 @@
     --bad-ink: var(--bad);
     --bad-soft: #4a2026;
     --bad-bg: #4a2026;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
   :root{
@@ -196,7 +199,7 @@
      the chevron below replaces the one the native control drew. Without this the
      44 px touch minimum above exists in Chromium only. */
   .controls select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;
-    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image:var(--select-chevron);
     background-repeat:no-repeat;background-position:right .5rem center;
     background-size:.75rem .5rem}
   .controls button{min-width:auto;cursor:pointer}
@@ -307,9 +310,12 @@
      on white inverts once the surface behind it goes dark. --brand-dark is the darkest
      surface in the dark theme, so a KPI figure lettered with it disappears into its own card
      (measured 1.00:1). It becomes --brand there, the light-on-dark teal. */
+  :root[data-theme="dark"] .kpi .value{color:var(--brand)}
   @media screen and (prefers-color-scheme: dark){
-    .kpi .value{color:var(--brand)}
+    :root:not([data-theme]) .kpi .value{color:var(--brand)}
   }
+table{display:block;max-width:100%;overflow-x:auto}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 <style>
   /* The review layer (docs/31). Shown only when a reader can interact with it: the
@@ -355,7 +361,6 @@
     monospace;font-size:.875rem;line-height:1.5rem;padding:var(--sp-2, 1rem);
     border-left:3px solid var(--line, #dcdcdc);margin:0 0 var(--sp-3, 1.5rem)}
 </style>
-<style>.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}</style>
 </head>
 <body>
 <script>document.documentElement.className+=" js"</script>
@@ -398,9 +403,9 @@
 
 <footer>
   Selvstendig dashboard laget med Tún &middot; ingen Power BI-lisens kreves &middot;
-  bygget 2026-10-24 10:00 UTC fra Syntetisk eksempeldata (saksbehandling.csv).<br>
+  bygget 2026-10-24 10:00 UTC fra Syntetisk eksempeldata (saksbehandling.csv).<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span><br>
   <span id="footnote"></span>
-<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></footer>
+</footer>
 <div class="tooltip" id="tip"></div>
 
 <!-- ===========================================================================
@@ -419,7 +424,7 @@
      =========================================================================== -->
 <script>
 window.DASHBOARD_DATA=[{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":18,"Kostnad":16560},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":55,"Kostnad":53515},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":92,"Kostnad":94392},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":45,"Kostnad":48555},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":82,"Kostnad":92824},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Mobil","Antall":35,"Kostnad":41475},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Telefon","Antall":72,"Kostnad":89136},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"E-post","Antall":25,"Kostnad":32275},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":62,"Kostnad":83328},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":99,"Kostnad":138303},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":52,"Kostnad":75400},{"Maaned":"2026-01","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"E-post","Antall":89,"Kostnad":133767},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":42,"Kostnad":65352},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":79,"Kostnad":76551},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":32,"Kostnad":32704},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":69,"Kostnad":74175},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":22,"Kostnad":24816},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Mobil","Antall":59,"Kostnad":69679},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Telefon","Antall":96,"Kostnad":118464},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"E-post","Antall":49,"Kostnad":63063},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":86,"Kostnad":115240},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":39,"Kostnad":54327},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":76,"Kostnad":109896},{"Maaned":"2026-01","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"E-post","Antall":29,"Kostnad":43471},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":66,"Kostnad":102432},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":19,"Kostnad":18335},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":56,"Kostnad":57008},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":93,"Kostnad":99603},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":46,"Kostnad":51704},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Mobil","Antall":83,"Kostnad":97691},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Telefon","Antall":36,"Kostnad":44280},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"E-post","Antall":73,"Kostnad":93659},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":26,"Kostnad":34736},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":63,"Kostnad":87507},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":100,"Kostnad":144200},{"Maaned":"2026-02","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"E-post","Antall":53,"Kostnad":79235},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":90,"Kostnad":139320},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":43,"Kostnad":41323},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":80,"Kostnad":81120},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":33,"Kostnad":35211},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":70,"Kostnad":78400},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Mobil","Antall":23,"Kostnad":26979},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Telefon","Antall":60,"Kostnad":73560},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"E-post","Antall":97,"Kostnad":124063},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":50,"Kostnad":66600},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":87,"Kostnad":120495},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":40,"Kostnad":57520},{"Maaned":"2026-02","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"E-post","Antall":77,"Kostnad":114807},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":30,"Kostnad":46320},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":67,"Kostnad":64119},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":20,"Kostnad":20200},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":57,"Kostnad":60591},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":94,"Kostnad":104904},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Mobil","Antall":47,"Kostnad":54943},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Telefon","Antall":84,"Kostnad":102648},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"E-post","Antall":37,"Kostnad":47175},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":74,"Kostnad":98272},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":27,"Kostnad":37287},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":64,"Kostnad":91776},{"Maaned":"2026-03","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"E-post","Antall":101,"Kostnad":150187},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":54,"Kostnad":83160},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":91,"Kostnad":86723},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":44,"Kostnad":44264},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":81,"Kostnad":85779},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":34,"Kostnad":37808},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Mobil","Antall":71,"Kostnad":82715},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Telefon","Antall":24,"Kostnad":29232},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"E-post","Antall":61,"Kostnad":77531},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":98,"Kostnad":129752},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":51,"Kostnad":70227},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":88,"Kostnad":125840},{"Maaned":"2026-03","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"E-post","Antall":41,"Kostnad":60803},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":78,"Kostnad":119808},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":31,"Kostnad":29419},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":68,"Kostnad":68136},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":21,"Kostnad":22155},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":58,"Kostnad":64264},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Mobil","Antall":95,"Kostnad":110295},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"Telefon","Antall":48,"Kostnad":58272},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Rapportering","Kanal":"E-post","Antall":85,"Kostnad":107695},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":38,"Kostnad":50160},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":75,"Kostnad":102975},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":28,"Kostnad":39928},{"Maaned":"2026-04","Enhet":"Nord","Sakstype":"Kundeklager","Kanal":"E-post","Antall":65,"Kostnad":96135},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Nettbank","Antall":18,"Kostnad":27576},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Mobil","Antall":55,"Kostnad":51975},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"Telefon","Antall":92,"Kostnad":91816},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Etterlevelse","Kanal":"E-post","Antall":45,"Kostnad":47295},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Nettbank","Antall":82,"Kostnad":90528},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Mobil","Antall":35,"Kostnad":40495},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"Telefon","Antall":72,"Kostnad":87120},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Rapportering","Kanal":"E-post","Antall":25,"Kostnad":31575},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Nettbank","Antall":62,"Kostnad":81592},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Mobil","Antall":99,"Kostnad":135531},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"Telefon","Antall":52,"Kostnad":73944},{"Maaned":"2026-04","Enhet":"Sør","Sakstype":"Kundeklager","Kanal":"E-post","Antall":89,"Kostnad":131275}];
-window.DASHBOARD_META={"generated": "2026-10-24 10:00 UTC", "source": "Syntetisk eksempeldata (saksbehandling.csv)", "rows": 96};
+window.DASHBOARD_META={"generated":"2026-10-24 10:00 UTC","source":"Syntetisk eksempeldata (saksbehandling.csv)","rows":96};
 </script>
 <script>
 const DATA = window.DASHBOARD_DATA || [];
@@ -429,7 +434,7 @@ const META = {
   dimension:   "Sakstype",   // primary categorical column (bar chart, filter)
   timeColumn:  "Maaned",        // ordered column for the line chart ("" to disable)
   measure:     "Kostnad",     // numeric column being summed
-  filters:     ["Enhet", "Sakstype", "Kanal"],  // e.g. ["Region","Produkt"]
+  filters:     ["Enhet","Sakstype","Kanal"],  // e.g. ["Region","Produkt"]
   numberFormat: new Intl.NumberFormat("nb-NO",{maximumFractionDigits:0})
 };
 
@@ -691,7 +696,7 @@ function renderKpis(rows) {
     { label: "Gjennomsnitt", value: fmt(avg) }
   ];
   $("kpis").innerHTML = cards.map(c =>
-    `<div class="kpi"><div class="label">${c.label}</div><div class="value">${c.value}</div></div>`).join("");
+    `<div class="kpi"><div class="label">${esc(c.label)}</div><div class="value">${esc(c.value)}</div></div>`).join("");
 }
 
 /* ---------- table --------------------------------------------------------- */
@@ -850,12 +855,15 @@ function readFile(file){
   $("pick").onchange = e => { if (e.target.files[0]) readFile(e.target.files[0]); };
 
   $("export").onclick = () => {
-    // backticks / ${ would break a template literal, so ship JSON — always safe
+    const safeJson = v => JSON.stringify(v)
+      .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const srcLine = String(DATA_META.source || "ukjent kilde").replace(/[\r\n\u2028\u2029]+/g, " ");
     const body =
       "// Datafil for dette dashboardet. Bytt ut denne filen for å oppdatere tallene.\n" +
-      "// Generert " + new Date().toISOString() + " fra " + (DATA_META.source || "ukjent kilde") + "\n" +
-      "window.DASHBOARD_DATA=" + JSON.stringify(LIVE) + ";\n" +
-      "window.DASHBOARD_META=" + JSON.stringify({
+      "// Generert " + new Date().toISOString() + " fra " + srcLine + "\n" +
+      "window.DASHBOARD_DATA=" + safeJson(LIVE) + ";\n" +
+      "window.DASHBOARD_META=" + safeJson({
         generated: DATA_META.generated, source: DATA_META.source, rows: LIVE.length }) + ";\n";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([body], { type: "text/javascript" }));
@@ -866,6 +874,7 @@ function readFile(file){
 
 /* ---------- render loop --------------------------------------------------- */
 function renderCharts(rows) {
+  if (!$("chart1")) return;
   barChart("chart1", groupSum(rows, META.dimension, META.measure), { limit: 12 });
   if (META.timeColumn) {
     const byTime = groupSum(rows, META.timeColumn, META.measure)
@@ -895,19 +904,6 @@ const queueChartRedraw = () => {
   cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(() => renderCharts(visibleRows()));
 };
-addEventListener("resize", queueChartRedraw);
-if (typeof ResizeObserver === "function") {
-  const seenW = new WeakMap();
-  const chartObserver = new ResizeObserver(entries => {
-    const widthChanged = entries.some(e => {
-      const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
-      seenW.set(e.target, w);
-      return was !== undefined && w !== was;
-    });
-    if (widthChanged) queueChartRedraw();
-  });
-  ["chart1", "chart2"].forEach(id => chartObserver.observe($(id)));
-}
 
 (function footNote(){
   const el = document.getElementById("footnote"); if (!el) return;
@@ -936,6 +932,23 @@ if (!Array.isArray(LIVE) || !LIVE.length) {
 } else {
   renderControls();
   render();
+  addEventListener("resize", queueChartRedraw);
+  if (typeof ResizeObserver === "function") {
+    const seenW = new WeakMap();
+    const chartObserver = new ResizeObserver(entries => {
+      const widthChanged = entries.some(e => {
+        const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
+        seenW.set(e.target, w);
+        return was !== undefined && w !== was;
+      });
+      if (widthChanged) queueChartRedraw();
+    });
+    ["chart1", "chart2"].forEach(id => {
+      const el = $(id);
+      seenW.set(el, Math.round(el.getBoundingClientRect().width));
+      chartObserver.observe(el);
+    });
+  }
 }
 </script>
 <section class="nojs annotate-sheet" id="annotate-sheet">

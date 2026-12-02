@@ -230,8 +230,11 @@ def main(argv: list[str] | None = None) -> int:
     js_strings = {"added": t["added"], "gone": t["gone"]}
 
     if args.feedback_to:
-        page_feedback = feedback_link.block(args.feedback_to, title=args.title, built=stamp,
-                                           source=source, lang=args.lang)
+        try:
+            page_feedback = feedback_link.block(args.feedback_to, title=args.title, built=stamp,
+                                                source=source, lang=args.lang)
+        except ValueError as exc:
+            die(f"--feedback-to: {exc}")
     else:
         page_feedback = ""
     # The tokens are inlined here rather than written into the template, so this page shares
@@ -271,8 +274,7 @@ def main(argv: list[str] | None = None) -> int:
         "{{MEANING}}": args.meaning,
         "{{FEEDBACK_BLOCK}}": page_feedback,
     }
-    for token, value in substitutions.items():
-        page = page.replace(token, value)
+    page = tun_core.fill_template(page, substitutions)
 
     if args.annotate:
         # The comparison is the artefact where a reader most often disagrees with a row
@@ -287,10 +289,6 @@ def main(argv: list[str] | None = None) -> int:
             examples=[([html.unescape(str(r["k"]))], signed(r["d"], t)) for r in rows[:3]],
             lang=args.lang)
         page = review_layer.insert(page, head_html, body_html)
-
-    left = re.findall(r"\{\{[A-Z0-9_:]+\}\}", page)
-    if left:
-        die(f"the template still holds {', '.join(sorted(set(left)))} after filling")
 
     data = page.encode("utf-8")
     if len(data) > MAX_BYTES:

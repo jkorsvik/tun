@@ -129,10 +129,10 @@ def moved_html(now: dict[str, float], before: dict[str, float] | None, t: dict,
 
 def kpi_html(label: str, value: str, note: str = "", kind: str = "") -> str:
     cls = f" {kind}" if kind else ""
-    tail = f'<p class="delta{cls}">{note}</p>' if note else ""
+    tail = f'<p class="delta{cls}">{html.escape(note)}</p>' if note else ""
     return ('    <div class="kpi">'
             f'<p class="label">{html.escape(label)}</p>'
-            f'<p class="value">{value}</p>{tail}</div>')
+            f'<p class="value">{html.escape(value)}</p>{tail}</div>')
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -202,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
                  change_kind),
         kpi_html(t["kpi_categories"], str(count),
                  i18n.fill(t["across_periods"], n=len(periods))),
-        kpi_html(t["kpi_largest"], html.escape(biggest_name),
+        kpi_html(t["kpi_largest"], biggest_name,
                  i18n.fill(t["largest_share"], share=f"{share:.0f}\u00a0%")),
     ])
 
@@ -211,36 +211,33 @@ def main(argv: list[str] | None = None) -> int:
     source = args.source or args.data.name
     standfirst = i18n.fill(t["standfirst"], period=latest_key,
                            shown=min(args.top, count), total=count)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{LANG}}", args.lang)
-            .replace("{{TITLE}}", html.escape(args.title))
-            .replace("{{SOURCE_DESCRIPTION}}", html.escape(source))
-            .replace("{{EXTRACT_TIMESTAMP}}", extracted)
-            .replace("{{BUILD_TIMESTAMP}}", built)
-            .replace("{{REQUESTED_BY}}", html.escape(args.requested_by or NOT_STATED))
-            .replace("{{ROWS_INLINED}}", str(len(rows)))
-            .replace("{{PERIOD_LABEL}}", latest_key)
-            .replace("{{CATEGORY_COUNT}}", str(count))
-            .replace("{{STANDFIRST}}", html.escape(standfirst))
-            .replace("{{KPIS}}", kpis)
-            .replace("{{CHART_TITLE}}",
-                     html.escape(i18n.fill(t["chart_title"], dimension=args.dimension,
-                                           period=latest_key)))
-            .replace("{{CHART}}", bars_html(dict(sorted(latest.items(),
-                                                        key=lambda kv: kv[1],
-                                                        reverse=True)[:args.top]), args.lang))
-            .replace("{{MOVED_TITLE}}", html.escape(t["moved_title"]))
-            .replace("{{MOVED}}", moved_html(latest, before, t, args.lang))
-            .replace("{{SOURCE_LINE}}",
-                     html.escape(i18n.fill(t["source_line"], source=source,
-                                           rows=f"{len(rows):,}".replace(",", "\u00a0"),
-                                           cols=len(cols))))
-            .replace("{{PROVENANCE_LINE}}",
-                     html.escape(i18n.fill(t["provenance_line"], extracted=extracted,
-                                           built=built,
-                                           who=args.requested_by or NOT_STATED))))
-    if "{{" in page.split("<script>")[0]:
-        die("a template placeholder was left unfilled; the file would ship a visible {{...}}")
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
+        "LANG": args.lang,
+        "TITLE": html.escape(args.title),
+        "SOURCE_DESCRIPTION": html.escape(source),
+        "EXTRACT_TIMESTAMP": extracted,
+        "BUILD_TIMESTAMP": built,
+        "REQUESTED_BY": html.escape(args.requested_by or NOT_STATED),
+        "ROWS_INLINED": str(len(rows)),
+        "PERIOD_LABEL": html.escape(latest_key),
+        "CATEGORY_COUNT": str(count),
+        "STANDFIRST": html.escape(standfirst),
+        "KPIS": kpis,
+        "CHART_TITLE": html.escape(i18n.fill(t["chart_title"], dimension=args.dimension,
+                                             period=latest_key)),
+        "CHART": bars_html(dict(sorted(latest.items(),
+                                       key=lambda kv: kv[1],
+                                       reverse=True)[:args.top]), args.lang),
+        "MOVED_TITLE": html.escape(t["moved_title"]),
+        "MOVED": moved_html(latest, before, t, args.lang),
+        "SOURCE_LINE": html.escape(i18n.fill(t["source_line"], source=source,
+                                             rows=f"{len(rows):,}".replace(",", "\u00a0"),
+                                             cols=len(cols))),
+        "PROVENANCE_LINE": html.escape(i18n.fill(t["provenance_line"], extracted=extracted,
+                                                 built=built,
+                                                 who=args.requested_by or NOT_STATED)),
+    })
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding="utf-8")

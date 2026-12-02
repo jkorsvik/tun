@@ -430,8 +430,8 @@ def main(argv: list[str] | None = None) -> int:
     # dark drawing with no script, and the bars are re-pointed in the template because a
     # bar fill cannot inherit a page colour.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-    for token, value in {
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
         "{{TOKEN_CSS}}": strip_css_comments(token_css),
         "{{TITLE}}": html.escape(args.title),
         "{{SUBTITLE}}": html.escape(i18n.fill(t["sub_line"], rows=len(rows),
@@ -448,11 +448,7 @@ def main(argv: list[str] | None = None) -> int:
         "{{LEGEND}}": "".join(legend),
         "{{TABLE_ROWS}}": table_rows(rows, t),
         "{{FEEDBACK_BLOCK}}": feedback,
-    }.items():
-        page = page.replace(token, value)
-    if "{{" in page:
-        left = sorted({piece.split("}}")[0] + "}}" for piece in page.split("{{")[1:]})
-        die(f"the template still holds {', '.join(left)} after filling")
+    })
 
     data = page.encode("utf-8")
     if len(data) > MAX_BYTES:

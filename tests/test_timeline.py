@@ -48,12 +48,14 @@ def chk(ok: bool, what: str, detail: str = "") -> None:
 
 def build(out: pathlib.Path, data: pathlib.Path, *extra: str,
           no_today: bool = True) -> subprocess.CompletedProcess:
-    """Build. `no_today` is on by default so a test does not depend on the day it runs."""
+    """Build. `no_today` and `SOURCE_DATE_EPOCH` keep runs deterministic across minute rollovers."""
+    import os
     flag = ["--no-today"] if no_today else []
+    env = {**os.environ, "TZ": "UTC", "SOURCE_DATE_EPOCH": "1792836000"}
     return subprocess.run(
         [sys.executable, str(BUILDER), "--data", str(data), "--title", "Tidslinje",
          *flag, "--out", str(out), *extra],
-        capture_output=True, text=True)
+        capture_output=True, text=True, env=env)
 
 
 def write(path: pathlib.Path, rows: list[str]) -> pathlib.Path:

@@ -98,6 +98,12 @@ def main() -> int:
             "svg-name": CLEAN.replace(' role="img" aria-label="Søylediagram"', ""),
             "contrast": CLEAN.replace("color:#10161a", "color:#bbbbbb"),
             "contrast-brand": CLEAN.replace('class="btn">Oppdater', 'class="btn" style="background:#ffffff;color:#ffffff">Oppdater'),
+            "contrast-select": CLEAN.replace(
+                '<select id="region">',
+                '<select id="region" style="background-color:#1a1a1a;color:#1a1a1a;'
+                'background-image:url(\'data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22/%3E\');'
+                'background-repeat:no-repeat">'
+            ),
             "duplicate-id": CLEAN.replace("<p>Ett tall per region.</p>",
                                           '<p id="region">Ett tall per region.</p>'),
             "tabindex": CLEAN.replace('<button class="btn">', '<button class="btn" tabindex="3">'),
@@ -107,7 +113,7 @@ def main() -> int:
         for name, html in mutants.items():
             code, out = run(html, tmp, f"{name}.html")
             rule = {"heading-levels": "heading", "label-gone": "control-name",
-                    "contrast-brand": "contrast"}.get(name, name)
+                    "contrast-brand": "contrast", "contrast-select": "contrast"}.get(name, name)
             chk(f"mutant {name}: exits 1", code, 1)
             chk(f"mutant {name}: reported under '{rule}'", rule in out, True)
 
@@ -115,7 +121,7 @@ def main() -> int:
         # mutants above could be passing for a reason that was already in the fixture.
         for name in mutants:
             rule = {"heading-levels": "heading", "label-gone": "control-name",
-                    "contrast-brand": "contrast"}.get(name, name)
+                    "contrast-brand": "contrast", "contrast-select": "contrast"}.get(name, name)
             chk(f"the clean page does not already have '{rule}'",
                 rule + " " in clean_out, False)
 

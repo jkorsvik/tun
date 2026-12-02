@@ -38,10 +38,13 @@ jobs:
           cp examples/54-showcase/oversikt.html _site/index.html
           cp -r examples _site/examples
           cp -r docs _site/docs
-          cp README.md START-HERE.md llms.txt LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS.md _site/
-          # A reader should not need a Markdown viewer to read the licence, start guide or README.
-          for f in README START-HERE LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS; do
-            test -f "_site/$f.md" && cp "_site/$f.md" "_site/$f.txt" || true
+          cp -r skills _site/skills
+          cp README.md START-HERE.md AGENTS.md CONTRIBUTING.md ROADMAP.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md TRADEMARK.md llms.txt LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS.md _site/
+          # A reader should not need a Markdown viewer to read root docs, licences or guides.
+          for f in README START-HERE AGENTS CONTRIBUTING ROADMAP SECURITY CODE_OF_CONDUCT CHANGELOG TRADEMARK LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS; do
+            if test -f "_site/$f.md"; then cp "_site/$f.md" "_site/$f.txt"
+            elif test -f "_site/$f"; then cp "_site/$f" "_site/$f.txt"
+            fi
           done
           touch _site/.nojekyll
           echo "site: $(find _site -type f | wc -l) files, $(du -sh _site | cut -f1)"

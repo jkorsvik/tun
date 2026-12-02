@@ -51,9 +51,27 @@ def chk(label: str, got, want) -> None:
         failed += 1
 
 
+PY_CMD = "py -3" if os.name == "nt" else "python3"
+
+
+def _can_symlink(root: pathlib.Path) -> bool:
+    """Windows without Developer Mode raises OSError (WinError 1314) on symlink creation."""
+    target = root / "_sym_target"
+    probe = root / "_sym_probe"
+    target.mkdir(exist_ok=True)
+    try:
+        probe.symlink_to(target, target_is_directory=True)
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+    finally:
+        shutil.rmtree(target, ignore_errors=True)
+
+
 def run_setup(home: pathlib.Path, *flags: str) -> str:
-    """Run setup.py with HOME redirected. --check would not install, so run it for real."""
-    env = dict(os.environ, HOME=str(home))
+    """Run setup.py with HOME and USERPROFILE redirected (Windows Path.home() reads USERPROFILE)."""
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
     r = subprocess.run([sys.executable, str(REPO / "setup.py"), *flags],
                        capture_output=True, text=True, env=env, cwd=REPO)
     return r.stdout + r.stderr
@@ -62,6 +80,7 @@ def run_setup(home: pathlib.Path, *flags: str) -> str:
 def main() -> int:
     tmp = pathlib.Path(tempfile.mkdtemp())
     try:
+        can_link = _can_symlink(tmp)
         skills = tmp / ".raiwork" / "skills"
         skills.mkdir(parents=True)
 
@@ -103,16 +122,17 @@ def main() -> int:
         foreign_src.mkdir(parents=True)
         (foreign_src / "SKILL.md").write_text("from dotfiles")
         link = skills / "magnus-review"
-        shutil.rmtree(link)
-        link.symlink_to(foreign_src, target_is_directory=True)
-        out = run_setup(tmp)
-        chk("still points at dotfiles", os.readlink(link), str(foreign_src))
-        chk("content is dotfiles'", (link / "SKILL.md").read_text(), "from dotfiles")
-        chk("reports who provides it", "provided by" in out, True)
-        # Must not appear in the "To fix" list: deferring to another owner is correct, not
-        # a problem. Scoped to this skill — an unrelated collision from step 3 is still listed.
-        chk("no fix suggested for it",
-            any("magnus-review" in l for l in out.splitlines() if l.strip().startswith("-")), False)
+        if can_link:
+            shutil.rmtree(link)
+            link.symlink_to(foreign_src, target_is_directory=True)
+            out = run_setup(tmp)
+            chk("still points at dotfiles", os.readlink(link), str(foreign_src))
+            chk("content is dotfiles'", (link / "SKILL.md").read_text(), "from dotfiles")
+            chk("reports who provides it", "provided by" in out, True)
+            chk("no fix suggested for it",
+                any("magnus-review" in l for l in out.splitlines() if l.strip().startswith("-")), False)
+        else:
+            print("  NOTE skipping symlink creation check (Windows Developer Mode not enabled)")
 
         print("--- 5. our own earlier copy (marker present): refreshed, not preserved ---")
         copied = skills / "tun-verify"
@@ -123,15 +143,14 @@ def main() -> int:
         chk("marker still there", (copied / MARKER).is_file(), True)
 
         print("--- 6. an older symlinked install of ours: migrated to a copy ---")
-        # Installs made before this change point straight into the repo. They must be
-        # converted, not left alone, or editing the skill keeps editing the working tree.
         linked = skills / "tun-help"
-        shutil.rmtree(linked)
-        linked.symlink_to(REPO / "skills" / "tun-help", target_is_directory=True)
-        out = run_setup(tmp)
-        chk("no longer a symlink", linked.is_symlink(), False)
-        chk("is a copy with our marker", (linked / MARKER).is_file(), True)
-        chk("says it migrated", "migrated from symlink to copy" in out, True)
+        if can_link:
+            shutil.rmtree(linked)
+            linked.symlink_to(REPO / "skills" / "tun-help", target_is_directory=True)
+            out = run_setup(tmp)
+            chk("no longer a symlink", linked.is_symlink(), False)
+            chk("is a copy with our marker", (linked / MARKER).is_file(), True)
+            chk("says it migrated", "migrated from symlink to copy" in out, True)
 
         print("--- 7. a stale copy is reported by --check, not silently accepted ---")
         (skills / "tun-new").exists()  # occupied by the user's own dir from step 3
@@ -139,20 +158,21 @@ def main() -> int:
         edited.write_text(edited.read_text() + "\n<!-- edited in place -->\n")
         out = run_setup(tmp, "--check")
         chk("reports the drift", "stale" in out, True)
-        chk("tells you how to fix it", "python3 setup.py" in out, True)
+        chk("tells you how to fix it", f"{PY_CMD} setup.py" in out, True)
         chk("--check changed nothing", "<!-- edited in place -->" in edited.read_text(), True)
         run_setup(tmp)
         chk("a real run repairs it", "<!-- edited in place -->" in edited.read_text(), False)
 
         print("--- 8. --link is opt-in and does what it says ---")
-        out = run_setup(tmp, "--link")
-        chk("now a symlink into the repo",
-            os.readlink(skills / "tun-verify"), str(REPO / "skills" / "tun-verify"))
-        chk("warns that edits hit the repo", "edits here change the repo" in out, True)
-        chk("the user's own skill still survives --link",
-            (skills / "tun-new" / "NOTES.md").is_file(), True)
-        chk("the foreign link still survives --link",
-            os.readlink(skills / "magnus-review"), str(foreign_src))
+        if can_link:
+            out = run_setup(tmp, "--link")
+            chk("now a symlink into the repo",
+                os.readlink(skills / "tun-verify"), str(REPO / "skills" / "tun-verify"))
+            chk("warns that edits hit the repo", "edits here change the repo" in out, True)
+            chk("the user's own skill still survives --link",
+                (skills / "tun-new" / "NOTES.md").is_file(), True)
+            chk("the foreign link still survives --link",
+                os.readlink(skills / "magnus-review"), str(foreign_src))
 
         print("--- 9. a skill renamed or removed in this repo: our old copy is stale ---")
         # Simulates a skill that used to be called "dashboard-new" and is now "tun-new"
@@ -254,6 +274,44 @@ def main() -> int:
                 (tmp2 / ".cursor" / "skills" / "tun-new" / MARKER).is_file(), True)
             chk("windsurf installs ~/.codeium/windsurf/skills",
                 (tmp2 / ".codeium" / "windsurf" / "skills" / "tun-new" / MARKER).is_file(), True)
+            # Dedicated install (--tool cursor) + an unrelated third-party skill in
+            # ~/.agents/skills must NOT cause --tool auto to duplicate Tún into ~/.agents/skills.
+            shutil.rmtree(tmp2 / ".agents")
+            (tmp2 / ".agents" / "skills" / "third-party").mkdir(parents=True)
+            out = run_setup(tmp2, "--tool", "auto")
+            chk("auto after --tool cursor ignores unrelated ~/.agents/skills",
+                (tmp2 / ".agents" / "skills" / "tun-new").exists(), False)
+            chk("auto after --tool cursor keeps ~/.cursor/skills intact",
+                (tmp2 / ".cursor" / "skills" / "tun-new" / MARKER).is_file(), True)
+
+            # Bare --check (no --tool, no ~/.raiwork) inspects already-installed tool dirs,
+            # and a marker missing repo: (upgrade / moved checkout) is flagged and refreshed.
+            stale_m = tmp2 / ".cursor" / "skills" / "tun-new" / MARKER
+            stale_m.write_text("Installed by python3 setup.py. Safe to delete.\n"
+                               f"source: {REPO / 'skills' / 'tun-new'}\n", encoding="utf-8")
+            out = run_setup(tmp2, "--check")
+            chk("bare --check inspects existing non-RAIWork installs",
+                "no AI tool chosen" in out, False)
+            chk("bare --check flags marker missing repo:",
+                "lacks repo:" in out, True)
+            out = run_setup(tmp2)
+            chk("bare setup.py refreshes stale marker without --tool",
+                f"repo: {REPO}\n" in stale_m.read_text(encoding="utf-8"), True)
+
+            # When ~/.claude and ~/.vscode exist, VS Code already reads ~/.claude/skills, so
+            # --tool auto installs only ~/.claude/skills and avoids duplicating ~/.agents/skills.
+            tmp_cv = pathlib.Path(tempfile.mkdtemp())
+            try:
+                (tmp_cv / ".claude").mkdir()
+                (tmp_cv / ".vscode").mkdir()
+                run_setup(tmp_cv, "--tool", "auto")
+                chk("auto with .claude + .vscode installs ~/.claude/skills",
+                    (tmp_cv / ".claude" / "skills" / "tun-new" / MARKER).is_file(), True)
+                chk("auto with .claude + .vscode avoids duplicating ~/.agents/skills",
+                    (tmp_cv / ".agents").exists(), False)
+            finally:
+                shutil.rmtree(tmp_cv, ignore_errors=True)
+
             # When ~/.claude and ~/.gemini exist, --tool auto populates claude + agents once.
             tmp3 = pathlib.Path(tempfile.mkdtemp())
             try:

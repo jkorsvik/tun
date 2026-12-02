@@ -330,18 +330,19 @@ def main() -> int:
     # one seam with every other artefact. auto_dark: a reader whose system is dark gets a dark
     # cube with no script.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css))
-            .replace("{{META}}", as_script_json(meta))
-            .replace("{{DATA}}", b64)
-            .replace("{{NOJS_FACTS}}", nojs_facts)
-            .replace("{{NOJS_DIMS}}", nojs_dims)
-            .replace("{{TITLE}}", html.escape(args.title))
-            .replace("{{SOURCE_DESCRIPTION}}", html.escape(source))
-            .replace("{{BUILD_TIMESTAMP}}", meta["built"])
-            .replace("{{REQUESTED_BY}}", html.escape(args.requested_by or NOT_STATED))
-            # last, so no later replacement rewrites text inside the block
-            .replace("{{FEEDBACK_BLOCK}}", feedback))
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
+        "{{TOKEN_CSS}}": strip_css_comments(token_css),
+        "{{META}}": as_script_json(meta),
+        "{{DATA}}": b64,
+        "{{NOJS_FACTS}}": nojs_facts,
+        "{{NOJS_DIMS}}": nojs_dims,
+        "{{TITLE}}": html.escape(args.title),
+        "{{SOURCE_DESCRIPTION}}": html.escape(source),
+        "{{BUILD_TIMESTAMP}}": meta["built"],
+        "{{REQUESTED_BY}}": html.escape(args.requested_by or NOT_STATED),
+        "{{FEEDBACK_BLOCK}}": feedback,
+    })
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding="utf-8")
 

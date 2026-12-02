@@ -45,7 +45,7 @@ def chk(label: str, ok: bool, detail: str = "") -> None:
 
 
 def run(home: pathlib.Path, *args: str) -> tuple[int, str]:
-    env = dict(os.environ, HOME=str(home), NO_COLOR="1")
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), NO_COLOR="1")
     r = subprocess.run([sys.executable, str(REPO / "setup.py"), *args],
                        capture_output=True, text=True, env=env, timeout=300, cwd=REPO)
     return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)
@@ -92,11 +92,13 @@ def main() -> int:
         original = skill.read_text(encoding="utf-8")
         skill.write_text(original + "\nlocal change\n", encoding="utf-8")
         rc, out = run(home, "--tool", "claude", "--check")
-        advice = [ln.strip()[2:] for ln in out.splitlines() if ln.strip().startswith("- python3 setup.py")]
+        py_cmd = "py -3" if os.name == "nt" else "python3"
+        advice = [ln.strip()[2:] for ln in out.splitlines()
+                  if ln.strip().startswith(f"- {py_cmd} setup.py")]
         chk("--check reports the copy as stale", "stale" in out)
-        chk("the advice names the tool", "python3 setup.py --tool claude" in advice, str(advice))
+        chk("the advice names the tool", f"{py_cmd} setup.py --tool claude" in advice, str(advice))
         if advice:
-            run(home, *advice[0].split()[2:])
+            run(home, *advice[0].split("setup.py", 1)[1].split())
         chk("following the advice repairs the copy",
             skill.read_text(encoding="utf-8") == original)
     finally:

@@ -192,6 +192,9 @@ def browser_checks() -> None:
                 plain = context.new_page(); plain.goto(url)
                 ok(plain.locator("#stage-empty").is_visible(), "no-JS stage explanation is missing")
                 ok(plain.locator("#grid .card").count() == 51, "no-JS collection is incomplete")
+                count_txt = plain.locator("#count").text_content() or ""
+                ok("{n}" not in count_txt and "51" in count_txt,
+                   f"no-JS #count was not pre-filled: {count_txt!r}")
                 context.close()
                 browser.close()
 

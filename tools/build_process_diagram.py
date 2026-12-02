@@ -109,6 +109,7 @@ import build_size
 import build_stamp  # noqa: E402
 import tun_brand  # noqa: E402
 import i18n  # noqa: E402
+import tun_core  # noqa: E402
 import tun_tokens  # noqa: E402
 from tun_tokens import strip_css_comments  # noqa: E402
 
@@ -1739,13 +1740,7 @@ def render_html(spec: Spec, lay: Layout, spec_name: str, lang: str = i18n.DEFAUL
     template = i18n.apply(tun_brand.apply(TEMPLATE.read_text(encoding="utf-8"),
                          favicon=favicon, no_hint=no_tun_hint,
                          palette=spec.headers.get("palette")), T)
-    wanted = set(re.findall(r"\{\{([A-Z0-9_]+)\}\}", template))
-    if wanted != set(subs):
-        raise SystemExit(f"error: template and builder disagree on placeholders: "
-                         f"template only {sorted(wanted - set(subs))}, "
-                         f"builder only {sorted(set(subs) - wanted)}")
-    # One pass, so a value can never be re-scanned for placeholders.
-    return re.sub(r"\{\{([A-Z0-9_]+)\}\}", lambda m: subs[m.group(1)], template)
+    return tun_core.fill_template(template, subs, check_unused=True)
 
 
 def build(spec_path: pathlib.Path, lang: str = i18n.DEFAULT_LANG,

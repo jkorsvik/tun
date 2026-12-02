@@ -10,7 +10,9 @@ real decision is who can open the folder, and that belongs to the folder's owner
 to IT.
 
 **Toolkit path:** Helper scripts under `tools/` live in the Tún checkout (`repo:` in
-`.installed-by-tun` next to this `SKILL.md`, or `TUN_HOME`).
+`.installed-by-tun` next to this `SKILL.md`, or if absent resolve this `SKILL.md`'s real
+path and walk up to the directory containing `tools/tun_core.py` — three levels up from
+`skills/tun-publish/SKILL.md`).
 
 ## Before you publish
 

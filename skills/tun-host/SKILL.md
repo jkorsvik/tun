@@ -17,7 +17,7 @@ This skill routes and publishes. It does not change the Tier 1 builders or templ
 it does not add a server to the toolkit core. A production functional app lives in its own
 workspace or repository, with its own owner and tests. Reference examples may live under
 `examples/`; they do not change the core boundary. `tun-publish` remains the route for an
-ordinary self-contained file. [Architecture and host checks](../../docs/36-hosting-and-functional-apps.md).
+ordinary self-contained file. Architecture and host checks: `docs/36-hosting-and-functional-apps.md` in the Tún checkout.
 
 ## Step 1: Choose by behaviour, not by product name
 
@@ -38,10 +38,10 @@ Then route:
 | Shared writes, sign-in enforced by the app, durable shared state, live server data, or scheduled jobs | **Backend application.** Follow Step 4 |
 | A static front end that calls a JSON API | **Hybrid.** Follow Steps 4 and 5 |
 
-The [generic artefact model](../../docs/08-generic-artifact-model.md) keeps the word
+The generic artefact model (`docs/08-generic-artifact-model.md`) keeps the word
 **connected** for local folder access with a per-open consent prompt. Do not use it for a
 hosted app. If that local file pattern is enough, use it instead of adding a backend. For
-delegated Microsoft Graph reads, follow [the existing hosted route](../../docs/23-hosted-route-it-brief.md)
+delegated Microsoft Graph reads, follow the existing hosted route (`docs/23-hosted-route-it-brief.md`)
 and its five IT questions rather than inventing new scopes.
 
 Local filters, calculations and drafts do not need a backend. Browser storage is not
@@ -98,8 +98,8 @@ the browser checks in Step 6 pass.
 
 Keep this application outside the toolkit core. Prefer an existing approved application
 platform and datastore over new infrastructure. For a local synthetic demonstration of
-persistent writes followed by a standalone export, see
-[example 56](../../examples/56-functional-app/). It is a reference, not a production host.
+persistent writes followed by a standalone export, see `examples/56-functional-app/` in
+the Tún checkout. It is a reference, not a production host.
 
 1. Start with one small service and one datastore. Use server-rendered pages when that
    avoids an unnecessary separate front end. Add a separate JSON API only when the app

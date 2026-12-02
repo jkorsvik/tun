@@ -64,7 +64,7 @@ main{max-width:86rem;margin:0 auto;padding:1.5rem}
   background:var(--panel);color:var(--ink);width:100%}
 .controls select{-webkit-appearance:none;appearance:none;padding-right:2rem;
   /* WebKit ignores padding and min-height on a native select and draws it 22 px tall. */
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image:var(--select-chevron);
   background-repeat:no-repeat;background-position:right .5rem center;background-size:.75rem .5rem}
 .controls button{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;padding:.5rem 1rem;
   border:1px solid var(--brand);border-radius:.25rem;background:var(--panel);color:var(--brand);
@@ -160,9 +160,9 @@ footer a{color:var(--brand)}
    define is a --brand fill carrying --on-brand, so the band uses that pair here and stays a
    band. The group band is already fixed at the seam: it letters itself with
    --on-brand-soft, which both themes declare against --brand-soft. */
+:root[data-theme="dark"] header{background:var(--brand);color:var(--on-brand)}
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]) header{background:var(--brand);color:var(--on-brand)}
-  :root:not([data-theme]) .controls select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 }
 @media print{
   body{background:#fff}

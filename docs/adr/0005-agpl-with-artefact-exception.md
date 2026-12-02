@@ -24,5 +24,5 @@ Tún copies its own HTML, CSS, and JavaScript runtime into every generated artef
 
 ## Enforcement
 
-- [`tests/test_licence_headers.py`](../../tests/test_licence_headers.py) checks SPDX and copyright headers across source files.
-- [`tests/test_origin_notice.py`](../../tests/test_origin_notice.py) ensures every builder emits the Origin Notice in generated artefacts.
+- `tests/test_licence_headers.py` checks SPDX, copyright, and Artefact Exception headers across source and built example files.
+- `tests/test_origin_notice.py` ensures every builder emits the Origin Notice in generated artefacts.

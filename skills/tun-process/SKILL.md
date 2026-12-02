@@ -13,8 +13,10 @@ It opens from SharePoint, OneDrive, an attachment or a USB stick. See
 `docs/08-generic-artifact-model.md`, section "Process diagrams".
 
 **Toolkit path:** Commands in `tools/` live in the Tún checkout (`repo:` in
-`.installed-by-tun` next to this `SKILL.md`, or `TUN_HOME`). Write `--out` in the user's
-folder, never inside the Tún repository.
+`.installed-by-tun` next to this `SKILL.md`, or if absent resolve this `SKILL.md`'s real
+path and walk up to the directory containing `tools/tun_core.py` — three levels up from
+`skills/tun-process/SKILL.md`). Write `--out` in the user's folder, never inside the Tún
+repository.
 
 The file has two layers. The floor is a static drawing plus plain HTML: with JavaScript
 off, five sections show one after the other (the flow, a card per step, the roles, the

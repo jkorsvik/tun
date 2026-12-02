@@ -47,14 +47,12 @@ HERE = pathlib.Path(__file__).parent
 REPO_ROOT = HERE.parent.parent
 OUT = HERE / "theme-toggle-demo.html"
 
-BUILT = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-
-
-
-
 sys.path.insert(0, str(REPO_ROOT / "tools"))
+import build_stamp  # noqa: E402
 import tun_brand  # noqa: E402
 import tun_tokens  # noqa: E402
+
+BUILT = build_stamp.naive()
 
 # Tokens come from tools/tun_tokens.py: it resolves which palette is active, validates
 # that it defines all eight slots core's theme files consume, and inlines them in the
@@ -64,8 +62,17 @@ import tun_tokens  # noqa: E402
 # asks for dark gets it without touching the button, and an explicit choice still wins.
 TOKEN_CSS, TOKEN_SOURCE = tun_tokens.load_token_css(
     ("status-semantic.css", "theme-light.css", "theme-dark.css"), auto_dark=True)
+TOKEN_CSS = tun_tokens.strip_css_comments(TOKEN_CSS)
 
 HTML = f"""<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
 <html lang="nb">
 <head>
 <meta charset="utf-8">

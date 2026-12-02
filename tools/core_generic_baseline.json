@@ -2,7 +2,6 @@
   "atlassian-site": {},
   "brand-hex": {
     "docs/09-usability-and-navigation-principles.md": 6,
-    "examples/05-theme-toggle-demo/theme-toggle-demo.html": 1,
     "examples/06-chart-palette-demo/build_chart_palette_demo.py": 5,
     "examples/06-chart-palette-demo/chart-palette-demo.html": 6,
     "examples/10-consolidated-standalone-demo/build_consolidated_demo.py": 11,

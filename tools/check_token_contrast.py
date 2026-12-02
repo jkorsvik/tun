@@ -172,6 +172,11 @@ PAIRS = (
     ("dark", "non-text", "--cat-3 on --panel", "--cat-3", "--panel", NON_TEXT),
     ("dark", "non-text", "--cat-4 on --panel", "--cat-4", "--panel", NON_TEXT),
     ("dark", "non-text", "--cat-5 on --panel", "--cat-5", "--panel", NON_TEXT),
+    # `<select>` dropdown chevron SVG stroke against both surfaces `<select>` sits on.
+    ("light", "non-text", "--select-chevron stroke on --panel", "--select-chevron", "--panel", NON_TEXT),
+    ("light", "non-text", "--select-chevron stroke on --bg", "--select-chevron", "--bg", NON_TEXT),
+    ("dark", "non-text", "--select-chevron stroke on --panel", "--select-chevron", "--panel", NON_TEXT),
+    ("dark", "non-text", "--select-chevron stroke on --bg", "--select-chevron", "--bg", NON_TEXT),
 )
 
 THEMES = ("light", "dark")
@@ -181,6 +186,7 @@ _BLOCK = re.compile(r"([^{}]+)\{([^{}]*)\}", re.S)
 _DECL = re.compile(r"(--[a-zA-Z0-9-]+)\s*:\s*([^;]+)")
 _VAR = re.compile(r"var\(\s*(--[a-zA-Z0-9-]+)\s*(?:,\s*([^)]*))?\)")
 _HEX = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+_SVG_STROKE = re.compile(r"stroke='%23([0-9a-fA-F]{3}|[0-9a-fA-F]{6})'")
 
 
 def strip_comments(css: str) -> str:
@@ -251,6 +257,10 @@ def resolve(vars_map: dict[str, str], name: str, depth: int = 0) -> str | None:
             continue
         raw = nxt
         break
+    if raw.startswith('url("data:image/svg+xml,'):
+        sm = _SVG_STROKE.search(raw)
+        if sm:
+            return f"#{sm.group(1)}"
     return raw
 
 

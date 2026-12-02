@@ -115,6 +115,23 @@ def main() -> int:
             f"{name} does not set its own sniffer sample size")
     chk((TOOLS / "tun_core.py").read_text(encoding="utf-8").count("NOT_STATED = ") == 1,
         "the provenance wording has one definition")
+    all_builders = sorted(p for p in TOOLS.glob("build_*.py") if p.name not in core.BUILDER_HELPERS)
+    bad_replace = [
+        p.name for p in all_builders
+        if '.replace("{{' in p.read_text(encoding="utf-8")
+        or "page = page.replace(" in p.read_text(encoding="utf-8")
+    ]
+    chk(not bad_replace,
+        f"all {len(all_builders)} builders avoid multi-pass .replace('{{{{...') loops",
+        ", ".join(bad_replace))
+    missing_fill = [
+        p.name for p in all_builders
+        if 'ROOT / "templates"' in p.read_text(encoding="utf-8")
+        and "fill_template(" not in p.read_text(encoding="utf-8")
+    ]
+    chk(not missing_fill,
+        "every template-backed builder routes substitution through fill_template()",
+        ", ".join(missing_fill))
 
     section("4. every builder refuses the same way")
     # Each builder gets everything it requires, so the failure is the file and not argparse.

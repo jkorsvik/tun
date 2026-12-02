@@ -415,21 +415,23 @@ def main(argv: list[str] | None = None) -> int:
     # one seam with every other artefact. auto_dark: a reader whose system is dark gets a dark
     # survey with no script.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css))
-            .replace("{{TITLE}}", html.escape(args.title))
-            .replace("{{SOURCE_DESCRIPTION}}", html.escape(source))
-            .replace("{{EXTRACT_TIMESTAMP}}", extracted)
-            .replace("{{BUILD_TIMESTAMP}}", built)
-            .replace("{{REQUESTED_BY}}", html.escape(args.requested_by or NOT_STATED))
-            .replace("{{ANSWERS_INLINED}}", f"{len(rows):,}")
-            .replace("{{MIN_CELL}}", str(args.min_cell))
-            .replace("{{FILTER_FIELDS}}", filter_fields(segments, data["segmentValues"], t))
-            .replace("{{KPI_CARDS}}", kpis)
-            .replace("{{QUESTION_CARDS}}", cards)
-            .replace("{{CROSS_SECTIONS}}", cross)
-            .replace("{{SURVEY_DATA}}", payload)
-            .replace("{{FEEDBACK_BLOCK}}", feedback))
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
+        "TOKEN_CSS": strip_css_comments(token_css),
+        "TITLE": html.escape(args.title),
+        "SOURCE_DESCRIPTION": html.escape(source),
+        "EXTRACT_TIMESTAMP": extracted,
+        "BUILD_TIMESTAMP": built,
+        "REQUESTED_BY": html.escape(args.requested_by or NOT_STATED),
+        "ANSWERS_INLINED": f"{len(rows):,}",
+        "MIN_CELL": str(args.min_cell),
+        "FILTER_FIELDS": filter_fields(segments, data["segmentValues"], t),
+        "KPI_CARDS": kpis,
+        "QUESTION_CARDS": cards,
+        "CROSS_SECTIONS": cross,
+        "SURVEY_DATA": payload,
+        "FEEDBACK_BLOCK": feedback,
+    })
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(page, encoding="utf-8")
 

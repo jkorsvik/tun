@@ -5,10 +5,12 @@ builders than by the default filterable dashboard (`tools/build_dashboard.py`).
 
 - **Toolkit path:** Commands below run from the Tún checkout (`tools/...`). If your current
   working directory is another folder, read `repo:` from `.installed-by-tun` next to
-  `SKILL.md` (or `TUN_HOME`), run `<repo>/tools/...`, and write `--out` in the user's
+  `SKILL.md` (or, if absent under `--link` or a plugin install, resolve `SKILL.md`'s real
+  path and walk up to the directory containing `tools/tun_core.py` — three levels up from
+  `skills/tun-new/SKILL.md`), run `<repo>/tools/...`, and write `--out` in the user's
   folder — never inside the Tún repository.
 - **Windows:** Replace `python3` with `py -3`.
-- **Full shape comparison:** [`../../docs/33-artefact-shapes.md`](../../docs/33-artefact-shapes.md).
+- **Full shape comparison (in the Tún checkout):** `docs/33-artefact-shapes.md`.
 
 ### When the user wants the list, not a chart: build a register
 
@@ -654,7 +656,7 @@ python3 tools/build_cube_dashboard.py \
 ```
 
 Measured: 4 000 000 rows → a 0.81 MB file, filter clicks at 0.10 ms, exact to the øre.
-Still Tier 1, still zero approvals. See [`../../docs/07-portable-cube.md`](../../docs/07-portable-cube.md).
+Still Tier 1, still zero approvals. See `docs/07-portable-cube.md` in the Tún checkout.
 
 **Ask before choosing it**, because it costs the user something real:
 

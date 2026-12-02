@@ -99,6 +99,7 @@
   --bad-ink: #d42626;
   --bad-soft:  #fdeeee;
   --bad-bg:var(--palette-surface);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"]{
   --ink:        var(--palette-on-dark);
@@ -124,6 +125,7 @@
   --bad-ink: var(--bad);
   --bad-soft: #4a2026;
   --bad-bg:#4a2026;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]){
@@ -150,6 +152,7 @@
     --bad-ink: var(--bad);
     --bad-soft: #4a2026;
     --bad-bg: #4a2026;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
   :root{
@@ -196,7 +199,7 @@
      the chevron below replaces the one the native control drew. Without this the
      44 px touch minimum above exists in Chromium only. */
   .controls select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;
-    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-image:var(--select-chevron);
     background-repeat:no-repeat;background-position:right .5rem center;
     background-size:.75rem .5rem}
   .controls button{min-width:auto;cursor:pointer}
@@ -307,11 +310,13 @@
      on white inverts once the surface behind it goes dark. --brand-dark is the darkest
      surface in the dark theme, so a KPI figure lettered with it disappears into its own card
      (measured 1.00:1). It becomes --brand there, the light-on-dark teal. */
+  :root[data-theme="dark"] .kpi .value{color:var(--brand)}
   @media screen and (prefers-color-scheme: dark){
-    .kpi .value{color:var(--brand)}
+    :root:not([data-theme]) .kpi .value{color:var(--brand)}
   }
+table{display:block;max-width:100%;overflow-x:auto}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
-<style>.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}</style>
 </head>
 <body>
 <script>document.documentElement.className+=" js"</script>
@@ -354,9 +359,9 @@
 
 <footer>
   Selvstendig dashboard laget med Tún &middot; ingen Power BI-lisens kreves &middot;
-  bygget 2026-10-24 10:00 UTC fra Syntetisk eksempeldata (saker.csv).<br>
+  bygget 2026-10-24 10:00 UTC fra Syntetisk eksempeldata (saker.csv).<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span><br>
   <span id="footnote"></span>
-<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></footer>
+</footer>
 <div class="tooltip" id="tip"></div>
 
 <!-- ===========================================================================
@@ -375,7 +380,7 @@
      =========================================================================== -->
 <script>
 window.DASHBOARD_DATA=[{"Team":"Nord","Sak":"SAK-1001","Mottatt":"2026-09-03","Status":"Lukket","Dager":6,"Maaned":"2026-09","Belop":41200},{"Team":"Nord","Sak":"SAK-1002","Mottatt":"2026-09-11","Status":"Lukket","Dager":11,"Maaned":"2026-09","Belop":18750},{"Team":"Nord","Sak":"SAK-1003","Mottatt":"2026-10-02","Status":"Apen","Dager":4,"Maaned":"2026-10","Belop":22400},{"Team":"Vest","Sak":"SAK-1004","Mottatt":"2026-09-05","Status":"Lukket","Dager":19,"Maaned":"2026-09","Belop":63800},{"Team":"Vest","Sak":"SAK-1005","Mottatt":"2026-10-06","Status":"Apen","Dager":9,"Maaned":"2026-10","Belop":30150},{"Team":"Vest","Sak":"SAK-1006","Mottatt":"2026-10-14","Status":"Apen","Dager":2,"Maaned":"2026-10","Belop":9800},{"Team":"Midt","Sak":"SAK-1007","Mottatt":"2026-09-08","Status":"Lukket","Dager":24,"Maaned":"2026-09","Belop":54300},{"Team":"Midt","Sak":"SAK-1008","Mottatt":"2026-10-01","Status":"Lukket","Dager":7,"Maaned":"2026-10","Belop":27900},{"Team":"Ost","Sak":"SAK-1009","Mottatt":"2026-09-15","Status":"Lukket","Dager":31,"Maaned":"2026-09","Belop":88400},{"Team":"Ost","Sak":"SAK-1010","Mottatt":"2026-10-03","Status":"Apen","Dager":5,"Maaned":"2026-10","Belop":46100},{"Team":"Ost","Sak":"SAK-1011","Mottatt":"2026-10-09","Status":"Apen","Dager":12,"Maaned":"2026-10","Belop":15600},{"Team":"Ost","Sak":"SAK-1012","Mottatt":"2026-10-20","Status":"Apen","Dager":1,"Maaned":"2026-10","Belop":7300}];
-window.DASHBOARD_META={"generated": "2026-10-24 10:00 UTC", "source": "Syntetisk eksempeldata (saker.csv)", "rows": 12};
+window.DASHBOARD_META={"generated":"2026-10-24 10:00 UTC","source":"Syntetisk eksempeldata (saker.csv)","rows":12};
 </script>
 <script>
 const DATA = window.DASHBOARD_DATA || [];
@@ -385,7 +390,7 @@ const META = {
   dimension:   "Team",   // primary categorical column (bar chart, filter)
   timeColumn:  "Maaned",        // ordered column for the line chart ("" to disable)
   measure:     "Belop",     // numeric column being summed
-  filters:     ["Team", "Status"],  // e.g. ["Region","Produkt"]
+  filters:     ["Team","Status"],  // e.g. ["Region","Produkt"]
   numberFormat: new Intl.NumberFormat("nb-NO",{maximumFractionDigits:0})
 };
 
@@ -647,7 +652,7 @@ function renderKpis(rows) {
     { label: "Gjennomsnitt", value: fmt(avg) }
   ];
   $("kpis").innerHTML = cards.map(c =>
-    `<div class="kpi"><div class="label">${c.label}</div><div class="value">${c.value}</div></div>`).join("");
+    `<div class="kpi"><div class="label">${esc(c.label)}</div><div class="value">${esc(c.value)}</div></div>`).join("");
 }
 
 /* ---------- table --------------------------------------------------------- */
@@ -806,12 +811,15 @@ function readFile(file){
   $("pick").onchange = e => { if (e.target.files[0]) readFile(e.target.files[0]); };
 
   $("export").onclick = () => {
-    // backticks / ${ would break a template literal, so ship JSON — always safe
+    const safeJson = v => JSON.stringify(v)
+      .replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
+      .replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    const srcLine = String(DATA_META.source || "ukjent kilde").replace(/[\r\n\u2028\u2029]+/g, " ");
     const body =
       "// Datafil for dette dashboardet. Bytt ut denne filen for å oppdatere tallene.\n" +
-      "// Generert " + new Date().toISOString() + " fra " + (DATA_META.source || "ukjent kilde") + "\n" +
-      "window.DASHBOARD_DATA=" + JSON.stringify(LIVE) + ";\n" +
-      "window.DASHBOARD_META=" + JSON.stringify({
+      "// Generert " + new Date().toISOString() + " fra " + srcLine + "\n" +
+      "window.DASHBOARD_DATA=" + safeJson(LIVE) + ";\n" +
+      "window.DASHBOARD_META=" + safeJson({
         generated: DATA_META.generated, source: DATA_META.source, rows: LIVE.length }) + ";\n";
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([body], { type: "text/javascript" }));
@@ -822,6 +830,7 @@ function readFile(file){
 
 /* ---------- render loop --------------------------------------------------- */
 function renderCharts(rows) {
+  if (!$("chart1")) return;
   barChart("chart1", groupSum(rows, META.dimension, META.measure), { limit: 12 });
   if (META.timeColumn) {
     const byTime = groupSum(rows, META.timeColumn, META.measure)
@@ -851,19 +860,6 @@ const queueChartRedraw = () => {
   cancelAnimationFrame(resizeFrame);
   resizeFrame = requestAnimationFrame(() => renderCharts(visibleRows()));
 };
-addEventListener("resize", queueChartRedraw);
-if (typeof ResizeObserver === "function") {
-  const seenW = new WeakMap();
-  const chartObserver = new ResizeObserver(entries => {
-    const widthChanged = entries.some(e => {
-      const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
-      seenW.set(e.target, w);
-      return was !== undefined && w !== was;
-    });
-    if (widthChanged) queueChartRedraw();
-  });
-  ["chart1", "chart2"].forEach(id => chartObserver.observe($(id)));
-}
 
 (function footNote(){
   const el = document.getElementById("footnote"); if (!el) return;
@@ -892,6 +888,23 @@ if (!Array.isArray(LIVE) || !LIVE.length) {
 } else {
   renderControls();
   render();
+  addEventListener("resize", queueChartRedraw);
+  if (typeof ResizeObserver === "function") {
+    const seenW = new WeakMap();
+    const chartObserver = new ResizeObserver(entries => {
+      const widthChanged = entries.some(e => {
+        const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
+        seenW.set(e.target, w);
+        return was !== undefined && w !== was;
+      });
+      if (widthChanged) queueChartRedraw();
+    });
+    ["chart1", "chart2"].forEach(id => {
+      const el = $(id);
+      seenW.set(el, Math.round(el.getBoundingClientRect().width));
+      chartObserver.observe(el);
+    });
+  }
 }
 </script>
 </body>

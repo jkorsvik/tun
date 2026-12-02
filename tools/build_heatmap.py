@@ -544,10 +544,10 @@ def main(argv: list[str] | None = None) -> int:
     # reader whose system is dark gets a dark heatmap with no script. The ramp travels with
     # the page, because its bands are a design decision the seam does not carry.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css))
-            .replace("{{RAMP_CSS}}", ramp_css(bins)))
-    for token, value in {
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
+        "{{TOKEN_CSS}}": strip_css_comments(token_css),
+        "{{RAMP_CSS}}": ramp_css(bins),
         "{{TITLE}}": html.escape(args.title),
         "{{SUBTITLE}}": html.escape(i18n.fill(
             t["sub_line"], rows=len(rows), cols=len(col_names),
@@ -569,12 +569,7 @@ def main(argv: list[str] | None = None) -> int:
         "{{TABLE_ROWS}}": body,
         "{{TABLE_FOOT}}": foot,
         "{{FEEDBACK_BLOCK}}": feedback,
-    }.items():
-        page = page.replace(token, value)
-
-    if "{{" in page:
-        left = sorted({piece.split("}}")[0] + "}}" for piece in page.split("{{")[1:]})
-        die(f"the template still holds {', '.join(left)} after filling")
+    })
 
     data = page.encode("utf-8")
     if len(data) > MAX_BYTES:

@@ -87,6 +87,7 @@
   --bad-ink: #d42626;
   --bad-soft:  #fdeeee;
   --bad-bg:var(--palette-surface);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 :root[data-theme="dark"]{
   --ink:        var(--palette-on-dark);
@@ -112,6 +113,7 @@
   --bad-ink: var(--bad);
   --bad-soft: #4a2026;
   --bad-bg:#4a2026;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]){
@@ -138,6 +140,7 @@
     --bad-ink: var(--bad);
     --bad-soft: #4a2026;
     --bad-bg: #4a2026;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 *{box-sizing:border-box}
@@ -189,8 +192,8 @@ footer p{margin:.25rem 0}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .card{break-inside:avoid}
 }
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
-<style>.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}</style>
 </head>
 <body>
 <header><div class="in">
@@ -203,15 +206,15 @@ footer p{margin:.25rem 0}
   <ul class="list">
     <li class="card">
       <h3><a href="saker-dashboard.html">Saker per team og maned</a></h3>
-      <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv)</dd><dt>Bygget</dt><dd>2026-10-24 10:00 UTC</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>45 kB</dd></dl>
+      <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv)</dd><dt>Bygget</dt><dd>2026-10-24 10:00 UTC</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>48 kB</dd></dl>
     </li>
     <li class="card">
       <h3><a href="saker-register.html">Sakene selv</a></h3>
-      <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv) — 12 rader, 5 kolonner</dd><dt>Bygget</dt><dd>2026-10-24 10:00</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>27 kB</dd></dl>
+      <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv) — 12 rader, 5 kolonner</dd><dt>Bygget</dt><dd>2026-10-24 10:00</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>29 kB</dd></dl>
     </li>
     <li class="card">
       <h3><a href="saker-sammenligning.html">Belop per team: september mot oktober</a></h3>
-      <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv)</dd><dt>Bygget</dt><dd>2026-10-24 10:00</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>20 kB</dd></dl>
+      <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv)</dd><dt>Bygget</dt><dd>2026-10-24 10:00</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>22 kB</dd></dl>
     </li>
   </ul>
 
@@ -219,7 +222,7 @@ footer p{margin:.25rem 0}
 <footer>
   <p>Selvstendig fil: ingen skript, ingen server, og ingenting hentes når den åpnes.</p>
   <p>Kortene er lest ut av provenance-blokken i hver fil. En fil som ikke kan redegjøre for seg selv, står i sin egen liste.</p>
-  <p>Bygget 2026-10-24 10:00 · Mappe 34-folder-index</p>
-<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></footer>
+  <p>Bygget 2026-10-24 10:00 · Mappe 34-folder-index<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+</footer>
 </body>
 </html>

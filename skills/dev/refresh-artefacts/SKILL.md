@@ -1,7 +1,7 @@
 ---
 name: refresh-artefacts
 description: "Rebuild committed example artefacts, re-pin i18n SHA-256 baselines, and refresh the Tún Explorer after editing a template, token file, or builder. Use when template or builder edits make test_examples_are_current, test_i18n, or check_showcase_fresh go red, or before opening a PR that modifies shared templates or tools/."
-license: Internal
+license: AGPL-3.0-or-later
 metadata:
   title: Refresh committed artefacts and Explorer
   version: 1.0.0
@@ -28,7 +28,8 @@ Every `stale:` line names an example whose committed `.html` differs from its RE
 Run each stale example's README build command with the repository's pinned clock so timestamps stay deterministic across machines:
 
 ```bash
-TZ=UTC SOURCE_DATE_EPOCH=1792836000 python3 tools/build_<kind>.py ... --out examples/<nn>-<slug>/<file>.html
+SOURCE_DATE_EPOCH=1792836000 python3 tools/build_<kind>.py ... --out examples/<nn>-<slug>/<file>.html
+# Windows PowerShell: $env:SOURCE_DATE_EPOCH="1792836000"; py -3 tools/build_<kind>.py ...
 ```
 
 Verify every rebuilt example matches:

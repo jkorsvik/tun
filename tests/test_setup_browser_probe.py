@@ -81,7 +81,8 @@ def main() -> int:
         def run(rc: int, with_env: bool) -> str:
             env = {k: v for k, v in os.environ.items()
                    if k not in ("UV_PROJECT_ENVIRONMENT", "VIRTUAL_ENV")}
-            env.update(HOME=str(tmp / "home"), PYTHONPATH=str(tmp / "shadow"),
+            env.update(HOME=str(tmp / "home"), USERPROFILE=str(tmp / "home"),
+                       PYTHONPATH=str(tmp / "shadow"),
                        PATH=f"{bin_dir}{os.pathsep}{env.get('PATH', '')}",
                        FAKE_UV_RC=str(rc))
             if with_env:

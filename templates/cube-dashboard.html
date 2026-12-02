@@ -91,7 +91,7 @@ button.rst,select.ms{border:1px solid var(--bd);background:var(--panel);color:va
    44 px minimum above did not exist there. appearance:none plus a chevron drawn
    as a background hands the box back to the stylesheet. */
 select.ms{-webkit-appearance:none;appearance:none;padding-right:1.75rem;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image:var(--select-chevron);
   background-repeat:no-repeat;background-position:right .5rem center;
   background-size:.75rem .5rem}
 button.rst:hover{border-color:var(--gr);color:var(--gr)}
@@ -128,10 +128,11 @@ html:not(.js) #boot,html:not(.js) #app{display:none}
    a white page (the footer's bold run) and a fine colour to darken a bar TOWARDS in light,
    and invisible at both jobs in dark. --brand is the slot for a readable colour on a dark
    surface, so both use it here. */
+:root[data-theme="dark"] footer b{color:var(--brand)}
+:root[data-theme="dark"] .bar:hover{fill:var(--brand)}
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]) footer b{color:var(--brand)}
   :root:not([data-theme]) .bar:hover{fill:var(--brand)}
-  :root:not([data-theme]) select.ms{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 }
 @media print{header{background:#fff;border-bottom:1px solid var(--bd)}
   .ms,.rst,.filters{display:none}main{padding:0;max-width:none}

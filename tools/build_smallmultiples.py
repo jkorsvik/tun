@@ -433,9 +433,9 @@ def main(argv: list[str] | None = None) -> int:
     # The colours come from tools/tokens/: one seam with every other artefact. auto_dark: a
     # reader whose system is dark gets dark panels with no script.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css)))
-    for token, value in {
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
+        "{{TOKEN_CSS}}": strip_css_comments(token_css),
         "{{TITLE}}": html.escape(args.title),
         "{{SUBTITLE}}": html.escape(i18n.fill(
             t["sub_line"], panels=len(names), periods=len(periods),
@@ -459,12 +459,7 @@ def main(argv: list[str] | None = None) -> int:
         "{{SCALE_LOW}}": num_text(scale[0], lang),
         "{{SCALE_HIGH}}": num_text(scale[1], lang),
         "{{FEEDBACK_BLOCK}}": feedback,
-    }.items():
-        page = page.replace(token, value)
-
-    if "{{" in page:
-        left = sorted({piece.split("}}")[0] + "}}" for piece in page.split("{{")[1:]})
-        die(f"the template still holds {', '.join(left)} after filling")
+    })
 
     data = page.encode("utf-8")
     if len(data) > MAX_BYTES:

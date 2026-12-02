@@ -188,8 +188,8 @@ def main(argv: list[str] | None = None) -> int:
     # dark gets a dark page with no script, which matters more here than anywhere, since this
     # page deliberately carries no script at all.
     token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-    for token, value in {
+    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page = tun_core.fill_template(skeleton, {
         "{{TOKEN_CSS}}": strip_css_comments(token_css),
         "{{TITLE}}": html.escape(args.title or folder.name),
         "{{SUBTITLE}}": html.escape(sub),
@@ -203,11 +203,7 @@ def main(argv: list[str] | None = None) -> int:
         "{{COUNT_BARE}}": str(len(bare)),
         "{{CARDS}}": body_cards,
         "{{BARE_SECTION}}": bare_section,
-    }.items():
-        page = page.replace(token, value)
-    left = re.findall(r"\{\{[A-Z0-9_:]+\}\}", page)
-    if left:
-        die(f"the template still holds {', '.join(sorted(set(left)))} after filling")
+    })
     if "<script" in page.lower():
         die("the index page must contain no script: nothing on it needs one")
 

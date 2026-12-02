@@ -193,7 +193,8 @@ PROBE_JS = r"""
     let node = el;
     while (node && node.nodeType === 1) {
       const cs = getComputedStyle(node);
-      if ((cs.backgroundImage || 'none') !== 'none') return {gradient: true};
+      const bgImg = cs.backgroundImage || 'none';
+      if (bgImg !== 'none' && !(node.tagName === 'SELECT' && cs.backgroundRepeat === 'no-repeat' && !/gradient\(/i.test(bgImg))) return {gradient: true};
       const c = parse(cs.backgroundColor);
       if (c && c.a > 0) stack.push(c);
       node = node.parentElement;
@@ -208,7 +209,9 @@ PROBE_JS = r"""
   const SVGNS = 'http://www.w3.org/2000/svg';
   let checked = 0;
   for (const el of document.querySelectorAll('body *')) {
-    const owns = Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim());
+    const owns = el.tagName === 'SELECT'
+      ? Boolean(el.selectedOptions && el.selectedOptions.length && el.selectedOptions[0].textContent.trim())
+      : Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim());
     if (!owns || !visible(el)) continue;
     const cs = getComputedStyle(el);
     const fgRaw = parse(cs.color);

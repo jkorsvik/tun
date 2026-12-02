@@ -75,7 +75,7 @@ for its harness, and greet you with the verbs (`tun-help`, `tun-new`, `tun-data`
 | Tool | Install |
 |---|---|
 | Auto-detect installed tools | `python3 setup.py --tool auto` |
-| Claude Code | `python3 setup.py --tool claude` (or `/plugin marketplace add jkorsvik/tun`) |
+| Claude Code | `python3 setup.py --tool claude` (or `/plugin marketplace add jkorsvik/tun` then `/plugin install tun@tun`) |
 | Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp | `python3 setup.py --tool agents` |
 | Cursor (personal + Cloud Agents sync) | `python3 setup.py --tool cursor` |
 | Windsurf | `python3 setup.py --tool windsurf` |

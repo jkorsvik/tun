@@ -160,12 +160,13 @@ chk("choosing dark on a dark system is dark",
 
 # --- mutation control -----------------------------------------------------------------
 print("\nmutation control: a block that ignores the media query is caught")
-mutated = auto.replace("@media screen and (prefers-color-scheme: dark){", "@media all{")
-chk("the mutation applied", mutated != auto, True)
+inlined_auto = tok.strip_css_comments(auto)
+mutated = inlined_auto.replace("@media screen and (prefers-color-scheme: dark){", "@media all{")
+chk("the mutation applied", mutated != inlined_auto, True)
 scratch = pathlib.Path(tempfile.mkdtemp(prefix="tun-sysdark-"))
 try:
     body = DEMO.read_text(encoding="utf-8")
-    broken = body.replace(auto, mutated)
+    broken = body.replace(inlined_auto, mutated)
     chk("the mutation landed in the page", broken != body, True)
     target = scratch / "broken.html"
     target.write_text(broken, encoding="utf-8")
