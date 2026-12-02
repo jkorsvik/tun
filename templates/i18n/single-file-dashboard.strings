@@ -4,8 +4,6 @@
 
 [nb]
 html_lang = nb
-c_delta_example = opp 6,2 %
-export_short = Lagre datafil
 drop_title = Oppdatere tallene?
 drop_lead = Dra en CSV-fil hit
 drop_join = &mdash; eller
@@ -16,7 +14,6 @@ footer_a = Selvstendig dashboard laget med Tún
 footer_b = ingen Power BI-lisens kreves
 footer_built = bygget
 from = fra
-c_filter_example = Produkt
 num_locale = nb-NO
 no_data = Ingen data
 few_points = For få punkter
@@ -59,8 +56,6 @@ chart2_default = Utvikling
 
 [en]
 html_lang = en
-c_delta_example = up 6.2%
-export_short = Save data file
 drop_title = Update the numbers?
 drop_lead = Drag a CSV file here
 drop_join = or
@@ -71,7 +66,6 @@ footer_a = Self-contained dashboard made with Tún
 footer_b = no Power BI licence needed
 footer_built = built
 from = from
-c_filter_example = Product
 num_locale = en-GB
 no_data = No data
 few_points = Too few points

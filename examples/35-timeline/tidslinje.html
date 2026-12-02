@@ -16,33 +16,19 @@
 <!--
   Utredningen: når skjer det
   PROVENANCE  (do not delete - this is how output gets traced back)
-    Source data : Syntetisk eksempeldata (milepaeler.csv) — 13 rader, 17.08.2026 til 29.01.2027
+    Source data : Syntetisk eksempeldata (milepaeler.csv)
     Extracted   : 2026-10-24 10:00
     Built       : 2026-10-24 10:00
     Requested by: Programmet
     Made with   : Tún - tun.community
-    Rows        : 13 rows on the timeline, ukemerker
+    Records     : 13 rows on the timeline, ukemerker
 
   This is a self-contained artefact: no server, no CDN dependency, no licence required to
   view. It works offline, from a OneDrive/SharePoint-synced folder.
 
-  What this file is: a timeline. One bar per row, positioned by its own start and end on a
-  single time axis, so "when" and "what overlaps" are answered by looking rather than by
-  comparing two date columns by hand.
-
-  What it is NOT: a project plan. There are no dependencies, no critical path, no
-  percentage complete and no resource levelling: those are claims about the future that this
-  file cannot know, and a picture that implies them without holding them is worse than a
-  table. It draws the dates it was given.
-
-  There is no script in this file. A timeline is a picture; the numbers behind the picture
-  are in the table below it, which is also what a screen reader and a printer read. A filter
-  would have to re-lay the drawing, and a re-laid drawing is a second thing to get wrong.
+  There is no script in this file.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. Add no hex of your own here. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -143,17 +129,6 @@
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
-:root{
-  /* The drawing's three roles, mapped onto the seam rather than onto recalled values. The
-     dark block below re-points --bar: a bar fill chosen for a white panel is invisible on a
-     dark one. --bar-done and --bar-late were declared here and painted nowhere (the builder
-     emits one .tl-bar and no status class), so they are gone rather than themed. */
-  --bar:var(--brand);
-  --grid:var(--rule);
-  /* The today rule and its 14 px label are TEXT as well as a line, so they take the
-     text-safe negative, not --bad: Fire Red on the panel is 4.49:1, under AA. */
-  --today:var(--bad-ink);
-}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -166,69 +141,51 @@ main{max-width:86rem;margin:0 auto;padding:1.5rem}
 h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
 .figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
   padding:1rem;overflow:auto}
-/* Never narrower than 1 unit = 1 px: the drawing's text is 14 units, and a
-   scaled-down drawing is text under the floor. Below that the box pans. */
 .figure svg{display:block;width:100%;height:auto;min-width:62.5rem}
-.tl-grid{stroke:var(--grid);stroke-width:1}
-.tl-axis{stroke:var(--line);stroke-width:1}
-.tl-tick{fill:var(--muted);font-size:14px}
-.tl-task{fill:var(--ink);font-size:14px}
-.tl-sub{fill:var(--muted);font-size:14px}
-.tl-group{fill:var(--brand-dark);font-size:14px;font-weight:600}
-.tl-bar{fill:var(--bar);rx:3}
-.tl-band{fill:var(--brand-soft)}
-.tl-today{stroke:var(--today);stroke-width:2;stroke-dasharray:4 3}
-.tl-today-label{fill:var(--today);font-size:14px;font-weight:600}
-.tl-days{fill:var(--muted);font-size:14px}
 figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
+.notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
+.notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
 table{width:100%;border-collapse:collapse;background:var(--panel);
   border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
 caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
-th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);
-  vertical-align:top}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 thead th{background:var(--brand-soft);color:var(--on-brand-soft);white-space:nowrap}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr:last-child td{border-bottom:0}
-.legend{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin:.5rem 0 0;padding:0;list-style:none;
-  font-size:.875rem;color:var(--muted)}
-.legend li{display:flex;align-items:center;gap:.375rem}
-.legend .sw{width:1rem;height:.75rem;border-radius:2px;display:inline-block}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 footer{max-width:86rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
 footer p{margin:.25rem 0}
 @media (max-width:44rem){
-  /* The drawing keeps a readable minimum and the figure scrolls sideways inside its own
-     box: a phone may pan a picture, but the page never scrolls sideways. */
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
-}
-/* Dark, for a reader whose operating system asks for it and who has chosen no theme of
-   their own. The declarations above come from theme-dark.css; what follows is what a
-   drawing cannot inherit.
-
-   1. THE BAR FILL. --bar is the palette's primary, which is chosen to sit on white and is
-      1.43:1 against a dark panel: every row of the drawing would be blank. --palette-accent-
-      light is the slot that exists for a mark on a dark surface, and it clears the 3:1
-      non-text minimum in all three shipped palettes: 11.62:1 neutral, 13.87:1 brand,
-      9.90:1 tun. The red "today" rule keeps its own slot and stays 58.4, 104.3 and 71.1
-      deltaE away from it, so the two never read as one mark.
-   2. THE GROUP HEADING is 14 px SVG text filled with --brand-dark, which in dark is again
-      the darkest surface: the heading would disappear. --brand is the slot for a readable
-      colour on a dark surface, 6.95:1 to 9.08:1 against the panel.
-   3. THE HEADER BAND fills with --brand-dark and writes --on-brand on it: two darks in dark,
-      1.39:1. It uses the pair the theme defines for a brand fill. */
-@media screen and (prefers-color-scheme: dark){
-  :root:not([data-theme]){--bar:var(--palette-accent-light)}
-  :root:not([data-theme]) .tl-group{fill:var(--brand)}
-  :root:not([data-theme]) header{background:var(--brand);color:var(--on-brand)}
 }
 @media print{
   body{background:#fff}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .figure{overflow:visible;border:0;padding:0}
   .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
   table{break-inside:auto}
-  tr{break-inside:avoid}
+  tr,figure{break-inside:avoid}
+
 }
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]){--bar:var(--palette-accent-light)}
+  :root:not([data-theme]) .tl-group{fill:var(--brand)}
+}
+:root{--bar:var(--brand);--grid:var(--rule);--today:var(--bad-ink)}
+.tl-grid{stroke:var(--grid);stroke-width:1}
+.tl-tick,.tl-days{fill:var(--muted);font-size:14px}
+.tl-task{fill:var(--ink);font-size:14px}
+.tl-group{fill:var(--brand-dark);font-size:14px;font-weight:600}
+.tl-bar{fill:var(--bar);rx:3}
+.tl-band{fill:var(--brand-soft)}
+.tl-today{stroke:var(--today);stroke-width:2;stroke-dasharray:4 3}
+.tl-today-label{fill:var(--today);font-size:14px;font-weight:600}
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
@@ -323,34 +280,25 @@ table{display:block;max-width:100%;overflow-x:auto}
 </svg>
     <figcaption>Hver linje er en rad fra kilden, plassert etter sin egen start og slutt på én tidsakse. Tabellen under har de samme tallene.</figcaption>
   </figure>
-  <ul class="legend"><li><span class="sw" style="background:var(--today)"></span>I dag</li><li><span class="sw" style="background:var(--bar)"></span>Rad fra kilden</li></ul>
-
+  <div class="legend"><span><i class="swatch" style="background:var(--today)"></i>I dag</span><span><i class="swatch" style="background:var(--bar)"></i>Rad fra kilden</span></div>
   <h2 id="tbl-h">Radene bak bildet</h2>
   <table aria-labelledby="tbl-h">
     <caption>Samme rader som på tidslinjen, i samme rekkefølge. Her står datoene.</caption>
-    <thead><tr>
-      <th scope="col">Rad</th>
-      <th scope="col">Start</th>
-      <th scope="col">Slutt</th>
-      <th scope="col" class="num">Dager</th>
-      <th scope="col">Gruppe</th>
-      <th scope="col">Ansvarlig</th>
-      <th scope="col">Status</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Rad</th><th scope="col">Start</th><th scope="col">Slutt</th><th scope="col" class="num">Dager</th><th scope="col">Gruppe</th><th scope="col">Ansvarlig</th><th scope="col">Status</th></tr></thead>
     <tbody>
-      <tr><td>Behovsavklaring</td><td>17.08.2026</td><td>04.09.2026</td><td class="num">19</td><td>Utredning</td><td>Forretning</td><td>Ferdig</td></tr>
-      <tr><td>Datakartlegging</td><td>24.08.2026</td><td>18.09.2026</td><td class="num">26</td><td>Utredning</td><td>Data</td><td>Ferdig</td></tr>
-      <tr><td>Arkitekturvalg</td><td>07.09.2026</td><td>25.09.2026</td><td class="num">19</td><td>Utredning</td><td>Arkitektur</td><td>Ferdig</td></tr>
-      <tr><td>Risikovurdering</td><td>21.09.2026</td><td>02.10.2026</td><td class="num">12</td><td>Utredning</td><td>Risiko</td><td>Pagaende</td></tr>
-      <tr><td>Datamodell</td><td>28.09.2026</td><td>23.10.2026</td><td class="num">26</td><td>Bygg</td><td>Data</td><td>Pagaende</td></tr>
-      <tr><td>Innlesning</td><td>05.10.2026</td><td>13.11.2026</td><td class="num">40</td><td>Bygg</td><td>Data</td><td>Pagaende</td></tr>
-      <tr><td>Tjenestelag</td><td>12.10.2026</td><td>27.11.2026</td><td class="num">47</td><td>Bygg</td><td>Utvikling</td><td>Pagaende</td></tr>
-      <tr><td>Tilgangsstyring</td><td>02.11.2026</td><td>20.11.2026</td><td class="num">19</td><td>Bygg</td><td>Sikkerhet</td><td>Planlagt</td></tr>
-      <tr><td>Presentasjonslag</td><td>16.11.2026</td><td>18.12.2026</td><td class="num">33</td><td>Bygg</td><td>Utvikling</td><td>Planlagt</td></tr>
-      <tr><td>Test: ytelse</td><td>07.12.2026</td><td>11.12.2026</td><td class="num">5</td><td>Utproving</td><td>Test</td><td>Planlagt</td></tr>
-      <tr><td>Test: sikkerhet</td><td>14.12.2026</td><td>18.12.2026</td><td class="num">5</td><td>Utproving</td><td>Sikkerhet</td><td>Planlagt</td></tr>
-      <tr><td>Godkjenning</td><td>11.01.2027</td><td>15.01.2027</td><td class="num">5</td><td>Utproving</td><td>Forretning</td><td>Planlagt</td></tr>
-      <tr><td>Overlevering</td><td>25.01.2027</td><td>29.01.2027</td><td class="num">5</td><td>Utproving</td><td>Programmet</td><td>Planlagt</td></tr>
+<tr><td>Behovsavklaring</td><td>17.08.2026</td><td>04.09.2026</td><td class="num">19</td><td>Utredning</td><td>Forretning</td><td>Ferdig</td></tr>
+<tr><td>Datakartlegging</td><td>24.08.2026</td><td>18.09.2026</td><td class="num">26</td><td>Utredning</td><td>Data</td><td>Ferdig</td></tr>
+<tr><td>Arkitekturvalg</td><td>07.09.2026</td><td>25.09.2026</td><td class="num">19</td><td>Utredning</td><td>Arkitektur</td><td>Ferdig</td></tr>
+<tr><td>Risikovurdering</td><td>21.09.2026</td><td>02.10.2026</td><td class="num">12</td><td>Utredning</td><td>Risiko</td><td>Pagaende</td></tr>
+<tr><td>Datamodell</td><td>28.09.2026</td><td>23.10.2026</td><td class="num">26</td><td>Bygg</td><td>Data</td><td>Pagaende</td></tr>
+<tr><td>Innlesning</td><td>05.10.2026</td><td>13.11.2026</td><td class="num">40</td><td>Bygg</td><td>Data</td><td>Pagaende</td></tr>
+<tr><td>Tjenestelag</td><td>12.10.2026</td><td>27.11.2026</td><td class="num">47</td><td>Bygg</td><td>Utvikling</td><td>Pagaende</td></tr>
+<tr><td>Tilgangsstyring</td><td>02.11.2026</td><td>20.11.2026</td><td class="num">19</td><td>Bygg</td><td>Sikkerhet</td><td>Planlagt</td></tr>
+<tr><td>Presentasjonslag</td><td>16.11.2026</td><td>18.12.2026</td><td class="num">33</td><td>Bygg</td><td>Utvikling</td><td>Planlagt</td></tr>
+<tr><td>Test: ytelse</td><td>07.12.2026</td><td>11.12.2026</td><td class="num">5</td><td>Utproving</td><td>Test</td><td>Planlagt</td></tr>
+<tr><td>Test: sikkerhet</td><td>14.12.2026</td><td>18.12.2026</td><td class="num">5</td><td>Utproving</td><td>Sikkerhet</td><td>Planlagt</td></tr>
+<tr><td>Godkjenning</td><td>11.01.2027</td><td>15.01.2027</td><td class="num">5</td><td>Utproving</td><td>Forretning</td><td>Planlagt</td></tr>
+<tr><td>Overlevering</td><td>25.01.2027</td><td>29.01.2027</td><td class="num">5</td><td>Utproving</td><td>Programmet</td><td>Planlagt</td></tr>
     </tbody>
   </table>
 </main>
@@ -358,6 +306,7 @@ table{display:block;max-width:100%;overflow-x:auto}
   <p>Selvstendig fil: alle radene ligger i filen, og ingenting hentes når den åpnes.</p>
   <p>Ingen server, ingen innlogging.</p>
   <p>Syntetisk eksempeldata (milepaeler.csv) — 13 rader, 17.08.2026 til 29.01.2027 · Bygget 2026-10-24 10:00<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+  <p></p>
 </footer>
 </body>
 </html>

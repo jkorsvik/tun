@@ -25,18 +25,9 @@
     Artefact    : process diagram (11 steps, 13 connections, 3 lanes, 2 flagged)
     Spec        : tun-workflow.process.txt
     Palette     : spec:plugins/tun/tokens/palette.css
-  This is a self-contained artefact: no server, no CDN dependency, no licence required
-  to view. It works offline and from a OneDrive/SharePoint-synced folder.
-
-  Two layers. The floor is plain HTML and a static SVG: with JavaScript off, every panel
-  (the drawing, the step cards, the roles, the improvement points, the text version)
-  shows one after the other, and print shows them all. The script at the end only adds
-  tabs, a detail panel, highlighting, a role filter and zoom on top of that floor.
-
-  ⚠ SECURITY: all content below is readable by anyone who can open this file. If
-     different viewers must see different content, this file must not exist as a single
-     shared copy — split by audience/folder before generating it (see tun AGENTS.md
-     rule 1: the security boundary is the folder, not anything inside the file).
+  Self-contained artefact: no server, no CDN, works offline and from OneDrive/SharePoint.
+  ⚠ SECURITY: all content below is readable by anyone who can open this file. Split by
+     audience/folder before generating if different viewers must see different content.
 -->
 <style>
 :root{
@@ -148,216 +139,75 @@
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--panel);color:var(--ink);line-height:1.5;font-size:1rem;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-/* No width cap: a wide screen gives the drawing all its width. Text keeps its own measure. */
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--panel);color:var(--ink);line-height:1.5;font-size:1rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 main{max-width:none;margin:0 auto;padding:1.5rem 2rem 3rem}
-h1{margin:0 0 .5rem;font-size:1.875rem;line-height:1.25;color:var(--brand-dark);
-  overflow-wrap:break-word}
-h2{margin:2.5rem 0 1rem;font-size:1.375rem;line-height:1.3;color:var(--brand-dark)}
-h3{margin:0;font-size:1.0625rem;line-height:1.35}
-h4{margin:1rem 0 .25rem;font-size:.875rem;text-transform:uppercase;letter-spacing:.04em;
-  color:var(--muted)}
-.lede{margin:0 0 .5rem;max-width:70ch;font-size:1.0625rem}
-.meta{margin:0;color:var(--muted);font-size:.875rem}
-
-/* Role colours. Every one is a token, so the palette decides how a role looks. */
-/* Ordered so neighbouring lanes differ most under both the neutral and the Tún palette. */
+h1{margin:0 0 .5rem;font-size:1.875rem;line-height:1.25;color:var(--brand-dark);overflow-wrap:break-word}
+h2{margin:2.5rem 0 1rem;font-size:1.375rem;line-height:1.3;color:var(--brand-dark)} h3{margin:0;font-size:1.0625rem;line-height:1.35}
+h4{margin:1rem 0 .25rem;font-size:.875rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.lede{margin:0 0 .5rem;max-width:70ch;font-size:1.0625rem} .meta{margin:0;color:var(--muted);font-size:.875rem}
 .c0{--role:var(--palette-primary-dark)}
 .c1{--role:var(--palette-accent)}
 .c2{--role:var(--status-neutral)}
 .c3{--role:var(--palette-primary)}
 .c4{--role:var(--status-positive)}
 .c5{--role:var(--palette-primary-darkest)}
-
-/* Tabs: hidden without the script, so the floor is the stacked page. */
-.tabs{display:none}
-html.js .tabs{display:flex;flex-wrap:wrap;gap:.25rem;margin:1.5rem 0 0;padding:.25rem;
-  border-radius:.75rem;background:var(--bg);border:1px solid var(--line);width:max-content;max-width:100%}
-  /* 44 px is the touch minimum docs/11 sets. These controls sat at 38.5 px
-     on a phone: tall enough to look right, too small to hit with a thumb. */
-.tabs button{font:inherit;font-size:.9375rem;font-weight:600;padding:.5rem 1rem;border:0;
-  border-radius:.5rem;background:transparent;color:var(--muted);cursor:pointer;min-height:2.75rem}
-.tabs button[aria-selected="true"]{background:var(--brand-dark);color:var(--palette-on-dark)}
-.tabs button:hover{color:var(--ink)}
-.tabs button[aria-selected="true"]:hover{color:var(--palette-on-dark)}
-.tabs button:focus-visible,.toolbar button:focus-visible,.chip:focus-visible,
-.show-in-flow:focus-visible,.detail-close:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.panel{margin:0}
+.tabs,.toolbar,.lane-strip,.show-in-flow,.detail[hidden],.toolbar .group[hidden],.pd:not(.on){display:none}
+html.js .tabs{display:flex;flex-wrap:wrap;gap:.25rem;margin:1.5rem 0 0;padding:.25rem;border-radius:.75rem;background:var(--bg);border:1px solid var(--line);width:max-content;max-width:100%}
+.tabs button{font:inherit;font-size:.9375rem;font-weight:600;padding:.5rem 1rem;border:0;border-radius:.5rem;background:transparent;color:var(--muted);cursor:pointer;min-height:2.75rem}
+.tabs button[aria-selected="true"],.tabs button[aria-selected="true"]:hover{background:var(--brand-dark);color:var(--palette-on-dark)}
+.tabs button:hover{color:var(--ink)} .panel{margin:0} html.js .panel{padding-top:1.25rem}
+.tabs button:focus-visible,.toolbar button:focus-visible,.chip:focus-visible,.show-in-flow:focus-visible,.detail-close:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .panel:focus-visible{outline:3px solid var(--brand);outline-offset:4px;border-radius:.5rem}
-html.js .panel-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
-  white-space:nowrap;margin:0}
-html.js .panel{padding-top:1.25rem}
-
-/* Flyt: toolbar, drawing and the detail panel beside it. */
-.toolbar{display:none}
+html.js .panel-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 html.js .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:0 0 .75rem}
-.toolbar .group{display:flex;gap:.25rem;align-items:center}
-.toolbar .group[hidden]{display:none}
-.toolbar button{font:inherit;font-size:.875rem;padding:.375rem .75rem;border-radius:.5rem;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;
-  min-width:2.75rem;min-height:2.75rem}
-.toolbar button:hover{border-color:var(--brand)}
-.toolbar button[aria-pressed="true"]{background:var(--brand-dark);color:var(--palette-on-dark);
-  border-color:var(--brand-dark)}
+.toolbar .group{display:flex;gap:.25rem;align-items:center} .chips{display:flex;flex-wrap:wrap;gap:.375rem}
+.toolbar button{font:inherit;font-size:.875rem;padding:.375rem .75rem;border-radius:.5rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-width:2.75rem;min-height:2.75rem}
+.toolbar button:hover{border-color:var(--brand)} .toolbar button[aria-pressed="true"]{background:var(--brand-dark);color:var(--palette-on-dark);border-color:var(--brand-dark)}
 .zoom-level{font-size:.875rem;color:var(--muted);min-width:4.5rem;text-align:center}
-.chips{display:flex;flex-wrap:wrap;gap:.375rem}
-.chip{font:inherit;font-size:.875rem;display:inline-flex;align-items:center;gap:.375rem;
-  padding:.25rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);
-  color:var(--ink);cursor:pointer}
+.chip{font:inherit;font-size:.875rem;display:inline-flex;align-items:center;gap:.375rem;padding:.25rem .75rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-.dot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;background:var(--role,var(--muted));
-  flex:none}
-.flow{position:relative}
-.figure-wrap{position:relative}
-.figure{margin:0;overflow:auto;border:1px solid var(--line);border-radius:.75rem;background:var(--bg)}
-/* Responsive without the script: the drawing fills the frame, grows to at most 1.5 times
-   its natural size on a wide screen, and never shrinks below the size where its smallest
-   text is 12 px (the sizes per drawing follow). Narrower than that, the frame scrolls.
-   The page carries two drawings of the same flow: lanes as columns (pd-tb), and lanes as
-   rows with the flow running right (pd-lr). One shows (class "on"); without the script and
-   in print that is the columns. */
+.dot{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;background:var(--role,var(--muted));flex:none}
+.flow,.figure-wrap{position:relative} .figure{margin:0;overflow:auto;border:1px solid var(--line);border-radius:.75rem;background:var(--bg)}
 .pd{display:block;width:100%;height:auto;margin:0 auto}
 .pd-tb{max-width:1598px;min-width:914px}
 .pd-lr{max-width:5433px;min-width:3105px}
-.pd:not(.on){display:none}
-html.fit .pd{min-width:0;max-width:none}
-/* Panning (the drawing is wider than the frame): the frame stops at the window height, so
-   both scrollbars are in reach, and the lane names stay on top of it while it scrolls. */
-html.js .pan .figure{max-height:calc(100vh - 2rem)}
-.lane-strip{display:none}
-html.js .pan .lane-strip:not([hidden]){display:block;position:absolute;z-index:1;top:1px;left:1px;
-  right:1px;height:2.25rem;overflow:hidden;pointer-events:none;background:var(--bg);
-  border-bottom:1px solid var(--line);border-radius:.75rem .75rem 0 0}
-.lane-strip span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;
-  overflow:hidden;white-space:nowrap;font-size:.875rem;font-weight:700;color:var(--ink);
-  background:var(--panel);border-top:4px solid var(--role,var(--line))}
-/* Rows pan sideways, so the lane names stand in a column on the left instead. */
-html.js .pan.rows .lane-strip:not([hidden]){right:auto;bottom:1px;width:9rem;height:auto;
-  border-bottom:0;border-right:1px solid var(--line);border-radius:.75rem 0 0 .75rem}
-.rows .lane-strip span{left:0;right:0;bottom:auto;padding:0 .5rem;white-space:normal;text-align:center;
-  border-top:0;border-left:4px solid var(--role,var(--line))}
-/* The detail panel lies over the drawing beside the step, so opening it never narrows it. */
-.detail{position:absolute;z-index:2;top:0;right:1rem;width:min(24rem,calc(100% - 2rem));
-  max-height:calc(100vh - 2rem);overflow:auto;border:2px solid var(--brand);border-radius:.75rem;
-  background:var(--bg);padding:1rem 1.25rem}
-.detail[hidden]{display:none}
+html.fit .pd{min-width:0;max-width:none} html.js .pan .figure{max-height:calc(100vh - 2rem)}
+html.js .pan .lane-strip:not([hidden]){display:block;position:absolute;z-index:1;top:1px;left:1px;right:1px;height:2.25rem;overflow:hidden;pointer-events:none;background:var(--bg);border-bottom:1px solid var(--line);border-radius:.75rem .75rem 0 0}
+.lane-strip span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;font-size:.875rem;font-weight:700;color:var(--ink);background:var(--panel);border-top:4px solid var(--role,var(--line))}
+html.js .pan.rows .lane-strip:not([hidden]){right:auto;bottom:1px;width:9rem;height:auto;border-bottom:0;border-right:1px solid var(--line);border-radius:.75rem 0 0 .75rem}
+.rows .lane-strip span{left:0;right:0;bottom:auto;padding:0 .5rem;white-space:normal;text-align:center;border-top:0;border-left:4px solid var(--role,var(--line))}
+.detail{position:absolute;z-index:2;top:0;right:1rem;width:min(24rem,calc(100% - 2rem));max-height:calc(100vh - 2rem);overflow:auto;border:2px solid var(--brand);border-radius:.75rem;background:var(--bg);padding:1rem 1.25rem}
 .detail-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 0 .5rem}
 .detail-top p{margin:0;font-size:.875rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.detail-close{font:inherit;font-size:.875rem;border:1px solid var(--line);background:var(--bg);
-  color:var(--ink);border-radius:.5rem;padding:.25rem .625rem;cursor:pointer}
-.detail .card{border:0;padding:0;box-shadow:none;background:none}
-.legend{margin:.75rem 0 0;color:var(--muted);font-size:.875rem;max-width:90ch}
-
-/* Cards: steps, roles, improvement points. */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(21rem,1fr));gap:1rem;
-  margin:0;padding:0;list-style:none}
-.card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--role,var(--line));
-  border-radius:.75rem;padding:1rem 1.25rem}
-.card-head{display:flex;align-items:center;gap:.625rem}
-.card-kind{margin:.25rem 0 .5rem;font-size:.875rem;color:var(--muted)}
-.num,.badge{flex:none;display:inline-grid;place-items:center;min-width:1.75rem;height:1.75rem;
-  padding:0 .375rem;border-radius:999px;font-size:.875rem;font-weight:700}
-.num{background:var(--panel);color:var(--ink);border:1px solid var(--role,var(--line))}
-/* Fills behind ink text keep the pale-red tint; red TEXT sits on white (--bad-bg). */
-.badge{background:var(--status-negative-bg);color:var(--ink);border:2px solid var(--bad)}
-.facts{margin:0;display:grid;gap:.625rem}
-.facts dt{color:var(--muted);font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
-.facts dd{margin:0;overflow-wrap:anywhere}
-.card{overflow-wrap:anywhere}
-.card-flag{margin:.75rem 0 0;padding:.625rem .75rem;border-radius:.5rem;background:var(--status-negative-bg)}
-.card-flag p{margin:.125rem 0}
-.card-actions{margin:.75rem 0 0}
-.show-in-flow{display:none}
-html.js .show-in-flow{display:inline-flex;align-items:center;font:inherit;font-size:.875rem;
-  padding:.375rem .75rem;min-height:2.75rem;min-width:2.75rem;
-  border-radius:.5rem;border:1px solid var(--brand);background:var(--bg);color:var(--brand);cursor:pointer}
-html.js .show-in-flow:hover{background:var(--panel)}
-.role-card ul{margin:0;padding-left:1.25rem}
-.role-card .role-steps{list-style:none;padding-left:0}
-.role-card li{margin:.125rem 0}
-.none{margin:0;color:var(--muted)}
-.flag-card{border-left-color:var(--bad)}
-.textalt{max-width:90ch}
-.textalt h3{margin:1.25rem 0 .25rem}
-.textalt ol{padding-left:1.5rem;margin:0}
-.textalt li{margin:0 0 .5rem}
-.textalt .branches{margin:.25rem 0 0;padding-left:1.5rem}
-.flag-note{margin:.25rem 0 0;color:var(--bad)}
-footer{max-width:90ch;margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);
-  color:var(--muted);font-size:.875rem}
-
-/* The drawing. Every colour comes from the token contract (tools/tun_tokens.py). */
-.pd feDropShadow{flood-color:var(--palette-ink)}
-.pd .lane-band{fill:var(--role);fill-opacity:.045}
-.pd .lane-head{fill:var(--role);fill-opacity:.13}
-.pd .lane-stripe{fill:var(--role)}
-.pd .lane-name{fill:var(--ink)}
-.pd .node-shape{fill:var(--bg);stroke:var(--role);stroke-width:1.5}
-.pd .node-decision .node-shape{fill:var(--panel)}
+.detail-close{font:inherit;font-size:.875rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:.5rem;padding:.25rem .625rem;cursor:pointer}
+.detail .card{border:0;padding:0;box-shadow:none;background:none} .legend{margin:.75rem 0 0;color:var(--muted);font-size:.875rem;max-width:90ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(21rem,1fr));gap:1rem;margin:0;padding:0;list-style:none}
+.card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--role,var(--line));border-radius:.75rem;padding:1rem 1.25rem;overflow-wrap:anywhere}
+.card-head{display:flex;align-items:center;gap:.625rem} .card-kind{margin:.25rem 0 .5rem;font-size:.875rem;color:var(--muted)}
+.num,.badge{flex:none;display:inline-grid;place-items:center;min-width:1.75rem;height:1.75rem;padding:0 .375rem;border-radius:999px;font-size:.875rem;font-weight:700}
+.num{background:var(--panel);color:var(--ink);border:1px solid var(--role,var(--line))} .badge{background:var(--status-negative-bg);color:var(--ink);border:2px solid var(--bad)}
+.facts{margin:0;display:grid;gap:.625rem} .facts dt{color:var(--muted);font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.03em} .facts dd{margin:0;overflow-wrap:anywhere}
+.card-flag{margin:.75rem 0 0;padding:.625rem .75rem;border-radius:.5rem;background:var(--status-negative-bg)} .card-flag p,.role-card li{margin:.125rem 0} .card-actions{margin:.75rem 0 0}
+html.js .show-in-flow{display:inline-flex;align-items:center;font:inherit;font-size:.875rem;padding:.375rem .75rem;min-height:2.75rem;min-width:2.75rem;border-radius:.5rem;border:1px solid var(--brand);background:var(--bg);color:var(--brand);cursor:pointer}
+html.js .show-in-flow:hover{background:var(--panel)} .role-card ul{margin:0;padding-left:1.25rem} .role-card .role-steps{list-style:none;padding-left:0}
+.none{margin:0;color:var(--muted)} .flag-card{border-left-color:var(--bad)} .textalt{max-width:90ch} .textalt h3{margin:1.25rem 0 .25rem}
+.textalt ol{padding-left:1.5rem;margin:0} .textalt li{margin:0 0 .5rem} .textalt .branches{margin:.25rem 0 0;padding-left:1.5rem} .flag-note{margin:.25rem 0 0;color:var(--bad)}
+footer{max-width:90ch;margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.875rem}
+.pd feDropShadow{flood-color:var(--palette-ink)} .pd .lane-band{fill:var(--role);fill-opacity:.045} .pd .lane-head{fill:var(--role);fill-opacity:.13} .pd .lane-stripe{fill:var(--role)}
+.pd .lane-name,.pd .node-label,.pd .step-no text,.pd .flag-badge text,.pd .edge-label text{fill:var(--ink)}
+.pd .node-shape{fill:var(--bg);stroke:var(--role);stroke-width:1.5} .pd .node-decision .node-shape{fill:var(--panel)}
 .pd .node-start .node-shape,.pd .node-end .node-shape{fill:var(--brand-dark);stroke:var(--brand-dark)}
-.pd .node-label{fill:var(--ink)}
 .pd .node-start .node-label,.pd .node-end .node-label{fill:var(--palette-on-dark);font-weight:600}
-.pd .step-no circle{fill:var(--role);fill-opacity:.16;stroke:var(--role);stroke-width:1}
-.pd .step-no text{fill:var(--ink)}
-.pd .node-start .step-no circle,.pd .node-end .step-no circle{fill:var(--bg);fill-opacity:1}
-.pd .flagged .node-shape{fill:var(--status-negative-bg);stroke:var(--bad);stroke-width:2}
-.pd .flag-badge circle{fill:var(--status-negative-bg);stroke:var(--bad);stroke-width:2}
-.pd .flag-badge text{fill:var(--ink)}
-.pd .edge-line{fill:none;stroke:var(--muted);stroke-width:1.75;stroke-linejoin:round}
-.pd .edge[data-loop] .edge-line{stroke-dasharray:6 4}
-.pd .edge-arrow{fill:var(--muted)}
-.pd .pill{fill:var(--bg);stroke:var(--muted);stroke-opacity:.5;stroke-width:1}
-.pd .edge-label text{fill:var(--ink)}
-html.js .pd .node{cursor:pointer}
-.pd .node:focus{outline:none}
-.pd .node:focus-visible .node-shape,.pd .node.selected .node-shape{stroke:var(--brand);stroke-width:3}
-.pd .edge.hl .edge-line{stroke:var(--brand);stroke-width:2.5}
-.pd .edge.hl .edge-arrow{fill:var(--brand)}
+.pd .step-no circle{fill:var(--role);fill-opacity:.16;stroke:var(--role);stroke-width:1} .pd .node-start .step-no circle,.pd .node-end .step-no circle{fill:var(--bg);fill-opacity:1}
+.pd .flagged .node-shape,.pd .flag-badge circle{fill:var(--status-negative-bg);stroke:var(--bad);stroke-width:2}
+.pd .edge-line{fill:none;stroke:var(--muted);stroke-width:1.75;stroke-linejoin:round} .pd .edge[data-loop] .edge-line{stroke-dasharray:6 4}
+.pd .edge-arrow{fill:var(--muted)} .pd .pill{fill:var(--bg);stroke:var(--muted);stroke-opacity:.5;stroke-width:1}
+html.js .pd .node{cursor:pointer} .pd .node:focus{outline:none} .pd .node:focus-visible .node-shape,.pd .node.selected .node-shape{stroke:var(--brand);stroke-width:3}
+.pd .edge.hl .edge-line{stroke:var(--brand);stroke-width:2.5} .pd .edge.hl .edge-arrow{fill:var(--brand)}
 .pd.focusing .node:not(.hl),.pd.focusing .edge:not(.hl),.pd.focusing .flag-badge:not(.hl){opacity:.22}
 .pd.lane-filter .node:not(.in-lane),.pd.lane-filter .edge:not(.in-lane),.pd.lane-filter .flag-badge:not(.in-lane){opacity:.18}
-.pd.lane-filter .lane:not(.in-lane) .lane-band{fill-opacity:0}
-.pd .node,.pd .edge,.pd .flag-badge{transition:opacity .15s}
-
-/* Dark, for a reader whose operating system asks for it and who has chosen no theme of
-   their own. The tokens come from theme-dark.css; what follows are the places this drawing
-   cannot simply inherit them, each measured against the dark page and the dark panel that
-   theme-dark.css declares for the palette this example records.
-
-   1. THE SIX ROLES. Three of them are dark by design in light (primary-dark, primary and
-      primary-darkest) and measure 1.00-1.79:1 on the dark surface, which is not a dim
-      accent but an absent one: three lane colours rendered as nothing. --status-neutral and
-      --status-positive are dark inks chosen for white, and measure 2.35-3.20:1 here. The
-      dark ramp therefore uses the slots that exist for a dark surface, chosen so that every
-      role clears the 3:1 non-text minimum in all three shipped palettes and neighbouring
-      lanes stay perceptibly apart (closest pair deltaE 27.8, CIELAB). Contrast, page:
-                        neutral   brand   tun
-        c0 primary-on-dark  6.54    6.73   5.76
-        c1 accent           3.80    6.08   3.76
-        c2 muted            7.88    8.15   9.67
-        c3 ok               6.37    6.59   7.82
-        c4 on-dark         11.33   12.60  14.14
-        c5 accent-light     8.37   10.41   8.21
-      The lane NAME still carries the identity a reader needs (WCAG 2.2 1.4.1): a palette is
-      free to set these slots within a hue family, as the tun palette's greens show, and
-      colour is then a second signal rather than the only one. tools/check_token_contrast.py
-      measures all six against --bg, and tests/test_process_diagram.py fails if this list
-      and that table ever disagree.
-   2. HEADINGS. h1 and h2 use --brand-dark, which in dark is the page background: 1.21:1,
-      so every heading disappeared. The slot that exists for "the primary colour as read
-      on a dark surface" replaces it: 5.76:1.
-   3. FLAGGED SURFACES. The light theme fills these with --status-negative-bg, a pale red
-      tint that exists for one reason: dark ink on it. Under dark ink's inverse it is a
-      pale box with near-white text, 1.05:1. Dark has its own chip tint, --bad-bg, chosen
-      by the theme for exactly this and measuring 12.83:1 against the ink, so the fill
-      switches to it and the text colour comes from the theme's --bad (6.01:1), not from a
-      light-theme red.
-   The start and end boxes invert in dark: a near-black fill on a dark page is a 1.21:1
-   boundary, and their label is the one place the drawing states "this is where it begins".
-   A fill of primary-on-dark with darkest ink measures 5.76:1 for the shape and 6.95:1 for
-   its label. */
+.pd.lane-filter .lane:not(.in-lane) .lane-band{fill-opacity:0} .pd .node,.pd .edge,.pd .flag-badge{transition:opacity .15s}
 @media screen and (prefers-color-scheme: dark){
   :root:not([data-theme]) .c0{--role:var(--palette-primary-on-dark)}
   :root:not([data-theme]) .c1{--role:var(--palette-accent)}
@@ -365,63 +215,33 @@ html.js .pd .node{cursor:pointer}
   :root:not([data-theme]) .c3{--role:var(--ok)}
   :root:not([data-theme]) .c4{--role:var(--palette-on-dark)}
   :root:not([data-theme]) .c5{--role:var(--palette-accent-light)}
-  :root:not([data-theme]) h1,
-  :root:not([data-theme]) h2{color:var(--palette-primary-on-dark)}
-  :root:not([data-theme]) .badge,
-  :root:not([data-theme]) .card-flag{background:var(--bad-bg)}
-  :root:not([data-theme]) .pd .node-start .node-shape,
-  :root:not([data-theme]) .pd .node-end .node-shape{fill:var(--palette-primary-on-dark);
-    stroke:var(--palette-primary-on-dark)}
-  :root:not([data-theme]) .pd .node-start .node-label,
-  :root:not([data-theme]) .pd .node-end .node-label{fill:var(--palette-primary-darkest)}
-  :root:not([data-theme]) .pd .flagged .node-shape,
-  :root:not([data-theme]) .pd .flag-badge circle{fill:var(--bad-bg)}
+  :root:not([data-theme]) h1,:root:not([data-theme]) h2{color:var(--palette-primary-on-dark)}
+  :root:not([data-theme]) .badge,:root:not([data-theme]) .card-flag,:root:not([data-theme]) .pd .flagged .node-shape,:root:not([data-theme]) .pd .flag-badge circle{background:var(--bad-bg);fill:var(--bad-bg)}
+  :root:not([data-theme]) .pd .node-start .node-shape,:root:not([data-theme]) .pd .node-end .node-shape{fill:var(--palette-primary-on-dark);stroke:var(--palette-primary-on-dark)}
+  :root:not([data-theme]) .pd .node-start .node-label,:root:not([data-theme]) .pd .node-end .node-label{fill:var(--palette-primary-darkest)}
 }
-
 @media print{
-  @page{size:A4;margin:12mm}
-  /* Paper is read close up: a smaller scale fits three cards across a page. */
-  html{font-size:12px}
-  body{background:var(--bg)}
-  main{padding:0;max-width:none}
-  /* Print shows every panel, whatever tab was open. */
+  @page{size:A4;margin:12mm} html{font-size:12px} body{background:var(--bg)} main{padding:0;max-width:none}
   html.js .tabs,.toolbar,html.js .toolbar,.detail,html.js .show-in-flow,.show-in-flow{display:none}
   .panel[hidden]{display:block}
-  html.js .panel-h{position:static;width:auto;height:auto;overflow:visible;clip-path:none;
-    white-space:normal;margin:1.5rem 0 .75rem}
-  html.js .panel{padding-top:0}
-  .panel + .panel{break-before:page}
-  .figure,html.js .pan .figure{overflow:visible;max-height:none;border:0;break-inside:avoid}
-  /* Paper is portrait: print the columns, whichever drawing was on screen. */
+  html.js .panel-h{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;margin:1.5rem 0 .75rem}
+  html.js .panel{padding-top:0} .panel + .panel{break-before:page} .figure,html.js .pan .figure{overflow:visible;max-height:none;border:0;break-inside:avoid}
   html .pd.pd-tb{display:block}
   html .pd.pd-lr{display:none}
   html.js .pan .lane-strip:not([hidden]){display:none}
-  /* The drawing fits under the title on the first page: never wider than the page,
-     never taller than what is left of it. */
   html .pd{width:auto;height:auto;min-width:0;max-width:100%;max-height:215mm;margin:0 auto}
   .pd,.pd *,.card,.badge,.card-flag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .cards{grid-template-columns:1fr 1fr 1fr;gap:.5rem}
-  .card{padding:.625rem .75rem}
-  .card{break-inside:avoid}
-  .pd.focusing .node,.pd.focusing .edge,.pd.lane-filter .node,.pd.lane-filter .edge,
-  .pd.focusing .flag-badge,.pd.lane-filter .flag-badge{opacity:1}
+  .cards{grid-template-columns:1fr 1fr 1fr;gap:.5rem} .card{padding:.625rem .75rem;break-inside:avoid}
+  .pd.focusing .node,.pd.focusing .edge,.pd.lane-filter .node,.pd.lane-filter .edge,.pd.focusing .flag-badge,.pd.lane-filter .flag-badge{opacity:1}
 }
-@media (max-width:40rem){
-  main{padding:1rem}
-  h1{font-size:1.5rem}
-}
+@media (max-width:40rem){main{padding:1rem}h1{font-size:1.5rem}}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>
 <body>
 <script>document.documentElement.className+=" js"</script>
 <main>
-<header>
-<h1>Slik blir et Tún-dashboard til</h1>
-<p class="lede">Fra et spørsmål til en fil folk åpner, og tilbake igjen når noe må endres. Tegnet av Tún selv, fra skillene tun-new, tun-verify og tun-publish.</p>
-<p class="meta">11 steg · 3 roller · 2 forbedringspunkter</p>
-</header>
-
+<header><h1>Slik blir et Tún-dashboard til</h1><p class="lede">Fra et spørsmål til en fil folk åpner, og tilbake igjen når noe må endres. Tegnet av Tún selv, fra skillene tun-new, tun-verify og tun-publish.</p><p class="meta">11 steg · 3 roller · 2 forbedringspunkter</p></header>
 <div class="tabs" role="tablist" aria-label="Visninger">
 <button type="button" role="tab" id="tab-flyt" aria-controls="panel-flyt" aria-selected="true">Flyt</button>
 <button type="button" role="tab" id="tab-steg" aria-controls="panel-steg" aria-selected="false" tabindex="-1">Steg</button>
@@ -429,29 +249,15 @@ html.js .pd .node{cursor:pointer}
 <button type="button" role="tab" id="tab-forbedring" aria-controls="panel-forbedring" aria-selected="false" tabindex="-1">Forbedringspunkter</button>
 <button type="button" role="tab" id="tab-tekst" aria-controls="panel-tekst" aria-selected="false" tabindex="-1">Tekstversjon</button>
 </div>
-
 <section class="panel" id="panel-flyt" aria-labelledby="flyt-h">
 <h2 class="panel-h" id="flyt-h">Flyt</h2>
 <div class="toolbar">
-<div class="group" role="group" aria-label="Størrelse">
-<button type="button" id="zoom-out" aria-label="Zoom ut">−</button>
-<span class="zoom-level" id="zoom-level" aria-live="polite">100 %</span>
-<button type="button" id="zoom-in" aria-label="Zoom inn">+</button>
-<button type="button" id="zoom-reset">100 %</button>
-<button type="button" id="fit" aria-pressed="false">Tilpass til bredden</button>
-</div>
-<div class="group orient" id="orient" role="group" aria-label="Retning på flyten">
-<button type="button" data-orient="auto" aria-pressed="true">Auto</button>
-<button type="button" data-orient="tb" aria-pressed="false">Loddrett</button>
-<button type="button" data-orient="lr" aria-pressed="false">Vannrett</button>
-</div>
+<div class="group" role="group" aria-label="Størrelse"><button type="button" id="zoom-out" aria-label="Zoom ut">−</button><span class="zoom-level" id="zoom-level" aria-live="polite">100 %</span><button type="button" id="zoom-in" aria-label="Zoom inn">+</button><button type="button" id="zoom-reset">100 %</button><button type="button" id="fit" aria-pressed="false">Tilpass til bredden</button></div>
+<div class="group orient" id="orient" role="group" aria-label="Retning på flyten"><button type="button" data-orient="auto" aria-pressed="true">Auto</button><button type="button" data-orient="tb" aria-pressed="false">Loddrett</button><button type="button" data-orient="lr" aria-pressed="false">Vannrett</button></div>
 <div class="chips" role="group" aria-label="Fremhev en rolle"><button type="button" class="chip" data-lane="" aria-pressed="true">Alle roller</button><button type="button" class="chip c0" data-lane="0" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Bestiller</button><button type="button" class="chip c1" data-lane="1" aria-pressed="false"><span class="dot" aria-hidden="true"></span>RAIWork med Tún</button><button type="button" class="chip c2" data-lane="2" aria-pressed="false"><span class="dot" aria-hidden="true"></span>Dataeier</button></div>
 </div>
 <div class="flow">
-<div class="figure-wrap">
-<div class="lane-strip" id="lane-strip" aria-hidden="true" hidden></div>
-<figure class="figure">
-<svg xmlns="http://www.w3.org/2000/svg" class="pd pd-tb on" data-orient="tb" width="1065.4" height="1616" viewBox="0 0 1065.4 1616" role="img" aria-labelledby="pd-title pd-desc" font-size="14">
+<div class="figure-wrap"><div class="lane-strip" id="lane-strip" aria-hidden="true" hidden></div><figure class="figure"><svg xmlns="http://www.w3.org/2000/svg" class="pd pd-tb on" data-orient="tb" width="1065.4" height="1616" viewBox="0 0 1065.4 1616" role="img" aria-labelledby="pd-title pd-desc" font-size="14">
 <title id="pd-title">Slik blir et Tún-dashboard til</title>
 <desc id="pd-desc">Prosessdiagram med 11 steg i 3 roller. Den samme flyten står som tekst i fanen Tekstversjon.</desc>
 <defs><filter id="pd-shadow" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-opacity="0.22"/></filter></defs>
@@ -526,24 +332,12 @@ html.js .pd .node{cursor:pointer}
 <g class="node node-decision c0" data-node="change" data-lane="0" transform="translate(2974 48)"><title>10. Må noe endres?</title><polygon class="node-shape" points="0,18 122.4,0 244.8,18 244.8,78 122.4,96 0,78" filter="url(#pd-lr-shadow)"/><g class="step-no"><circle cx="23" cy="48" r="11"/><text x="23" y="52.9" text-anchor="middle" font-size="14" font-weight="700">10 </text></g><text class="node-label" x="134.4" y="52.5" text-anchor="middle"><tspan x="134.4" dy="0">Må noe endres?</tspan></text></g>
 <g class="node node-end c0" data-node="done" data-lane="0" transform="translate(3305.4 48)"><title>11. Ferdig, til neste gang</title><rect class="node-shape" width="244.8" height="96" rx="24" filter="url(#pd-lr-shadow)"/><g class="step-no"><circle cx="27" cy="48" r="11"/><text x="27" y="52.9" text-anchor="middle" font-size="14" font-weight="700">11 </text></g><text class="node-label" x="134.4" y="52.5" text-anchor="middle"><tspan x="134.4" dy="0">Ferdig, til neste gang</tspan></text></g>
 </g>
-</svg>
-</figure>
+</svg></figure></div>
+<aside class="detail" id="detail" aria-labelledby="detail-h" hidden><div class="detail-top"><p id="detail-h">Valgt steg</p><button type="button" class="detail-close" id="detail-close">Lukk</button></div><div id="detail-body"></div></aside>
 </div>
-<aside class="detail" id="detail" aria-labelledby="detail-h" hidden>
-<div class="detail-top"><p id="detail-h">Valgt steg</p>
-<button type="button" class="detail-close" id="detail-close">Lukk</button></div>
-<div id="detail-body"></div>
-</aside>
-</div>
-<p class="legend">Hvert bånd er én rolle. Avrundet boks: start eller slutt. Rektangel: et steg.
-Sekskant: en beslutning, med svaret i en boble ved hver pil. Stiplet linje: tilbake til et
-tidligere steg. Rød kant og rødt merke med tall: et forbedringspunkt. Tallet inne i hver boks er
-stegets nummer, det samme som i fanen Steg.</p>
+<p class="legend">Hvert bånd er én rolle. Avrundet boks: start eller slutt. Rektangel: et steg. Sekskant: en beslutning, med svaret i en boble ved hver pil. Stiplet linje: tilbake til et tidligere steg. Rød kant og rødt merke med tall: et forbedringspunkt. Tallet inne i hver boks er stegets nummer, det samme som i fanen Steg.</p>
 </section>
-
-<section class="panel" id="panel-steg" aria-labelledby="steg-h">
-<h2 class="panel-h" id="steg-h">Steg</h2>
-<div class="cards">
+<section class="panel" id="panel-steg" aria-labelledby="steg-h"><h2 class="panel-h" id="steg-h">Steg</h2><div class="cards">
 <article class="card step-card c0" id="step-ask" data-node="ask"><header class="card-head"><span class="num">1</span><h3>Trenger tall å dele</h3></header><p class="card-kind">Start</p><dl class="facts"><div><dt>Rolle</dt><dd>Bestiller</dd></div><div><dt>Hva skjer</dt><dd>Noen har tall de vil dele med kolleger, uten Power BI-lisens, arbeidsområde eller godkjenning fra en administrator.</dd></div><div><dt>Input</dt><dd>Et spørsmål, og ofte et regneark</dd></div><div><dt>Videre til</dt><dd>2. «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller)</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="ask">Vis i flyten</button></p></article>
 <article class="card step-card c0" id="step-describe" data-node="describe"><header class="card-head"><span class="num">2</span><h3>Beskriver spørsmålet og hvem som skal se svaret</h3></header><p class="card-kind">Steg</p><dl class="facts"><div><dt>Rolle</dt><dd>Bestiller</dd></div><div><dt>Hva skjer</dt><dd>Hvem som ser hva avgjøres først, før noe annet (tun-new, steg 1). Skal ulike personer se ulike tall, blir det én fil per målgruppe, hver i sin mappe.</dd></div><div><dt>Input</dt><dd>Spørsmålet og målgruppen</dd></div><div><dt>Output</dt><dd>En avklart målgruppe, og beskjed om dataene inneholder personopplysninger</dd></div><div><dt>Verktøy</dt><dd>Samtale med RAIWork</dd></div><div><dt>Kommer fra</dt><dd>1. «Trenger tall å dele» (Bestiller)<br>4. «Godkjent for denne målgruppen?» (Dataeier) [nei, del opp]</dd></div><div><dt>Videre til</dt><dd>3. «Modellerer dataene» (RAIWork med Tún)</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="describe">Vis i flyten</button></p></article>
 <article class="card step-card c1" id="step-model" data-node="model"><header class="card-head"><span class="num">3</span><h3>Modellerer dataene</h3></header><p class="card-kind">Steg</p><dl class="facts"><div><dt>Rolle</dt><dd>RAIWork med Tún</dd></div><div><dt>Hva skjer</dt><dd>RAIWork leser kildefilen og sier konkret hva den inneholder, med antall rader og hvilke kolonner som er tall. Så foreslår den dimensjon, mål, tid og filtre i stedet for å spørre felt for felt.</dd></div><div><dt>Input</dt><dd>Kildefil: Excel, CSV, JSON eller et spørreresultat</dd></div><div><dt>Output</dt><dd>Et forslag til oppsett, og data delt per målgruppe der det trengs</dd></div><div><dt>Verktøy</dt><dd>tun-new, tun-data</dd></div><div><dt>Kommer fra</dt><dd>2. «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller)<br>10. «Må noe endres?» (Bestiller) [ja]</dd></div><div><dt>Videre til</dt><dd>4. «Godkjent for denne målgruppen?» (Dataeier)</dd></div></dl><div class="card-flag"><p><span class="badge">1</span> <strong>Forbedringspunkt 1:</strong> Kolonnene må ofte gjettes. Et eksempel på svaret bestilleren vil ha sparer en hel runde.</p><p><strong>Problem:</strong> Uten et eksempel må RAIWork gjette hvilke kolonner som er dimensjon og hvilke som er mål, og forslaget kommer i retur.</p><p><strong>Forslag:</strong> Be om én setning eller en skisse av svaret sammen med bestillingen.</p></div><p class="card-actions"><button type="button" class="show-in-flow" data-node="model">Vis i flyten</button></p></article>
@@ -555,30 +349,17 @@ stegets nummer, det samme som i fanen Steg.</p>
 <article class="card step-card c0" id="step-feedback" data-node="feedback"><header class="card-head"><span class="num">9</span><h3>Gir tilbakemelding</h3></header><p class="card-kind">Steg</p><dl class="facts"><div><dt>Rolle</dt><dd>Bestiller</dd></div><div><dt>Hva skjer</dt><dd>Bestilleren sier hva som var feil, uklart eller mangler. RAIWork skriver det i en lokal logg og tilbyr å melde det som en sak.</dd></div><div><dt>Output</dt><dd>En linje i tilbakemeldingsloggen, eventuelt en sak</dd></div><div><dt>Verktøy</dt><dd>tun-feedback</dd></div><div><dt>Kommer fra</dt><dd>8. «Åpner filen og bruker tallene» (Bestiller)</dd></div><div><dt>Videre til</dt><dd>10. «Må noe endres?» (Bestiller)</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="feedback">Vis i flyten</button></p></article>
 <article class="card step-card c0" id="step-change" data-node="change"><header class="card-head"><span class="num">10</span><h3>Må noe endres?</h3></header><p class="card-kind">Beslutning</p><dl class="facts"><div><dt>Rolle</dt><dd>Bestiller</dd></div><div><dt>Hva skjer</dt><dd>Nye spørsmål, nye kolonner eller en ny målgruppe sender saken tilbake til modelleringen.</dd></div><div><dt>Kommer fra</dt><dd>9. «Gir tilbakemelding» (Bestiller)</dd></div><div><dt>Videre til</dt><dd>3. «Modellerer dataene» (RAIWork med Tún) [ja]<br>11. «Ferdig, til neste gang» (Bestiller) [nei]</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="change">Vis i flyten</button></p></article>
 <article class="card step-card c0" id="step-done" data-node="done"><header class="card-head"><span class="num">11</span><h3>Ferdig, til neste gang</h3></header><p class="card-kind">Slutt</p><dl class="facts"><div><dt>Rolle</dt><dd>Bestiller</dd></div><div><dt>Hva skjer</dt><dd>En ny versjon publiseres på samme sti. Lenken er den samme, og mappen tar vare på historikken.</dd></div><div><dt>Kommer fra</dt><dd>10. «Må noe endres?» (Bestiller) [nei]</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="done">Vis i flyten</button></p></article>
-</div>
-</section>
-
-<section class="panel" id="panel-roller" aria-labelledby="roller-h">
-<h2 class="panel-h" id="roller-h">Roller</h2>
-<div class="cards">
+</div></section>
+<section class="panel" id="panel-roller" aria-labelledby="roller-h"><h2 class="panel-h" id="roller-h">Roller</h2><div class="cards">
 <section class="card role-card c0" data-lane="0"><header class="card-head"><span class="dot" aria-hidden="true"></span><h3>Bestiller</h3></header><p class="card-kind">6 steg · 2 inn · 2 ut</p><h4>Steg</h4><ul class="role-steps"><li data-step="ask">1. «Trenger tall å dele»</li><li data-step="describe">2. «Beskriver spørsmålet og hvem som skal se svaret»</li><li data-step="use">8. «Åpner filen og bruker tallene»</li><li data-step="feedback">9. «Gir tilbakemelding»</li><li data-step="change">10. «Må noe endres?»</li><li data-step="done">11. «Ferdig, til neste gang»</li></ul><h4>Overleveringer inn</h4><ul><li data-from="approve" data-to="describe">4. «Godkjent for denne målgruppen?» (Dataeier) → 2. «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller) [nei, del opp]</li><li data-from="publish" data-to="use">7. «Publiserer i delt mappe» (RAIWork med Tún) → 8. «Åpner filen og bruker tallene» (Bestiller)</li></ul><h4>Overleveringer ut</h4><ul><li data-from="describe" data-to="model">2. «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller) → 3. «Modellerer dataene» (RAIWork med Tún)</li><li data-from="change" data-to="model">10. «Må noe endres?» (Bestiller) → 3. «Modellerer dataene» (RAIWork med Tún) [ja]</li></ul></section>
 <section class="card role-card c1" data-lane="1"><header class="card-head"><span class="dot" aria-hidden="true"></span><h3>RAIWork med Tún</h3></header><p class="card-kind">4 steg · 3 inn · 2 ut</p><h4>Steg</h4><ul class="role-steps"><li data-step="model">3. «Modellerer dataene»</li><li data-step="build">5. «Bygger én HTML-fil»</li><li data-step="verified">6. «Består tun-verify?»</li><li data-step="publish">7. «Publiserer i delt mappe»</li></ul><h4>Overleveringer inn</h4><ul><li data-from="describe" data-to="model">2. «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller) → 3. «Modellerer dataene» (RAIWork med Tún)</li><li data-from="approve" data-to="build">4. «Godkjent for denne målgruppen?» (Dataeier) → 5. «Bygger én HTML-fil» (RAIWork med Tún) [ja]</li><li data-from="change" data-to="model">10. «Må noe endres?» (Bestiller) → 3. «Modellerer dataene» (RAIWork med Tún) [ja]</li></ul><h4>Overleveringer ut</h4><ul><li data-from="model" data-to="approve">3. «Modellerer dataene» (RAIWork med Tún) → 4. «Godkjent for denne målgruppen?» (Dataeier)</li><li data-from="publish" data-to="use">7. «Publiserer i delt mappe» (RAIWork med Tún) → 8. «Åpner filen og bruker tallene» (Bestiller)</li></ul></section>
 <section class="card role-card c2" data-lane="2"><header class="card-head"><span class="dot" aria-hidden="true"></span><h3>Dataeier</h3></header><p class="card-kind">1 steg · 1 inn · 2 ut</p><h4>Steg</h4><ul class="role-steps"><li data-step="approve">4. «Godkjent for denne målgruppen?»</li></ul><h4>Overleveringer inn</h4><ul><li data-from="model" data-to="approve">3. «Modellerer dataene» (RAIWork med Tún) → 4. «Godkjent for denne målgruppen?» (Dataeier)</li></ul><h4>Overleveringer ut</h4><ul><li data-from="approve" data-to="build">4. «Godkjent for denne målgruppen?» (Dataeier) → 5. «Bygger én HTML-fil» (RAIWork med Tún) [ja]</li><li data-from="approve" data-to="describe">4. «Godkjent for denne målgruppen?» (Dataeier) → 2. «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller) [nei, del opp]</li></ul></section>
-</div>
-</section>
-
-<section class="panel" id="panel-forbedring" aria-labelledby="forbedring-h">
-<h2 class="panel-h" id="forbedring-h">Forbedringspunkter</h2>
-<ol class="cards flag-list">
+</div></section>
+<section class="panel" id="panel-forbedring" aria-labelledby="forbedring-h"><h2 class="panel-h" id="forbedring-h">Forbedringspunkter</h2><ol class="cards flag-list">
 <li class="card flag-card" data-flag="1" data-node="model"><header class="card-head"><span class="badge">1</span><h3>Kolonnene må ofte gjettes. Et eksempel på svaret bestilleren vil ha sparer en hel runde.</h3></header><dl class="facts"><div><dt>Steg</dt><dd>3. «Modellerer dataene» (RAIWork med Tún)</dd></div><div><dt>Problem</dt><dd>Uten et eksempel må RAIWork gjette hvilke kolonner som er dimensjon og hvilke som er mål, og forslaget kommer i retur.</dd></div><div><dt>Forslag</dt><dd>Be om én setning eller en skisse av svaret sammen med bestillingen.</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="model">Vis i flyten</button></p></li>
 <li class="card flag-card" data-flag="2" data-node="approve"><header class="card-head"><span class="badge">2</span><h3>Godkjenningen skjer på e-post og blir borte. Den bør stå i provenance-blokken i filen.</h3></header><dl class="facts"><div><dt>Steg</dt><dd>4. «Godkjent for denne målgruppen?» (Dataeier)</dd></div><div><dt>Problem</dt><dd>Når noen spør hvem som sa ja til målgruppen, ligger svaret i en e-posttråd som ingen finner igjen.</dd></div><div><dt>Forslag</dt><dd>Skriv hvem som godkjente, og når, inn i kilde-feltet når filen bygges, så står det i sporingsblokken.</dd></div></dl><p class="card-actions"><button type="button" class="show-in-flow" data-node="approve">Vis i flyten</button></p></li>
-</ol>
-</section>
-
-<section class="panel textalt" id="panel-tekst" aria-labelledby="tekst-h">
-<h2 class="panel-h" id="tekst-h">Tekstversjon</h2>
-<p>Den samme flyten som i diagrammet, rolle for rolle, i den rekkefølgen stegene skjer.</p>
-<h3>Bestiller</h3>
+</ol></section>
+<section class="panel textalt" id="panel-tekst" aria-labelledby="tekst-h"><h2 class="panel-h" id="tekst-h">Tekstversjon</h2><p>Den samme flyten som i diagrammet, rolle for rolle, i den rekkefølgen stegene skjer.</p><h3>Bestiller</h3>
 <ol class="lane-steps">
 <li data-node="ask"><strong>Start 1:</strong> Trenger tall å dele. Videre til <span data-from="ask" data-to="describe">«Beskriver spørsmålet og hvem som skal se svaret» (Bestiller)</span>.</li>
 <li data-node="describe"><strong>Steg 2:</strong> Beskriver spørsmålet og hvem som skal se svaret. Videre til <span data-from="describe" data-to="model">«Modellerer dataene» (RAIWork med Tún)</span>.</li>
@@ -602,44 +383,18 @@ stegets nummer, det samme som i fanen Steg.</p>
 <li data-node="approve"><strong>Beslutning 4:</strong> Godkjent for denne målgruppen?
   <ul class="branches"><li data-from="approve" data-to="build">Hvis «ja»: videre til «Bygger én HTML-fil» (RAIWork med Tún).</li><li data-from="approve" data-to="describe">Hvis «nei, del opp»: videre til «Beskriver spørsmålet og hvem som skal se svaret» (Bestiller).</li></ul>
   <p class="flag-note">Forbedringspunkt 2: Godkjenningen skjer på e-post og blir borte. Den bør stå i provenance-blokken i filen.</p></li>
-</ol>
-</section>
-
-<footer>
-<p>Kilde: Tún sin egen arbeidsflyt, slik skills/tun-new, tun-verify, tun-publish og tun-feedback beskriver den (eksempel, ingen ekte data). Bestilt av: Teamet bak Tún. Laget 2026-10-24 10:00 UTC.
-Én selvstendig fil: ingen server, ingen nettverk, ingen lisens.<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
-</footer>
+</ol></section>
+<footer><p>Kilde: Tún sin egen arbeidsflyt, slik skills/tun-new, tun-verify, tun-publish og tun-feedback beskriver den (eksempel, ingen ekte data). Bestilt av: Teamet bak Tún. Laget 2026-10-24 10:00 UTC. Én selvstendig fil: ingen server, ingen nettverk, ingen lisens.<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p></footer>
 </main>
 <script>
-/* The interaction layer. Everything above renders without it.
-   tools/verify_process_diagram.py --mutation-check edits copies of this file by exact
-   lines of this script and of the print CSS; if you change one, run it, and it names
-   the anchor that moved. */
 (function () {
   "use strict";
-  var doc = document;
-  var root = doc.documentElement;
-  var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
-
-  /* Tabs: a WAI-ARIA tablist. Arrow keys move and select, Home and End jump. Panels get
-     their tabpanel role here, so without the script they are plain stacked sections. */
-  var tabs = Array.prototype.slice.call(doc.querySelectorAll(".tabs [role=tab]"));
-  var panels = tabs.map(function (t) { return doc.getElementById(t.getAttribute("aria-controls")); });
-  panels.forEach(function (p, i) {
-    p.setAttribute("role", "tabpanel");
-    p.setAttribute("aria-labelledby", tabs[i].id);
-    p.setAttribute("tabindex", "0");
-  });
-  var onFlowShown = null;   /* set below: a hidden frame measures as zero wide */
+  var doc = document, root = doc.documentElement, all = function (s) { return Array.prototype.slice.call(doc.querySelectorAll(s)); };
+  var tabs = all(".tabs [role=tab]"), panels = tabs.map(function (t) { return doc.getElementById(t.getAttribute("aria-controls")); }), onFlowShown = null;
+  panels.forEach(function (p, i) { p.setAttribute("role", "tabpanel"); p.setAttribute("aria-labelledby", tabs[i].id); p.setAttribute("tabindex", "0"); });
   function selectTab(i, focus) {
-    tabs.forEach(function (t, k) {
-      var on = k === i;
-      t.setAttribute("aria-selected", on ? "true" : "false");
-      t.tabIndex = on ? 0 : -1;
-      panels[k].hidden = !on;
-    });
-    if (i === 0 && onFlowShown) onFlowShown();
-    if (focus) tabs[i].focus();
+    tabs.forEach(function (t, k) { var on = k === i; t.setAttribute("aria-selected", on ? "true" : "false"); t.tabIndex = on ? 0 : -1; panels[k].hidden = !on; });
+    if (i === 0 && onFlowShown) onFlowShown(); if (focus) tabs[i].focus();
   }
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () { selectTab(i, false); });
@@ -647,58 +402,18 @@ stegets nummer, det samme som i fanen Steg.</p>
       var n = tabs.length, j = null;
       if (ev.key === "ArrowRight") j = (i + 1) % n;
       else if (ev.key === "ArrowLeft") j = (i - 1 + n) % n;
-      else if (ev.key === "Home") j = 0;
-      else if (ev.key === "End") j = n - 1;
+      else if (ev.key === "Home") j = 0; else if (ev.key === "End") j = n - 1;
       if (j !== null) { ev.preventDefault(); selectTab(j, true); }
     });
   });
-  /* On a phone the step cards are the readable view; the drawing is one tab away. */
   selectTab(window.matchMedia && window.matchMedia("(max-width: 40rem)").matches ? 1 : 0, false);
-
-  var svgs = Array.prototype.slice.call(doc.querySelectorAll("svg.pd"));
-  if (!svgs.length) return;
+  var svgs = all("svg.pd"); if (!svgs.length) return;
   var svg = svgs.filter(function (s) { return s.classList.contains("on"); })[0] || svgs[0];
-  /* Each drawing's natural size and the range the CSS lets it take, read before any zoom. */
-  var range = svgs.map(function (s) {
-    var cs = getComputedStyle(s);
-    return {w: parseFloat(s.getAttribute("width")), h: parseFloat(s.getAttribute("height")),
-            min: parseFloat(cs.minWidth) || 0, max: parseFloat(cs.maxWidth) || Infinity};
-  });
-
-  /* Zoom and fit. Until the reader zooms, the CSS sizes the drawing (scale null): it fits
-     the frame down to the size where its smallest text is 12 px, and pans below that. */
-  var natW = parseFloat(svg.getAttribute("width"));
-  var natH = parseFloat(svg.getAttribute("height"));
-  var scale = null, fit = false;
-  var fitBtn = doc.getElementById("fit"), level = doc.getElementById("zoom-level");
-  var figure = svg.parentNode, wrap = figure.parentNode, strip = doc.getElementById("lane-strip");
-  function shown() { return svg.getBoundingClientRect().width / natW; }
-  function applyZoom() {
-    var manual = !fit && scale !== null;
-    /* Rows start at a scale that fits the window's height too (startScale). */
-    var rowsW = !manual && !fit && svg.getAttribute("data-orient") === "lr" ?
-      natW * startScale(svgs.indexOf(svg)) : 0;
-    root.classList.toggle("fit", fit);
-    svg.style.width = manual ? (natW * scale) + "px" : rowsW ? rowsW + "px" : "";
-    svg.style.height = manual ? (natH * scale) + "px" : "";
-    svg.style.minWidth = svg.style.maxWidth = manual ? "none" : "";
-    fitBtn.setAttribute("aria-pressed", fit ? "true" : "false");
-    refresh();
-  }
-  function zoomBy(step) {
-    var from = fit || scale === null ? shown() : scale;
-    fit = false;
-    scale = Math.min(2, Math.max(0.5, Math.round((from + step) * 100) / 100));
-    applyZoom();
-  }
-  /* Which way the flow runs. Auto takes, of the drawings that fit the frame without
-     panning, the one that needs the least scrolling down; when none fits, the columns.
-     So a wide, short window gets rows and a tall or narrow one gets columns. */
-  var mode = "auto", orientBtns = Array.prototype.slice.call(doc.querySelectorAll("#orient button"));
+  var range = svgs.map(function (s) { var cs = getComputedStyle(s); return {w: parseFloat(s.getAttribute("width")), h: parseFloat(s.getAttribute("height")), min: parseFloat(cs.minWidth) || 0, max: parseFloat(cs.maxWidth) || Infinity}; });
+  var natW = parseFloat(svg.getAttribute("width")), natH = parseFloat(svg.getAttribute("height")), scale = null, fit = false, mode = "auto", heads = [];
+  var fitBtn = doc.getElementById("fit"), level = doc.getElementById("zoom-level"), figure = svg.parentNode, wrap = figure.parentNode, strip = doc.getElementById("lane-strip"), orientBtns = all("#orient button");
   if (svgs.length < 2) doc.getElementById("orient").hidden = true;
-  /* The scale a drawing starts at: the frame's width, within its CSS range; for rows also
-     no taller than the window below the frame's top, so every lane is in view. 0 when
-     that would put text under 12 px: the drawing does not fit. */
+  function shown() { return svg.getBoundingClientRect().width / natW; }
   function startScale(i) {
     var r = range[i], k = Math.min(figure.clientWidth, r.max) / r.w;
     if (svgs[i].getAttribute("data-orient") === "lr") {
@@ -711,184 +426,95 @@ stegets nummer, det samme som i fanen Steg.</p>
     var forced = svgs.filter(function (s) { return s.getAttribute("data-orient") === mode; })[0];
     if (forced) return forced;
     var best = null, bestH = Infinity;
-    svgs.forEach(function (s, i) {
-      var k = startScale(i);
-      if (k && range[i].h * k < bestH - 1) { best = s; bestH = range[i].h * k; }
-    });
+    svgs.forEach(function (s, i) { var k = startScale(i); if (k && range[i].h * k < bestH - 1) { best = s; bestH = range[i].h * k; } });
     return best || svgs[0];
   }
-  function orient() {
-    var next = pick();
-    if (next !== svg) {
-      svg.style.width = svg.style.height = svg.style.minWidth = svg.style.maxWidth = "";
-      svg.classList.remove("on");
-      next.classList.add("on");
-      svg = next;
-      natW = parseFloat(svg.getAttribute("width"));
-      natH = parseFloat(svg.getAttribute("height"));
-      buildStrip();
-    }
-    applyZoom();
-  }
-  orientBtns.forEach(function (b) {
-    b.addEventListener("click", function () {
-      mode = b.getAttribute("data-orient");
-      orientBtns.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
-      orient();
-    });
-  });
-  /* Lane names over the frame while it pans: a copy of each lane header, kept over its
-     lane as the frame scrolls, shown once the drawing's own headers have scrolled away. */
-  var heads = [];
   function buildStrip() {
-    heads = Array.prototype.slice.call(svg.querySelectorAll("g.lane"));
-    while (strip.firstChild) strip.removeChild(strip.firstChild);
+    heads = Array.prototype.slice.call(svg.querySelectorAll("g.lane")); strip.textContent = "";
     heads.forEach(function (g) {
-      var span = doc.createElement("span");
-      span.className = (g.getAttribute("class").match(/\bc\d+\b/) || [""])[0];
-      span.textContent = Array.prototype.map.call(g.querySelectorAll(".lane-name tspan"),
-        function (t) { return t.textContent; }).join(" ");
-      strip.appendChild(span);
+      var sp = doc.createElement("span"); sp.className = (g.getAttribute("class").match(/\bc\d+\b/) || [""])[0];
+      sp.textContent = Array.prototype.map.call(g.querySelectorAll(".lane-name tspan"), function (t) { return t.textContent; }).join(" "); strip.appendChild(sp);
     });
   }
-  buildStrip();
   function placeStrip() {
-    var f = figure.getBoundingClientRect(), s = svg.getBoundingClientRect(), k = s.width / natW;
-    var rows = svg.getAttribute("data-orient") === "lr";
-    var first = heads.length && heads[0].querySelector(".lane-head").getBoundingClientRect();
+    var f = figure.getBoundingClientRect(), s = svg.getBoundingClientRect(), k = s.width / natW, rows = svg.getAttribute("data-orient") === "lr", first = heads.length && heads[0].querySelector(".lane-head").getBoundingClientRect();
     strip.hidden = !first || (rows ? first.right > f.left + 1 : first.bottom > f.top + 1);
     wrap.classList.toggle("rows", rows);
     heads.forEach(function (g, i) {
-      var r = g.querySelector(".lane-head"), st = strip.children[i].style;
-      var at = parseFloat(r.getAttribute(rows ? "y" : "x")) * k;
-      var len = parseFloat(r.getAttribute(rows ? "height" : "width")) * k;
-      st.left = rows ? "" : (s.left - f.left - 1 + at) + "px";
-      st.width = rows ? "" : len + "px";
-      st.top = rows ? (s.top - f.top - 1 + at) + "px" : "";
-      st.height = rows ? len + "px" : "";
+      var r = g.querySelector(".lane-head"), st = strip.children[i].style, at = parseFloat(r.getAttribute(rows ? "y" : "x")) * k, len = parseFloat(r.getAttribute(rows ? "height" : "width")) * k;
+      st.left = rows ? "" : (s.left - f.left - 1 + at) + "px"; st.width = rows ? "" : len + "px"; st.top = rows ? (s.top - f.top - 1 + at) + "px" : ""; st.height = rows ? len + "px" : "";
     });
   }
-  function refresh() {
-    level.textContent = fit ? "Tilpasset" : Math.round(shown() * 100) + " %";
-    wrap.classList.toggle("pan", figure.scrollWidth > figure.clientWidth + 1);
-    placeStrip();
+  function refresh() { level.textContent = fit ? "Tilpasset" : Math.round(shown() * 100) + " %"; wrap.classList.toggle("pan", figure.scrollWidth > figure.clientWidth + 1); placeStrip(); }
+  function applyZoom() {
+    var manual = !fit && scale !== null, rowsW = !manual && !fit && svg.getAttribute("data-orient") === "lr" ? natW * startScale(svgs.indexOf(svg)) : 0;
+    root.classList.toggle("fit", fit); svg.style.width = manual ? (natW * scale) + "px" : rowsW ? rowsW + "px" : ""; svg.style.height = manual ? (natH * scale) + "px" : "";
+    svg.style.minWidth = svg.style.maxWidth = manual ? "none" : ""; fitBtn.setAttribute("aria-pressed", fit ? "true" : "false"); refresh();
   }
-  figure.addEventListener("scroll", placeStrip);
-  onFlowShown = orient;
-  window.addEventListener("resize", orient);
+  function zoomBy(step) { fit = false; scale = Math.min(2, Math.max(0.5, Math.round(((fit || scale === null ? shown() : scale) + step) * 100) / 100)); applyZoom(); }
+  function orient() {
+    var next = pick();
+    if (next !== svg) {
+      svg.style.width = svg.style.height = svg.style.minWidth = svg.style.maxWidth = ""; svg.classList.remove("on"); next.classList.add("on"); svg = next;
+      natW = parseFloat(svg.getAttribute("width")); natH = parseFloat(svg.getAttribute("height")); buildStrip();
+    }
+    applyZoom();
+  }
+  orientBtns.forEach(function (b) { b.addEventListener("click", function () { mode = b.getAttribute("data-orient"); orientBtns.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); }); orient(); }); });
+  buildStrip(); figure.addEventListener("scroll", placeStrip); onFlowShown = orient; window.addEventListener("resize", orient);
   doc.getElementById("zoom-in").addEventListener("click", function () { zoomBy(0.25); });
   doc.getElementById("zoom-out").addEventListener("click", function () { zoomBy(-0.25); });
   doc.getElementById("zoom-reset").addEventListener("click", function () { fit = false; scale = 1; applyZoom(); });
-  fitBtn.addEventListener("click", function () { fit = !fit; applyZoom(); });
-  orient();
+  fitBtn.addEventListener("click", function () { fit = !fit; applyZoom(); }); orient();
 
-  /* Highlight: hover or focus a step to see its connections; the rest dims. */
-  /* Both drawings take part, so switching keeps what is lit, filtered and selected. */
-  var nodes = Array.prototype.slice.call(doc.querySelectorAll("svg.pd g.node"));
-  var badges = Array.prototype.slice.call(doc.querySelectorAll("svg.pd g.flag-badge"));
-  /* The steps become buttons below, so the picture is a group of them, not one image. */
-  svgs.forEach(function (s) { s.setAttribute("role", "group"); });
-  var edges = Array.prototype.slice.call(doc.querySelectorAll("svg.pd g.edge"));
-  var lanes = Array.prototype.slice.call(doc.querySelectorAll("svg.pd g.lane"));
-  var laneOf = {};
-  nodes.forEach(function (n) { laneOf[n.getAttribute("data-node")] = n.getAttribute("data-lane"); });
-  function nodeById(id) {
-    return nodes.filter(function (n) { return n.getAttribute("data-node") === id && svg.contains(n); })[0] || null;
-  }
+  var nodes = all("svg.pd g.node"), badges = all("svg.pd g.flag-badge"), edges = all("svg.pd g.edge"), lanes = all("svg.pd g.lane"), laneOf = {}, detail = doc.getElementById("detail"), body = doc.getElementById("detail-body"), selected = null;
+  svgs.forEach(function (s) { s.setAttribute("role", "group"); }); nodes.forEach(function (n) { laneOf[n.getAttribute("data-node")] = n.getAttribute("data-lane"); });
+  var nodeById = function (id) { return nodes.filter(function (n) { return n.getAttribute("data-node") === id && svg.contains(n); })[0] || null; };
   function highlight(id) {
     svgs.forEach(function (s) { s.classList.toggle("focusing", !!id); });
     nodes.concat(badges).forEach(function (n) { n.classList.toggle("hl", n.getAttribute("data-node") === id); });
-    edges.forEach(function (e) {
-      e.classList.toggle("hl", !!id && (e.getAttribute("data-from") === id || e.getAttribute("data-to") === id));
-    });
+    edges.forEach(function (e) { e.classList.toggle("hl", !!id && (e.getAttribute("data-from") === id || e.getAttribute("data-to") === id)); });
   }
-
-  /* Detail panel: a copy of the step's card from the Steg panel, so there is one source. */
-  var detail = doc.getElementById("detail"), body = doc.getElementById("detail-body");
-  var selected = null;
   function openDetail(id) {
-    var card = doc.getElementById("step-" + id);
-    if (!card) return;
-    var copy = card.cloneNode(true);
-    copy.removeAttribute("id");
-    each(copy.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
-    each(copy.querySelectorAll(".card-actions"), function (el) { el.parentNode.removeChild(el); });
-    while (body.firstChild) body.removeChild(body.firstChild);
-    body.appendChild(copy);
-    detail.hidden = false;
-    placeDetail(nodeById(id));
-    detail.setAttribute("data-node", id);
-    selected = id;
-    nodes.forEach(function (n) {
-      var on = n.getAttribute("data-node") === id;
-      n.classList.toggle("selected", on);
-      n.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-  /* Beside the step, on the half of the drawing the step is not on. */
-  function placeDetail(n) {
-    if (!n) return;
-    var flow = detail.parentNode.getBoundingClientRect(), r = n.getBoundingClientRect();
-    var right = r.left + r.width / 2 < flow.left + flow.width / 2;
-    detail.style.top = Math.max(0, r.top - flow.top) + "px";
-    detail.style.right = right ? "1rem" : "auto";
-    detail.style.left = right ? "auto" : "1rem";
+    var card = doc.getElementById("step-" + id); if (!card) return;
+    var copy = card.cloneNode(true); copy.removeAttribute("id");
+    Array.prototype.forEach.call(copy.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+    Array.prototype.forEach.call(copy.querySelectorAll(".card-actions"), function (el) { el.parentNode.removeChild(el); });
+    body.textContent = ""; body.appendChild(copy); detail.hidden = false;
+    var n = nodeById(id);
+    if (n) { var flow = detail.parentNode.getBoundingClientRect(), r = n.getBoundingClientRect(), right = r.left + r.width / 2 < flow.left + flow.width / 2; detail.style.top = Math.max(0, r.top - flow.top) + "px"; detail.style.right = right ? "1rem" : "auto"; detail.style.left = right ? "auto" : "1rem"; }
+    detail.setAttribute("data-node", id); selected = id;
+    nodes.forEach(function (nd) { var on = nd.getAttribute("data-node") === id; nd.classList.toggle("selected", on); nd.setAttribute("aria-pressed", on ? "true" : "false"); });
   }
   function closeDetail() {
-    var back = selected && nodeById(selected);
-    detail.hidden = true;
-    detail.removeAttribute("data-node");
-    selected = null;
-    nodes.forEach(function (n) { n.classList.remove("selected"); n.setAttribute("aria-pressed", "false"); });
-    if (back) back.focus();
+    var back = selected && nodeById(selected); detail.hidden = true; detail.removeAttribute("data-node"); selected = null;
+    nodes.forEach(function (n) { n.classList.remove("selected"); n.setAttribute("aria-pressed", "false"); }); if (back) back.focus();
   }
   doc.getElementById("detail-close").addEventListener("click", closeDetail);
   detail.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeDetail(); });
-
   nodes.forEach(function (n) {
-    var id = n.getAttribute("data-node");
-    var title = n.querySelector("title");
-    n.setAttribute("tabindex", "0");
-    n.setAttribute("role", "button");
-    n.setAttribute("aria-pressed", "false");
-    n.setAttribute("aria-controls", "detail");
+    var id = n.getAttribute("data-node"), title = n.querySelector("title");
+    n.setAttribute("tabindex", "0"); n.setAttribute("role", "button"); n.setAttribute("aria-pressed", "false"); n.setAttribute("aria-controls", "detail");
     if (title) n.setAttribute("aria-label", title.textContent);
-    n.addEventListener("mouseenter", function () { highlight(id); });
-    n.addEventListener("mouseleave", function () { highlight(null); });
-    n.addEventListener("focus", function () { highlight(id); });
-    n.addEventListener("blur", function () { highlight(null); });
+    n.addEventListener("mouseenter", function () { highlight(id); }); n.addEventListener("mouseleave", function () { highlight(null); });
+    n.addEventListener("focus", function () { highlight(id); }); n.addEventListener("blur", function () { highlight(null); });
     n.addEventListener("click", function () { openDetail(id); });
-    n.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDetail(id); }
-      else if (ev.key === "Escape" && selected) closeDetail();
-    });
+    n.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openDetail(id); } else if (ev.key === "Escape" && selected) closeDetail(); });
   });
-
-  /* Role filter: one lane stays, the rest dims. */
-  var chips = Array.prototype.slice.call(doc.querySelectorAll(".chip"));
+  var chips = all(".chip");
   chips.forEach(function (c) {
     c.addEventListener("click", function () {
-      var lane = c.getAttribute("data-lane");
-      chips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
+      var lane = c.getAttribute("data-lane"); chips.forEach(function (o) { o.setAttribute("aria-pressed", o === c ? "true" : "false"); });
       svgs.forEach(function (s) { s.classList.toggle("lane-filter", lane !== ""); });
       nodes.concat(badges).forEach(function (n) { n.classList.toggle("in-lane", n.getAttribute("data-lane") === lane); });
       lanes.forEach(function (l) { l.classList.toggle("in-lane", l.getAttribute("data-lane") === lane); });
-      edges.forEach(function (e) {
-        e.classList.toggle("in-lane", laneOf[e.getAttribute("data-from")] === lane ||
-                                      laneOf[e.getAttribute("data-to")] === lane);
-      });
+      edges.forEach(function (e) { e.classList.toggle("in-lane", laneOf[e.getAttribute("data-from")] === lane || laneOf[e.getAttribute("data-to")] === lane); });
     });
   });
-
-  /* "Vis i flyten": switch to Flyt, open the step, put focus on it. */
-  each(doc.querySelectorAll(".show-in-flow"), function (b) {
+  all(".show-in-flow").forEach(function (b) {
     b.addEventListener("click", function () {
-      var id = b.getAttribute("data-node"), n = nodeById(id);
-      if (!n) return;
-      selectTab(0, false);
-      n.scrollIntoView({block: "center", inline: "center"});
-      openDetail(id);   /* after the scroll, so the panel lands beside the step */
-      n.focus({preventScroll: true});
+      var id = b.getAttribute("data-node"), n = nodeById(id); if (!n) return;
+      selectTab(0, false); n.scrollIntoView({block: "center", inline: "center"}); openDetail(id); n.focus({preventScroll: true});
     });
   });
 })();

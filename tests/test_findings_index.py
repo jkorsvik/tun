@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 The Tún authors
-"""Every row in docs/findings-index.md must point to a file that still holds its anchor.
+"""Every row in docs/findings-index.md must point to a file that still holds its anchor."""
+from __future__ import annotations
 
-Run: python3 tests/test_findings_index.py
-Fails loudly on zero rows, so a broken parser cannot pass vacuously.
-"""
 import pathlib, re, sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _harness import ROOT, Suite  # noqa: E402
+
 INDEX = ROOT / "docs" / "findings-index.md"
 ROW = re.compile(r"^\| (F\d{3}(?: F\d{3})*) \| (.+?) \| \[`[^`]+`\]\(([^)]+)\) \| (``? .+? ``?|`[^`]+`) \|$")
-
-
-def anchor_text(cell: str) -> str:
-    cell = cell.strip()
-    if cell.startswith("`` "):
-        return cell[3:-3]
-    return cell[1:-1]
 
 
 def check(index_text: str, root: pathlib.Path) -> tuple[int, list[str]]:
@@ -36,33 +29,29 @@ def check(index_text: str, root: pathlib.Path) -> tuple[int, list[str]]:
                 errs.append(f"line {n}: {i} listed twice")
             seen.add(i)
         target = (root / "docs" / home).resolve()
+        anchor = cell.strip()[3:-3] if cell.strip().startswith("`` ") else cell.strip()[1:-1]
         if not target.is_file():
             errs.append(f"line {n}: {home} does not exist")
-            continue
-        if anchor_text(cell) not in target.read_text(encoding="utf-8"):
-            errs.append(f"line {n}: anchor not found in {home}: {anchor_text(cell)!r}")
+        elif anchor not in target.read_text(encoding="utf-8"):
+            errs.append(f"line {n}: anchor not found in {home}: {anchor!r}")
     if rows == 0:
         errs.append("no rows parsed: the index or the parser is broken")
     return rows, errs
 
 
 def main() -> int:
-    rows, errs = check(INDEX.read_text(encoding="utf-8"), ROOT)
-    # Mutation controls: the check must notice a missing anchor and a missing file.
+    s = Suite()
     good = INDEX.read_text(encoding="utf-8")
-    first = next(l for l in good.splitlines() if l.startswith("| F"))
-    broken_anchor = good.replace(first, first.rsplit("|", 2)[0] + "| `zz-no-such-anchor-zz` |", 1)
-    broken_file = re.sub(r"\]\(([^)]+)\)", "](no-such-file.md)", good, count=1)
-    ctl = [("missing anchor", broken_anchor), ("missing file", broken_file), ("empty index", "# nothing\n")]
-    for name, text in ctl:
-        _, e = check(text, ROOT)
-        if not e:
-            errs.append(f"mutation control '{name}' was NOT caught")
-    print(f"checked {rows} index rows, {len(ctl)} mutation controls")
-    for e in errs:
-        print("  ✗", e)
-    print("✓ PASS" if not errs else f"✗ FAIL: {len(errs)} problem(s)")
-    return 1 if errs else 0
+    rows, errs = check(good, ROOT)
+    s.chk(not errs and rows > 0, f"all {rows} findings-index rows resolve", "; ".join(errs[:5]))
+    first = next(ln for ln in good.splitlines() if ln.startswith("| F"))
+    for name, text in (
+        ("missing anchor", good.replace(first, first.rsplit("|", 2)[0] + "| `zz-no-such-anchor-zz` |", 1)),
+        ("missing file", re.sub(r"\]\(([^)]+)\)", "](no-such-file.md)", good, count=1)),
+        ("empty index", "# nothing\n"),
+    ):
+        s.chk(bool(check(text, ROOT)[1]), f"mutation control '{name}' caught")
+    return s.finish()
 
 
 if __name__ == "__main__":

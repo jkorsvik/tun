@@ -5,9 +5,6 @@
 [nb]
 html_lang = nb
 title = Portable presentasjon
-c_wrap_kind = Norwegian compound word
-c_wrap_a = a 34-character real word ("Trygde-
-c_wrap_b = avgiftsberegningsforskriften")
 js_warning = Begrenset forhåndsvisning: Lagre filen og åpne den fra Filer eller Nedlastinger i en nettleser for navigasjon og fullskjerm.
 sec_start = Start
 sec_explain = Forklaring
@@ -38,9 +35,6 @@ default_section = Lysbilde
 [en]
 html_lang = en
 title = Portable presentation
-c_wrap_kind = compound word
-c_wrap_a = a real 34-character compound word
-c_wrap_b = (a Norwegian tax regulation title)
 js_warning = Limited preview: save the file and open it from Files or Downloads in a browser for navigation and full screen.
 sec_start = Start
 sec_explain = Basics

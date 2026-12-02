@@ -26,17 +26,9 @@
   This is a self-contained artefact: no server, no CDN dependency, no licence required to
   view. It works offline, from a OneDrive/SharePoint-synced folder.
 
-  What this file is: where a quantity went between stages, with every node balanced and every
-  flow printed.
-
-  What it is NOT: a reason, and not a drawing of a network that does not balance.
-
   There is no script in this file.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -149,34 +141,24 @@ main{max-width:60rem;margin:0 auto;padding:1.5rem}
 h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
 .figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
   padding:1rem;overflow:auto}
-/* Never narrower than 1 unit = 1 px: the drawing's text is 14 units, and a scaled-down
-   drawing is text under the floor. Below that the box pans, and the page never does. */
-.figure svg{display:block;width:100%;height:auto;min-width:53.75rem}  /* 860 units */
-.sk-flow{fill:var(--brand);fill-opacity:.42}
-.sk-flow:hover{fill-opacity:.62}
-.sk-node{fill:var(--brand-dark)}
-/* A halo in the panel colour, because a node label sits on top of the ribbons that
-   arrive at it and is unreadable without one. paint-order keeps the stroke behind
-   the glyphs, so the letterforms stay sharp. */
-.sk-label{fill:var(--ink);font-size:14px;paint-order:stroke;
-  stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
-.sk-stage{fill:var(--muted);font-size:14px}
+.figure svg{display:block;width:100%;height:auto;min-width:53.75rem}
 figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);border-radius:.5rem;
-  font-size:.9375rem;line-height:1.5}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
 .notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
 .notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
 table{width:100%;border-collapse:collapse;background:var(--panel);
-  border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5;
-  margin-bottom:1.5rem}
+  border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
 caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
 th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 thead th{background:var(--brand-soft);color:var(--on-brand-soft);white-space:nowrap}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 footer{max-width:60rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
 footer p{margin:.25rem 0}
-@media (max-width:48rem){
-  /* A phone may pan a picture inside its own box; the page never scrolls sideways. */
+@media (max-width:44rem){
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
@@ -185,19 +167,21 @@ footer p{margin:.25rem 0}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .figure{overflow:visible;border:0;padding:0}
   .figure svg{min-width:0}
-  .summary{background:#fff;padding-left:0}
-  tr{break-inside:avoid}
-  figure{break-inside:avoid}
-}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
 
-  /* Dark is a SCREEN choice and paper is white, so this block is scoped to screen: without
-     the guard it would come after the print rule above and paint the ink light on a printed
-     white page. The node bars take the theme's own ink in dark, because --brand-dark is the
-     darkest surface there and a dark bar on a dark panel disappears. */
-  @media screen and (prefers-color-scheme: dark){
-    header{color:var(--ink)}
-    .sk-node{fill:var(--ink)}
-  }
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]) .sk-node{fill:var(--ink)}
+}
+.sk-flow{fill:var(--brand);fill-opacity:.42}
+.sk-flow:hover{fill-opacity:.62}
+.sk-node{fill:var(--brand-dark)}
+.sk-label{fill:var(--ink);font-size:14px;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.sk-stage{fill:var(--muted);font-size:14px}
+table{margin-bottom:1.5rem}
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
@@ -245,21 +229,12 @@ table{display:block;max-width:100%;overflow-x:auto}
 </svg>
     <figcaption>Hver bånd er en kollega, og bredden er mengden. Båndet har samme bredde ved begge ender, og hele bildet bruker én skala, så en node som tar imot mindre, er synlig kortere. Tallene står i tabellene.</figcaption>
   </figure>
-
   <p class="summary">8 noder i 11 overføringer: 4 starter, 2 slutter, og 1 720 er mengden som går inn. Største enkeltoverføring er Svart til Løst med 980. Hver node i midten har like mye inn som ut; det er kontrollert til siste enhet.</p>
-  <ul class="notes">
-<li>En kollega som ikke går opp, er pynt. Byggeren regner inn og ut for hver node, og stopper hvis en node midt i bildet ikke har like mye inn som ut: da ser det ut som om mengder oppstår eller forsvinner mellom to trinn.</li><li>Hele bildet bruker én skala. En skala per trinn ville latt et bånd betyde én ting i den ene enden og noe annet i den andre, uten at noe på siden sa det.</li><li>Trinnene er regnet ut som lengste vei fra en startnode, og en syklus blir avvist: kan mengden komme tilbake til et tidligere trinn, finnes det ingen trinn, og en tegning med trinn ville dikte opp en rekkefølge.</li><li>Bare positive overføringer. En kollega på null tegner en hårfin strek ingen kan se, og en negativ har ingen bredde i det hele tatt.</li><li>Hver kollega står i tabellen med mengde og andel, og hver node med hvor mye som kom inn og gikk ut. En leser kan legge sammen en kolonne i stedet for å tro på en bredde.</li>
-  </ul>
-
+  <ul class="notes"><li>En kollega som ikke går opp, er pynt. Byggeren regner inn og ut for hver node, og stopper hvis en node midt i bildet ikke har like mye inn som ut: da ser det ut som om mengder oppstår eller forsvinner mellom to trinn.</li><li>Hele bildet bruker én skala. En skala per trinn ville latt et bånd betyde én ting i den ene enden og noe annet i den andre, uten at noe på siden sa det.</li><li>Trinnene er regnet ut som lengste vei fra en startnode, og en syklus blir avvist: kan mengden komme tilbake til et tidligere trinn, finnes det ingen trinn, og en tegning med trinn ville dikte opp en rekkefølge.</li><li>Bare positive overføringer. En kollega på null tegner en hårfin strek ingen kan se, og en negativ har ingen bredde i det hele tatt.</li><li>Hver kollega står i tabellen med mengde og andel, og hver node med hvor mye som kom inn og gikk ut. En leser kan legge sammen en kolonne i stedet for å tro på en bredde.</li></ul>
   <h2 id="fl-h">Overføringene</h2>
   <table aria-labelledby="fl-h">
     <caption>Én rad per kollega, største først, med andel av den samlede mengden.</caption>
-    <thead><tr>
-      <th scope="col">Fra</th>
-      <th scope="col">Til</th>
-      <th scope="col" class="num">Mengde</th>
-      <th scope="col" class="num">Andel</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Fra</th><th scope="col">Til</th><th scope="col" class="num">Mengde</th><th scope="col" class="num">Andel</th></tr></thead>
     <tbody>
 <tr><td>Svart</td><td>Løst</td><td class="num">980</td><td class="num">57,0</td></tr>
 <tr><td>Telefon</td><td>Svart</td><td class="num">620</td><td class="num">36,0</td></tr>
@@ -274,16 +249,10 @@ table{display:block;max-width:100%;overflow-x:auto}
 <tr><td>Chat</td><td>Videresendt</td><td class="num">60</td><td class="num">3,5</td></tr>
     </tbody>
   </table>
-
   <h2 id="nd-h">Nodene</h2>
   <table aria-labelledby="nd-h">
     <caption>Én rad per node: hvilket trinn den står i, og hvor mye som kom inn og gikk ut. En node midt i bildet har de samme to tallene.</caption>
-    <thead><tr>
-      <th scope="col">Node</th>
-      <th scope="col" class="num">Trinn</th>
-      <th scope="col" class="num">Inn</th>
-      <th scope="col" class="num">Ut</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Node</th><th scope="col" class="num">Trinn</th><th scope="col" class="num">Inn</th><th scope="col" class="num">Ut</th></tr></thead>
     <tbody>
 <tr><td>Telefon</td><td class="num">1</td><td class="num">0</td><td class="num">800</td></tr>
 <tr><td>Chat</td><td class="num">1</td><td class="num">0</td><td class="num">470</td></tr>

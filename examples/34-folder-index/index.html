@@ -9,10 +9,8 @@
 -->
 <html lang="nb">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Saker: tre svar og en inngang</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saker: tre svar og en inngang</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
 <!--
   Saker: tre svar og en inngang
   PROVENANCE  (do not delete - this is how output gets traced back)
@@ -22,27 +20,8 @@
     Requested by: Innsikt
     Made with   : Tún - tun.community
     Lists       : 3 artefact(s) with a provenance block, 0 without
-
-  This is a self-contained artefact: no server, no CDN dependency, no licence required to
-  view. It works offline, from a OneDrive/SharePoint-synced folder.
-
-  What this file is: the page a reader lands on. A folder of built dashboards, registers and
-  comparisons has no order and no introduction; a reader who is handed it sees a list of
-  file names and picks one. This is the missing front page: what each file answers, where
-  its numbers came from, when it was built, and for whom.
-
-  What it is NOT: a copy of their content, and not a live view. Every fact on this page is
-  read out of the built file's own provenance block, which is the point: a file that cannot
-  say where it came from is listed separately rather than silently dropped or described by
-  guesswork.
-
-  There is no script in this file. A page whose whole job is a list of links does not need
-  one, and a page that needs no script cannot be broken by a host that refuses to run one.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. Add no hex of your own here. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -143,68 +122,25 @@
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5}
-header{background:var(--brand-dark);color:var(--on-brand);padding:1.25rem 1.5rem}
-header .in{max-width:64rem;margin:0 auto}
-h1{margin:0;font-size:1.375rem;line-height:1.75rem;font-weight:600}
-header .sub{margin:.25rem 0 0;font-size:.875rem;line-height:1.5;opacity:.9}
-main{max-width:64rem;margin:0 auto;padding:1.5rem}
-h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
-.list{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
-.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);
-  border-radius:.25rem;padding:1rem 1.25rem}
-.card h3{margin:0;font-size:1.0625rem;line-height:1.5rem;font-weight:600}
-.card h3 a{color:var(--brand-dark);text-decoration:underline;text-underline-offset:.15em}
-.card h3 a:hover{color:var(--brand)}
-.card p{margin:.25rem 0 0;font-size:.9375rem;line-height:1.5}
-.facts{margin:.5rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.125rem .75rem;
-  font-size:.875rem;line-height:1.5;color:var(--muted)}
-.facts dt{font-weight:600;color:var(--ink)}
-.facts dd{margin:0}
-.card.bare{border-left-color:var(--muted)}
-.note{margin:0 0 .75rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.empty{background:var(--panel);border:1px solid var(--line);border-radius:.25rem;
-  padding:1rem 1.25rem;font-size:.9375rem}
-footer{max-width:64rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
-footer p{margin:.25rem 0}
-/* Dark, for a reader whose operating system asks for it and who has chosen no theme of
-   their own. The declarations above come from theme-dark.css; what follows are the two
-   places this page picks a slot by its LIGHT role, and that role inverts.
-
-   1. THE HEADER BAND fills with --brand-dark and writes --on-brand on it. In light that is
-      dark teal under white: a band, with a title on it. In dark, --brand-dark is the
-      darkest surface and --on-brand is --bg, so the two are both dark and the title
-      measures 1.39:1. The pair theme-dark.css does define is a --brand fill carrying
-      --on-brand, so the band uses that pair here and stays a band.
-   2. THE CARD LINK is --brand-dark on a --panel card: dark teal on white in light, and the
-      same colour as the card in dark, 1.00:1. --brand is the slot the theme keeps for a
-      readable colour on a dark surface, which is what a link has to be. */
-@media screen and (prefers-color-scheme: dark){
-  :root:not([data-theme]) header{background:var(--brand);color:var(--on-brand)}
-  :root:not([data-theme]) .card h3 a{color:var(--brand)}
-  :root:not([data-theme]) .card h3 a:hover{color:var(--ink)}
-}
-@media print{
-  body{background:#fff}
-  header{background:#fff;color:#000;border-bottom:2px solid #000}
-  .card{break-inside:avoid}
-}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.25rem 1.5rem}header .in{max-width:64rem;margin:0 auto}
+h1{margin:0;font-size:1.375rem;line-height:1.75rem;font-weight:600}header .sub{margin:.25rem 0 0;font-size:.875rem;line-height:1.5;opacity:.9}
+main{max-width:64rem;margin:0 auto;padding:1.5rem}h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:.25rem;padding:1rem 1.25rem}
+.card h3{margin:0;font-size:1.0625rem;line-height:1.5rem;font-weight:600}.card h3 a{color:var(--brand-dark);text-decoration:underline;text-underline-offset:.15em}.card h3 a:hover{color:var(--brand)}
+.card p{margin:.25rem 0 0;font-size:.9375rem;line-height:1.5}.facts{margin:.5rem 0 0;display:grid;grid-template-columns:auto 1fr;gap:.125rem .75rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.facts dt{font-weight:600;color:var(--ink)}.facts dd{margin:0}.card.bare{border-left-color:var(--muted)}
+.note{margin:0 0 .75rem;font-size:.875rem;line-height:1.5;color:var(--muted)}.empty{background:var(--panel);border:1px solid var(--line);border-radius:.25rem;padding:1rem 1.25rem;font-size:.9375rem}
+footer{max-width:64rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}footer p{margin:.25rem 0}
+@media screen and (prefers-color-scheme: dark){:root:not([data-theme]) header{background:var(--brand);color:var(--on-brand)}:root:not([data-theme]) .card h3 a{color:var(--brand)}:root:not([data-theme]) .card h3 a:hover{color:var(--ink)}}
+@media print{body{background:#fff}header{background:#fff;color:#000;border-bottom:2px solid #000}.card{break-inside:avoid}}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>
 <body>
-<header><div class="in">
-  <h1>Saker: tre svar og en inngang</h1>
-  <p class="sub">34-folder-index · 3 filer med opphavsblokk</p>
-</div></header>
-<main>
-  <h2 id="built">Filene i denne mappen</h2>
-  <p class="note">Hvert kort er lest ut av filens egen opphavsblokk. Klikk på tittelen for å åpne filen.</p>
-  <ul class="list">
-    <li class="card">
+<header><div class="in"><h1>Saker: tre svar og en inngang</h1><p class="sub">34-folder-index · 3 filer med opphavsblokk</p></div></header>
+<main><h2 id="built">Filene i denne mappen</h2><p class="note">Hvert kort er lest ut av filens egen opphavsblokk. Klikk på tittelen for å åpne filen.</p><ul class="list">    <li class="card">
       <h3><a href="saker-dashboard.html">Saker per team og maned</a></h3>
       <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv)</dd><dt>Bygget</dt><dd>2026-10-24 10:00 UTC</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>48 kB</dd></dl>
     </li>
@@ -215,14 +151,7 @@ footer p{margin:.25rem 0}
     <li class="card">
       <h3><a href="saker-sammenligning.html">Belop per team: september mot oktober</a></h3>
       <dl class="facts"><dt>Kilde</dt><dd>Syntetisk eksempeldata (saker.csv)</dd><dt>Bygget</dt><dd>2026-10-24 10:00</dd><dt>For</dt><dd>Innsikt</dd><dt>Størrelse</dt><dd>22 kB</dd></dl>
-    </li>
-  </ul>
-
-</main>
-<footer>
-  <p>Selvstendig fil: ingen skript, ingen server, og ingenting hentes når den åpnes.</p>
-  <p>Kortene er lest ut av provenance-blokken i hver fil. En fil som ikke kan redegjøre for seg selv, står i sin egen liste.</p>
-  <p>Bygget 2026-10-24 10:00 · Mappe 34-folder-index<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
-</footer>
+    </li></ul></main>
+<footer><p>Selvstendig fil: ingen skript, ingen server, og ingenting hentes når den åpnes.</p><p>Kortene er lest ut av provenance-blokken i hver fil. En fil som ikke kan redegjøre for seg selv, står i sin egen liste.</p><p>Bygget 2026-10-24 10:00 · Mappe 34-folder-index<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p></footer>
 </body>
 </html>

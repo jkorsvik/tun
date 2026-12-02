@@ -16,29 +16,19 @@
 <!--
   Henvendelser per enhet og uke
   PROVENANCE  (do not delete - this is how output gets traced back)
-    Source data : Syntetisk eksempeldata (henvendelser.csv) — 46 ruter med verdi
+    Source data : Syntetisk eksempeldata (henvendelser.csv)
     Extracted   : 2026-10-24 10:00
     Built       : 2026-10-24 10:00
     Requested by: Kundeservice
     Made with   : Tún - tun.community
-    Cells       : 46 cells with a value
+    Records     : 46 cells with a value
 
   This is a self-contained artefact: no server, no CDN dependency, no licence required to
   view. It works offline, from a OneDrive/SharePoint-synced folder.
 
-  What this file is: one cell per row-and-column pair, shaded by its value on a stated
-  one-hue scale, with the value printed inside the cell and the scale printed in the legend.
-
-  What it is NOT: a model, a forecast, or a claim about why a cell is dark. It counts what
-  the extract holds per pair. A cell with no data is hatched, never drawn as zero.
-
-  There is no script in this file. A filter would re-lay the drawing, and the drawing is the
-  claim being made.
+  There is no script in this file.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -139,47 +129,6 @@
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23DCE6F5' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
-:root{
-  /* The two stripes of the "no data" hatch. A texture is not a value, and --line sits within a
-     hair of --panel, so a hatch built from the seam would read as an empty cell. */
-  --hatch-1:#f2f2f2;--hatch-2:#c8c8c8;
-}
-  /* The five bands, written by the builder: a fill and the ink that reads on it, chosen by
-     measurement for each theme. The ramp is not the same one re-pointed; it is mixed from the
-     panel toward a light teal in dark, because blue on a dark panel is 1.31:1. */
-  .hm-b0{fill:#e6ecf3}
-  .hm-b0 .hm-val{fill:#0a0a0a}
-  .sw.hm-b0{background:#e6ecf3}
-  .hm-b1{fill:#bccbe0}
-  .hm-b1 .hm-val{fill:#0a0a0a}
-  .sw.hm-b1{background:#bccbe0}
-  .hm-b2{fill:#8da6ca}
-  .hm-b2 .hm-val{fill:#0a0a0a}
-  .sw.hm-b2{background:#8da6ca}
-  .hm-b3{fill:#5d81b3}
-  .hm-b3 .hm-val{fill:#0a0a0a}
-  .sw.hm-b3{background:#5d81b3}
-  .hm-b4{fill:#2f5d9e}
-  .hm-b4 .hm-val{fill:#ffffff}
-  .sw.hm-b4{background:#2f5d9e}
-  @media (prefers-color-scheme: dark){
-    .hm-b0{fill:#1c3240}
-    .hm-b0 .hm-val{fill:#ffffff}
-    .sw.hm-b0{background:#1c3240}
-    .hm-b1{fill:#32575f}
-    .hm-b1 .hm-val{fill:#ffffff}
-    .sw.hm-b1{background:#32575f}
-    .hm-b2{fill:#4c8183}
-    .hm-b2 .hm-val{fill:#0a0a0a}
-    .sw.hm-b2{background:#4c8183}
-    .hm-b3{fill:#66aca6}
-    .hm-b3 .hm-val{fill:#0a0a0a}
-    .sw.hm-b3{background:#66aca6}
-    .hm-b4{fill:#7fd4c8}
-    .hm-b4 .hm-val{fill:#0a0a0a}
-    .sw.hm-b4{background:#7fd4c8}
-  }
-
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -192,40 +141,24 @@ main{max-width:86rem;margin:0 auto;padding:1.5rem}
 h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
 .figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
   padding:1rem;overflow:auto}
-/* Never narrower than 1 unit = 1 px: the drawing's text is 14 units, and a
-   scaled-down drawing is text under the floor. Below that the box pans. */
 .figure svg{display:block;width:100%;height:auto;min-width:62.5rem}
-.hm-chead{fill:var(--muted);font-size:14px;font-weight:600}
-.hm-rname{fill:var(--ink);font-size:14px}
-.hm-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.hm-box{stroke:var(--panel);stroke-width:2}
 figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.legend{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:0;padding:0}
-.legend li{display:flex;align-items:center;gap:.5rem;font-size:.875rem;line-height:1.5}
-.legend .sw{display:inline-block;width:1.5rem;height:1rem;border:1px solid var(--line);
-  border-radius:.1875rem}
-/* The hatched swatch is the "no data" cell, drawn the same way the drawing draws it. */
-.legend .sw-none{background:repeating-linear-gradient(45deg,var(--hatch-1) 0 .1875rem,var(--hatch-2) .1875rem .375rem)}
-.legend .rg{font-variant-numeric:tabular-nums;color:var(--ink)}
-.legend-note{margin:.5rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.note{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);border-radius:.5rem;
-  font-size:.9375rem;line-height:1.5}
-.meta{margin:0;padding-left:1.25rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.meta li{margin:.25rem 0}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
+.notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
+.notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
 table{width:100%;border-collapse:collapse;background:var(--panel);
   border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
 caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
-th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);
-  vertical-align:top}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 thead th{background:var(--brand-soft);color:var(--on-brand-soft);white-space:nowrap}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-td.tot,th.tot{font-weight:600}
-tfoot th,tfoot td{font-weight:600;background:var(--brand-soft);border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 footer{max-width:86rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
 footer p{margin:.25rem 0}
 @media (max-width:44rem){
-  /* The drawing keeps a readable minimum and the figure scrolls sideways inside its own
-     box: a phone may pan a picture, but the page never scrolls sideways. */
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
@@ -234,24 +167,65 @@ footer p{margin:.25rem 0}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .figure{overflow:visible;border:0;padding:0}
   .figure svg{min-width:0}
-  .note{background:#fff;padding-left:0}
-  .meta{color:#000}
+  .summary{background:#fff;color:#000;padding-left:0}
   table{break-inside:auto}
-  tr{break-inside:avoid}
-  figure{break-inside:avoid}
+  tr,figure{break-inside:avoid}
+  .meta{color:#000}
 }
-
-  /* The hatch's two stripes, so the texture follows the theme like everything else. */
-  #hm-none .hatch-bg{fill:var(--hatch-1)}
-  #hm-none .hatch-line{stroke:var(--hatch-2)}
-  /* A cell that cannot exist yet takes the ordinary ink: its fill is a texture, not a value. */
-  .hm-none .hm-val{fill:var(--ink)}
-  /* Dark. --brand-dark is the darkest surface in the dark theme and --on-brand resolves to
-     --bg there, so the band that reads white-on-ocean in light would be dark on dark. */
-  @media screen and (prefers-color-scheme: dark){
-    header{color:var(--ink)}
-    :root{--hatch-1:#1d4a52;--hatch-2:#5f9aa8}
-  }
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]){--hatch-1:#1d4a52;--hatch-2:#5f9aa8}
+}
+:root{--hatch-1:#f2f2f2;--hatch-2:#c8c8c8}
+.hm-chead{fill:var(--muted);font-size:14px;font-weight:600}
+.hm-rname{fill:var(--ink);font-size:14px}
+.hm-val{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.hm-box{stroke:var(--panel);stroke-width:2}
+#hm-none .hatch-bg{fill:var(--hatch-1)}
+#hm-none .hatch-line{stroke:var(--hatch-2)}
+.hm-none .hm-val{fill:var(--ink)}
+.legend{list-style:none;padding:0}
+.legend li{display:flex;align-items:center;gap:.5rem;font-size:.875rem;line-height:1.5}
+.legend .sw{display:inline-block;width:1.5rem;height:1rem;border:1px solid var(--line);border-radius:.1875rem}
+.legend .sw-none{background:repeating-linear-gradient(45deg,var(--hatch-1) 0 .1875rem,var(--hatch-2) .1875rem .375rem)}
+.legend .rg{font-variant-numeric:tabular-nums;color:var(--ink)}
+.legend-note{margin:.5rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.meta{margin:0;padding-left:1.25rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.meta li{margin:.25rem 0}
+td.tot,th.tot{font-weight:600}
+tfoot th,tfoot td{font-weight:600;background:var(--brand-soft);color:var(--on-brand-soft);border-bottom:0}
+.hm-b0{fill:#e6ecf3}
+.hm-b0 .hm-val{fill:#0a0a0a}
+.sw.hm-b0{background:#e6ecf3}
+.hm-b1{fill:#bccbe0}
+.hm-b1 .hm-val{fill:#0a0a0a}
+.sw.hm-b1{background:#bccbe0}
+.hm-b2{fill:#8da6ca}
+.hm-b2 .hm-val{fill:#0a0a0a}
+.sw.hm-b2{background:#8da6ca}
+.hm-b3{fill:#5d81b3}
+.hm-b3 .hm-val{fill:#0a0a0a}
+.sw.hm-b3{background:#5d81b3}
+.hm-b4{fill:#2f5d9e}
+.hm-b4 .hm-val{fill:#ffffff}
+.sw.hm-b4{background:#2f5d9e}
+@media screen and (prefers-color-scheme: dark){
+  .hm-b0{fill:#1c3240}
+  .hm-b0 .hm-val{fill:#ffffff}
+  .sw.hm-b0{background:#1c3240}
+  .hm-b1{fill:#32575f}
+  .hm-b1 .hm-val{fill:#ffffff}
+  .sw.hm-b1{background:#32575f}
+  .hm-b2{fill:#4c8183}
+  .hm-b2 .hm-val{fill:#0a0a0a}
+  .sw.hm-b2{background:#4c8183}
+  .hm-b3{fill:#66aca6}
+  .hm-b3 .hm-val{fill:#0a0a0a}
+  .sw.hm-b3{background:#66aca6}
+  .hm-b4{fill:#7fd4c8}
+  .hm-b4 .hm-val{fill:#0a0a0a}
+  .sw.hm-b4{background:#7fd4c8}
+}
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
@@ -332,50 +306,29 @@ table{display:block;max-width:100%;overflow-x:auto}
 </svg>
     <figcaption>Hver rute er ett møte mellom Antall og de to kolonnene, og fargen følger skalaen under. Verdien står i ruten, så fargen er en andre lesning av et tall som allerede er på siden, ikke den eneste.</figcaption>
   </figure>
-
-<h2 id="lg-h">Skalaen</h2>
-<ul class="legend" aria-labelledby="lg-h">
-  <li><span class="sw hm-b0" aria-hidden="true"></span><span class="rg">13–28</span></li>
-  <li><span class="sw hm-b1" aria-hidden="true"></span><span class="rg">28–44</span></li>
-  <li><span class="sw hm-b2" aria-hidden="true"></span><span class="rg">44–59</span></li>
-  <li><span class="sw hm-b3" aria-hidden="true"></span><span class="rg">59–75</span></li>
-  <li><span class="sw hm-b4" aria-hidden="true"></span><span class="rg">≥ 75</span></li>
-  <li><span class="sw sw-none" aria-hidden="true"></span><span class="rg">Ingen data</span></li>
-</ul>
-
-
-  <p class="note">Den høyeste ruten er Oslo / 2026-W08 med 90, som er 5,3 % av summen.</p>
-
-  <h2 id="how-h">Slik er bildet laget</h2>
-  <ul class="meta" aria-labelledby="how-h">
-    <li>Radene er sortert etter sum, høyest først, fordi du ikke oppgav en rekkefølge.</li>
-    <li>Kolonnene er sortert stigende etter navn, fordi du ikke oppgav en rekkefølge.</li>
-    <li>2 av 48 ruter har ingen data. De er skravert, ikke farget som null: ingen saker og ingen registrerte saker er to ulike funn.</li>
-    <li>Skalaen går fra 13 til 90 og er lineær mellom dem, delt i fem trinn. Trinnene er avrundet til det sidene viser, så bredden kan skille med én.</li>
+  <h2 id="lg-h">Skalaen</h2>
+  <ul class="legend" aria-labelledby="lg-h">
+    <li><span class="sw hm-b0" aria-hidden="true"></span><span class="rg">13–28</span></li>
+    <li><span class="sw hm-b1" aria-hidden="true"></span><span class="rg">28–44</span></li>
+    <li><span class="sw hm-b2" aria-hidden="true"></span><span class="rg">44–59</span></li>
+    <li><span class="sw hm-b3" aria-hidden="true"></span><span class="rg">59–75</span></li>
+    <li><span class="sw hm-b4" aria-hidden="true"></span><span class="rg">≥ 75</span></li>
+    <li><span class="sw sw-none" aria-hidden="true"></span><span class="rg">Ingen data</span></li>
   </ul>
-
+  <p class="summary">Den høyeste ruten er Oslo / 2026-W08 med 90, som er 5,3 % av summen.</p>
+  <h2 id="how-h">Slik er bildet laget</h2>
+  <ul class="meta" aria-labelledby="how-h"><li>Radene er sortert etter sum, høyest først, fordi du ikke oppgav en rekkefølge.</li><li>Kolonnene er sortert stigende etter navn, fordi du ikke oppgav en rekkefølge.</li><li>2 av 48 ruter har ingen data. De er skravert, ikke farget som null: ingen saker og ingen registrerte saker er to ulike funn.</li><li>Skalaen går fra 13 til 90 og er lineær mellom dem, delt i fem trinn. Trinnene er avrundet til det sidene viser, så bredden kan skille med én.</li></ul>
   <h2 id="tbl-h">Tallene bak bildet</h2>
   <table aria-labelledby="tbl-h">
     <caption>Hver rad med sin sum, og hver kolonne med sin sum, så tallene i bildet kan kontrolleres.</caption>
-    <thead><tr>
-      <th scope="col">Rad</th>
-      <th scope="col" class="num">2026-W01</th>
-      <th scope="col" class="num">2026-W02</th>
-      <th scope="col" class="num">2026-W03</th>
-      <th scope="col" class="num">2026-W04</th>
-      <th scope="col" class="num">2026-W05</th>
-      <th scope="col" class="num">2026-W06</th>
-      <th scope="col" class="num">2026-W07</th>
-      <th scope="col" class="num">2026-W08</th>
-      <th scope="col" class="num tot">Sum</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Rad</th><th scope="col" class="num">2026-W01</th><th scope="col" class="num">2026-W02</th><th scope="col" class="num">2026-W03</th><th scope="col" class="num">2026-W04</th><th scope="col" class="num">2026-W05</th><th scope="col" class="num">2026-W06</th><th scope="col" class="num">2026-W07</th><th scope="col" class="num">2026-W08</th><th scope="col" class="num">Sum</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Oslo</th><td class="num">67</td><td class="num">66</td><td class="num">67</td><td class="num">18</td><td class="num">69</td><td class="num">64</td><td class="num">67</td><td class="num">90</td><td class="num tot">508</td></tr>
-      <tr><th scope="row">Vestland</th><td class="num">43</td><td class="num">37</td><td class="num">46</td><td class="num">50</td><td class="num">53</td><td class="num">89</td><td class="num">51</td><td class="num">56</td><td class="num tot">425</td></tr>
-      <tr><th scope="row">Trondelag</th><td class="num">33</td><td class="num">29</td><td class="num">36</td><td class="num">34</td><td class="num">31</td><td class="num">40</td><td class="num">38</td><td class="num">43</td><td class="num tot">284</td></tr>
-      <tr><th scope="row">Innlandet</th><td class="num">24</td><td class="num">21</td><td class="num">25</td><td class="num">26</td><td class="num">31</td><td class="num">29</td><td class="num">32</td><td class="num">30</td><td class="num tot">218</td></tr>
-      <tr><th scope="row">Agder</th><td class="num">16</td><td class="num">20</td><td class="num">17</td><td class="num">20</td><td class="num">22</td><td class="num">23</td><td class="num">–</td><td class="num">23</td><td class="num tot">141</td></tr>
-      <tr><th scope="row">Nordland</th><td class="num">13</td><td class="num">–</td><td class="num">17</td><td class="num">17</td><td class="num">16</td><td class="num">15</td><td class="num">17</td><td class="num">18</td><td class="num tot">113</td></tr>
+<tr><th scope="row">Oslo</th><td class="num">67</td><td class="num">66</td><td class="num">67</td><td class="num">18</td><td class="num">69</td><td class="num">64</td><td class="num">67</td><td class="num">90</td><td class="num tot">508</td></tr>
+<tr><th scope="row">Vestland</th><td class="num">43</td><td class="num">37</td><td class="num">46</td><td class="num">50</td><td class="num">53</td><td class="num">89</td><td class="num">51</td><td class="num">56</td><td class="num tot">425</td></tr>
+<tr><th scope="row">Trondelag</th><td class="num">33</td><td class="num">29</td><td class="num">36</td><td class="num">34</td><td class="num">31</td><td class="num">40</td><td class="num">38</td><td class="num">43</td><td class="num tot">284</td></tr>
+<tr><th scope="row">Innlandet</th><td class="num">24</td><td class="num">21</td><td class="num">25</td><td class="num">26</td><td class="num">31</td><td class="num">29</td><td class="num">32</td><td class="num">30</td><td class="num tot">218</td></tr>
+<tr><th scope="row">Agder</th><td class="num">16</td><td class="num">20</td><td class="num">17</td><td class="num">20</td><td class="num">22</td><td class="num">23</td><td class="num">–</td><td class="num">23</td><td class="num tot">141</td></tr>
+<tr><th scope="row">Nordland</th><td class="num">13</td><td class="num">–</td><td class="num">17</td><td class="num">17</td><td class="num">16</td><td class="num">15</td><td class="num">17</td><td class="num">18</td><td class="num tot">113</td></tr>
     </tbody>
     <tfoot>
       <tr><th scope="row">Sum</th><td class="num">196</td><td class="num">173</td><td class="num">208</td><td class="num">165</td><td class="num">222</td><td class="num">260</td><td class="num">205</td><td class="num">260</td><td class="num">1 689</td></tr>

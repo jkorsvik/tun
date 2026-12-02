@@ -2,29 +2,14 @@
 # Copyright (C) 2026 The Tún authors (see AUTHORS.md)
 # This file is part of Tún. Licence: GNU AGPL v3 or later, see LICENSE.
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Delete each fix that tests/test_dashboard_kpis_and_labels.py covers, and require it to notice.
-
-Same method as tests/mutate_builder_null_measures.py: every mutation is applied to a COPY
-of the tree in a temp dir, so a kill between "mutate" and "restore" cannot leave a mutated
-tree behind. Each mutation must turn at least one check red, and only checks of the case
-named for it (K1 the KPI cards, L1 the bar labels).
-
-Most of the fixes are in the page, so the harness needs the browser half, in all three
-engines. Without Playwright, or when the test skipped anything, it prints SKIP and exits 2:
-a harness that could not look must not pass.
-
-    uv run --extra verify python tests/mutate_dashboard_kpis_and_labels.py   # about two minutes
-"""
+"""Delete each fix covered by tests/test_dashboard_kpis_and_labels.py and require it to notice."""
 from __future__ import annotations
 
 import pathlib
-import re
-import subprocess
 import sys
-import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from mutate_builder_null_measures import SKIPPED, copy_tree  # noqa: E402
+from mutate_builder_null_measures import run_mutations  # noqa: E402
 
 TEST = "tests/test_dashboard_kpis_and_labels.py"
 BUILDER = "tools/build_dashboard.py"
@@ -32,7 +17,6 @@ TEMPLATE = "templates/single-file-dashboard.html"
 STRINGS = "templates/i18n/single-file-dashboard.strings"
 WITH_BROWSER = "uv run --extra verify python tests/mutate_dashboard_kpis_and_labels.py"
 
-# (name, the case it must turn red, file, fixed text, the text with the fix taken out)
 MUTATIONS = [
     ("K1 legacy cards get a new label", "K1", BUILDER,
      """'    { label: "' + t["kpi_rows"] + '", value: fmt(rows.length) },\\n'""",
@@ -75,57 +59,5 @@ MUTATIONS = [
      "  const steps = 4;"),
 ]
 
-
-def failing(stdout: str) -> list[str]:
-    return re.findall(r"^  FAIL ([KL]\d)\b", stdout, re.M)
-
-
-def run(tree: pathlib.Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(tree / TEST)], capture_output=True, text=True,
-                          cwd=tree, timeout=600)
-
-
-def skip(why: str) -> int:
-    print(f"SKIP {why}. No mutation was run, so nothing is proven. Run: {WITH_BROWSER}")
-    return SKIPPED
-
-
-def main() -> int:
-    try:
-        import playwright.sync_api  # noqa: F401
-    except ImportError:
-        return skip("playwright not installed")
-    bad = 0
-    with tempfile.TemporaryDirectory() as td:
-        base = pathlib.Path(td) / "control"
-        copy_tree(base)
-        r = run(base)
-        if re.search(r"^  SKIP ", r.stdout, re.M):
-            return skip("the test skipped part of its browser half")
-        ok = r.returncode == 0 and not failing(r.stdout)
-        print(f"{'ok  ' if ok else 'BAD '} control: unmutated copy is green in every engine")
-        if not ok:
-            print(r.stdout[-600:] + r.stderr[-300:])
-            return 1
-        for i, (name, want, rel, fixed, before) in enumerate(MUTATIONS):
-            tree = pathlib.Path(td) / f"m{i}"
-            copy_tree(tree)
-            f = tree / rel
-            text = f.read_text(encoding="utf-8")
-            if text.count(fixed) != 1:
-                print(f"BAD  {name}: expected the fixed text once in {rel}, found {text.count(fixed)}")
-                bad += 1
-                continue
-            f.write_text(text.replace(fixed, before), encoding="utf-8")
-            r = run(tree)
-            cases = sorted(set(failing(r.stdout)))
-            ok = r.returncode != 0 and cases == [want]
-            bad += not ok
-            print(f"{'ok  ' if ok else 'BAD '} {name}: {len(failing(r.stdout))} check(s) red, "
-                  f"in {cases or 'none'}")
-    print(f"{len(MUTATIONS) - bad}/{len(MUTATIONS)} mutations caught, each by exactly the case named for it")
-    return 1 if bad else 0
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_mutations(TEST, MUTATIONS, r"^  (?:FAIL|✗) ([KL]\d)\b", WITH_BROWSER))

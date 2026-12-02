@@ -71,21 +71,33 @@ def parse(text: str, name: str = "strings") -> dict[str, dict[str, str]]:
     return tables
 
 
+_CACHE: dict[tuple[str, int], dict[str, dict[str, str]]] = {}
+
+
 def path_for(name: str) -> pathlib.Path:
-    return DIR / f"{name}.strings"
+    override = os.environ.get("TUN_I18N_DIR")
+    base = pathlib.Path(override) if override else DIR
+    return base / f"{name}.strings"
 
 
 def load_all(name: str) -> dict[str, dict[str, str]]:
     """Both languages of one table, checked to hold the same keys."""
     p = path_for(name)
-    tables = parse(p.read_text(encoding="utf-8"), p.name)
-    for lang in LANGS:
-        if lang not in tables:
-            raise ValueError(f"{p.name}: no [{lang}] section")
-    only = set(tables["nb"]) ^ set(tables["en"])
-    if only:
-        raise ValueError(f"{p.name}: keys missing in one language: {sorted(only)}")
-    return tables
+    use_cache = not os.environ.get("TUN_I18N_DIR")
+    key = (str(p), p.stat().st_mtime_ns) if use_cache else None
+    cached = _CACHE.get(key) if key is not None else None
+    if cached is None:
+        tables = parse(p.read_text(encoding="utf-8"), p.name)
+        for lang in LANGS:
+            if lang not in tables:
+                raise ValueError(f"{p.name}: no [{lang}] section")
+        only = set(tables["nb"]) ^ set(tables["en"])
+        if only:
+            raise ValueError(f"{p.name}: keys missing in one language: {sorted(only)}")
+        if key is not None:
+            _CACHE[key] = tables
+        cached = tables
+    return {lang: dict(tbl) for lang, tbl in cached.items()}
 
 
 def load(name: str, lang: str) -> dict[str, str]:

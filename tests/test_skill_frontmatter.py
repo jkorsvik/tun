@@ -2,60 +2,26 @@
 # Copyright (C) 2026 The Tún authors (see AUTHORS.md)
 # This file is part of Tún. Licence: GNU AGPL v3 or later, see LICENSE.
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""
-test_skill_frontmatter.py — every SKILL.md must load in every harness, not just a forgiving one.
-
-The open Agent Skills format (agentskills.io/specification) is read by Claude Code, Codex,
-Gemini CLI, Cursor, GitHub Copilot, VS Code, Goose, OpenCode and dozens more. Its reference
-validator (skills-ref) parses the frontmatter as strict YAML. On 2026-10-08 four of our
-twelve skills failed it: an unquoted ": " inside a description is a YAML mapping error, and
-a flow list in metadata is rejected. RAIWork's own loader is lenient, so nothing here noticed.
-A strict harness would have dropped those skills without a word.
-
-This gate re-implements the part of the spec and of strict YAML that our files touch, in the
-stdlib, so it runs in the pre-commit hook with nothing installed:
-
-  - frontmatter between two '---' lines; only the spec's keys at top level
-  - name: required, lowercase letters, digits and single hyphens, at most 64, equal to the
-    folder name
-  - description: required, non-empty, at most 1024 characters
-  - every value is a plain one-line scalar with no ': ', no ' #', no leading YAML indicator
-    and no flow collection, OR it is double-quoted with no '"' or '\\' inside (RAIWork shows
-    a double-quoted value without its quotes; it does not show a block scalar '>-' correctly,
-    so block scafagfelle are refused too)
-  - metadata: a map of string values, two-space indented
-
-The self-test feeds known-bad frontmatter through the same checker and requires each one to
-fail with its own message and alone, so a deleted rule cannot hide behind a neighbouring one.
-For the full check, run the reference validator:
-
-    uvx --from 'git+https://github.com/agentskills/agentskills#subdirectory=skills-ref' \\
-        skills-ref validate skills/<name>
-
-    python3 tests/test_skill_frontmatter.py
-    python3 tests/test_skill_frontmatter.py --mutation-check
-"""
+"""Every SKILL.md frontmatter must pass strict Agent Skills YAML validation."""
 from __future__ import annotations
 
-import pathlib
-import re
-import sys
+import pathlib, re, subprocess, sys, tempfile
 
-REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _harness import ROOT as REPO, Suite  # noqa: E402
+
 SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 INDICATORS = tuple("[]{}&*!|>%@`'\"#,?:") + ("- ",)
 
 
 def check_value(where: str, raw: str) -> tuple[str | None, str | None]:
-    """Return (value, error) for one scalar as written after 'key: '."""
     if raw.startswith('"'):
         if len(raw) < 2 or not raw.endswith('"'):
             return None, f"{where}: double-quoted value is not closed on its line"
-        inner = raw[1:-1]
-        if '"' in inner or "\\" in inner:
+        if '"' in raw[1:-1] or "\\" in raw[1:-1]:
             return None, f"{where}: a double-quoted value may not hold '\"' or '\\'"
-        return inner, None
+        return raw[1:-1], None
     if raw in (">", ">-", "|", "|-", ">+", "|+"):
         return None, f"{where}: block scafagfelle are not read correctly by every harness; use one double-quoted line"
     if raw.startswith(("[", "{")):
@@ -75,11 +41,9 @@ def check_frontmatter(text: str, folder: str) -> list[str]:
         return ["no frontmatter between two '---' lines at the top"]
     errors: list[str] = []
     fields: dict[str, str] = {}
-    lines = m.group(1).split("\n")
-    i = 0
+    lines, i = m.group(1).split("\n"), 0
     while i < len(lines):
-        line = lines[i]
-        i += 1
+        line = lines[i]; i += 1  # noqa: E702
         if not line.strip():
             continue
         top = re.match(r"([A-Za-z][A-Za-z0-9_-]*):(?: (.*))?$", line)
@@ -97,23 +61,20 @@ def check_frontmatter(text: str, folder: str) -> list[str]:
                 sub = re.match(r"  ([A-Za-z][A-Za-z0-9_-]*): (.+)$", lines[i])
                 if not sub:
                     errors.append(f"metadata: line not understood as '  key: value': {lines[i][:60]!r}")
-                else:
-                    _, err = check_value(f"metadata.{sub.group(1)}", sub.group(2).strip())
-                    if err:
-                        errors.append(err)
+                elif (err := check_value(f"metadata.{sub.group(1)}", sub.group(2).strip())[1]):
+                    errors.append(err)
                 i += 1
             continue
         value, err = check_value(key, raw)
         if err:
             errors.append(err)
-            while i < len(lines) and lines[i].startswith("  "):  # the refused block's own lines
+            while i < len(lines) and lines[i].startswith("  "):
                 i += 1
         else:
             fields[key] = value or ""
-    name = fields.get("name")
     if "name" not in fields and not any(e.startswith("name:") for e in errors):
         errors.append("name: required")
-    elif name is not None:
+    elif (name := fields.get("name")) is not None:
         if not NAME.fullmatch(name) or len(name) > 64:
             errors.append(f"name: '{name}' must be lowercase letters, digits and single hyphens, at most 64")
         elif name != folder:
@@ -121,20 +82,17 @@ def check_frontmatter(text: str, folder: str) -> list[str]:
     if "description" not in fields and not any(e.startswith("description:") for e in errors):
         errors.append("description: required")
     elif "description" in fields:
-        d = fields["description"]
-        if not d.strip():
+        if not fields["description"].strip():
             errors.append("description: must not be empty")
-        elif len(d) > 1024:
-            errors.append(f"description: {len(d)} characters, the spec allows 1024")
+        elif len(fields["description"]) > 1024:
+            errors.append(f"description: {len(fields['description'])} characters, the spec allows 1024")
     return errors
 
 
 GOOD = '---\nname: demo\ndescription: "Do a thing: carefully. Use when asked."\n---\n'
-SELF_TEST = [  # (frontmatter, folder, the one message it must produce)
-    ("---\nname: demo\ndescription: Draw it in one file: who does what.\n---\n", "demo",
-     "a plain value may not contain ': '"),
-    ("---\nname: demo\ndescription: ok\nmetadata:\n  tags: [a, b]\n---\n", "demo",
-     "flow collections are refused"),
+SELF_TEST = [
+    ("---\nname: demo\ndescription: Draw it in one file: who does what.\n---\n", "demo", "a plain value may not contain ': '"),
+    ("---\nname: demo\ndescription: ok\nmetadata:\n  tags: [a, b]\n---\n", "demo", "flow collections are refused"),
     ("---\nname: demo\ndescription: >-\n  folded\n---\n", "demo", "block scafagfelle are not read"),
     ("---\nname: demo\ndescription: \"say \"hi\" now\"\n---\n", "demo", "may not hold '\"'"),
     ("---\nname: Demo\ndescription: ok\n---\n", "Demo", "must be lowercase"),
@@ -148,16 +106,13 @@ SELF_TEST = [  # (frontmatter, folder, the one message it must produce)
     ("---\nname: demo\ndescription: *star\n---\n", "demo", "may not start with a YAML indicator"),
     ("---\nname: demo\ndescription: ok\njust words\n---\n", "demo", "line not understood as 'key: value'"),
     ("---\nname: demo\ndescription: ok\nmetadata: x\n---\n", "demo", "must be a map on the following lines"),
-    ("---\nname: demo\ndescription: ok\nmetadata:\n  - a\n---\n", "demo",
-     "line not understood as '  key: value'"),
+    ("---\nname: demo\ndescription: ok\nmetadata:\n  - a\n---\n", "demo", "line not understood as '  key: value'"),
     ("---\ndescription: ok\n---\n", "demo", "name: required"),
     ("---\nname: demo\ndescription: \"\"\n---\n", "demo", "must not be empty"),
 ]
 
 
 def mutation_check() -> int:
-    """Delete each rule in turn; the self-test must notice every one."""
-    import subprocess, tempfile
     lines = pathlib.Path(__file__).read_text(encoding="utf-8").split("\n")
     end = next(k for k, l in enumerate(lines) if l.startswith("GOOD = "))
     rules = [k for k, l in enumerate(lines[:end]) if 'return None, f"' in l or "errors.append(" in l]
@@ -168,47 +123,29 @@ def mutation_check() -> int:
             indent = mutant[k][: len(mutant[k]) - len(mutant[k].lstrip())]
             mutant[k] = indent + ("return raw, None" if "return None" in mutant[k] else "pass")
             f = pathlib.Path(tmp) / "mutant.py"
-            f.write_text("\n".join(mutant).replace(
-                "REPO = pathlib.Path(__file__).resolve().parents[1]", f"REPO = pathlib.Path({str(REPO)!r})"))
+            f.write_text("\n".join(mutant).replace("pathlib.Path(__file__).resolve().parent", repr(str(REPO / "tests"))), encoding="utf-8")
             if subprocess.run([sys.executable, str(f)], capture_output=True).returncode == 0:
                 survived.append(f"line {k + 1}: {lines[k].strip()[:70]}")
     print(f"rules deleted one at a time: {len(rules)}, noticed: {len(rules) - len(survived)}")
-    for s in survived:
-        print(f"  SURVIVED {s}")
-    if not rules:
-        print("  FAIL found no rules to mutate; the harness checked nothing")
-        return 1
-    return 1 if survived else 0
+    for item in survived:
+        print(f"  SURVIVED {item}")
+    return 1 if (not rules or survived) else 0
 
 
 def main() -> int:
     if "--mutation-check" in sys.argv:
         return mutation_check()
-    failed = 0
-    print("self-test (each bad case fails alone, with its own message)")
-    if check_frontmatter(GOOD, "demo"):
-        print(f"  FAIL a valid frontmatter was refused: {check_frontmatter(GOOD, 'demo')}")
-        failed += 1
+    s = Suite()
+    s.chk(not check_frontmatter(GOOD, "demo"), "valid frontmatter accepted")
     for text, folder, want in SELF_TEST:
         got = check_frontmatter(text, folder)
-        ok = len(got) == 1 and want in got[0]
-        print(f"  {'PASS' if ok else 'FAIL'} {want}" + ("" if ok else f"  (got {got})"))
-        failed += not ok
-
-    skills = sorted(p for p in (REPO / "skills").rglob("SKILL.md"))
-    print(f"skills ({len(skills)} found)")
-    if not skills:
-        print("  FAIL no SKILL.md found; the gate checked nothing")
-        return 1
+        s.chk(len(got) == 1 and want in got[0], f"rejects: {want}", str(got))
+    skills = sorted((REPO / "skills").rglob("SKILL.md"))
+    s.chk(bool(skills), f"found {len(skills)} SKILL.md files")
     for p in skills:
         errs = check_frontmatter(p.read_text(encoding="utf-8"), p.parent.name)
-        rel = p.relative_to(REPO)
-        print(f"  {'PASS' if not errs else 'FAIL'} {rel}")
-        for e in errs:
-            print(f"       {e}")
-        failed += bool(errs)
-    print("✓ PASS" if not failed else f"✗ FAIL — {failed} problem(s)")
-    return 1 if failed else 0
+        s.chk(not errs, str(p.relative_to(REPO)), "; ".join(errs))
+    return s.finish()
 
 
 if __name__ == "__main__":
