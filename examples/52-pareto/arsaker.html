@@ -26,17 +26,9 @@
   This is a self-contained artefact: no server, no CDN dependency, no licence required to
   view. It works offline, from a OneDrive/SharePoint-synced folder.
 
-  What this file is: categories sorted by size, with the cumulative share of the total, so the
-  few that carry most of it are visible.
-
-  What it is NOT: a reason. A long bar is a fact, not an explanation.
-
   There is no script in this file.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -146,30 +138,15 @@ main{max-width:58rem;margin:0 auto;padding:1.5rem}
 h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
 .figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
   padding:1rem;overflow:auto}
-/* Never narrower than 1 unit = 1 px: the drawing's text is 14 units, and a scaled-down
-   drawing is text under the floor. Below that the box pans, and the page never does. */
-.figure svg{display:block;width:100%;height:auto;min-width:51.25rem}  /* 820 px: the drawing is 820 units wide, so 1 unit = 1 px at the floor */
-.pa-grid{stroke:var(--rule);stroke-width:1}
-.pa-tick{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.pa-pct{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.pa-axis-title{fill:var(--muted);font-size:14px}
-.pa-name{fill:var(--ink);font-size:14px}
-/* The numbers live in their own column, on the page background, so they take the
-   ordinary ink whatever fill their bar happens to have. */
-.pa-val{fill:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
-.pa-bar{fill:var(--brand)}
-/* The folded tail is a different kind of quantity and looks it: a lighter fill, so nobody reads
-   one large category where there are twelve small ones. */
-.pa-folded{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1}
-/* The cumulative line is a second series on a second axis, so it is a line with dots rather
-   than another set of bars. */
-.pa-cum{fill:none;stroke:var(--ink);stroke-width:2}
-.pa-dot{fill:var(--ink)}
+.figure svg{display:block;width:100%;height:auto;min-width:51.25rem}
 figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);border-radius:.5rem;
-  font-size:.9375rem;line-height:1.5}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
 .notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
 .notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
 table{width:100%;border-collapse:collapse;background:var(--panel);
   border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
 caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
@@ -179,7 +156,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 footer{max-width:58rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
 footer p{margin:.25rem 0}
 @media (max-width:44rem){
-  /* A phone may pan a picture inside its own box; the page never scrolls sideways. */
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
@@ -188,18 +164,24 @@ footer p{margin:.25rem 0}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .figure{overflow:visible;border:0;padding:0}
   .figure svg{min-width:0}
-  .summary{background:#fff;padding-left:0}
-  tr{break-inside:avoid}
-  figure{break-inside:avoid}
-}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
 
-  /* Dark is a SCREEN choice and paper is white, so this block is scoped to screen: without
-     the guard it would come after the print rule above and paint the ink light on a printed
-     white page. --brand-dark is the darkest surface in dark, so the band that reads
-     white-on-ocean in light needs the theme's own ink. */
-  @media screen and (prefers-color-scheme: dark){
-    header{color:var(--ink)}
-  }
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+
+}
+.pa-grid{stroke:var(--rule);stroke-width:1}
+.pa-tick,.pa-pct{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.pa-axis-title{fill:var(--muted);font-size:14px}
+.pa-name{fill:var(--ink);font-size:14px}
+.pa-val{fill:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.pa-bar{fill:var(--brand)}
+.pa-folded{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1}
+.pa-cum{fill:none;stroke:var(--ink);stroke-width:2}
+.pa-dot{fill:var(--ink)}
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
@@ -286,21 +268,12 @@ table{display:block;max-width:100%;overflow-x:auto}
 </svg>
     <figcaption>Søylene er sortert etter størrelse, størst først. Linjen viser hvor stor del av totalen som er dekket når en leser fra venstre, og den har sin egen akse til høyre i prosent. Terskelen på 80 prosent står i tabellen.</figcaption>
   </figure>
-
   <p class="summary">22 kategorier til sammen 2 054. De 7 største dekker 80 prosent eller mer. Størst er Fakturafeil med 412, som er 20,1 prosent av totalen. De 10 minste er slått sammen til én søyle etter de 12 største, og tallet deres er med i totalen.</p>
-  <ul class="notes">
-<li>Søylene er sortert etter størrelse, størst først, fordi sorteringen er selve påstanden. Et Pareto-diagram i kilderekkefølge er et søylediagram med en linje over, og sier ingenting om hvilke få som betyr mest.</li><li>Linjen er kumulativ og ender på hundre prosent av det som er tegnet. Hvert punkt står i tabellen, så en leser kan kontrollere hvor kneet er i stedet for å gjette det fra bildet.</li><li>Det er to akser, og de er merket hver for seg: søylene i kategorienes egen enhet, linjen i prosent til høyre. En leser som tar linjen mot venstre akse, får et tall som ikke betyr noe.</li><li>Kategoriene utenfor de øverste er slått sammen til én søyle som bærer antallet sitt i navnet. Ingenting er droppet, og totalen er den samme som i uttrekket.</li><li>Prosentene er avrundet med største rest, så kolonnen summerer til nøyaktig hundre komma null. Avrunding per tall gir 99,9 og en leser som tror de har regnet feil.</li>
-  </ul>
-
+  <ul class="notes"><li>Søylene er sortert etter størrelse, størst først, fordi sorteringen er selve påstanden. Et Pareto-diagram i kilderekkefølge er et søylediagram med en linje over, og sier ingenting om hvilke få som betyr mest.</li><li>Linjen er kumulativ og ender på hundre prosent av det som er tegnet. Hvert punkt står i tabellen, så en leser kan kontrollere hvor kneet er i stedet for å gjette det fra bildet.</li><li>Det er to akser, og de er merket hver for seg: søylene i kategorienes egen enhet, linjen i prosent til høyre. En leser som tar linjen mot venstre akse, får et tall som ikke betyr noe.</li><li>Kategoriene utenfor de øverste er slått sammen til én søyle som bærer antallet sitt i navnet. Ingenting er droppet, og totalen er den samme som i uttrekket.</li><li>Prosentene er avrundet med største rest, så kolonnen summerer til nøyaktig hundre komma null. Avrunding per tall gir 99,9 og en leser som tror de har regnet feil.</li></ul>
   <h2 id="tbl-h">Tallene bak bildet</h2>
   <table aria-labelledby="tbl-h">
     <caption>Én rad per tegnet kategori: verdi, andel av totalen, og kumulert andel. Prosentkolonnen summerer til 100,0.</caption>
-    <thead><tr>
-      <th scope="col">Kategori</th>
-      <th scope="col" class="num">Verdi</th>
-      <th scope="col" class="num">Andel</th>
-      <th scope="col" class="num">Kumulert</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Kategori</th><th scope="col" class="num">Verdi</th><th scope="col" class="num">Andel</th><th scope="col" class="num">Kumulert</th></tr></thead>
     <tbody>
 <tr><td>Fakturafeil</td><td class="num">412</td><td class="num">20,1</td><td class="num">20,1</td></tr>
 <tr><td>Glemt passord</td><td class="num">388</td><td class="num">18,9</td><td class="num">38,9</td></tr>

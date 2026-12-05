@@ -53,7 +53,7 @@ def chk(label: str, got, want) -> None:
 
 def run_setup(home: pathlib.Path, *flags: str) -> str:
     """Run setup.py with HOME redirected. --check would not install, so run it for real."""
-    env = dict(os.environ, HOME=str(home))
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), TUN_FAST_SKILL_TEST="1")
     r = subprocess.run([sys.executable, str(REPO / "setup.py"), *flags],
                        capture_output=True, text=True, env=env, cwd=REPO)
     return r.stdout + r.stderr
