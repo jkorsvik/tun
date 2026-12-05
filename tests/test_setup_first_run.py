@@ -49,7 +49,7 @@ def chk(label: str, ok: bool, detail: str = "") -> None:
 
 
 def run(home: pathlib.Path, *args: str) -> tuple[int, str]:
-    env = dict(os.environ, HOME=str(home), NO_COLOR="1")
+    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), NO_COLOR="1", TUN_FAST_SKILL_TEST="1")
     r = subprocess.run([sys.executable, str(REPO / "setup.py"), *args],
                        capture_output=True, text=True, env=env, timeout=300, cwd=REPO)
     return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)

@@ -229,7 +229,7 @@ def main() -> int:
         cube_tpl = (ROOT / "templates" / "cube-dashboard.html").read_text(encoding="utf-8")
         cube_tpl = tun_brand.apply(cube_tpl)
         cube_build = (TOOLS / "build_cube_dashboard.py").read_text(encoding="utf-8")
-        substituted = set(re.findall(r'\.replace\("(\{\{[A-Z0-9_]+\}\})"', cube_build))
+        substituted = set(re.findall(r'"(\{\{[A-Z0-9_]+\}\})"\s*[,:]', cube_build))
         unknown = sorted(set(re.findall(r"\{\{[A-Z0-9_]+\}\}", cube_tpl)) - substituted)
         check("M6: every {{TOKEN}} in the cube template is substituted by its builder",
               not unknown, f"unsubstituted: {unknown}")

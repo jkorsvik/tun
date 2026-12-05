@@ -26,17 +26,9 @@
   This is a self-contained artefact: no server, no CDN dependency, no licence required to
   view. It works offline, from a OneDrive/SharePoint-synced folder.
 
-  What this file is: one row per unit, its value against its target on one axis, with the gap
-  printed as a signed number.
-
-  What it is NOT: an explanation of why a unit is behind, and not a judgement of the target.
-
   There is no script in this file.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -146,25 +138,15 @@ main{max-width:58rem;margin:0 auto;padding:1.5rem}
 h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
 .figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
   padding:1rem;overflow:auto}
-/* Never narrower than 1 unit = 1 px: the drawing's text is 14 units, and a scaled-down
-   drawing is text under the floor. Below that the box pans, and the page never does. */
 .figure svg{display:block;width:100%;height:auto;min-width:48.75rem}
-.bl-grid{stroke:var(--rule);stroke-width:1}
-.bl-tick{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.bl-head{fill:var(--muted);font-size:14px}
-.bl-name{fill:var(--ink);font-size:14px}
-.bl-num{fill:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
-.bl-track{fill:var(--brand-soft)}
-/* The bar is a length and the target is a mark: two shapes, not two shades, so the comparison
-   survives a printout and a colour-vision difference. */
-.bl-bar{fill:var(--brand)}
-.bl-behind{fill:var(--bad)}
-.bl-target{stroke:var(--ink);stroke-width:2.5}
 figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);border-radius:.5rem;
-  font-size:.9375rem;line-height:1.5}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
 .notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
 .notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
 table{width:100%;border-collapse:collapse;background:var(--panel);
   border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
 caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
@@ -174,7 +156,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 footer{max-width:58rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
 footer p{margin:.25rem 0}
 @media (max-width:44rem){
-  /* A phone may pan a picture inside its own box; the page never scrolls sideways. */
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
@@ -183,18 +164,24 @@ footer p{margin:.25rem 0}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .figure{overflow:visible;border:0;padding:0}
   .figure svg{min-width:0}
-  .summary{background:#fff;padding-left:0}
-  tr{break-inside:avoid}
-  figure{break-inside:avoid}
-}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
 
-  /* Dark is a SCREEN choice and paper is white, so this block is scoped to screen: without
-     the guard it would come after the print rule above and paint the ink light on a printed
-     white page. --brand-dark is the darkest surface in dark, so the band that reads
-     white-on-ocean in light needs the theme's own ink. */
-  @media screen and (prefers-color-scheme: dark){
-    header{color:var(--ink)}
-  }
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+
+}
+.bl-grid{stroke:var(--rule);stroke-width:1}
+.bl-tick{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.bl-head{fill:var(--muted);font-size:14px}
+.bl-name{fill:var(--ink);font-size:14px}
+.bl-num{fill:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.bl-track{fill:var(--brand-soft)}
+.bl-bar{fill:var(--brand)}
+.bl-behind{fill:var(--bad)}
+.bl-target{stroke:var(--ink);stroke-width:2.5}
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
@@ -293,22 +280,12 @@ table{display:block;max-width:100%;overflow-x:auto}
 </svg>
     <figcaption>Én rad per enhet. Den fargerike linjen er verdien, den loddrette streken er målet, og tallet til høyre er verdien, målet og avviket mellom dem.</figcaption>
   </figure>
-
   <p class="summary">14 enheter: 7 ligger bak målet, 1 står på det og 6 ligger foran. Lengst bak ligger Nordvest, 13,2 fra målet. Målet er hentet fra styremøtet 12.05.2026.</p>
-  <ul class="notes">
-<li>Retningen er oppgitt, ikke gjettet: en økning er godt for dekning og dårlig for ventetid, og en side som ikke vet hvilken vei som er bedre, kan ikke si hvem som ligger bak.</li><li>Målet er en beslutning, ikke en måling. Streken viser hvor grensen ble satt, og tabellen viser hva avviket er, så en leser kan være uenig i målet og ikke i regnestykket.</li><li>Avviket er et tall med fortegn i samme enhet som målet, og fortegnet betyr hvor langt foran eller bak målet enheten ligger. Fargen oppsummerer, tallet svarer.</li><li>Aksen starter på null når alle verdiene er positive, fordi en søyle som er kuttet i bunnen, overdriver forskjellen. Er det negative verdier i uttrekket, ligger null inne i aksen, og det ser en leser.</li><li>Radene står sortert etter avvik, lengst bak øverst.</li>
-  </ul>
-
+  <ul class="notes"><li>Retningen er oppgitt, ikke gjettet: en økning er godt for dekning og dårlig for ventetid, og en side som ikke vet hvilken vei som er bedre, kan ikke si hvem som ligger bak.</li><li>Målet er en beslutning, ikke en måling. Streken viser hvor grensen ble satt, og tabellen viser hva avviket er, så en leser kan være uenig i målet og ikke i regnestykket.</li><li>Avviket er et tall med fortegn i samme enhet som målet, og fortegnet betyr hvor langt foran eller bak målet enheten ligger. Fargen oppsummerer, tallet svarer.</li><li>Aksen starter på null når alle verdiene er positive, fordi en søyle som er kuttet i bunnen, overdriver forskjellen. Er det negative verdier i uttrekket, ligger null inne i aksen, og det ser en leser.</li><li>Radene står sortert etter avvik, lengst bak øverst.</li></ul>
   <h2 id="tbl-h">Tallene bak bildet</h2>
   <table aria-labelledby="tbl-h">
     <caption>Én rad per enhet: verdi, mål, avvik med fortegn, og om enheten ligger foran, på eller bak målet.</caption>
-    <thead><tr>
-      <th scope="col">Enhet</th>
-      <th scope="col" class="num">Verdi</th>
-      <th scope="col" class="num">Mål</th>
-      <th scope="col" class="num">Avvik</th>
-      <th scope="col">Status</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Enhet</th><th scope="col" class="num">Verdi</th><th scope="col" class="num">Mål</th><th scope="col" class="num">Avvik</th><th scope="col">Status</th></tr></thead>
     <tbody>
 <tr><td>Nordvest</td><td class="num">71,8</td><td class="num">85,0</td><td class="num">−13,2</td><td>bak målet</td></tr>
 <tr><td>Sør</td><td class="num">79,6</td><td class="num">88,0</td><td class="num">−8,4</td><td>bak målet</td></tr>

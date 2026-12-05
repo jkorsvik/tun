@@ -376,7 +376,7 @@ table{display:block;max-width:100%;overflow-x:auto}
      =========================================================================== -->
 <script>
 window.DASHBOARD_DATA=[{"Selger":"Kari Nordmann","Team":"Nord","Produkt":"Bolig","Maaned":"2026-01","Belop":412000},{"Selger":"Kari Nordmann","Team":"Nord","Produkt":"Bolig","Maaned":"2026-02","Belop":388000},{"Selger":"Kari Nordmann","Team":"Nord","Produkt":"Fritid","Maaned":"2026-01","Belop":152000},{"Selger":"Kari Nordmann","Team":"Nord","Produkt":"Fritid","Maaned":"2026-02","Belop":161000},{"Selger":"Ola Hansen","Team":"Nord","Produkt":"Bolig","Maaned":"2026-01","Belop":296000},{"Selger":"Ola Hansen","Team":"Nord","Produkt":"Bolig","Maaned":"2026-02","Belop":305000},{"Selger":"Ola Hansen","Team":"Nord","Produkt":"Fritid","Maaned":"2026-01","Belop":98000},{"Selger":"Ola Hansen","Team":"Nord","Produkt":"Fritid","Maaned":"2026-02","Belop":104000}];
-window.DASHBOARD_META={"generated": "2026-10-24 10:00 UTC", "source": "Syntetiske salgstall (generate_data.py) — salg-team-nord.csv", "rows": 8};
+window.DASHBOARD_META={"generated":"2026-10-24 10:00 UTC","source":"Syntetiske salgstall (generate_data.py) — salg-team-nord.csv","rows":8};
 </script>
 <script>
 const DATA = window.DASHBOARD_DATA || [];
@@ -810,7 +810,7 @@ function readFile(file){
     // backticks / ${ would break a template literal, so ship JSON — always safe
     const body =
       "// Datafil for dette dashboardet. Bytt ut denne filen for å oppdatere tallene.\n" +
-      "// Generert " + new Date().toISOString() + " fra " + (DATA_META.source || "ukjent kilde") + "\n" +
+      "// Generert " + new Date().toISOString() + " fra " + String(DATA_META.source || "ukjent kilde").replace(/[\r\n\u2028\u2029]/g, " ") + "\n" +
       "window.DASHBOARD_DATA=" + JSON.stringify(LIVE) + ";\n" +
       "window.DASHBOARD_META=" + JSON.stringify({
         generated: DATA_META.generated, source: DATA_META.source, rows: LIVE.length }) + ";\n";
