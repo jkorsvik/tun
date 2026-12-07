@@ -162,6 +162,13 @@ def detail_checks(r: Report, page, spec: bpd.Spec, tag: str) -> None:
 
 def opacity_of(page) -> dict:
     page.wait_for_timeout(SETTLE_MS)
+    try:
+        page.wait_for_function(
+            "() => Array.from(document.querySelectorAll('svg.pd.on g.node, svg.pd.on g.edge')).every(g => { const o = parseFloat(getComputedStyle(g).opacity); return o > 0.99 || o < 0.35; })",
+            timeout=2000,
+        )
+    except Exception:
+        pass
     return page.evaluate("""() => Object.fromEntries(Array.from(document.querySelectorAll('svg.pd.on g.node, svg.pd.on g.edge')).map(g => [g.classList.contains('node') ? 'n:' + g.getAttribute('data-node') : 'e:' + g.getAttribute('data-from') + '->' + g.getAttribute('data-to'), [parseFloat(getComputedStyle(g).opacity), g.classList.contains('hl')]]))""")
 
 def highlight_checks(r: Report, page, spec: bpd.Spec, tag: str) -> None:
