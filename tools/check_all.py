@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
         if held: print(f"# held back ({len(held)} need Playwright): " + ", ".join(p.relative_to(ROOT).as_posix() for p in held))  # noqa: E701
         return 0
 
-    jobs = args.jobs or max(4, min(8, (os.cpu_count() or 2) * 2))
+    jobs = args.jobs or min(4, max(2, os.cpu_count() or 2))
     started, results = time.monotonic(), []
     if ROOT == _REAL_ROOT and os.path.abspath(args.python) == os.path.abspath(sys.executable):
         ordered = sorted(run, key=lambda p: (0 if browser_need(p) else 1, -p.stat().st_size))

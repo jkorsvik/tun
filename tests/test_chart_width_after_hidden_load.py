@@ -153,6 +153,7 @@ def main() -> int:
                 frame = page.frame_locator("#f")
                 frame.locator(sel.split(",")[0].strip()).first.wait_for(state="attached", timeout=15000)
                 inner = page.frames[1]
+                inner.wait_for_load_state("load")
                 _, boot_ms = drawn(inner, sel)  # boot finishes while the frame is still 0 x 0
                 hidden_w = inner.evaluate("innerWidth")
                 check(f"{label}: booted while the frame had no width (innerWidth {hidden_w}, "
