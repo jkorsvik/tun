@@ -280,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
                 "a search filters the list and the count follows", f"{engine}: {count}")
 
             p.fill("#q", "zzzzz")
-            p.wait_for_timeout(200)
+            p.wait_for_function("() => document.querySelector('#count').textContent.trim().startsWith('0')", timeout=3000)
             body = p.eval_on_selector("#tbl tbody", "e => e.textContent.trim()")
             chk("Ingen rader" in body or "No rows" in body,
                 "a search that matches nothing says so in words", f"{engine}: {body[:40]}")
@@ -288,9 +288,9 @@ def main(argv: list[str] | None = None) -> int:
                 "and the count reads zero rather than lying", engine)
 
             p.fill("#q", "")
-            p.wait_for_timeout(200)
+            p.wait_for_function("() => !document.querySelector('#count').textContent.trim().startsWith('0')", timeout=3000)
             p.click("#next")
-            p.wait_for_timeout(150)
+            p.wait_for_function("() => document.querySelector('#count').textContent.trim().startsWith('51')", timeout=3000)
             chk(p.eval_on_selector("#count", "e => e.textContent").split()[0] == "51\u2013100",
                 "the next page starts where the last one ended",
                 f"{engine}: {p.eval_on_selector('#count', 'e => e.textContent')}")
