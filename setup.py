@@ -70,6 +70,9 @@ TOOL_ALIASES = {
     "goose": "agents",
     "amp": "agents",
     "antigravity": "agents",
+    "cline": "agents",
+    "roo": "agents",
+    "junie": "agents",
 }
 TOOL_CHOICES = (*TOOLS, *TOOL_ALIASES, "auto")
 IS_WIN = platform.system() == "Windows"
@@ -695,16 +698,17 @@ def resolve_tools(requested: list[str], home: Path = HOME) -> list[str]:
 
 def print_welcome() -> None:
     print(f"{G}Tún skills are ready.{Z} Use these verbs from any folder:\n")
-    print("  tun-help             orient, choose a shape, and see what it costs")
-    print("  tun-new              build a self-contained HTML artefact from CSV, Excel or JSON")
-    print("  tun-data             refresh the numbers in an existing artefact")
-    print("  tun-verify           open the file in a real browser and check the screenshot")
-    print("  tun-publish          share via SharePoint, OneDrive or Atlassian Artifacts")
-    print("  tun-process          draw a swimlane process diagram as one HTML file")
-    print("  tun-review           let readers flag a row and read their comments back")
-    print("  tun-host             decide between a portable file, a static host or a backend")
-    print("  tun-powerbi-escape   move a report off Power BI into a portable file")
-    print("  tun-feedback         log feedback locally or prepare a GitHub issue\n")
+    print("  tun-help              orient, choose a shape, and see what it costs")
+    print("  tun-new               build a self-contained HTML artefact from CSV, Excel or JSON")
+    print("  tun-data              refresh the numbers in an existing artefact")
+    print("  tun-verify            open the file in a real browser and check the screenshot")
+    print("  tun-publish           share via SharePoint, OneDrive or Atlassian Artifacts")
+    print("  tun-process           draw a swimlane process diagram as one HTML file")
+    print("  tun-review            let readers flag a row and read their comments back")
+    print("  tun-host              decide between a portable file, a static host or a backend")
+    print("  tun-powerbi-escape    move a report off Power BI into a portable file")
+    print("  tun-for-communicators translate technical jargon and messages into plain language")
+    print("  tun-feedback          log feedback locally or prepare a GitHub issue\n")
     print("  Try asking your AI assistant:\n")
     print('    "Use tun-new to build a dashboard from examples/01-hello-dashboard/salgsdata.csv')
     print('     showing amounts by product and the trend over months, filterable by region."\n')
@@ -745,7 +749,8 @@ def main(argv: list[str] | None = None) -> int:
                          "included when ~/.raiwork exists): "
                          "auto = detect installed tools (falls back to ~/.agents/skills), "
                          "agents = ~/.agents/skills (Codex, Gemini CLI, Copilot, VS Code, "
-                         "Cursor, Windsurf, OpenCode; aliases: codex, vscode, opencode, goose, amp), "
+                         "Cursor, Windsurf, OpenCode; aliases: codex, vscode, opencode, "
+                         "goose, amp, antigravity, cline, roo, junie), "
                          "claude = ~/.claude/skills (Claude Code), "
                          "cursor = ~/.cursor/skills (Cursor + Cloud Agents sync), "
                          "copilot = ~/.copilot/skills, gemini = ~/.gemini/skills, "

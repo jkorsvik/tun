@@ -2,7 +2,7 @@
 
 > Interactive dashboards, scorecards, registers, surveys, process diagrams and slide decks built as single self-contained HTML artefacts. Shared as ordinary files through SharePoint, OneDrive, Teams, Confluence or email — with no Power BI licence, no workspace, no server and nothing for the reader to install.
 
-- Live Explorer (51 runnable examples): https://jkorsvik.github.io/tun/
+- Live Explorer (52 runnable examples): https://jkorsvik.github.io/tun/
 - Public overview: https://tun.community
 - Repository: https://github.com/jkorsvik/tun
 - Licence: GNU AGPL v3 or later for the toolkit, with the Tún Artefact Exception v1.1 (`COPYING.ARTEFACT-EXCEPTION`) so generated HTML artefacts may be shared under terms of your choice when the Origin Notice is kept.
@@ -18,17 +18,21 @@ If a user gives you `https://jkorsvik.github.io/tun/`, `https://tun.community` o
    - **No git on this machine:** `curl -L https://codeload.github.com/jkorsvik/tun/zip/refs/heads/main -o tun.zip` and extract it, or send the user to <https://github.com/jkorsvik/tun> → **Code → Download ZIP**. A ZIP download is a supported install: no `.git` means the git-hook step is skipped, and nothing else changes.
    - **No terminal, no Python, and the user only has Microsoft 365 Copilot Premium:** download `https://raw.githubusercontent.com/jkorsvik/tun/main/skills/tun-new/SKILL.md` and upload it in Copilot under **Agents → Add → Upload skill**. Every skill file is under the 20 000-character limit Copilot enforces.
 
-2. **Install the open Agent Skills for your harness** (run inside the Tún clone; on Windows replace `python3` with `py -3`):
-   - **Claude Code:** `python3 setup.py --tool claude` (installs to `~/.claude/skills`; or in Claude Code run `/plugin marketplace add jkorsvik/tun` then `/plugin install tun`)
-   - **Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp:** `python3 setup.py --tool agents` (installs to `~/.agents/skills`; aliases `--tool codex`, `--tool vscode`, `--tool opencode`, `--tool goose`, `--tool amp` also work)
-   - **Cursor (including Cloud Agents sync):** `python3 setup.py --tool cursor` (installs to `~/.cursor/skills`; local Cursor also reads `~/.agents/skills`)
-   - **Windsurf:** `python3 setup.py --tool windsurf` (installs to `~/.codeium/windsurf/skills`; Windsurf also reads `~/.agents/skills`)
+2. **Install the open Agent Skills for your harness** (run inside the Tún folder — the one containing `setup.py`; on Windows replace `python3` with `py -3`):
+   - **Auto-detect installed tools + machine check + smoke test:** `python3 setup.py --tool auto`
+   - **Claude Code:** `python3 setup.py --tool claude` (or skills-only: `python3 setup.py --install --tool claude`; or in Claude Code run `/plugin marketplace add jkorsvik/tun` then `/plugin install tun`)
+   - **Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp, Antigravity, Cline, Roo, Junie:** `python3 setup.py --tool agents` (or skills-only: `python3 setup.py --install --tool agents`; aliases `--tool codex`, `--tool vscode`, `--tool opencode`, `--tool goose`, `--tool amp`, `--tool antigravity`, `--tool cline`, `--tool roo`, `--tool junie` also work)
+   - **Cursor (including Cloud Agents sync):** `python3 setup.py --tool cursor` (or `--install --tool cursor`; local Cursor also reads `~/.agents/skills`)
+   - **Windsurf:** `python3 setup.py --tool windsurf` (or `--install --tool windsurf`; Windsurf also reads `~/.agents/skills`)
    - **Dedicated Copilot / Gemini homes:** `--tool copilot` (`~/.copilot/skills`) or `--tool gemini` (`~/.gemini/skills`)
-   - **RAIWork:** `python3 setup.py`
-   - **Not sure which tools are installed on this machine:** `python3 setup.py --tool auto` (detects installed harnesses and avoids duplicate folders)
+   - **RAIWork:** install from RAIWork Marketplace (`INSTALL.md#raiwork-marketplace`), or `python3 setup.py` in a developer clone
+   - Note: `--install --tool <tool>` copies only Tún user skills without setting git hooks or running developer checks (ideal for a ZIP download or a clean user install); `--tool <tool>` runs the full machine check and smoke test.
 
-3. **Confirm the smoke test passed** (`setup.py` builds a sample dashboard with stdlib Python 3.9+ and zero package prerequisites). For browser screenshot and accessibility verification before publishing files, run once when `uv` is available:
-   `uv sync --extra verify && uv run playwright install chromium`
+3. **Confirm the build works** (stdlib Python 3.9+, tested on 3.12, zero package prerequisites):
+   - `setup.py --tool <tool>` runs an end-to-end build smoke test automatically, or run the canonical synthetic check directly:
+     `python3 tools/ai_recipe.py build && python3 tools/ai_recipe.py check`
+   - For browser screenshot and accessibility verification before publishing files, run once when `uv` is available:
+     `uv sync --extra verify && uv run playwright install chromium`
 
 4. **Greet the user in their language (Norwegian or English) with a friendly introduction:**
    - Explain Tún in two sentences: one self-contained `.html` file holding the data, charts, filters and provenance; anyone who can open the shared folder opens it in their browser, even offline, with no licence or setup.
@@ -64,6 +68,8 @@ If your environment is a browser-only chat bot or no-code harness with no termin
 
 - [Start here (user & agent quick start)](START-HERE.md)
 - [No-code template & skill catalog (for Copilot, ChatGPT, Claude.ai)](templates/CATALOG.md)
+- [Install Tún for your tool (ZIP, Git, Marketplace, skills-only)](INSTALL.md)
+- [AI assistant recipes (16 platforms, one shared acceptance check)](docs/ai-recipes/README.md)
 - [Onboarding in detail (Windows & macOS)](docs/04-onboarding.md)
 - [Which artefact shape answers which question (27 shapes)](docs/33-artefact-shapes.md)
 - [Measured SharePoint & OneDrive constraints](docs/01-tenant-constraints.md)

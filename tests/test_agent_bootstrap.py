@@ -27,9 +27,11 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 CHECKS = 0
 FAILURES: list[str] = []
 
@@ -70,10 +72,20 @@ def showcase_bootstrap_ok(html_text: str) -> bool:
     cards_at = html_text.find("{{CARDS}}")
     guide_at = html_text.find('class="agent-guide"')
     llms_at = html_text.find("llms.txt")
-    return 0 < guide_at < cards_at and 0 < llms_at < cards_at and guide_at < 25_000
+    install_at = html_text.find("INSTALL.md")
+    recipes_at = html_text.find("docs/ai-recipes/README.md")
+    return (
+        0 < guide_at < cards_at
+        and 0 < llms_at < cards_at
+        and 0 < install_at < cards_at
+        and 0 < recipes_at < cards_at
+        and guide_at < 25_000
+    )
 
 
 def main() -> int:
+    import setup as tun_setup  # noqa: E402
+
     verbs = project_verbs()
     devs = dev_skills()
     chk(len(verbs) >= 11, "discovered project verb skills", f"got {len(verbs)}")
@@ -81,13 +93,15 @@ def main() -> int:
 
     llms_path = ROOT / "llms.txt"
     start_path = ROOT / "START-HERE.md"
+    install_path = ROOT / "INSTALL.md"
     copilot_path = ROOT / ".github" / "copilot-instructions.md"
     pages_path = ROOT / ".github" / "workflows" / "pages.yml"
     showcase_path = ROOT / "templates" / "showcase.html"
+    built_showcase_path = ROOT / "examples" / "54-showcase" / "oversikt.html"
     strings_path = ROOT / "templates" / "i18n" / "showcase.strings"
     manifest_path = ROOT / "plugin" / "manifest.json"
 
-    for p in (llms_path, start_path, copilot_path, pages_path, showcase_path, manifest_path):
+    for p in (llms_path, start_path, install_path, copilot_path, pages_path, showcase_path, manifest_path):
         chk(p.is_file(), f"{p.relative_to(ROOT)} exists")
 
     llms = llms_path.read_text(encoding="utf-8")
@@ -95,29 +109,44 @@ def main() -> int:
     copilot = copilot_path.read_text(encoding="utf-8")
     pages = pages_path.read_text(encoding="utf-8")
     showcase = showcase_path.read_text(encoding="utf-8")
+    built_showcase = built_showcase_path.read_text(encoding="utf-8")
     strings = strings_path.read_text(encoding="utf-8")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
-    print("\n1. llms.txt and START-HERE.md cover every tool target and every verb")
+    live_cards = len(re.findall(r'<li class="card"', built_showcase))
+    chk(live_cards >= 50, "built Explorer carries live example cards", f"got {live_cards}")
+
+    print("\n1. llms.txt and START-HERE.md cover every tool target, verb, link and live count")
     for label, body in (("llms.txt", llms), ("START-HERE.md", start)):
         gone = missing_verbs(body, verbs)
         chk(not gone, f"{label} names all {len(verbs)} user-facing verbs", ", ".join(gone))
+        chk(f"{live_cards} runnable examples" in body,
+            f"{label} matches live Explorer count ({live_cards} runnable examples)")
         for token in ("setup.py --tool auto", "setup.py --tool claude",
                       "setup.py --tool agents", "setup.py --tool cursor",
-                      "setup.py --tool windsurf", "py -3",
+                      "setup.py --tool windsurf", "--install --tool",
+                      "INSTALL.md", "docs/ai-recipes/README.md", "py -3",
                       "https://github.com/jkorsvik/tun", "https://jkorsvik.github.io/tun/"):
             chk(token in body, f"{label} includes {token!r}")
 
-    chk("AGENTS.md" in copilot and "START-HERE.md" in copilot and "llms.txt" in copilot,
-        ".github/copilot-instructions.md routes Copilot to START-HERE.md, llms.txt and AGENTS.md")
+    chk("AGENTS.md" in copilot and "START-HERE.md" in copilot and "INSTALL.md" in copilot and "llms.txt" in copilot,
+        ".github/copilot-instructions.md routes Copilot to START-HERE.md, INSTALL.md, llms.txt and AGENTS.md")
+
+    for alias in ("codex", "vscode", "opencode", "goose", "amp", "antigravity", "cline", "roo", "junie"):
+        chk(alias in tun_setup.TOOL_CHOICES, f"setup.py accepts --tool {alias}")
 
     print("\n2. the Explorer webpage surfaces AI bootstrap before the embedded cards")
     chk(showcase_bootstrap_ok(showcase),
-        "showcase.html places .agent-guide and llms.txt link before {{CARDS}} (< 25 KB)")
-    chk("setup.py --tool auto" in strings and "tun-new" in strings and "py -3" in strings,
-        "showcase.strings carries the cross-platform setup command and verbs in both languages")
-    chk("llms.txt" in pages and "START-HERE.md" in pages,
-        "pages.yml copies llms.txt and START-HERE.md to the published site")
+        "showcase.html places .agent-guide, INSTALL.md, ai-recipes and llms.txt before {{CARDS}} (< 25 KB)")
+    chk("setup.py --tool auto" in strings and "--install --tool" in strings and "py -3" in strings,
+        "showcase.strings carries both setup commands and Windows spelling")
+    nb_part, _, en_part = strings.partition("\n[en]\n")
+    for lang, part in (("nb", nb_part), ("en", en_part)):
+        gone = missing_verbs(part, verbs)
+        chk(not gone, f"showcase.strings [{lang}] names all {len(verbs)} user-facing verbs", ", ".join(gone))
+    chk("llms.txt" in pages and "START-HERE.md" in pages and "INSTALL.md" in pages
+        and "README INSTALL START-HERE" in pages,
+        "pages.yml copies llms.txt, START-HERE.md and INSTALL.md (plus .txt mirrors) to _site/")
 
     print("\n3. plugin/manifest.json stays in lockstep with skills/ and skills/dev/")
     want_all = set(verbs) | set(devs)

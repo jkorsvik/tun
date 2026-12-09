@@ -43,11 +43,24 @@ jobs:
           cp README.md INSTALL.md START-HERE.md llms.txt LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS.md _site/
           test -f _site/INSTALL.md
           test -f _site/START-HERE.md
+          test -f _site/llms.txt
           test -f _site/docs/ai-recipes/fixtures/tun-recipe.html
-          # A reader should not need a Markdown viewer to read the licence, start guide or README.
-          for f in README START-HERE LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS; do
+          # A reader should not need a Markdown viewer to read the licence, install guide, start guide or README.
+          for f in README INSTALL START-HERE LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS; do
             test -f "_site/$f.md" && cp "_site/$f.md" "_site/$f.txt" || true
           done
+          printf 'User-agent: *\nAllow: /\nSitemap: https://jkorsvik.github.io/tun/sitemap.xml\n' > _site/robots.txt
+          cat > _site/sitemap.xml <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url><loc>https://jkorsvik.github.io/tun/</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/llms.txt</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/START-HERE.txt</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/INSTALL.txt</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/README.txt</loc></url>
+          </urlset>
+          EOF
+          sed -i 's/^          //' _site/sitemap.xml
           touch _site/.nojekyll
           echo "site: $(find _site -type f | wc -l) files, $(du -sh _site | cut -f1)"
       - uses: actions/upload-pages-artifact@v3

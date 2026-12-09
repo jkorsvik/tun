@@ -5,7 +5,7 @@ diagram or slide deck in **one self-contained HTML file**. Drop the file in Shar
 OneDrive, Teams, Confluence or an email. Anyone who can open the folder opens it in their
 browser — offline too — with no server, no workspace and no Power BI licence.
 
-[See the live Explorer (51 runnable examples)](https://jkorsvik.github.io/tun/) · [tun.community](https://tun.community) · [AI bootstrap (`llms.txt`)](llms.txt)
+[See the live Explorer (52 runnable examples)](https://jkorsvik.github.io/tun/) · [tun.community](https://tun.community) · [Install guide](INSTALL.md) · [AI bootstrap (`llms.txt`)](llms.txt)
 
 ## Fastest start: tell your AI assistant
 
@@ -25,7 +25,7 @@ setup instructions and links to `llms.txt`.)*
 
 Get the toolkit by ZIP or Git — [Install Tún for your tool](INSTALL.md) — then install the
 open [Agent Skills](https://agentskills.io/specification) for it (on Windows, use `py -3`
-instead of `python3`). [the AI recipes](docs/ai-recipes/README.md) carry the platform-specific
+instead of `python3`). See [the AI recipes](docs/ai-recipes/README.md) for platform-specific
 steps and the same synthetic build to check against:
 
 **No git?** You do not need it. Open <https://github.com/jkorsvik/tun>, choose
@@ -37,11 +37,11 @@ run the command for your tool. Opening it one level up gives
 | Tool | Run in the extracted folder |
 |---|---|
 | Detect installed tools automatically | `python3 setup.py --tool auto` |
-| Claude Code | `python3 setup.py --tool claude` |
-| Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp | `python3 setup.py --tool agents` |
-| Cursor (personal + Cloud Agents sync) | `python3 setup.py --tool cursor` |
-| Windsurf | `python3 setup.py --tool windsurf` |
-| RAIWork | `python3 setup.py` |
+| Claude Code | `python3 setup.py --tool claude` (or `--install --tool claude` for skills only) |
+| Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp, Antigravity, Cline, Roo, Junie | `python3 setup.py --tool agents` (or `--install --tool agents` for skills only) |
+| Cursor (personal + Cloud Agents sync) | `python3 setup.py --tool cursor` (or `--install --tool cursor`) |
+| Windsurf | `python3 setup.py --tool windsurf` (or `--install --tool windsurf`) |
+| RAIWork | Install from [Marketplace](INSTALL.md#raiwork-marketplace), or `python3 setup.py` in a clone |
 
 Once installed, the skills work from **any folder** on your machine. Open your assistant
 where your data lives and ask in plain words — or use a verb directly:
@@ -69,7 +69,7 @@ Invoke them as `/tun-...` or just describe what you want in Norwegian or English
 
 ### 2. No AI: build an example with Python
 
-[Get the toolkit by ZIP or Git](INSTALL.md#get-the-toolkit). Use Python 3.12 or later for this guide. The build commands below run from the extracted or cloned folder. On Windows, use PowerShell and `py -3`.
+[Get the toolkit by ZIP or Git](INSTALL.md#get-the-toolkit). Requires Python 3.9 or later (tested on 3.12). The build commands below run from the extracted or cloned folder. On Windows, use PowerShell and `py -3`.
 
 macOS or Linux:
 
