@@ -38,6 +38,8 @@ jobs:
           cp examples/54-showcase/oversikt.html _site/index.html
           cp -r examples _site/examples
           cp -r docs _site/docs
+          cp -r templates _site/templates
+          cp -r skills _site/skills
           cp README.md INSTALL.md START-HERE.md llms.txt LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS.md _site/
           test -f _site/INSTALL.md
           test -f _site/START-HERE.md

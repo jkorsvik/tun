@@ -58,11 +58,12 @@ Users can invoke these as slash commands (`/tun-new`) or in plain conversation (
 | `tun-for-communicators` | Translate jargon | Explains technical terms using communications analogies and translates technical messages before answering |
 | `tun-feedback` | Log feedback | Records local feedback or drafts a GitHub issue after user approval |
 
-If your environment is a browser-only chat bot with no terminal or local filesystem (ChatGPT web, Grok, Claude web), tell the user you cannot run the local Tún verifiers there, and use the zero-install starter prompt in `START-HERE.md` to generate a single self-contained HTML file with inline CSS/JS/SVG and provenance.
+If your environment is a browser-only chat bot or no-code harness with no terminal or local filesystem (Microsoft 365 Copilot, ChatGPT web, Grok, Claude web), tell the user you cannot run the local Tún verifiers there, read [`templates/CATALOG.md`](templates/CATALOG.md) (also published at `https://jkorsvik.github.io/tun/templates/CATALOG.md` alongside every raw template and `SKILL.md`), and generate a single self-contained HTML file with inline CSS/JS/SVG and provenance.
 
 ## Key documentation
 
 - [Start here (user & agent quick start)](START-HERE.md)
+- [No-code template & skill catalog (for Copilot, ChatGPT, Claude.ai)](templates/CATALOG.md)
 - [Onboarding in detail (Windows & macOS)](docs/04-onboarding.md)
 - [Which artefact shape answers which question (27 shapes)](docs/33-artefact-shapes.md)
 - [Measured SharePoint & OneDrive constraints](docs/01-tenant-constraints.md)

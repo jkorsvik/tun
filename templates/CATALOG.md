@@ -1,0 +1,59 @@
+# Tún Template & Skill Catalog (for no-code harnesses)
+
+If your AI assistant **cannot run Python or a terminal** (for example **Microsoft 365 Copilot**,
+**ChatGPT web**, **Claude.ai**, or **Gemini web**), every Tún template and skill is published
+as plain text over HTTPS so the assistant can read the structure directly and emit a clean,
+self-contained HTML artefact.
+
+- **Base URL (GitHub Pages):** `https://jkorsvik.github.io/tun/`
+- **Raw GitHub URL:** `https://raw.githubusercontent.com/jkorsvik/tun/main/`
+- **AI bootstrap:** `https://jkorsvik.github.io/tun/llms.txt`
+
+## Core rules for no-code generation
+
+1. **Single self-contained HTML file:** inline all CSS, JavaScript, SVG, and data. Never emit `<script src="https://...">`, `<link href="https://...">`, or remote fonts/CDNs.
+2. **Mandatory provenance block:** include an HTML comment + visible footer naming source file, extract timestamp, build timestamp, requester role, and row count.
+3. **Folder = access boundary:** never put rows in a file whose whole folder audience should not see them. Split the data first.
+4. **No-JS fallback:** include a readable static summary/table in the HTML so Mac/iOS Quick Look previews are never blank.
+5. **Origin Notice:** keep `Made with : Tún - tun.community` in the provenance comment (AGPL v3 Artefact Exception).
+
+## Templates (ready to fetch directly)
+
+| Artefact shape | When to use it | Template URL |
+|---|---|---|
+| **Dashboard** | KPIs, filters, bar + time-series charts, sortable table | `templates/single-file-dashboard.html` |
+| **Cube dashboard** | Millions of rows pre-aggregated into a gzipped OLAP cube | `templates/cube-dashboard.html` |
+| **Row register** | Searchable, sortable, paginated list of cases/issues | `templates/register.html` |
+| **Comparison** | Before vs. after delta, new/gone rows | `templates/compare-dashboard.html` |
+| **Scorecard** | Monthly KPIs vs. targets with green/neutral/red status | `templates/scorecard.html` |
+| **Survey board** | Likert/rating distributions with segment filters | `templates/survey-dashboard.html` |
+| **Timeline** | Milestones and phases placed on their actual dates | `templates/timeline.html` |
+| **Process diagram** | Swimlane workflow with roles, steps, and improvement flags | `templates/process-diagram.html` |
+| **Slide deck** | Offline keyboard-navigable HTML presentation | `templates/portable-slide-deck.html` |
+| **One-pager** | Single printable A4 executive summary sheet | `templates/onepager.html` |
+| **Folder index** | Front page listing every Tún artefact in a shared folder | `templates/index.html` |
+| **Multi-view workbook** | Combine 2+ built Tún HTML artefacts into one tabbed file | `templates/workbook.html` |
+| **Static analytical charts** | Waterfall, funnel, heatmap, cohort, distribution, composition, scatter, boxplot, Gantt, calendar, bullet, Pareto, Sankey, small multiples, rank change | `templates/static-page.html` |
+
+## Skills (uploadable to Microsoft 365 Copilot under Agents → Add → Upload skill)
+
+Every `SKILL.md` is plain Markdown under Copilot's 20,000-character limit:
+
+- `skills/tun-help/SKILL.md` — orient, choose a shape, state governance cost
+- `skills/tun-new/SKILL.md` — build any of the 27 shapes (detailed recipes in `skills/tun-new/shapes.md`)
+- `skills/tun-data/SKILL.md` — refresh numbers or split data by audience
+- `skills/tun-verify/SKILL.md` — verify rendered output, accessibility, and self-containment
+- `skills/tun-publish/SKILL.md` — publish to SharePoint, OneDrive, or Atlassian Artifacts
+- `skills/tun-process/SKILL.md` — draw a swimlane process diagram
+- `skills/tun-review/SKILL.md` — collect row-level reader comments with no server
+- `skills/tun-host/SKILL.md` — choose between portable file, static host, or backend
+- `skills/tun-powerbi-escape/SKILL.md` — move a report off Power BI
+- `skills/tun-for-communicators/SKILL.md` — translate technical jargon into plain language
+- `skills/tun-feedback/SKILL.md` — log feedback locally or prepare a GitHub issue
+
+## When you DO have a terminal (`uv` or stdlib Python 3.9+)
+
+- **Inspect any CSV, TSV, JSON or Excel (`.xlsx`) file:** `python3 tools/tun.py inspect <file>` (`py -3` on Windows)
+- **Build any shape (zero packages):** `python3 tools/tun.py build <shape> ...`
+- **Compose a multi-tab workbook:** `python3 tools/tun.py compose --title "..." --tab "A=a.html" --tab "B=b.html" --out pack.html`
+- **Verify in a real browser (one command with `uv`):** `uv run --extra verify python tools/verify_dashboard.py <file.html>`
