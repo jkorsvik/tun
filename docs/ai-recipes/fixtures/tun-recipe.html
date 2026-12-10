@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Tún AI recipe contract: 1; fixture SHA-256: 6e3624f80e3329c053b5594b48391083684446fea94f90c12de83a23426e57be; canonical output SHA-256: eed2a3ef6365beb58f537e948a0284d07b74ea79fc1beac9b49189f0087e56cf -->
+<!-- Tún AI recipe contract: 1; fixture SHA-256: 6e3624f80e3329c053b5594b48391083684446fea94f90c12de83a23426e57be; canonical output SHA-256: 9d004681eace92b85ec21edff39eba76fb8b86258415760fa478de17a1bb7d5b -->
 <!--
   Copyright (C) 2026 The Tún authors (see AUTHORS.md)
   This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
@@ -859,7 +859,9 @@ if (typeof ResizeObserver === "function") {
     const widthChanged = entries.some(e => {
       const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
       seenW.set(e.target, w);
-      return was !== undefined && w !== was;
+      if (was !== undefined) return w !== was;
+      const vb = e.target.viewBox && e.target.viewBox.baseVal ? Math.round(e.target.viewBox.baseVal.width) : 0;
+      return w > 0 && vb > 0 && Math.abs(w - vb) > 1;
     });
     if (widthChanged) queueChartRedraw();
   });
