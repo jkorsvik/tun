@@ -113,6 +113,10 @@ def flags_of(builder: pathlib.Path) -> set[str]:
     found = set(re.findall(r'add_argument\("(--[a-z][a-z0-9-]*)"', source))
     if "i18n.add_lang_argument(" in source:
         found.add("--lang")
+    if "static_page.parser(" in source:
+        found.update({"--data", "--title", "--source", "--requested-by", "--out", "--feedback-to", "--lang", "--no-tun-brand"})
+    if "tun_brand.add_arguments(" in source:
+        found.add("--no-tun-brand")
     return found
 
 

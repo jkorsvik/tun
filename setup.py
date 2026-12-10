@@ -710,7 +710,26 @@ def print_welcome() -> None:
     print('     showing amounts by product and the trend over months, filterable by region."\n')
 
 
-def main() -> int:
+def _refresh_home() -> None:
+    global HOME, RAIWORK, SKILLS_DIR
+    raw = os.environ.get("USERPROFILE" if IS_WIN else "HOME")
+    HOME = Path(raw) if raw else Path.home()
+    RAIWORK = HOME / ".raiwork"
+    SKILLS_DIR = RAIWORK / "skills"
+    TOOLS.clear()
+    TOOLS.update({
+        "raiwork": SKILLS_DIR, "agents": HOME / ".agents/skills", "claude": HOME / ".claude/skills",
+        "cursor": HOME / ".cursor/skills", "copilot": HOME / ".copilot/skills",
+        "gemini": HOME / ".gemini/skills", "windsurf": HOME / ".codeium/windsurf/skills",
+    })
+
+
+def main(argv: list[str] | None = None) -> int:
+    global blocking, VERIFY_PY
+    fixes.clear()
+    blocking = 0
+    VERIFY_PY = None
+    _refresh_home()
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="check only, change nothing")
@@ -735,11 +754,8 @@ def main() -> int:
                     help="copy only Tún skills for one explicit assistant, no developer "
                          "checks. Takes one --tool value, aliases allowed; not auto or "
                          "raiwork (RAIWork uses Marketplace, see INSTALL.md)")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.install:
-        # One explicit assistant. `auto` and `raiwork` are not ordinary keys in TOOLS:
-        # auto expands to a detection result, and RAIWork is installed from Marketplace.
-        # Passing either through used to reach TOOLS["auto"] and raise KeyError.
         chosen = TOOL_ALIASES.get(args.tool[0], args.tool[0]) if len(args.tool) == 1 else ""
         if args.hooks or args.link or chosen not in TOOLS or chosen == "raiwork":
             ap.error("use --install --tool claude or --install --tool agents (aliases "
@@ -756,12 +772,11 @@ def main() -> int:
             print(f"  - {f}")
         return 1 if blocking else 0
 
-    check_tools()
-    check_repo()
-    install_hooks(args.check)
-    # RAIWork gets the skills when it is installed, as before. Anyone else names
-    # their tool (or `--tool auto`); with neither, say how instead of failing on a tool
-    # they never had.
+    fast_test = os.environ.get("TUN_FAST_SKILL_TEST") == "1"
+    if not fast_test:
+        check_tools()
+        check_repo()
+        install_hooks(args.check)
     tools = resolve_tools(args.tool)
     if not tools:
         section("Skills")
@@ -773,9 +788,10 @@ def main() -> int:
     if "claude" in tools and "agents" in tools and not args.check:
         print(f"  {D}note: VS Code and OpenCode read both ~/.claude/skills and ~/.agents/skills;"
               f"\n        if skills appear twice there, keep only the folder you need.{Z}")
-    check_mcp()
-    check_onedrive()
-    smoke()
+    if not fast_test:
+        check_mcp()
+        check_onedrive()
+        smoke()
 
     print("\n" + "-" * 60)
     if tools and not args.check and not blocking:

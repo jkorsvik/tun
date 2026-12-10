@@ -26,17 +26,9 @@
   This is a self-contained artefact: no server, no CDN dependency, no licence required to
   view. It works offline, from a OneDrive/SharePoint-synced folder.
 
-  What this file is: the plan against what happened, per task, on one date axis, with the
-  difference printed as a signed number of days.
-
-  What it is NOT: a claim about how much work remains.
-
   There is no script in this file.
 -->
 <style>
-/* The colour tokens are inlined by the builder from tools/tokens/: one seam shared with
-   every other artefact, which is also how this page follows the operating system's dark
-   setting with no script. */
 :root{
   --palette-ink:             #111418;
   --palette-surface:         #FFFFFF;
@@ -146,41 +138,24 @@ main{max-width:62rem;margin:0 auto;padding:1.5rem}
 h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
 .figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
   padding:1rem;overflow:auto}
-/* Never narrower than 1 unit = 1 px: the drawing's text is 14 units, and a scaled-down
-   drawing is text under the floor. Below that the box pans, and the page never does. */
 .figure svg{display:block;width:100%;height:auto;min-width:51.25rem}
-.gt-grid{stroke:var(--rule);stroke-width:1}
-.gt-tick{fill:var(--muted);font-size:14px}
-.gt-name{fill:var(--ink);font-size:14px}
-.gt-slip{fill:var(--ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.gt-slip-head{fill:var(--muted);font-size:14px}
-.gt-state{fill:var(--muted);font-size:14px;font-style:italic}
-/* The plan is an outline and the actual is a fill, so the two readings are two shapes rather
-   than two shades: the comparison survives a printout, a projector and a colour-vision
-   difference. */
-.gt-plan{fill:none;stroke:var(--brand);stroke-width:1.5;stroke-dasharray:4 3}
-.gt-actual{fill:var(--brand)}
-.gt-running{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}
-/* Today is information, not a verdict: a rule in the muted ink, dashed, so it
-   reads as a reference line and never as an alarm. */
-.gt-today{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 3}
-.gt-today-label{fill:var(--muted);font-size:14px}
 figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
-.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);border-radius:.5rem;
-  font-size:.9375rem;line-height:1.5}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
 .notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
 .notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
 table{width:100%;border-collapse:collapse;background:var(--panel);
   border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
 caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
 th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 thead th{background:var(--brand-soft);color:var(--on-brand-soft);white-space:nowrap}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-footer{max-width:62rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);
-  font-size:.875rem}
+footer{max-width:62rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
 footer p{margin:.25rem 0}
-@media (max-width:48rem){
-  /* A phone may pan a picture inside its own box; the page never scrolls sideways. */
+@media (max-width:44rem){
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
@@ -189,18 +164,24 @@ footer p{margin:.25rem 0}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
   .figure{overflow:visible;border:0;padding:0}
   .figure svg{min-width:0}
-  .summary{background:#fff;padding-left:0}
-  tr{break-inside:avoid}
-  figure{break-inside:avoid}
-}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
 
-  /* Dark is a SCREEN choice and paper is white, so this block is scoped to screen: without
-     the guard it would come after the print rule above and paint the ink light on a printed
-     white page. --brand-dark is the darkest surface in the dark theme, so the band that reads
-     white-on-ocean in light needs the theme's own ink. */
-  @media screen and (prefers-color-scheme: dark){
-    header{color:var(--ink)}
-  }
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+
+}
+.gt-grid{stroke:var(--rule);stroke-width:1}
+.gt-tick,.gt-slip-head,.gt-today-label{fill:var(--muted);font-size:14px}
+.gt-name{fill:var(--ink);font-size:14px}
+.gt-slip{fill:var(--ink);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.gt-state{fill:var(--muted);font-size:14px;font-style:italic}
+.gt-plan{fill:none;stroke:var(--brand);stroke-width:1.5;stroke-dasharray:4 3}
+.gt-actual{fill:var(--brand)}
+.gt-running{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}
+.gt-today{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 3}
 table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
@@ -281,24 +262,12 @@ table{display:block;max-width:100%;overflow-x:auto}
 </svg>
     <figcaption>Per tiltak: den øvre linjen er det som var planlagt, den nedre er det som skjedde. Tallet til høyre er hvor mange dager tiltaket ble ferdig etter planen, med fortegn.</figcaption>
   </figure>
-
   <p class="summary">12 tiltak, 5 ferdig etter planen. Verst er Prototyp, 14 dager over. 2 pågår og 2 er ikke startet.</p>
-  <ul class="notes">
-<li>To linjer per tiltak på samme akse: øverst det som var planlagt, nederst det som skjedde. En andre akse ville fått tre dager til å se ut som tre uker.</li><li>Avviket er et tall med fortegn, ikke en farge. Pluss betyr ferdig etter planen, minus før. En farge er en stemning; tallet er svaret, og det står både ved linjen og i tabellen.</li><li>Et tiltak uten sluttdato er ikke tegnet som en linje. Det er enten ikke startet eller pågår, og de to står med hvert sitt ord: en linje på null dager ville lest som ferdig i tide.</li><li>Radene står sortert etter planlagt start, og ved lik start i den rekkefølgen de kom i uttrekket. Rekkefølgen er en påstand om planen, derfor står den her.</li><li>Datoer leses bare som ÅÅÅÅ-MM-DD. Godtar byggeren også 03.04, må den gjette om kilden mente mars eller april, og en plan som er en måned feil er verre enn en som ikke bygges.</li>
-  </ul>
-
+  <ul class="notes"><li>To linjer per tiltak på samme akse: øverst det som var planlagt, nederst det som skjedde. En andre akse ville fått tre dager til å se ut som tre uker.</li><li>Avviket er et tall med fortegn, ikke en farge. Pluss betyr ferdig etter planen, minus før. En farge er en stemning; tallet er svaret, og det står både ved linjen og i tabellen.</li><li>Et tiltak uten sluttdato er ikke tegnet som en linje. Det er enten ikke startet eller pågår, og de to står med hvert sitt ord: en linje på null dager ville lest som ferdig i tide.</li><li>Radene står sortert etter planlagt start, og ved lik start i den rekkefølgen de kom i uttrekket. Rekkefølgen er en påstand om planen, derfor står den her.</li><li>Datoer leses bare som ÅÅÅÅ-MM-DD. Godtar byggeren også 03.04, må den gjette om kilden mente mars eller april, og en plan som er en måned feil er verre enn en som ikke bygges.</li></ul>
   <h2 id="tbl-h">Datoene og avviket</h2>
   <table aria-labelledby="tbl-h">
     <caption>Én rad per tiltak: planlagt start og slutt, faktisk start og slutt, avviket i dager, og hvilken tilstand tiltaket er i.</caption>
-    <thead><tr>
-      <th scope="col">Tiltak</th>
-      <th scope="col" class="num">Planlagt start</th>
-      <th scope="col" class="num">Planlagt slutt</th>
-      <th scope="col" class="num">Faktisk start</th>
-      <th scope="col" class="num">Faktisk slutt</th>
-      <th scope="col" class="num">Avvik</th>
-      <th scope="col">Tilstand</th>
-    </tr></thead>
+    <thead><tr><th scope="col">Tiltak</th><th scope="col" class="num">Planlagt start</th><th scope="col" class="num">Planlagt slutt</th><th scope="col" class="num">Faktisk start</th><th scope="col" class="num">Faktisk slutt</th><th scope="col" class="num">Avvik</th><th scope="col">Tilstand</th></tr></thead>
     <tbody>
 <tr><td>Behovsavklaring</td><td class="num">01.06.2026</td><td class="num">12.06.2026</td><td class="num">01.06.2026</td><td class="num">11.06.2026</td><td class="num">−1</td><td>ferdig før planen</td></tr>
 <tr><td>Datakartlegging</td><td class="num">08.06.2026</td><td class="num">26.06.2026</td><td class="num">09.06.2026</td><td class="num">03.07.2026</td><td class="num">+7</td><td>ferdig etter planen</td></tr>
