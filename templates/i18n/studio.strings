@@ -1,0 +1,70 @@
+# Strings for templates/studio.html and tools/build_studio.py.
+# Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
+
+[nb]
+html_lang = nb
+subtitle = Lag selvstendige og frakoblede dashbord i nettleseren uten Python eller nettverk
+controls_heading = Oppsett og data
+preview_heading = Forhåndsvisning
+data_heading = 1. Last inn data
+drop_prompt = Slipp en CSV-, TSV- eller JSON-fil her, eller velg fra maskinen
+pick_file = Velg datafil
+load_demo = Last inn syntetisk demo
+data_status_empty = Ingen data lastet inn ennå.
+config_heading = 2. Tilpass visning
+label_title = Tittel
+label_requested_by = Bestilt av (rolle)
+label_source = Kilde
+label_out_lang = Utgangsspråk
+lang_nb = Norsk bokmål (nb)
+lang_en = Engelsk (en)
+label_shape = Visningsform
+shape_dashboard = Dashbord (nøkkeltall, filter, stolpediagram, tabell)
+shape_register = Register (søkbar og sorterbar tabell)
+label_dimension = Dimensjon (kategori)
+label_measure = Måltall (tallkolonne)
+label_filter = Filterkolonne
+filter_none = Ingen filter
+download_btn = Last ned selvstendig HTML
+preview_empty = Last inn en datafil eller klikk på syntetisk demo for å se forhåndsvisningen.
+preview_frame_title = Forhåndsvisning av generert Tún-artefakt
+nojs_heading = JavaScript er slått av i denne visningen
+nojs_body = Tún Studio bygger interaktive HTML-artefakter lokalt i nettleseren uten server. Åpne denne filen i en vanlig nettleser med JavaScript aktivert for å laste inn data og laste ned ferdige rapporter.
+footer_note = 100 % frakoblet verktøy: dine data forlater aldri nettleseren.
+source_label = Kilde
+built_label = Bygget
+requested_by_label = Bestilt av
+
+[en]
+html_lang = en
+subtitle = Build standalone offline dashboards in the browser with no Python or network
+controls_heading = Setup and data
+preview_heading = Live preview
+data_heading = 1. Load data
+drop_prompt = Drop a CSV, TSV, or JSON file here, or choose from your computer
+pick_file = Choose data file
+load_demo = Load synthetic demo
+data_status_empty = No data loaded yet.
+config_heading = 2. Configure view
+label_title = Title
+label_requested_by = Requested by (role)
+label_source = Source
+label_out_lang = Output language
+lang_nb = Norwegian Bokmal (nb)
+lang_en = English (en)
+label_shape = Artefact shape
+shape_dashboard = Dashboard (KPIs, filter, bar chart, table)
+shape_register = Register (searchable sortable table)
+label_dimension = Dimension (category)
+label_measure = Measure (numeric column)
+label_filter = Filter column
+filter_none = No filter
+download_btn = Download standalone HTML
+preview_empty = Load a data file or click synthetic demo to see the live preview.
+preview_frame_title = Live preview of generated Tun artefact
+nojs_heading = JavaScript is disabled in this view
+nojs_body = Tun Studio builds interactive HTML artefacts locally in the browser with no server. Open this file in a regular browser with JavaScript enabled to load data and download standalone reports.
+footer_note = 100 percent offline tool: your data never leaves the browser.
+source_label = Source
+built_label = Built
+requested_by_label = Requested by

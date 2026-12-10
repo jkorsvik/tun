@@ -693,3 +693,38 @@ python3 tools/build_workbook.py \
   recommends shapes before you build; `python3 tools/tun.py compose ...` is a shorthand for
   `tools/build_workbook.py`.
 
+### When a colleague wants to build files in their browser with no Python: build Tún Studio
+
+`tools/build_studio.py` writes a single offline HTML file (`tun-studio.html`) where anyone can
+drop a CSV, TSV or JSON file in their browser, configure title, shape (`dashboard` or
+`register`), columns and filters, preview live, and download a standalone provenance-stamped
+Tún HTML artefact — zero Python, zero terminal, zero network:
+
+```bash
+python3 tools/build_studio.py \
+    --title "Tún Studio" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/tun-studio.html
+```
+
+### When the job genuinely needs live shared state or write-back: build a minimal micro-app
+
+Only when a snapshot or file pair cannot solve the job (for example intake forms, shared
+live state, or server-side access control — see `tun-host`). `tools/build_microapp.py`
+scaffolds the smallest possible zero-framework app: a single-file Bun server (`server.ts`,
+`Bun.serve` + `bun:sqlite`), a stdlib Python fallback (`server.py` + `sqlite3`), an accessible
+vanilla HTML/JS UI (`index.html`), and `/api/export.csv` to snapshot back into Tier 1 Tún:
+
+```bash
+python3 tools/build_microapp.py \
+    --title "<title>" \
+    --fields "Title,Owner,Status,Notes" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out work/<slug>-app
+```
+
+- **never put secrets in `index.html`:** set `TUN_API_KEY` as a server environment variable.
+
+

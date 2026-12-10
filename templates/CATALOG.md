@@ -33,6 +33,7 @@ self-contained HTML artefact.
 | **One-pager** | Single printable A4 executive summary sheet | `templates/onepager.html` |
 | **Folder index** | Front page listing every Tún artefact in a shared folder | `templates/index.html` |
 | **Multi-view workbook** | Combine 2+ built Tún HTML artefacts into one tabbed file | `templates/workbook.html` |
+| **Offline browser Studio** | Single-file drag-and-drop browser builder (zero Python/terminal) | `templates/studio.html` |
 | **Static analytical charts** | Waterfall, funnel, heatmap, cohort, distribution, composition, scatter, boxplot, Gantt, calendar, bullet, Pareto, Sankey, small multiples, rank change | `templates/static-page.html` |
 
 ## Skills (uploadable to Microsoft 365 Copilot under Agents → Add → Upload skill)
@@ -51,9 +52,11 @@ Every `SKILL.md` is plain Markdown under Copilot's 20,000-character limit:
 - `skills/tun-for-communicators/SKILL.md` — translate technical jargon into plain language
 - `skills/tun-feedback/SKILL.md` — log feedback locally or prepare a GitHub issue
 
-## When you DO have a terminal (`uv` or stdlib Python 3.9+)
+## When you DO have a terminal (`uv`, `bun` or stdlib Python 3.9+)
 
 - **Inspect any CSV, TSV, JSON or Excel (`.xlsx`) file:** `python3 tools/tun.py inspect <file>` (`py -3` on Windows)
 - **Build any shape (zero packages):** `python3 tools/tun.py build <shape> ...`
 - **Compose a multi-tab workbook:** `python3 tools/tun.py compose --title "..." --tab "A=a.html" --tab "B=b.html" --out pack.html`
+- **Build offline browser Studio:** `python3 tools/tun.py build studio --out work/tun-studio.html`
+- **Scaffold a minimal Bun/Python micro-backend app (live state / forms):** `python3 tools/tun.py build microapp --title "..." --out work/my-app`
 - **Verify in a real browser (one command with `uv`):** `uv run --extra verify python tools/verify_dashboard.py <file.html>`

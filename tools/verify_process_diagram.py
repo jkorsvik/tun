@@ -160,13 +160,16 @@ def detail_checks(r: Report, page, spec: bpd.Spec, tag: str) -> None:
     node_loc(page, b.id).focus(); page.keyboard.press("Enter"); shown, which, text = detail_of(page); r.check("detail", f"[{tag}] Enter opens detail", shown and which == b.id and norm(b.label) in text)  # noqa: E702
     page.keyboard.press("Escape"); shown, _, _ = detail_of(page); r.check("detail", f"[{tag}] Escape closes detail and keeps focus", not shown and page.evaluate("() => document.activeElement && document.activeElement.getAttribute('data-node')") == b.id)  # noqa: E702
 
-def opacity_of(page) -> dict:
+def opacity_of(page, *, expect_dim: bool = False) -> dict:
     page.wait_for_timeout(SETTLE_MS)
+    pred = (
+        "() => { const gs = Array.from(document.querySelectorAll('svg.pd.on g.node, svg.pd.on g.edge')); "
+        "const ops = gs.map(g => parseFloat(getComputedStyle(g).opacity)); "
+        + ("return ops.some(o => o < 0.35) && ops.every(o => o > 0.99 || o < 0.35); }"
+           if expect_dim else "return ops.every(o => o > 0.99); }")
+    )
     try:
-        page.wait_for_function(
-            "() => Array.from(document.querySelectorAll('svg.pd.on g.node, svg.pd.on g.edge')).every(g => { const o = parseFloat(getComputedStyle(g).opacity); return o > 0.99 || o < 0.35; })",
-            timeout=2000,
-        )
+        page.wait_for_function(pred, timeout=3000)
     except Exception:
         pass
     return page.evaluate("""() => Object.fromEntries(Array.from(document.querySelectorAll('svg.pd.on g.node, svg.pd.on g.edge')).map(g => [g.classList.contains('node') ? 'n:' + g.getAttribute('data-node') : 'e:' + g.getAttribute('data-from') + '->' + g.getAttribute('data-to'), [parseFloat(getComputedStyle(g).opacity), g.classList.contains('hl')]]))""")
@@ -174,14 +177,14 @@ def opacity_of(page) -> dict:
 def highlight_checks(r: Report, page, spec: bpd.Spec, tag: str) -> None:
     target = next((n for n in spec.nodes if sum(1 for e in spec.edges if n.id in (e.src, e.dst)) >= 2), spec.nodes[0])
     mine = {f"e:{e.src}->{e.dst}" for e in spec.edges if target.id in (e.src, e.dst)}
-    node_loc(page, target.id).hover(); op = opacity_of(page)  # noqa: E702
+    node_loc(page, target.id).hover(); op = opacity_of(page, expect_dim=True)  # noqa: E702
     r.check("highlight", f"[{tag}] hover highlights connections", {k for k, (_, hl) in op.items() if hl and k.startswith("e:")} == mine and op[f"n:{target.id}"][0] > 0.99 and all(o < 0.5 for k, (o, _) in op.items() if k.startswith("n:") and k != f"n:{target.id}"))
-    page.mouse.move(2, 2); r.check("highlight", f"[{tag}] moving away restores opacity", all(o > 0.99 for o, _ in opacity_of(page).values()))  # noqa: E702
+    page.mouse.move(2, 2); r.check("highlight", f"[{tag}] moving away restores opacity", all(o > 0.99 for o, _ in opacity_of(page, expect_dim=False).values()))  # noqa: E702
 
 def filter_checks(r: Report, page, spec: bpd.Spec, tag: str) -> None:
     if len(spec.lanes) < 2: return  # noqa: E701
-    page.click('.chip[data-lane="1"]'); op = opacity_of(page); r.check("filter", f"[{tag}] role chip dims other lanes", not [n.id for n in spec.nodes if (op[f"n:{n.id}"][0] > 0.99) != (n.lane == 1)])  # noqa: E702
-    page.click('.chip[data-lane=""]'); r.check("filter", f"[{tag}] all-roles chip restores lanes", all(o > 0.99 for o, _ in opacity_of(page).values()))  # noqa: E702
+    page.click('.chip[data-lane="1"]'); op = opacity_of(page, expect_dim=True); r.check("filter", f"[{tag}] role chip dims other lanes", not [n.id for n in spec.nodes if (op[f"n:{n.id}"][0] > 0.99) != (n.lane == 1)])  # noqa: E702
+    page.click('.chip[data-lane=""]'); r.check("filter", f"[{tag}] all-roles chip restores lanes", all(o > 0.99 for o, _ in opacity_of(page, expect_dim=False).values()))  # noqa: E702
 
 def zoom_checks(r: Report, page, tag: str) -> None:
     nat, fig = page.evaluate("() => parseFloat(document.querySelector('svg.pd.on').getAttribute('width'))"), page.evaluate("() => document.querySelector('.figure').clientWidth")
