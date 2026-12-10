@@ -123,16 +123,27 @@ def main(argv: list[str] | None = None) -> int:
         if held: print(f"# held back ({len(held)} need Playwright): " + ", ".join(p.relative_to(ROOT).as_posix() for p in held))  # noqa: E701
         return 0
 
-    jobs = args.jobs or min(4, max(2, os.cpu_count() or 2))
+    cpus = os.cpu_count() or 2
+    static_jobs = args.jobs or min(8, max(2, cpus))
+    browser_jobs = args.jobs or min(3, max(2, cpus // 2))
+    jobs = static_jobs
     started, results = time.monotonic(), []
     if ROOT == _REAL_ROOT and os.path.abspath(args.python) == os.path.abspath(sys.executable):
-        ordered = sorted(run, key=lambda p: (0 if browser_need(p) else 1, -p.stat().st_size))
-        with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, jobs), initializer=_init_worker, initargs=(not args.no_browser and not args.fast,)) as pool:
-            for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in ordered]):
-                p_str, code, took, out = fut.result(timeout=1800)
-                results.append((pathlib.Path(p_str), code, took, out))
+        static_run = sorted([p for p in run if not browser_need(p)], key=lambda p: -p.stat().st_size)
+        browser_run = sorted([p for p in run if browser_need(p)], key=lambda p: -p.stat().st_size)
+        if static_run:
+            with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, static_jobs), initializer=_init_worker, initargs=(False,)) as pool:
+                for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in static_run]):
+                    p_str, code, took, out = fut.result(timeout=1800)
+                    results.append((pathlib.Path(p_str), code, took, out))
+        if browser_run:
+            jobs = browser_jobs
+            with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, browser_jobs), initializer=_init_worker, initargs=(True,)) as pool:
+                for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in browser_run]):
+                    p_str, code, took, out = fut.result(timeout=1800)
+                    results.append((pathlib.Path(p_str), code, took, out))
     else:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, static_jobs)) as pool:
             for fut in concurrent.futures.as_completed([pool.submit(one, args.python, p) for p in run]):
                 results.append(fut.result())
     elapsed, order_ix, failures = time.monotonic() - started, {p: i for i, p in enumerate(run)}, 0

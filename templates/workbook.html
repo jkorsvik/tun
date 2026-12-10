@@ -10,6 +10,7 @@
 <html lang="{{T:html_lang}}">
 <head>
 <meta charset="utf-8">
+{{TUN_FAVICON}}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{TITLE}}</title>
 <!--
@@ -28,17 +29,18 @@
   rendered inside a sandboxed iframe so its styles and scripts stay isolated.
 -->
 <style>
+{{TOKEN_CSS}}
   :root {
-    --navy: #1B2A4A;
-    --blue: #2F5D9E;
-    --surface: #f6f8fa;
-    --panel: #ffffff;
-    --ink: #111827;
-    --muted: #374151;
-    --border: #d0d7de;
-    --on-dark: #ffffff;
+    --navy: var(--palette-primary-darkest, #1B2A4A);
+    --blue: var(--palette-primary, #2F5D9E);
+    --surface: var(--bg, #f6f8fa);
+    --panel: var(--card, #ffffff);
+    --ink: var(--text, #111827);
+    --muted: var(--text-muted, #374151);
+    --border: var(--line, #d0d7de);
+    --on-dark: var(--palette-on-dark, #ffffff);
     --on-dark-soft: #e5eaf2;
-    --hover-bg: #e8eef7;
+    --hover-bg: var(--surface-alt, #e8eef7);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -201,6 +203,7 @@
     footer.wb-footer { padding: 0.75rem 1rem 1rem; }
     .view-frame { height: 70vh; min-height: 24rem; }
   }
+{{TUN_CREDIT_CSS}}
 </style>
 </head>
 <body>
@@ -235,7 +238,7 @@
 </main>
 <footer class="wb-footer">
   <div class="wb-footer-inner">
-    <p>{{T:footer_note}}</p>
+    <p>{{T:footer_note}}{{TUN_CREDIT}}</p>
     <p>{{T:source_label}}: {{SOURCE}} · {{T:extracted_label}}: {{EXTRACT_TIMESTAMP}} · {{T:built_label}}: {{BUILD_TIMESTAMP}} · {{T:requested_by_label}}: {{REQUESTED_BY}}</p>
   </div>
 </footer>

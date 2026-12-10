@@ -20,7 +20,9 @@ sys.path.insert(0, str(HERE))
 import build_size  # noqa: E402
 import build_stamp  # noqa: E402
 import i18n  # noqa: E402
+import tun_brand  # noqa: E402
 import tun_core  # noqa: E402
+import tun_tokens  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die, fill_template  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "workbook.html"
@@ -84,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", default="", help="source description (default: comma-joined input filenames)")
     ap.add_argument("--requested-by", default="", help="requester role, not a personal name")
     i18n.add_lang_argument(ap)
+    tun_brand.add_arguments(ap)
     ap.add_argument("--theme", default="", metavar="BRAND_JSON",
                     help="optional path to brand.json applied via tools/theme.py")
     args = ap.parse_args(argv)
@@ -108,7 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     requested_by = args.requested_by.strip() or NOT_STATED
 
     t = i18n.load(STRINGS, args.lang)
-    tmpl = i18n.apply(TEMPLATE.read_text(encoding="utf-8"), t)
+    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
+    tmpl = tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args)
+    tmpl = i18n.apply(tmpl, t)
 
     views_payload = [
         {"label": label, "filename": path.name, "html": content}
@@ -118,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     out_html = fill_template(
         tmpl,
         {
+            "TOKEN_CSS": tun_tokens.strip_css_comments(token_css),
             "TITLE": html.escape(args.title),
             "SOURCE": html.escape(source_desc),
             "EXTRACT_TIMESTAMP": html.escape(extract_ts),

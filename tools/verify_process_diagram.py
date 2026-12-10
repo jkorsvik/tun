@@ -11,7 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import build_process_diagram as bpd, i18n, verify_standalone_core as core  # noqa: E402
 from verify_standalone_core import DEFAULT_ENGINES, add_engines_arg, label_failures, shot_path  # noqa: E402, F401
 
-VIEWPORT, TOL, MIN_FONT_PX, SETTLE_MS, FILL, PHONE_MAX, WIDE_SLACK = {"width": 1280, "height": 900}, 0.75, 12, 300, 0.9, 640, 100
+VIEWPORT, TOL, MIN_FONT_PX, SETTLE_MS, FILL, PHONE_MAX, WIDE_SLACK = {"width": 1280, "height": 900}, 0.75, 12, 450, 0.9, 640, 100
 TAB_KEYS, PANELS = ("tab_flow", "tab_steps", "tab_roles", "tab_flags", "tab_text"), ("panel-flyt", "panel-steg", "panel-roller", "panel-forbedring", "panel-tekst")
 TABS = tuple(i18n.load("process-diagram", "nb")[k] for k in TAB_KEYS)
 VIEWPORTS = ((375, 812), (768, 1024), (1084, 900), (1440, 900), (1920, 1080), (2560, 1080), (3440, 1440), (3840, 1080))
