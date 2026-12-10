@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="{{T:html_lang}}">
+<head>
+<meta charset="utf-8">
+{{TUN_FAVICON}}
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<!--
+  {{TITLE}}
+  PROVENANCE  (do not delete - this is how output gets traced back)
+    Made by     : tools/build_workbook.py
+    Source data : {{SOURCE}}
+    Extracted   : {{EXTRACT_TIMESTAMP}}
+    Built       : {{BUILD_TIMESTAMP}}
+    Requested by: {{REQUESTED_BY}}
+    Made with   : Tún - tun.community
+    Views       : {{TAB_COUNT}}
+
+  This is a self-contained artefact: no server, no CDN dependency, no licence required to
+  view. It works offline, from a OneDrive/SharePoint-synced folder. Each bundled view is
+  rendered inside a sandboxed iframe so its styles and scripts stay isolated.
+-->
+<style>
+{{TOKEN_CSS}}
+  :root {
+    --navy: var(--palette-primary-darkest, #1B2A4A);
+    --blue: var(--palette-primary, #2F5D9E);
+    --surface: var(--bg, #f6f8fa);
+    --panel: var(--card, #ffffff);
+    --ink: var(--text, #111827);
+    --muted: var(--text-muted, #374151);
+    --border: var(--line, #d0d7de);
+    --on-dark: var(--palette-on-dark, #ffffff);
+    --on-dark-soft: #e5eaf2;
+    --hover-bg: var(--surface-alt, #e8eef7);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: "Eksempel AS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header.wb-header {
+    background: var(--navy);
+    color: var(--on-dark);
+    padding: 1rem 1.5rem;
+  }
+  .wb-header-inner {
+    max-width: 90rem;
+    margin: 0 auto;
+  }
+  .wb-header h1 {
+    margin: 0;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--on-dark);
+  }
+  .wb-meta {
+    margin: 0.375rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--on-dark-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .wb-nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 1.5rem 0;
+  }
+  .tabs {
+    max-width: 90rem;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+  .tab-btn {
+    appearance: none;
+    background: var(--panel);
+    color: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    min-height: 2.5rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    cursor: pointer;
+  }
+  .tab-btn:hover {
+    background: var(--hover-bg);
+    border-color: var(--blue);
+  }
+  .tab-btn[aria-selected="true"] {
+    background: var(--blue);
+    color: var(--on-dark);
+    border-color: var(--blue);
+  }
+  .tab-btn:focus-visible {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  main.wb-main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 90rem;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+  }
+  .view-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .view-panel[hidden] {
+    display: none;
+  }
+  .view-frame {
+    width: 100%;
+    height: 76vh;
+    min-height: 32rem;
+    border: 0;
+    display: block;
+    background: var(--panel);
+  }
+  .nojs-fallback {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 0.375rem;
+    padding: 1.25rem 1.5rem;
+    color: var(--ink);
+  }
+  .nojs-fallback h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    color: var(--navy);
+  }
+  .nojs-fallback h3 {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--navy);
+  }
+  .nojs-fallback p {
+    margin: 0 0 0.75rem;
+  }
+  .nojs-fallback ul {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+  .nojs-fallback li {
+    margin: 0.25rem 0;
+  }
+  html.js .nojs-fallback {
+    display: none;
+  }
+  html:not(.js) .wb-nav,
+  html:not(.js) .wb-stage {
+    display: none;
+  }
+  footer.wb-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0.875rem 1.5rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+  }
+  .wb-footer-inner {
+    max-width: 90rem;
+    margin: 0 auto;
+  }
+  .wb-footer p {
+    margin: 0.25rem 0;
+  }
+  @media (max-width: 640px) {
+    header.wb-header { padding: 0.875rem 1rem; }
+    .wb-nav { padding: 0.5rem 1rem 0; }
+    main.wb-main { padding: 0.75rem 1rem; }
+    footer.wb-footer { padding: 0.75rem 1rem 1rem; }
+    .view-frame { height: 70vh; min-height: 24rem; }
+  }
+{{TUN_CREDIT_CSS}}
+</style>
+</head>
+<body>
+<script>document.documentElement.className+=" js"</script>
+<header class="wb-header">
+  <div class="wb-header-inner">
+    <h1>{{TITLE}}</h1>
+    <p class="wb-meta">
+      <span>{{TAB_COUNT}} {{T:views_label}}</span>
+      <span>{{T:source_label}}: {{SOURCE}}</span>
+      <span>{{T:requested_by_label}}: {{REQUESTED_BY}}</span>
+    </p>
+  </div>
+</header>
+<nav class="wb-nav" aria-label="{{T:tabs_label}}">
+  <div class="tabs" role="tablist" aria-label="{{T:tabs_label}}">
+{{TAB_BUTTONS}}
+  </div>
+</nav>
+<main class="wb-main">
+  <section class="nojs-fallback">
+    <h2>{{T:nojs_heading}}</h2>
+    <p>{{T:nojs_body}}</p>
+    <h3>{{T:nojs_list_heading}}</h3>
+    <ul>
+{{NOJS_TAB_LIST}}
+    </ul>
+  </section>
+  <div class="wb-stage">
+{{TAB_PANELS}}
+  </div>
+</main>
+<footer class="wb-footer">
+  <div class="wb-footer-inner">
+    <p>{{T:footer_note}}{{TUN_CREDIT}}</p>
+    <p>{{T:source_label}}: {{SOURCE}} · {{T:extracted_label}}: {{EXTRACT_TIMESTAMP}} · {{T:built_label}}: {{BUILD_TIMESTAMP}} · {{T:requested_by_label}}: {{REQUESTED_BY}}</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var VIEWS = {{WORKBOOK_DATA}};
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+  var loaded = [];
+
+  function mount(index) {
+    if (loaded[index]) { return; }
+    var panel = panels[index];
+    var view = VIEWS[index];
+    if (!panel || !view) { return; }
+    var frame = panel.querySelector('iframe.view-frame');
+    if (frame) {
+      frame.srcdoc = view.html;
+      loaded[index] = true;
+    }
+  }
+
+  function activate(index, moveFocus) {
+    if (index < 0 || index >= tabs.length) { return; }
+    for (var i = 0; i < tabs.length; i++) {
+      var on = i === index;
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      tabs[i].setAttribute('tabindex', on ? '0' : '-1');
+      if (panels[i]) {
+        panels[i].hidden = !on;
+      }
+    }
+    mount(index);
+    if (moveFocus) {
+      tabs[index].focus();
+    }
+  }
+
+  tabs.forEach(function (btn, idx) {
+    btn.addEventListener('click', function () {
+      activate(idx, false);
+    });
+    btn.addEventListener('keydown', function (ev) {
+      var target = null;
+      if (ev.key === 'ArrowRight') {
+        target = (idx + 1) % tabs.length;
+      } else if (ev.key === 'ArrowLeft') {
+        target = (idx - 1 + tabs.length) % tabs.length;
+      } else if (ev.key === 'Home') {
+        target = 0;
+      } else if (ev.key === 'End') {
+        target = tabs.length - 1;
+      }
+      if (target !== null) {
+        ev.preventDefault();
+        activate(target, true);
+      }
+    });
+  });
+
+  if (tabs.length > 0) {
+    activate(0, false);
+  }
+})();
+</script>
+</body>
+</html>

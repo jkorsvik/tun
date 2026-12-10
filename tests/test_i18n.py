@@ -56,17 +56,18 @@ CASES = {
 }
 
 BASELINE = {
-    "dash-bundled/dash-bundled.html": "d85549a9b2ac4299a3a1a7cf1ba171852253f06cda3f23b495c10b99fd155ffe",
-    "dash-paired/paired/dash.html": "001d73c1816ad246bd4423ea248cd82da74dca04e54c20d4942e7e861276341f",
+    # 2026-12-10: re-pinned 6 single-file-dashboard hashes after ResizeObserver hidden-load race fix.
+    "dash-bundled/dash-bundled.html": "6c4110fcf46195f3be625d5ea0e9bc1400f8a006709bd7400a3b435e73341f34",
+    "dash-paired/paired/dash.html": "d6aea7aefa5abe952537acc0cba1d52444bd7cd1e5289ee5c585489f4aa6b301",
     "dash-paired/paired/data.js": "35713a604fb90dd269c35b033e73054f6e4353f43ab7f381ef051e7d20dab78a",
-    "dash-feedback/dash-feedback.html": "e8b2cdce003972c1b6aa6d265de40097e5c8426015d7ae43aac580fb4608f895",
+    "dash-feedback/dash-feedback.html": "8358fe76d9bdcc73b695e5d84e4ee13b39e701bf41abfe641052ab1286056c0e",
     "cube/cube.html": "44d2ea7cbf10c1a1930d08edea6a2b3e8b16446a40508f64095c0752ead05935",
     "cube-feedback/cube-feedback.html": "f6737bc4e0f6f089c9ea585b8e2a773fb2b33c29b1db70a577a687779eece216",
     "process/process.html": "3112b3d1ccda91d7e0fb253700f6577af964ccc7b29f225f11b9b77405d3e422",
-    "fx-dash/fx-dash.html": "a1d822b71b0d54b8032b6d61a4194cd9934fe4c145de94ef19327523833306c4",
-    "fx-dash-paired/fxp/dash.html": "bf0a3c3017bae5d46d7f4583c34b8b8256f5f9b3602bd76c3854bb07f6d0f77b",
+    "fx-dash/fx-dash.html": "ec839721c986022ef7c719d29386d6b4e9c06c6c13ba427061a8d6fd53833aa9",
+    "fx-dash-paired/fxp/dash.html": "fd03f9c207e392bbacb4e8054e3311219da621b37dce24d8d74f394920251df9",
     "fx-dash-paired/fxp/data.js": "b780577d6b85764ed4e15a5de4d81bdcdafca25565bbfe7521276ab5efdf4ecd",
-    "fx-dash-notime/fx-dash-notime.html": "eadbc012a7f413c329c7f3a9d21661012c5f15e7c95d87d3e66ab66a2dfdbd5c",
+    "fx-dash-notime/fx-dash-notime.html": "2c739f444e704fc78ee3aacc1b0b3f576d82f2d0dd7a3c787abb28e64a9d6f91",
     "fx-cube/fx-cube.html": "d161eba56ae1cee51130411eee3f2f38b92ba362c7bb0e760a7299844127d882",
     "fx-process/fx-process.html": "e3fe3d7851c2ef22a57a9a5dc1fa152b1c040c0196c695869a4b980961c4bf94",
     "fx-deck/fx-deck.html": "cde971c4b080887b2b7b1c446f48ed0b5d63a3c7fcb7fb1466c446cfa24342a0",

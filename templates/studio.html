@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="{{T:html_lang}}">
+<head>
+<meta charset="utf-8">
+{{TUN_FAVICON}}
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<!--
+  {{TITLE}}
+  PROVENANCE  (do not delete - this is how output gets traced back)
+    Made by     : tools/build_studio.py
+    Source data : {{SOURCE}}
+    Built       : {{BUILD_TIMESTAMP}}
+    Requested by: {{REQUESTED_BY}}
+    Made with   : Tún - tun.community
+
+  This is a self-contained offline builder: no server, no Python, no CDN dependency,
+  no network requests. Your data stays inside this browser tab.
+-->
+<style>
+{{TOKEN_CSS}}
+  :root {
+    --st-bg: var(--bg, #ffffff);
+    --st-panel: var(--panel, #f8f8f8);
+    --st-ink: var(--ink, #111418);
+    --st-muted: var(--muted, #666666);
+    --st-line: var(--line, #ebebeb);
+    --st-rule: var(--rule, #ececec);
+    --st-brand: var(--brand, #2B4C7E);
+    --st-on-brand: var(--on-brand, #ffffff);
+    --st-brand-dark: var(--brand-dark, #1B3559);
+    --st-on-dark: var(--palette-on-dark, #F7F5EF);
+    --st-brand-soft: var(--brand-soft, #e3f0ef);
+    --st-on-brand-soft: var(--on-brand-soft, #1B3559);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--st-bg);
+    color: var(--st-ink);
+    font-family: "Eksempel AS", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header.st-header {
+    background: var(--st-brand-dark);
+    color: var(--st-on-dark);
+    padding: 1rem 1.5rem;
+  }
+  .st-header-inner {
+    max-width: 96rem;
+    margin: 0 auto;
+  }
+  .st-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    color: var(--st-on-dark);
+  }
+  .st-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    color: var(--st-on-dark);
+  }
+  main.st-main {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 96rem;
+    margin: 0 auto;
+    padding: 1rem 1.5rem;
+  }
+  .nojs-fallback {
+    background: var(--st-panel);
+    border: 1px solid var(--st-line);
+    border-left: 0.25rem solid var(--st-brand);
+    border-radius: 0.375rem;
+    padding: 1.25rem 1.5rem;
+    color: var(--st-ink);
+  }
+  .nojs-fallback h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    color: var(--st-ink);
+  }
+  .nojs-fallback p {
+    margin: 0;
+  }
+  html.js .nojs-fallback { display: none; }
+  html:not(.js) .studio-grid { display: none; }
+
+  .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .st-panel {
+    background: var(--st-panel);
+    border: 1px solid var(--st-line);
+    border-radius: 0.5rem;
+    padding: 1rem 1.25rem;
+  }
+  .st-panel h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    color: var(--st-ink);
+  }
+  .st-section {
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--st-rule);
+  }
+  .st-section:first-of-type {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 0;
+  }
+  .st-section h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+    color: var(--st-ink);
+  }
+  .dropzone {
+    background: var(--st-bg);
+    border: 2px dashed var(--st-brand);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    text-align: center;
+    transition: background-color 0.12s ease;
+  }
+  .dropzone.drag-over {
+    background: var(--st-brand-soft);
+    color: var(--st-on-brand-soft);
+  }
+  .dropzone p {
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--st-ink);
+  }
+  .drop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .sr-only-input {
+    display: none;
+  }
+  .btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    min-height: 2.375rem;
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    border: 1px solid var(--st-brand);
+    background: var(--st-bg);
+    color: var(--st-ink);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--st-brand-soft);
+    color: var(--st-on-brand-soft);
+  }
+  .btn:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 0.1875rem solid var(--st-brand);
+    outline-offset: 0.125rem;
+  }
+  .btn-primary {
+    background: var(--st-brand);
+    color: var(--st-on-brand);
+    border-color: var(--st-brand);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--st-brand-dark);
+    color: var(--st-on-dark);
+    border-color: var(--st-brand-dark);
+  }
+  .btn-block {
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .data-status {
+    margin: 0.625rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--st-muted);
+    word-break: break-word;
+  }
+  .field {
+    margin-bottom: 0.625rem;
+  }
+  .field label {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: var(--st-ink);
+  }
+  .field input[type="text"],
+  .field select {
+    width: 100%;
+    min-height: 2.375rem;
+    padding: 0.4375rem 0.625rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.375rem;
+    background: var(--st-bg);
+    color: var(--st-ink);
+    border: 1px solid var(--st-muted);
+    border-radius: 0.375rem;
+  }
+  .field[hidden] {
+    display: none;
+  }
+  .preview-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 44rem;
+  }
+  .preview-empty {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    background: var(--st-bg);
+    border: 1px solid var(--st-line);
+    border-radius: 0.375rem;
+    color: var(--st-muted);
+    font-size: 0.9375rem;
+  }
+  .preview-empty[hidden] {
+    display: none;
+  }
+  #studio-preview {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 42rem;
+    border: 1px solid var(--st-line);
+    border-radius: 0.375rem;
+    background: var(--st-bg);
+    display: block;
+  }
+  #studio-preview[hidden] {
+    display: none;
+  }
+  footer.st-footer {
+    background: var(--st-panel);
+    border-top: 1px solid var(--st-line);
+    padding: 0.875rem 1.5rem 1.25rem;
+    color: var(--st-muted);
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+  }
+  .st-footer-inner {
+    max-width: 96rem;
+    margin: 0 auto;
+  }
+  .st-footer p {
+    margin: 0.25rem 0;
+  }
+  @media (max-width: 56rem) {
+    .studio-grid {
+      grid-template-columns: 1fr;
+    }
+    .preview-panel,
+    #studio-preview {
+      min-height: 30rem;
+    }
+  }
+  @media (max-width: 40rem) {
+    header.st-header { padding: 0.875rem 1rem; }
+    main.st-main { padding: 0.75rem 1rem; }
+    footer.st-footer { padding: 0.75rem 1rem 1rem; }
+  }
+{{TUN_CREDIT_CSS}}
+</style>
+</head>
+<body>
+<script>document.documentElement.className+=" js"</script>
+<header class="st-header">
+  <div class="st-header-inner">
+    <h1>{{TITLE}}</h1>
+    <p class="st-subtitle">{{T:subtitle}}</p>
+  </div>
+</header>
+<main class="st-main">
+  <section class="nojs-fallback">
+    <h2>{{T:nojs_heading}}</h2>
+    <p>{{T:nojs_body}}</p>
+  </section>
+  <div class="studio-grid">
+    <section class="st-panel" aria-labelledby="controls-heading">
+      <h2 id="controls-heading">{{T:controls_heading}}</h2>
+
+      <div class="st-section">
+        <h3>{{T:data_heading}}</h3>
+        <div id="dropzone" class="dropzone">
+          <p>{{T:drop_prompt}}</p>
+          <input id="file-input" class="sr-only-input" type="file" accept=".csv,.tsv,.json,text/csv,text/tab-separated-values,application/json" aria-label="{{T:pick_file}}">
+          <div class="drop-actions">
+            <button type="button" id="pick-file-btn" class="btn">{{T:pick_file}}</button>
+            <button type="button" id="load-demo-btn" class="btn btn-primary">{{T:load_demo}}</button>
+          </div>
+        </div>
+        <p id="data-status" class="data-status" aria-live="polite">{{T:data_status_empty}}</p>
+      </div>
+
+      <div class="st-section">
+        <h3>{{T:config_heading}}</h3>
+        <div class="field">
+          <label for="cfg-title">{{T:label_title}}</label>
+          <input id="cfg-title" type="text" value="Salg per region og produkt 2026">
+        </div>
+        <div class="field">
+          <label for="cfg-requested-by">{{T:label_requested_by}}</label>
+          <input id="cfg-requested-by" type="text" value="Prosjekteier">
+        </div>
+        <div class="field">
+          <label for="cfg-source">{{T:label_source}}</label>
+          <input id="cfg-source" type="text" value="Syntetisk eksempeldata">
+        </div>
+        <div class="field">
+          <label for="cfg-lang">{{T:label_out_lang}}</label>
+          <select id="cfg-lang">
+            <option value="nb">{{T:lang_nb}}</option>
+            <option value="en">{{T:lang_en}}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cfg-shape">{{T:label_shape}}</label>
+          <select id="cfg-shape">
+            <option value="dashboard">{{T:shape_dashboard}}</option>
+            <option value="register">{{T:shape_register}}</option>
+          </select>
+        </div>
+        <div class="field" id="field-dim">
+          <label for="cfg-dim">{{T:label_dimension}}</label>
+          <select id="cfg-dim"></select>
+        </div>
+        <div class="field" id="field-measure">
+          <label for="cfg-measure">{{T:label_measure}}</label>
+          <select id="cfg-measure"></select>
+        </div>
+        <div class="field" id="field-filter">
+          <label for="cfg-filter">{{T:label_filter}}</label>
+          <select id="cfg-filter">
+            <option value="">{{T:filter_none}}</option>
+          </select>
+        </div>
+
+        <button type="button" id="download-btn" class="btn btn-primary btn-block" disabled>{{T:download_btn}}</button>
+      </div>
+    </section>
+
+    <section class="st-panel preview-panel" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">{{T:preview_heading}}</h2>
+      <div id="preview-empty" class="preview-empty">{{T:preview_empty}}</div>
+      <iframe id="studio-preview" title="{{T:preview_frame_title}}" sandbox="allow-scripts allow-popups allow-downloads" referrerpolicy="no-referrer" hidden></iframe>
+    </section>
+  </div>
+</main>
+<footer class="st-footer">
+  <div class="st-footer-inner">
+    <p>{{T:footer_note}}{{TUN_CREDIT}}</p>
+    <p>{{T:source_label}}: {{SOURCE}} · {{T:built_label}}: {{BUILD_TIMESTAMP}} · {{T:requested_by_label}}: {{REQUESTED_BY}}</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var STUDIO_LANG = document.documentElement.lang === 'en' ? 'en' : 'nb';
+  var DEMO_ROWS = [
+    { Maaned: '2026-01', Region: 'Oslo', Produkt: 'Boliglan', Kanal: 'Nett', Belop: '420000', Antall: '14' },
+    { Maaned: '2026-01', Region: 'Bergen', Produkt: 'Kort', Kanal: 'Kontor', Belop: '185000', Antall: '42' },
+    { Maaned: '2026-02', Region: 'Trondheim', Produkt: 'Sparing', Kanal: 'Nett', Belop: '260000', Antall: '31' },
+    { Maaned: '2026-02', Region: 'Oslo', Produkt: 'Forsikring', Kanal: 'Kontor', Belop: '310000', Antall: '25' },
+    { Maaned: '2026-03', Region: 'Tromso', Produkt: 'Boliglan', Kanal: 'Nett', Belop: '295000', Antall: '11' },
+    { Maaned: '2026-03', Region: 'Bergen', Produkt: 'Sparing', Kanal: 'Nett', Belop: '215000', Antall: '28' },
+    { Maaned: '2026-04', Region: 'Oslo', Produkt: 'Kort', Kanal: 'Nett', Belop: '240000', Antall: '53' },
+    { Maaned: '2026-04', Region: 'Trondheim', Produkt: 'Boliglan', Kanal: 'Kontor', Belop: '380000', Antall: '13' },
+    { Maaned: '2026-05', Region: 'Tromso', Produkt: 'Forsikring', Kanal: 'Kontor', Belop: '165000', Antall: '19' },
+    { Maaned: '2026-05', Region: 'Bergen', Produkt: 'Boliglan', Kanal: 'Nett', Belop: '410000', Antall: '15' },
+    { Maaned: '2026-06', Region: 'Oslo', Produkt: 'Sparing', Kanal: 'Nett', Belop: '335000', Antall: '37' },
+    { Maaned: '2026-06', Region: 'Trondheim', Produkt: 'Kort', Kanal: 'Kontor', Belop: '195000', Antall: '44' }
+  ];
+
+  var state = {
+    columns: [],
+    types: {},
+    rows: [],
+    filename: ''
+  };
+
+  var elDropzone = document.getElementById('dropzone');
+  var elFileInput = document.getElementById('file-input');
+  var elPickBtn = document.getElementById('pick-file-btn');
+  var elDemoBtn = document.getElementById('load-demo-btn');
+  var elStatus = document.getElementById('data-status');
+  var elTitle = document.getElementById('cfg-title');
+  var elRequestedBy = document.getElementById('cfg-requested-by');
+  var elSource = document.getElementById('cfg-source');
+  var elLang = document.getElementById('cfg-lang');
+  var elShape = document.getElementById('cfg-shape');
+  var elDim = document.getElementById('cfg-dim');
+  var elMeasure = document.getElementById('cfg-measure');
+  var elFilter = document.getElementById('cfg-filter');
+  var elFieldDim = document.getElementById('field-dim');
+  var elFieldMeasure = document.getElementById('field-measure');
+  var elDownload = document.getElementById('download-btn');
+  var elPreviewEmpty = document.getElementById('preview-empty');
+  var elPreview = document.getElementById('studio-preview');
+
+  elLang.value = STUDIO_LANG;
+  if (STUDIO_LANG === 'en') {
+    elTitle.value = 'Nordic Sales Overview 2026';
+    elRequestedBy.value = 'Project Owner';
+    elSource.value = 'Synthetic demo data';
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeJson(obj) {
+    return JSON.stringify(obj)
+      .replace(/</g, '\\u003c')
+      .replace(/>/g, '\\u003e')
+      .replace(/&/g, '\\u0026')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029');
+  }
+
+  function parseNumber(raw) {
+    if (typeof raw === 'number') {
+      return isFinite(raw) ? raw : NaN;
+    }
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) { return NaN; }
+    s = s.replace(/\u00a0/g, '').replace(/\s+/g, '');
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else if (/^-?\d+,\d+$/.test(s)) {
+      s = s.replace(',', '.');
+    } else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) {
+      s = s.replace(/,/g, '');
+    }
+    if (!/^-?\d+(\.\d+)?$/.test(s)) { return NaN; }
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function isDateLike(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) { return false; }
+    return /^\d{4}-\d{2}(-\d{2})?$/.test(s) || /^\d{2}\.\d{2}\.\d{4}$/.test(s);
+  }
+
+  function detectDelimiter(text) {
+    var firstLine = text.split(/\r?\n/)[0] || '';
+    var candidates = ['\t', ';', ','];
+    var best = ',';
+    var bestCount = 0;
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      var count = firstLine.split(c).length - 1;
+      if (count > bestCount) {
+        bestCount = count;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  function parseDelimited(text) {
+    var clean = text.replace(/^\uFEFF/, '');
+    var delim = detectDelimiter(clean);
+    var grid = [];
+    var row = [];
+    var cell = '';
+    var inQuotes = false;
+    for (var i = 0; i < clean.length; i++) {
+      var ch = clean[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (clean[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === delim) {
+          row.push(cell.trim());
+          cell = '';
+        } else if (ch === '\r' || ch === '\n') {
+          if (ch === '\r' && clean[i + 1] === '\n') { i++; }
+          row.push(cell.trim());
+          if (row.some(function (v) { return v !== ''; })) {
+            grid.push(row);
+          }
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    if (cell !== '' || row.length > 0) {
+      row.push(cell.trim());
+      if (row.some(function (v) { return v !== ''; })) {
+        grid.push(row);
+      }
+    }
+    if (grid.length < 2) {
+      throw new Error(STUDIO_LANG === 'en' ? 'File needs a header row and at least one data row.' : 'Filen trenger en overskriftsrad og minst en datarad.');
+    }
+    var headers = grid[0].map(function (h, idx) { return h || ('Col_' + (idx + 1)); });
+    var rows = [];
+    for (var r = 1; r < grid.length; r++) {
+      var obj = {};
+      for (var c = 0; c < headers.length; c++) {
+        obj[headers[c]] = grid[r][c] != null ? grid[r][c] : '';
+      }
+      rows.push(obj);
+    }
+    return { columns: headers, rows: rows };
+  }
+
+  function parseJsonInput(text) {
+    var parsed = JSON.parse(text.replace(/^\uFEFF/, ''));
+    var arr = null;
+    if (Array.isArray(parsed)) {
+      arr = parsed;
+    } else if (parsed && typeof parsed === 'object') {
+      var keys = Object.keys(parsed);
+      for (var i = 0; i < keys.length; i++) {
+        if (Array.isArray(parsed[keys[i]])) {
+          arr = parsed[keys[i]];
+          break;
+        }
+      }
+    }
+    if (!arr || arr.length === 0) {
+      throw new Error(STUDIO_LANG === 'en' ? 'JSON must contain a non-empty array of objects.' : 'JSON må inneholde en ikke-tom liste med objekter.');
+    }
+    var colSet = {};
+    var columns = [];
+    var rows = [];
+    for (var r = 0; r < arr.length; r++) {
+      var item = arr[r];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) { continue; }
+      var rowKeys = Object.keys(item);
+      for (var k = 0; k < rowKeys.length; k++) {
+        if (!colSet[rowKeys[k]]) {
+          colSet[rowKeys[k]] = true;
+          columns.push(rowKeys[k]);
+        }
+      }
+      var cleanRow = {};
+      for (var c = 0; c < columns.length; c++) {
+        var val = item[columns[c]];
+        cleanRow[columns[c]] = val == null ? '' : String(val);
+      }
+      rows.push(cleanRow);
+    }
+    if (columns.length === 0 || rows.length === 0) {
+      throw new Error(STUDIO_LANG === 'en' ? 'No tabular records found in JSON.' : 'Fant ingen tabellrader i JSON.');
+    }
+    return { columns: columns, rows: rows };
+  }
+
+  function classifyColumns(columns, rows) {
+    var types = {};
+    for (var c = 0; c < columns.length; c++) {
+      var col = columns[c];
+      var nonEmpty = 0;
+      var numCount = 0;
+      var dateCount = 0;
+      for (var r = 0; r < rows.length; r++) {
+        var v = rows[r][col];
+        if (v == null || String(v).trim() === '') { continue; }
+        nonEmpty++;
+        if (isDateLike(v)) {
+          dateCount++;
+        } else if (!isNaN(parseNumber(v))) {
+          numCount++;
+        }
+      }
+      if (nonEmpty > 0 && dateCount / nonEmpty >= 0.8) {
+        types[col] = 'date';
+      } else if (nonEmpty > 0 && numCount / nonEmpty >= 0.8) {
+        types[col] = 'numeric';
+      } else {
+        types[col] = 'categorical';
+      }
+    }
+    return types;
+  }
+
+  function populateSelect(selectEl, options, includeNone) {
+    selectEl.innerHTML = '';
+    if (includeNone) {
+      var noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = STUDIO_LANG === 'en' ? 'No filter' : 'Ingen filter';
+      selectEl.appendChild(noneOpt);
+    }
+    for (var i = 0; i < options.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = options[i].value;
+      opt.textContent = options[i].label;
+      selectEl.appendChild(opt);
+    }
+  }
+
+  function loadDataset(columns, rows, filename) {
+    state.columns = columns;
+    state.rows = rows;
+    state.types = classifyColumns(columns, rows);
+    state.filename = filename || 'data';
+
+    var numCols = columns.filter(function (c) { return state.types[c] === 'numeric'; });
+    var catCols = columns.filter(function (c) { return state.types[c] !== 'numeric'; });
+    var pureCatCols = columns.filter(function (c) { return state.types[c] === 'categorical'; });
+
+    var allOpts = columns.map(function (c) {
+      return { value: c, label: c + ' (' + state.types[c] + ')' };
+    });
+    var measureOpts = (numCols.length ? numCols : columns).map(function (c) {
+      return { value: c, label: c + ' (' + state.types[c] + ')' };
+    });
+
+    populateSelect(elDim, allOpts, false);
+    populateSelect(elMeasure, measureOpts, false);
+    populateSelect(elFilter, allOpts, true);
+
+    var defaultDim = pureCatCols[0] || catCols[0] || columns[0] || '';
+    var defaultMeasure = numCols[0] || columns[columns.length - 1] || '';
+    var defaultFilter = '';
+    for (var i = 0; i < pureCatCols.length; i++) {
+      if (pureCatCols[i] !== defaultDim) {
+        defaultFilter = pureCatCols[i];
+        break;
+      }
+    }
+    if (defaultDim) { elDim.value = defaultDim; }
+    if (defaultMeasure) { elMeasure.value = defaultMeasure; }
+    elFilter.value = defaultFilter;
+
+    if (filename) {
+      elSource.value = filename;
+    }
+
+    var summary = STUDIO_LANG === 'en'
+      ? rows.length + ' rows, ' + columns.length + ' columns (' + numCols.length + ' numeric, ' + catCols.length + ' text/date) from ' + state.filename
+      : rows.length + ' rader, ' + columns.length + ' kolonner (' + numCols.length + ' tall, ' + catCols.length + ' tekst/dato) fra ' + state.filename;
+    elStatus.textContent = summary;
+
+    elDownload.disabled = false;
+    updateShapeFields();
+    renderPreview();
+  }
+
+  function updateShapeFields() {
+    var isDash = elShape.value === 'dashboard';
+    elFieldDim.hidden = !isDash;
+    elFieldMeasure.hidden = !isDash;
+  }
+
+  function formatNum(n, lang) {
+    if (!isFinite(n)) { return '0'; }
+    var rounded = Math.abs(n - Math.round(n)) < 0.005 ? Math.round(n) : Math.round(n * 10) / 10;
+    var parts = String(rounded).split('.');
+    var sep = lang === 'en' ? ',' : ' ';
+    var dec = lang === 'en' ? '.' : ',';
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    return parts.length > 1 ? parts[0] + dec + parts[1] : parts[0];
+  }
+
+  function buildArtefactHtml() {
+    if (!state.rows.length) { return ''; }
+    var lang = elLang.value === 'en' ? 'en' : 'nb';
+    var shape = elShape.value === 'register' ? 'register' : 'dashboard';
+    var title = (elTitle.value || '').trim() || (lang === 'en' ? 'Standalone Report' : 'Selvstendig rapport');
+    var reqBy = (elRequestedBy.value || '').trim() || (lang === 'en' ? 'not stated' : 'ikke oppgitt');
+    var source = (elSource.value || '').trim() || state.filename || 'data';
+    var dimCol = elDim.value || state.columns[0] || '';
+    var measCol = elMeasure.value || state.columns[0] || '';
+    var filterCol = elFilter.value || '';
+    var builtIso = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+
+    var L = lang === 'en' ? {
+      all: 'All',
+      reset: 'Reset',
+      filterLabel: 'Filter',
+      searchLabel: 'Search rows',
+      searchPh: 'Type to filter rows...',
+      kpiTotal: 'Total',
+      kpiAvg: 'Average per row',
+      kpiRows: 'Rows',
+      kpiGroups: 'Categories',
+      chartTitle: 'Breakdown by ' + dimCol,
+      tableTitle: 'Data table',
+      regTitle: 'Records',
+      showing: 'Showing',
+      of: 'of',
+      rowsWord: 'rows',
+      sourceLabel: 'Source',
+      builtLabel: 'Built',
+      reqLabel: 'Requested by',
+      nojsTitle: 'Static preview (JavaScript disabled)',
+      nojsBody: 'Open this file in a regular browser to use interactive filtering and sorting.',
+      footerNote: 'Self-contained offline artefact. Made with : Tún - tun.community'
+    } : {
+      all: 'Alle',
+      reset: 'Nullstill',
+      filterLabel: 'Filter',
+      searchLabel: 'Søk i rader',
+      searchPh: 'Skriv for å filtrere rader...',
+      kpiTotal: 'Sum',
+      kpiAvg: 'Snitt per rad',
+      kpiRows: 'Rader',
+      kpiGroups: 'Kategorier',
+      chartTitle: 'Fordeling per ' + dimCol,
+      tableTitle: 'Datatabell',
+      regTitle: 'Oppføringer',
+      showing: 'Viser',
+      of: 'av',
+      rowsWord: 'rader',
+      sourceLabel: 'Kilde',
+      builtLabel: 'Bygget',
+      reqLabel: 'Bestilt av',
+      nojsTitle: 'Statisk forhåndsvisning (JavaScript er slått av)',
+      nojsBody: 'Åpne filen i en vanlig nettleser for å bruke interaktiv filtrering og sortering.',
+      footerNote: 'Selvstendig frakoblet artefakt. Made with : Tún - tun.community'
+    };
+
+    var totalSum = 0;
+    var groupSet = {};
+    for (var i = 0; i < state.rows.length; i++) {
+      var v = parseNumber(state.rows[i][measCol]);
+      if (!isNaN(v)) { totalSum += v; }
+      var g = String(state.rows[i][dimCol] || '');
+      groupSet[g] = true;
+    }
+
+    var previewRowsHtml = '';
+    var maxNojs = Math.min(state.rows.length, 10);
+    for (var r = 0; r < maxNojs; r++) {
+      previewRowsHtml += '<tr>';
+      for (var c = 0; c < state.columns.length; c++) {
+        previewRowsHtml += '<td>' + escHtml(state.rows[r][state.columns[c]]) + '</td>';
+      }
+      previewRowsHtml += '</tr>';
+    }
+    var nojsHeadHtml = state.columns.map(function (c) { return '<th>' + escHtml(c) + '</th>'; }).join('');
+
+    var inlineFavicon = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%225%22%20fill%3D%22%231B3559%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23F7F5EF%22%20font-family%3D%22sans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%3Eu%3C%2Ftext%3E%3C%2Fsvg%3E';
+
+    var payload = {
+      lang: lang,
+      shape: shape,
+      columns: state.columns,
+      types: state.types,
+      rows: state.rows,
+      dimCol: dimCol,
+      measCol: measCol,
+      filterCol: filterCol,
+      labels: L
+    };
+
+    var parts = [];
+    parts.push('<!DOCTYPE html>');
+    parts.push('<!--');
+    parts.push('  Copyright (C) 2026 The Tún authors (see AUTHORS.md)');
+    parts.push('  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3');
+    parts.push('  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see');
+    parts.push('  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed');
+    parts.push('  under terms of your choice, provided the Origin Notice is preserved.');
+    parts.push('  SPDX-License-Identifier: AGPL-3.0-or-later');
+    parts.push('-->');
+    parts.push('<html lang="' + lang + '">');
+    parts.push('<head>');
+    parts.push('<meta charset="utf-8">');
+    parts.push('<link rel="icon" type="image/svg+xml" href="' + inlineFavicon + '">');
+    parts.push('<meta name="viewport" content="width=device-width,initial-scale=1">');
+    parts.push('<title>' + escHtml(title) + '</title>');
+    parts.push('<!--');
+    parts.push('  ' + escHtml(title));
+    parts.push('  PROVENANCE  (do not delete - this is how output gets traced back)');
+    parts.push('    Made by     : Tún Studio');
+    parts.push('    Source data : ' + escHtml(source));
+    parts.push('    Built       : ' + escHtml(builtIso));
+    parts.push('    Requested by: ' + escHtml(reqBy));
+    parts.push('    Rows        : ' + state.rows.length);
+    parts.push('    Made with   : Tún - tun.community');
+    parts.push('-->');
+    parts.push('<style>');
+    parts.push(':root{--bg:#ffffff;--panel:#f8f8f8;--ink:#111418;--muted:#555555;--line:#d9dee3;--brand:#2B4C7E;--on-brand:#ffffff;--brand-dark:#1B3559;--on-dark:#F7F5EF;--brand-soft:#e3f0ef;--on-brand-soft:#1B3559}');
+    parts.push('@media screen and (prefers-color-scheme: dark){:root{--bg:#1B3559;--panel:#0E1C2E;--ink:#F7F5EF;--muted:#DCE6F5;--line:#2a4266;--brand:#9CC0E8;--on-brand:#0E1C2E;--brand-dark:#0E1C2E;--on-dark:#F7F5EF;--brand-soft:#123a44;--on-brand-soft:#F7F5EF}}');
+    parts.push('*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}');
+    parts.push('body{margin:0;background:var(--bg);color:var(--ink);font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}');
+    parts.push('header{background:var(--brand-dark);color:var(--on-dark);padding:1rem 1.5rem}');
+    parts.push('.wrap{max-width:74rem;margin:0 auto;width:100%}');
+    parts.push('header h1{margin:0;font-size:1.375rem;line-height:1.875rem;font-weight:600;color:var(--on-dark)}');
+    parts.push('.meta{margin:0.25rem 0 0;font-size:0.875rem;color:var(--on-dark)}');
+    parts.push('main{flex:1 1 auto;padding:1rem 1.5rem}');
+    parts.push('.card{background:var(--panel);border:1px solid var(--line);border-radius:0.5rem;padding:1rem 1.25rem;margin-bottom:1rem}');
+    parts.push('.card h2{margin:0 0 0.75rem;font-size:1.0625rem;line-height:1.5rem;color:var(--ink)}');
+    parts.push('.controls{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;margin-bottom:1rem;background:var(--panel);border:1px solid var(--line);border-radius:0.5rem;padding:0.875rem 1rem}');
+    parts.push('.ctrl-group{display:flex;flex-direction:column;gap:0.25rem;min-width:12rem}');
+    parts.push('.ctrl-group label{font-size:0.875rem;font-weight:600;color:var(--ink)}');
+    parts.push('.ctrl-group select,.ctrl-group input{min-height:2.25rem;padding:0.375rem 0.625rem;font:inherit;font-size:0.9375rem;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:0.375rem}');
+    parts.push('.btn-reset{min-height:2.25rem;padding:0.375rem 0.875rem;font:inherit;font-size:0.875rem;font-weight:600;background:var(--brand);color:var(--on-brand);border:1px solid var(--brand);border-radius:0.375rem;cursor:pointer}');
+    parts.push('.btn-reset:focus-visible,select:focus-visible,input:focus-visible,.sort-btn:focus-visible{outline:0.1875rem solid var(--brand);outline-offset:0.125rem}');
+    parts.push('.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:0.75rem;margin-bottom:1rem}');
+    parts.push('.kpi{background:var(--panel);border:1px solid var(--line);border-radius:0.5rem;padding:0.875rem 1rem}');
+    parts.push('.kpi-label{font-size:0.875rem;color:var(--muted);margin:0}');
+    parts.push('.kpi-val{font-size:1.5rem;line-height:2rem;font-weight:700;color:var(--ink);margin:0.25rem 0 0}');
+    parts.push('.chart-wrap{overflow-x:auto}');
+    parts.push('svg.bar-chart{width:100%;height:auto;display:block;color:var(--ink)}');
+    parts.push('svg.bar-chart text{fill:var(--ink);color:var(--ink);font-size:0.875rem;font-family:inherit}');
+    parts.push('.tbl-wrap{overflow-x:auto}');
+    parts.push('table{width:100%;border-collapse:collapse;font-size:0.9375rem}');
+    parts.push('th,td{text-align:left;padding:0.5rem 0.625rem;border-bottom:1px solid var(--line);color:var(--ink)}');
+    parts.push('th{background:var(--panel);font-weight:600}');
+    parts.push('td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}');
+    parts.push('.sort-btn{appearance:none;background:transparent;border:0;padding:0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem}');
+    parts.push('.reg-count{margin:0 0 0.5rem;font-size:0.875rem;color:var(--muted)}');
+    parts.push('html.js .nojs-box{display:none}html:not(.js) .app-root{display:none}');
+    parts.push('footer{background:var(--panel);border-top:1px solid var(--line);padding:0.875rem 1.5rem;color:var(--muted);font-size:0.875rem}');
+    parts.push('footer p{margin:0.25rem 0}');
+    parts.push('@media(max-width:40rem){header,main,footer{padding-left:1rem;padding-right:1rem}}');
+    parts.push('</style>');
+    parts.push('</head>');
+    parts.push('<body>');
+    parts.push('<' + 'script>document.documentElement.className+=" js"</' + 'script>');
+    parts.push('<header><div class="wrap"><h1>' + escHtml(title) + '</h1><p class="meta">' + escHtml(L.sourceLabel) + ': ' + escHtml(source) + ' · ' + escHtml(L.reqLabel) + ': ' + escHtml(reqBy) + '</p></div></header>');
+    parts.push('<main><div class="wrap">');
+    parts.push('<section class="card nojs-box"><h2>' + escHtml(L.nojsTitle) + '</h2><p>' + escHtml(L.nojsBody) + '</p><p><strong>' + escHtml(L.kpiRows) + ':</strong> ' + state.rows.length + ' · <strong>' + escHtml(L.kpiTotal) + ' (' + escHtml(measCol) + '):</strong> ' + escHtml(formatNum(totalSum, lang)) + '</p><div class="tbl-wrap"><table><thead><tr>' + nojsHeadHtml + '</tr></thead><tbody>' + previewRowsHtml + '</tbody></table></div></section>');
+    parts.push('<div class="app-root" id="app-root"></div>');
+    parts.push('</div></main>');
+    parts.push('<footer><div class="wrap"><p>' + escHtml(L.footerNote) + '</p><p>' + escHtml(L.sourceLabel) + ': ' + escHtml(source) + ' · ' + escHtml(L.builtLabel) + ': ' + escHtml(builtIso) + ' · ' + escHtml(L.reqLabel) + ': ' + escHtml(reqBy) + '</p></div></footer>');
+    parts.push('<' + 'script>');
+    parts.push('(function(){');
+    parts.push('var D=' + safeJson(payload) + ';');
+    parts.push('var root=document.getElementById("app-root");');
+    parts.push('var filterVal="",searchVal="",sortCol="",sortAsc=true;');
+    parts.push('function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}');
+    parts.push('function num(raw){if(typeof raw==="number")return isFinite(raw)?raw:NaN;var s=String(raw==null?"":raw).trim().replace(/\\u00a0/g,"").replace(/\\s+/g,"");if(!s)return NaN;if(/^-?\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(s))s=s.replace(/\\./g,"").replace(",",".");else if(/^-?\\d+,\\d+$/.test(s))s=s.replace(",",".");else if(/^-?\\d{1,3}(,\\d{3})+(\\.\\d+)?$/.test(s))s=s.replace(/,/g,"");var n=Number(s);return isFinite(n)?n:NaN;}');
+    parts.push('function fmt(n){if(!isFinite(n))return "0";var r=Math.abs(n-Math.round(n))<0.005?Math.round(n):Math.round(n*10)/10;var p=String(r).split(".");var sep=D.lang==="en"?",":" ";var dec=D.lang==="en"?"." :",";p[0]=p[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g,sep);return p.length>1?p[0]+dec+p[1]:p[0];}');
+    parts.push('function getFiltered(){var out=[];var q=searchVal.trim().toLowerCase();for(var i=0;i<D.rows.length;i++){var row=D.rows[i];if(D.filterCol&&filterVal&&String(row[D.filterCol]||"")!==filterVal)continue;if(q){var hit=false;for(var c=0;c<D.columns.length;c++){if(String(row[D.columns[c]]||"").toLowerCase().indexOf(q)!==-1){hit=true;break;}}if(!hit)continue;}out.push(row);}if(sortCol){var isNum=D.types[sortCol]==="numeric";out.sort(function(a,b){if(isNum){var na=num(a[sortCol]),nb=num(b[sortCol]);if(isNaN(na))na=-Infinity;if(isNaN(nb))nb=-Infinity;return sortAsc?na-nb:nb-na;}var sa=String(a[sortCol]||""),sb=String(b[sortCol]||"");return sortAsc?sa.localeCompare(sb):sb.localeCompare(sa);});}return out;}');
+    parts.push('function buildShell(){var h="";var hasCtrl=(D.shape==="register")||Boolean(D.filterCol);if(hasCtrl){h+="<div class=\\"controls\\">";if(D.shape==="register"){h+="<div class=\\"ctrl-group\\"><label for=\\"reg-search\\">"+esc(D.labels.searchLabel)+"</label><input id=\\"reg-search\\" type=\\"search\\" placeholder=\\""+esc(D.labels.searchPh)+"\\"></div>";}if(D.filterCol){var vals=[],seen={};for(var i=0;i<D.rows.length;i++){var v=String(D.rows[i][D.filterCol]||"");if(v&&!seen[v]){seen[v]=true;vals.push(v);}}vals.sort();h+="<div class=\\"ctrl-group\\"><label for=\\"art-filter\\">"+esc(D.filterCol)+"</label><select id=\\"art-filter\\"><option value=\\"\\">"+esc(D.labels.all)+"</option>";for(var j=0;j<vals.length;j++){h+="<option value=\\""+esc(vals[j])+"\\">"+esc(vals[j])+"</option>";}h+="</select></div>";}h+="<button type=\\"button\\" id=\\"art-reset\\" class=\\"btn-reset\\">"+esc(D.labels.reset)+"</button></div>";}');
+    parts.push('if(D.shape==="dashboard"){h+="<div class=\\"kpis\\" id=\\"kpis\\"></div><section class=\\"card\\"><h2>"+esc(D.labels.chartTitle)+"</h2><div class=\\"chart-wrap\\" id=\\"chart-wrap\\"></div></section><section class=\\"card\\"><h2>"+esc(D.labels.tableTitle)+"</h2><div class=\\"tbl-wrap\\" id=\\"tbl-wrap\\"></div></section>";}else{h+="<section class=\\"card\\"><h2>"+esc(D.labels.regTitle)+"</h2><p class=\\"reg-count\\" id=\\"reg-count\\"></p><div class=\\"tbl-wrap\\" id=\\"tbl-wrap\\"></div></section>";}root.innerHTML=h;');
+    parts.push('var sf=document.getElementById("art-filter");if(sf){sf.addEventListener("change",function(){filterVal=sf.value;render();});}var si=document.getElementById("reg-search");if(si){si.addEventListener("input",function(){searchVal=si.value;render();});}var rb=document.getElementById("art-reset");if(rb){rb.addEventListener("click",function(){filterVal="";searchVal="";sortCol="";sortAsc=true;if(sf)sf.value="";if(si)si.value="";render();});}}');
+    parts.push('function renderTable(rows){var h="<table><thead><tr>";for(var c=0;c<D.columns.length;c++){var col=D.columns[c],cls=D.types[col]==="numeric"?" class=\\"num\\"":"";var arrow=sortCol===col?(sortAsc?" ▲":" ▼"):"";var aria=sortCol===col?(sortAsc?"ascending":"descending"):"none";h+="<th"+cls+" aria-sort=\\""+aria+"\\"><button type=\\"button\\" class=\\"sort-btn\\" data-col=\\""+esc(col)+"\\">"+esc(col)+arrow+"</button></th>";}h+="</tr></thead><tbody>";for(var r=0;r<rows.length;r++){h+="<tr>";for(var c2=0;c2<D.columns.length;c2++){var col2=D.columns[c2],isN=D.types[col2]==="numeric";var raw=rows[r][col2];var disp=isN&&!isNaN(num(raw))?fmt(num(raw)):raw;h+="<td"+(isN?" class=\\"num\\"":"")+">"+esc(disp)+"</td>";}h+="</tr>";}h+="</tbody></table>";var wrap=document.getElementById("tbl-wrap");wrap.innerHTML=h;var btns=wrap.querySelectorAll(".sort-btn");for(var i=0;i<btns.length;i++){btns[i].addEventListener("click",function(ev){var col=ev.currentTarget.getAttribute("data-col");if(sortCol===col){sortAsc=!sortAsc;}else{sortCol=col;sortAsc=true;}render();});}}');
+    parts.push('function renderChart(rows){var agg={},order=[];for(var i=0;i<rows.length;i++){var k=String(rows[i][D.dimCol]||"—");var v=num(rows[i][D.measCol]);if(isNaN(v))v=0;if(!(k in agg)){agg[k]=0;order.push(k);}agg[k]+=v;}var items=order.map(function(k){return{k:k,v:agg[k]};}).sort(function(a,b){return b.v-a.v;});var maxV=items.length?Math.max.apply(null,items.map(function(x){return Math.abs(x.v);})):1;if(maxV<=0)maxV=1;var rowH=34,padL=140,padR=96,barW=380,svgW=padL+barW+padR,svgH=Math.max(44,items.length*rowH+12);var s="<svg class=\\"bar-chart\\" viewBox=\\"0 0 "+svgW+" "+svgH+"\\" role=\\"img\\" aria-label=\\""+esc(D.labels.chartTitle)+"\\"><title>"+esc(D.labels.chartTitle)+"</title>";for(var j=0;j<items.length;j++){var y=6+j*rowH,w=Math.max(2,Math.round((Math.abs(items[j].v)/maxV)*barW));var lbl=items[j].k.length>18?items[j].k.slice(0,17)+"…":items[j].k;s+="<text x=\\""+(padL-8)+"\\" y=\\""+(y+19)+"\\" text-anchor=\\"end\\">"+esc(lbl)+"</text>";s+="<rect x=\\""+padL+"\\" y=\\""+(y+4)+"\\" width=\\""+w+"\\" height=\\"22\\" rx=\\"3\\" fill=\\"var(--brand)\\"/>";s+="<text x=\\""+(padL+w+8)+"\\" y=\\""+(y+19)+"\\" text-anchor=\\"start\\">"+esc(fmt(items[j].v))+"</text>";}s+="</svg>";document.getElementById("chart-wrap").innerHTML=s;}');
+    parts.push('function render(){var rows=getFiltered();if(D.shape==="dashboard"){var sum=0,cnt=0,gs={};for(var i=0;i<rows.length;i++){var v=num(rows[i][D.measCol]);if(!isNaN(v)){sum+=v;cnt++;}gs[String(rows[i][D.dimCol]||"")]=true;}var avg=cnt?sum/cnt:0;document.getElementById("kpis").innerHTML="<div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiTotal)+" ("+esc(D.measCol)+")</p><p class=\\"kpi-val\\" id=\\"kpi-total\\">"+esc(fmt(sum))+"</p></div><div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiAvg)+"</p><p class=\\"kpi-val\\" id=\\"kpi-avg\\">"+esc(fmt(avg))+"</p></div><div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiRows)+"</p><p class=\\"kpi-val\\" id=\\"kpi-count\\">"+esc(fmt(rows.length))+"</p></div><div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiGroups)+"</p><p class=\\"kpi-val\\" id=\\"kpi-groups\\">"+esc(fmt(Object.keys(gs).length))+"</p></div>";renderChart(rows);}else{document.getElementById("reg-count").textContent=D.labels.showing+" "+fmt(rows.length)+" "+D.labels.of+" "+fmt(D.rows.length)+" "+D.labels.rowsWord;}renderTable(rows);}');
+    parts.push('buildShell();render();');
+    parts.push('})();');
+    parts.push('</' + 'script>');
+    parts.push('</body>');
+    parts.push('</html>');
+    return parts.join('\n');
+  }
+
+  function renderPreview() {
+    var htmlStr = buildArtefactHtml();
+    if (!htmlStr) {
+      elPreviewEmpty.hidden = false;
+      elPreview.hidden = true;
+      return;
+    }
+    elPreviewEmpty.hidden = true;
+    elPreview.hidden = false;
+    elPreview.srcdoc = htmlStr;
+  }
+
+  function handleFile(file) {
+    if (!file) { return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var text = String(reader.result || '');
+        var parsed = /\.json$/i.test(file.name) ? parseJsonInput(text) : parseDelimited(text);
+        loadDataset(parsed.columns, parsed.rows, file.name);
+      } catch (err) {
+        elStatus.textContent = (STUDIO_LANG === 'en' ? 'Could not read file: ' : 'Kunne ikke lese filen: ') + err.message;
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  elPickBtn.addEventListener('click', function () {
+    elFileInput.click();
+  });
+
+  elFileInput.addEventListener('change', function () {
+    if (elFileInput.files && elFileInput.files[0]) {
+      handleFile(elFileInput.files[0]);
+    }
+  });
+
+  elDropzone.addEventListener('dragover', function (ev) {
+    ev.preventDefault();
+    elDropzone.classList.add('drag-over');
+  });
+
+  elDropzone.addEventListener('dragleave', function () {
+    elDropzone.classList.remove('drag-over');
+  });
+
+  elDropzone.addEventListener('drop', function (ev) {
+    ev.preventDefault();
+    elDropzone.classList.remove('drag-over');
+    if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]) {
+      handleFile(ev.dataTransfer.files[0]);
+    }
+  });
+
+  elDemoBtn.addEventListener('click', function () {
+    var cols = Object.keys(DEMO_ROWS[0]);
+    var copy = DEMO_ROWS.map(function (r) { return Object.assign({}, r); });
+    loadDataset(cols, copy, STUDIO_LANG === 'en' ? 'nordic-sales-demo.csv' : 'nordisk-salgsdemo.csv');
+  });
+
+  [elTitle, elRequestedBy, elSource].forEach(function (inp) {
+    inp.addEventListener('input', renderPreview);
+  });
+
+  [elLang, elShape, elDim, elMeasure, elFilter].forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      updateShapeFields();
+      renderPreview();
+    });
+  });
+
+  elDownload.addEventListener('click', function () {
+    var htmlStr = buildArtefactHtml();
+    if (!htmlStr) { return; }
+    var slug = ((elTitle.value || 'tun-artefact').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')) || 'tun-artefact';
+    var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = slug + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+
+  window.__TUN_STUDIO_BUILD__ = buildArtefactHtml;
+})();
+</script>
+</body>
+</html>

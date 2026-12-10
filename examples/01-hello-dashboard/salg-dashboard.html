@@ -859,7 +859,9 @@ if (typeof ResizeObserver === "function") {
     const widthChanged = entries.some(e => {
       const w = Math.round(e.contentRect.width), was = seenW.get(e.target);
       seenW.set(e.target, w);
-      return was !== undefined && w !== was;
+      if (was !== undefined) return w !== was;
+      const vb = e.target.viewBox && e.target.viewBox.baseVal ? Math.round(e.target.viewBox.baseVal.width) : 0;
+      return w > 0 && vb > 0 && Math.abs(w - vb) > 1;
     });
     if (widthChanged) queueChartRedraw();
   });

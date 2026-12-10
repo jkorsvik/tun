@@ -1,0 +1,28 @@
+# Strings for templates/workbook.html and tools/build_workbook.py.
+# Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
+
+[nb]
+html_lang = nb
+tabs_label = Visninger i arbeidsboken
+views_label = visninger
+source_label = Kilde
+extracted_label = Uttrekk
+built_label = Bygget
+requested_by_label = Bestilt av
+nojs_heading = JavaScript er slått av i denne visningen
+nojs_body = Denne arbeidsboken samler flere interaktive visninger i én fil. Åpne filen i en vanlig nettleser for å bytte mellom fanene.
+nojs_list_heading = Inkluderte visninger
+footer_note = Selvstendig fil uten eksterne avhengigheter. Hver fane kjører isolert i sin egen ramme.
+
+[en]
+html_lang = en
+tabs_label = Workbook views
+views_label = views
+source_label = Source
+extracted_label = Extracted
+built_label = Built
+requested_by_label = Requested by
+nojs_heading = JavaScript is disabled in this preview
+nojs_body = This workbook bundles multiple interactive views in one file. Open the file in a regular browser to switch between tabs.
+nojs_list_heading = Included views
+footer_note = Self-contained file with no external dependencies. Each tab runs isolated in its own frame.

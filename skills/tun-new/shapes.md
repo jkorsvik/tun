@@ -666,3 +666,65 @@ Still Tier 1, still zero approvals. See [`../../docs/07-portable-cube.md`](../..
 
 The builder warns when the cube is not actually smaller than the source data. If it
 warns, inline the rows instead — the cube is the wrong shape for that dataset.
+
+### When the audience needs several views in one file: build a workbook
+
+A leadership pack often needs a scorecard, a dashboard and an exception register from the
+same extract. Instead of sending three separate attachments, `tools/build_workbook.py`
+bundles two or more built Tún HTML artefacts into one tabbed self-contained HTML file
+(each tab isolated in a sandboxed offline iframe, with keyboard tab navigation and shared
+provenance):
+
+```bash
+python3 tools/build_workbook.py \
+    --title "<title>" \
+    --tab "Oversikt=dashboards/oversikt.html" \
+    --tab "Register=dashboards/register.html" \
+    --source "<where the artefacts came from>" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/<slug>-workbook.html
+```
+
+- **same folder-permission rule applies:** every tab is carried inside the one file, so only
+  combine views meant for the same audience.
+- pass `--theme brand.json` to apply an organisation colour palette without forking a template.
+- `python3 tools/tun.py inspect <file>` profiles `.csv`, `.tsv`, `.json` or `.xlsx` files and
+  recommends shapes before you build; `python3 tools/tun.py compose ...` is a shorthand for
+  `tools/build_workbook.py`.
+
+### When a colleague wants to build files in their browser with no Python: build Tún Studio
+
+`tools/build_studio.py` writes a single offline HTML file (`tun-studio.html`) where anyone can
+drop a CSV, TSV or JSON file in their browser, configure title, shape (`dashboard` or
+`register`), columns and filters, preview live, and download a standalone provenance-stamped
+Tún HTML artefact — zero Python, zero terminal, zero network:
+
+```bash
+python3 tools/build_studio.py \
+    --title "Tún Studio" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/tun-studio.html
+```
+
+### When the job genuinely needs live shared state or write-back: build a minimal micro-app
+
+Only when a snapshot or file pair cannot solve the job (for example intake forms, shared
+live state, or server-side access control — see `tun-host`). `tools/build_microapp.py`
+scaffolds the smallest possible zero-framework app: a single-file Bun server (`server.ts`,
+`Bun.serve` + `bun:sqlite`), a stdlib Python fallback (`server.py` + `sqlite3`), an accessible
+vanilla HTML/JS UI (`index.html`), and `/api/export.csv` to snapshot back into Tier 1 Tún:
+
+```bash
+python3 tools/build_microapp.py \
+    --title "<title>" \
+    --fields "Title,Owner,Status,Notes" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out work/<slug>-app
+```
+
+- **never put secrets in `index.html`:** set `TUN_API_KEY` as a server environment variable.
+
+
