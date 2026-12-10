@@ -666,3 +666,30 @@ Still Tier 1, still zero approvals. See [`../../docs/07-portable-cube.md`](../..
 
 The builder warns when the cube is not actually smaller than the source data. If it
 warns, inline the rows instead — the cube is the wrong shape for that dataset.
+
+### When the audience needs several views in one file: build a workbook
+
+A leadership pack often needs a scorecard, a dashboard and an exception register from the
+same extract. Instead of sending three separate attachments, `tools/build_workbook.py`
+bundles two or more built Tún HTML artefacts into one tabbed self-contained HTML file
+(each tab isolated in a sandboxed offline iframe, with keyboard tab navigation and shared
+provenance):
+
+```bash
+python3 tools/build_workbook.py \
+    --title "<title>" \
+    --tab "Oversikt=dashboards/oversikt.html" \
+    --tab "Register=dashboards/register.html" \
+    --source "<where the artefacts came from>" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/<slug>-workbook.html
+```
+
+- **same folder-permission rule applies:** every tab is carried inside the one file, so only
+  combine views meant for the same audience.
+- pass `--theme brand.json` to apply an organisation colour palette without forking a template.
+- `python3 tools/tun.py inspect <file>` profiles `.csv`, `.tsv`, `.json` or `.xlsx` files and
+  recommends shapes before you build; `python3 tools/tun.py compose ...` is a shorthand for
+  `tools/build_workbook.py`.
+
