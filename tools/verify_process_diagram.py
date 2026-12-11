@@ -311,10 +311,10 @@ def verify(path: pathlib.Path, spec: bpd.Spec, engines, shots: bool, quiet: bool
     from playwright.sync_api import sync_playwright
     r, html = Report(quiet), path.read_text(encoding="utf-8"); use_page_lang(html); static_checks(r, html, path)  # noqa: E702
     with sync_playwright() as pw:
-        for engine in dict.fromkeys(engines + ("chromium",)):
+        for engine in engines:
             browser = getattr(pw, engine).launch()
             try:
-                if engine in engines: run_engine(browser, engine, path, spec, r, shot_path(path, ".verify.png", engine) if shots else None, max_crossings); viewport_checks(r, browser, engine, path, spec, shots)  # noqa: E702
+                run_engine(browser, engine, path, spec, r, shot_path(path, ".verify.png", engine) if shots else None, max_crossings); viewport_checks(r, browser, engine, path, spec, shots)  # noqa: E702
                 if engine == "chromium": run_nojs(browser, path, spec, r)  # noqa: E701
             finally: browser.close()
     return r

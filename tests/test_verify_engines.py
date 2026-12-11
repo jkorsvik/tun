@@ -114,6 +114,13 @@ chk("failure keeps this repo's frame and drops the library's",
 chk("failure still ends with the last twelve lines", detail[-12:], [f"  call log {i}" for i in range(2, 14)])
 chk("joins continuations, reads only fenced lines", documented.fenced_lines(fence),
     ["python3 tools/verify_x.py a.html --out o"])
+chk("job key ignores per-invocation --out dirs so duplicate commands share one run",
+    documented._job_key("/t/verify_viewports.py", ["a.html", "--out", "/tmp/out-1", "--no-screenshots"], "/r"),
+    documented._job_key("/t/verify_viewports.py", ["a.html", "--out", "/tmp/out-2", "--no-screenshots"], "/r"))
+chk("job key keeps distinct flags separate",
+    documented._job_key("/t/verify_viewports.py", ["a.html", "--text-floor", "12"], "/r")
+    != documented._job_key("/t/verify_viewports.py", ["a.html", "--text-floor", "14"], "/r"),
+    True)
 
 print("\n" + "-" * 66)
 print(f"{passed} passed, {failed} failed")

@@ -83,12 +83,16 @@ def static_checks() -> None:
     ok("#55d68a" not in template, "the bright mint glow is back in the Explorer")
 
 
-def browser_checks() -> None:
+def _check_engine(engine: str, url: str) -> int:
+    import os
     from playwright.sync_api import sync_playwright
-    url = PAGE.as_uri()
+    global CHECKS
+    CHECKS = 0
+    save_shots = os.environ.get("TUN_EXPLORER_SHOTS") == "1"
+    shot_dir = pathlib.Path.home() / ".raiwork" / "tmp"
     with sync_playwright() as pw:
-        for engine in ("chromium", "webkit"):
-            browser = getattr(pw, engine).launch()
+        browser = getattr(pw, engine).launch()
+        try:
             page = browser.new_page(viewport={"width": 1440, "height": 1000}, accept_downloads=True)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
@@ -131,7 +135,8 @@ def browser_checks() -> None:
             page.locator("#big").element_handle().content_frame().wait_for_load_state("load")
             ok("transaksjonsoversikt" in page.locator("#big").content_frame.locator("body").inner_text().lower(),
                "full-screen did not render the cube")
-            page.screenshot(path=str(pathlib.Path.home() / ".raiwork" / "tmp" / f"explorer-{engine}-fullscreen.png"))
+            if save_shots:
+                page.screenshot(path=str(shot_dir / f"explorer-{engine}-fullscreen.png"))
             page.keyboard.press("Escape")
             page.locator("#viewer").wait_for(state="hidden", timeout=2500)
             ok(not page.locator("#viewer").is_visible(), "Escape did not close full-screen")
@@ -167,7 +172,8 @@ def browser_checks() -> None:
                "the getting-started link did not follow the language")
             page.locator("#stage-share").click()
             page.wait_for_function("document.querySelector('#stage-share').textContent === 'Copied'", timeout=2500)
-            page.screenshot(path=str(pathlib.Path.home() / ".raiwork" / "tmp" / f"explorer-{engine}-desktop.png"))
+            if save_shots:
+                page.screenshot(path=str(shot_dir / f"explorer-{engine}-desktop.png"))
             page.set_viewport_size({"width": 390, "height": 844})
             page.goto(url, wait_until="load")
             ok(page.locator('.hero-actions a[data-i18n="hero_start"]').is_visible(), "mobile hides the start action")
@@ -192,11 +198,13 @@ def browser_checks() -> None:
             ok("01" in page.locator("#pos").text_content(), "mobile full-screen opened the wrong example")
             page.locator("#next").click()
             ok("02" in page.locator("#pos").text_content(), "mobile full-screen Next did not advance")
-            page.screenshot(path=str(pathlib.Path.home() / ".raiwork" / "tmp" / f"explorer-{engine}-mobile-fullscreen.png"))
+            if save_shots:
+                page.screenshot(path=str(shot_dir / f"explorer-{engine}-mobile-fullscreen.png"))
             page.locator("#shut").click()
             ok(not page.locator("#viewer").is_visible(), "mobile Close did not dismiss full-screen")
-            page.wait_for_timeout(350)
-            page.screenshot(path=str(pathlib.Path.home() / ".raiwork" / "tmp" / f"explorer-{engine}-mobile.png"))
+            if save_shots:
+                page.wait_for_timeout(350)
+                page.screenshot(path=str(shot_dir / f"explorer-{engine}-mobile.png"))
             page.evaluate("document.documentElement.requestFullscreen=undefined")
             page.locator("#stage-expand").click()
             page.locator("#viewer").wait_for(state="visible")
@@ -210,7 +218,30 @@ def browser_checks() -> None:
             ok(plain.locator("#stage-empty").is_visible(), "no-JS stage explanation is missing")
             ok(plain.locator("#grid .card").count() == EXPECTED, "no-JS collection is incomplete")
             context.close()
+        finally:
             browser.close()
+    return CHECKS
+
+
+def browser_checks() -> None:
+    import concurrent.futures
+    import multiprocessing
+    global CHECKS
+    url = PAGE.as_uri()
+    # Inside check_all.py, pw_pool shares one single-threaded Playwright loop per worker
+    # process, so threads cannot share it. Run Chromium + WebKit in clean spawned subprocesses
+    # when invoked standalone, or sequentially on the pooled browser when running inside pw_pool.
+    pw_pool = sys.modules.get("pw_pool")
+    if pw_pool is not None and getattr(pw_pool, "_ACTIVE", False):
+        total = 0
+        for engine in ("chromium", "webkit"):
+            total += _check_engine(engine, url)
+        CHECKS += total
+        return
+    ctx = multiprocessing.get_context("spawn")
+    with concurrent.futures.ProcessPoolExecutor(max_workers=2, mp_context=ctx) as pool:
+        futs = [pool.submit(_check_engine, engine, url) for engine in ("chromium", "webkit")]
+        CHECKS += sum(fut.result() for fut in futs)
 
 
 def main() -> int:

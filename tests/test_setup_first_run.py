@@ -67,7 +67,7 @@ def clean_env(home: pathlib.Path) -> dict[str, str]:
     so the "no .git" premise of this test would be false precisely while it matters.
     """
     env = {k: v for k, v in os.environ.items() if k not in GIT_ENV}
-    env.update(HOME=str(home), NO_COLOR="1")
+    env.update(HOME=str(home), USERPROFILE=str(home), NO_COLOR="1")
     return env
 
 
@@ -80,8 +80,15 @@ def run_in(repo: pathlib.Path, home: pathlib.Path, *args: str) -> tuple[int, str
 
 
 def staged_copy_without_git(dest: pathlib.Path) -> None:
-    """Copy the working tree, minus `.git`, exactly as a Download ZIP gives it."""
-    shutil.copytree(REPO, dest, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__"))
+    """Copy the files setup.py inspects, minus `.git`, matching a Download ZIP layout."""
+    def _ignore(directory: str, names: list[str]) -> set[str]:
+        p = pathlib.Path(directory)
+        if p == REPO:
+            return {n for n in names if n in (".git", ".venv", "__pycache__", "docs", "tests", "work")}
+        if p == REPO / "examples":
+            return {n for n in names if n != "01-hello-dashboard"}
+        return {n for n in names if n == "__pycache__" or n.endswith(".png")}
+    shutil.copytree(REPO, dest, ignore=_ignore)
 
 
 def main() -> int:
