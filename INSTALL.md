@@ -27,7 +27,7 @@ Use `raicode manage marketplace list` to check the installed version. If you pre
 
 1. Open the Tún repository (use the GitHub link on [tun.community](https://tun.community)). Choose **Code → Download ZIP**. Extract the whole ZIP to a folder you can keep. Or follow the [Git clone steps](docs/04-onboarding.md) if you use Git.
 2. Open a terminal **in the extracted or cloned folder**, the one that contains `setup.py`. On Windows, use PowerShell. On macOS or Linux, use your usual terminal.
-3. Check Python: `py -3 --version` on Windows or `python3 --version` on macOS or Linux. Use Python 3.12 or later for this guide. If it is missing, use the [official Python downloads](https://www.python.org/downloads/) or your approved software catalog. On Linux you can also use your distribution's package manager. If Windows has `python` but not `py`, check `python --version` and use `python` in the commands below.
+3. Check Python: `py -3 --version` on Windows or `python3 --version` on macOS or Linux. Requires Python 3.9 or later (3.12 recommended). If it is missing, use the [official Python downloads](https://www.python.org/downloads/) or your approved software catalog. On Linux you can also use your distribution's package manager. If Windows has `python` but not `py`, check `python --version` and use `python` in the commands below.
 
 The toolkit runs from that folder. It does not need Node, a server, an account, or pip packages to build the example. Keep the folder: the builders and templates are in it.
 
@@ -38,9 +38,11 @@ This is optional. Do not use the toolkit script to install the RAIWork Marketpla
 | Assistant | Windows PowerShell | macOS or Linux |
 |---|---|---|
 | Claude Code | `py -3 setup.py --install --tool claude` | `python3 setup.py --install --tool claude` |
-| Codex or another tool that reads `~/.agents/skills` | `py -3 setup.py --install --tool agents` | `python3 setup.py --install --tool agents` |
+| Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp, Antigravity, Cline, Roo, Junie (`~/.agents/skills`) | `py -3 setup.py --install --tool agents` | `python3 setup.py --install --tool agents` |
+| Cursor (personal + Cloud Agents sync) | `py -3 setup.py --install --tool cursor` | `python3 setup.py --install --tool cursor` |
+| Windsurf | `py -3 setup.py --install --tool windsurf` | `python3 setup.py --install --tool windsurf` |
 
-The script copies only Tún project skills to the folder your selected assistant reads. It does not download anything, need administrator access, set Git hooks, or replace existing paths. Add `--check` to see which files match without writing. Open the toolkit folder in your assistant and start a new session. Ask it to name the `tun-new` skill file before building. For tools with another discovery path, see [your recipe](docs/ai-recipes/README.md); do not assume that every IDE reads `~/.agents/skills`.
+The script copies only Tún project skills to the folder your selected assistant reads. It does not download anything, need administrator access, set Git hooks, or replace existing paths. Add `--check` to see which files match without writing. To also run the machine check and smoke test (and auto-detect installed tools), run `python3 setup.py --tool auto` (`py -3 setup.py --tool auto` on Windows). Open the toolkit folder in your assistant and start a new session. Ask it to name the `tun-new` skill file before building, or point an AI agent at [`llms.txt`](llms.txt). For tools with another discovery path, see [your recipe](docs/ai-recipes/README.md); do not assume that every IDE reads `~/.agents/skills`.
 
 **Updating an earlier install?** Run the same command with `--check` first. If a skill differs, the script shows its path and leaves it alone, even if Tún originally installed it. If you own that copy, move it to a backup folder outside the assistant's skills folder, then run the install command again. Keep the backup if it has edits you want to reuse. Do not move a skill managed by another installer. You can still build without installing any skills.
 

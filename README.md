@@ -80,15 +80,15 @@ for its harness, and greet you with the verbs (`tun-help`, `tun-new`, `tun-data`
 
 | Tool | Install |
 |---|---|
-| Auto-detect installed tools | `python3 setup.py --tool auto` |
-| Claude Code | `python3 setup.py --tool claude` (or `/plugin marketplace add jkorsvik/tun`) |
-| Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp | `python3 setup.py --tool agents` |
-| Cursor (personal + Cloud Agents sync) | `python3 setup.py --tool cursor` |
-| Windsurf | `python3 setup.py --tool windsurf` |
-| RAIWork | `python3 setup.py` (when RAIWork is installed) |
+| Auto-detect installed tools + machine check | `python3 setup.py --tool auto` |
+| Claude Code | `python3 setup.py --tool claude` (or `--install --tool claude`, or `/plugin marketplace add jkorsvik/tun`) |
+| Codex, Gemini CLI, GitHub Copilot, VS Code, OpenCode, Goose, Amp, Antigravity, Cline, Roo, Junie | `python3 setup.py --tool agents` (or `--install --tool agents` for skills only) |
+| Cursor (personal + Cloud Agents sync) | `python3 setup.py --tool cursor` (or `--install --tool cursor`) |
+| Windsurf | `python3 setup.py --tool windsurf` (or `--install --tool windsurf`) |
+| RAIWork | Install from [Marketplace](INSTALL.md#raiwork-marketplace), or `python3 setup.py` in a clone |
 
-For the platform-specific route — including a Download ZIP with no git, and one recipe per
-assistant — see [Install Tún](INSTALL.md) and [the AI recipes](docs/ai-recipes/README.md).
+For the platform-specific route — including a Download ZIP with no git, skills-only `--install`,
+and 16 assistant recipes — see [Install Tún](INSTALL.md) and [the AI recipes](docs/ai-recipes/README.md).
 
 Tested on 2026-10-08: Gemini CLI and Claude Code load every skill. Codex is checked in its
 source code, the rest in each tool's own docs ([docs/28](docs/28-prior-art.md)).
@@ -99,7 +99,7 @@ route for the full toolkit and verification.
 
 ![Example dashboard](examples/01-hello-dashboard/preview.png)
 
-That file is **0.10 MB**, has zero external dependencies, works offline, and needs no
+That file is **0.14 MB**, has zero external dependencies, works offline, and needs no
 licence to open.
 
 ---
@@ -230,7 +230,7 @@ a tool that produces documents from data and templates the way Tún does
 
 ```
 docs/          vision, measured constraints, architecture, skill tree, onboarding
-skills/        the RAIWork skills (plain English, edit these freely)
+skills/        open Agent Skills in plain prose (11 user verbs + 6 dev skills; edit freely)
 templates/     dashboard, cube and portable slide-deck templates; no framework
 tools/         builders and generic/browser verification tools
 probe/         tenant-probe.py, re-verify the constraints in any tenant
@@ -239,9 +239,9 @@ examples/      working dashboards, reports and slide decks with sample data
 
 ## Contributing
 
-The skills are prose, not code. If RAIWork does something the wrong way, fix the
-instruction in `skills/*/SKILL.md`. Business knowledge about how reports are really
-consumed is more valuable here than engineering.
+The skills are prose, not code. If your AI assistant does something the wrong way, fix the
+instruction in `skills/*/SKILL.md` and re-run `setup.py`. Business knowledge about how
+reports are really consumed is more valuable here than engineering.
 
 Two standing rules:
 
