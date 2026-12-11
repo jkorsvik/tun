@@ -196,9 +196,10 @@
      the chevron below replaces the one the native control drew. Without this the
      44 px touch minimum above exists in Chromium only. */
   .controls select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;
-    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right .5rem center;
-    background-size:.75rem .5rem}
+    background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  /* drawn from currentColor, so the chevron follows the ink in both schemes */
+  background-repeat:no-repeat;background-position:calc(100% - 1.125rem) 50%,calc(100% - .75rem) 50%;
+  background-size:.375rem .375rem}
   .controls button{min-width:auto;cursor:pointer}
   .controls button:hover{border-color:var(--brand);color:var(--brand)}
   .dropbar{display:flex;gap:var(--sp-2);align-items:center;justify-content:space-between;
@@ -311,6 +312,8 @@
     .kpi .value{color:var(--brand)}
   }
 table{display:block;max-width:100%;overflow-x:auto}
+/* .table-wrap is the scroll box; a block table inside it would break the sticky header */
+.table-wrap>table{display:table;overflow:visible}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>
@@ -344,8 +347,8 @@ table{display:block;max-width:100%;overflow-x:auto}
   </section>
   <section class="kpis" id="kpis"></section>
   <section class="grid">
-    <div class="card"><h2 id="chart1-title">Sykefravaersdager by Enhet</h2><svg id="chart1" viewBox="0 0 640 300"></svg></div>
-    <div class="card"><h2 id="chart2-title">Sykefravaersdager by Maaned</h2><svg id="chart2" viewBox="0 0 640 300"></svg></div>
+    <div class="card"><h2 id="chart1-title">Sykefravaersdager by Enhet</h2><svg id="chart1" viewBox="0 0 640 300" role="img" aria-labelledby="chart1-title"></svg></div>
+    <div class="card"><h2 id="chart2-title">Sykefravaersdager by Maaned</h2><svg id="chart2" viewBox="0 0 640 300" role="img" aria-labelledby="chart2-title"></svg></div>
   </section>
   <section class="card" style="margin-top:1.5rem">
     <h2 id="details-title">Details <span id="rowcount" style="font-weight:400;color:var(--muted);font-size:.875rem"></span></h2>
@@ -754,40 +757,44 @@ function renderControls() {
      click "Save data file"          ->  get a data.js
      drop that in the SharePoint folder  ->  everyone is updated
    ------------------------------------------------------------------------- */
+// Same rule as tun_core.to_number: when both separators appear, the rightmost one is the
+// decimal mark, so 1.234,56 and 1,234.56 both read as 1234.56 (never 1000x off).
 function parseNum(v){
-  if (typeof v === "number") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
   if (typeof v !== "string") return null;
-  let t = v.trim().replace(/\u00a0/g, "").replace(/ /g, "");
+  let t = v.trim().replace(/[\u00a0 ]/g, "").replace(/%$/, "");
   if (!t) return null;
-  if (t.includes(",") && t.includes(".")) t = t.replace(/\./g, "").replace(",", ".");
-  else if (t.includes(",")) t = t.replace(",", ".");
-  t = t.replace(/%$/, "");
+  const c = t.lastIndexOf(","), d = t.lastIndexOf(".");
+  if (c >= 0 && d >= 0) t = c > d ? t.replace(/\./g, "").replace(/,/g, ".") : t.replace(/,/g, "");
+  else if (c >= 0) t = t.replace(/,/g, ".");
   const n = Number(t);
   return Number.isFinite(n) ? n : null;
 }
 
 function parseCSV(text){
-  const lines = text.replace(/\r\n?/g, "\n").split("\n").filter(l => l.trim() !== "");
+  text = text.replace(/^\ufeff/, "").replace(/\r\n?/g, "\n");
+  const nl = text.indexOf("\n"), first = nl < 0 ? text : text.slice(0, nl);
+  const guess = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length
+    ? ";" : ((first.match(/\t/g) || []).length ? "\t" : ",");
+  // one pass over the whole text, so a "quoted, field" may also hold a line break
+  const recs = []; let rec = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (q){
+      if (ch === '"' && text[i+1] === '"'){ cur += '"'; i++; }
+      else if (ch === '"'){ q = false; }
+      else cur += ch;
+    } else if (ch === '"'){ q = true; }
+    else if (ch === guess){ rec.push(cur.trim()); cur = ""; }
+    else if (ch === "\n"){ rec.push(cur.trim()); recs.push(rec); rec = []; cur = ""; }
+    else cur += ch;
+  }
+  rec.push(cur.trim()); recs.push(rec);
+  const lines = recs.filter(r => !(r.length === 1 && r[0] === ""));
   if (!lines.length) return [];
-  const guess = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length
-    ? ";" : ((lines[0].match(/\t/g) || []).length ? "\t" : ",");
-  const split = (line) => {           // handles "quoted, fields"
-    const out = []; let cur = "", q = false;
-    for (let i = 0; i < line.length; i++){
-      const c = line[i];
-      if (q){
-        if (c === '"' && line[i+1] === '"'){ cur += '"'; i++; }
-        else if (c === '"'){ q = false; }
-        else cur += c;
-      } else if (c === '"'){ q = true; }
-      else if (c === guess){ out.push(cur); cur = ""; }
-      else cur += c;
-    }
-    out.push(cur); return out.map(x => x.trim());
-  };
-  const head = split(lines[0]);
-  const rows = lines.slice(1).map(l => {
-    const cells = split(l), o = {};
+  const head = lines[0];
+  const rows = lines.slice(1).map(cells => {
+    const o = {};
     head.forEach((h, i) => o[h] = cells[i] !== undefined ? cells[i] : "");
     return o;
   });

@@ -168,8 +168,10 @@ main{max-width:78rem;margin:0 auto;padding:1.5rem}
      every iPhone a 22 px target. appearance:none gives the box back to the stylesheet,
      and the chevron is drawn below instead. */
   -webkit-appearance:none;appearance:none;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right .5rem center;background-size:.75rem .5rem}
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  /* drawn from currentColor, so the chevron follows the ink in both schemes */
+  background-repeat:no-repeat;background-position:calc(100% - 1.125rem) 50%,calc(100% - .75rem) 50%;
+  background-size:.375rem .375rem}
 .controls button{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;padding:.5rem 1rem;
   border:1px solid var(--brand);border-radius:.25rem;background:var(--panel);color:var(--brand);cursor:pointer}
 .controls button:hover{background:var(--brand-soft)}

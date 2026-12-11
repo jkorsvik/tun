@@ -160,8 +160,10 @@ main{max-width:86rem;margin:0 auto;padding:1.5rem}
   background:var(--panel);color:var(--ink);width:100%}
 .controls select{-webkit-appearance:none;appearance:none;padding-right:2rem;
   /* WebKit ignores padding and min-height on a native select and draws it 22 px tall. */
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right .5rem center;background-size:.75rem .5rem}
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  /* drawn from currentColor, so the chevron follows the ink in both schemes */
+  background-repeat:no-repeat;background-position:calc(100% - 1.125rem) 50%,calc(100% - .75rem) 50%;
+  background-size:.375rem .375rem}
 .controls button{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;padding:.5rem 1rem;
   border:1px solid var(--brand);border-radius:.25rem;background:var(--panel);color:var(--brand);
   cursor:pointer}
@@ -193,7 +195,7 @@ thead th button{font:inherit;font-weight:600;text-align:inherit;width:100%;
 thead th button:hover{background:var(--brand-soft)}
 thead th button .caret{color:var(--brand)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tbody tr:hover{background:#fafbfb}
+tbody tr:hover{background:var(--brand-soft)}
 tbody tr:last-child td{border-bottom:0}
 /* A group band names the group and says what it holds. It is a header, not a row of data:
    scope="colgroup" is what tells a screen reader the rows below belong to it, and a styled
@@ -266,6 +268,8 @@ footer a{color:var(--brand)}
   tbody tr{break-inside:avoid}
 }
 table{display:block;max-width:100%;overflow-x:auto}
+/* .wrap already pans; inside it a block-level table would shrink to its content */
+@media (min-width:40.0625rem){.wrap>table{display:table;overflow:visible}}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 <style>
@@ -295,7 +299,7 @@ table{display:block;max-width:100%;overflow-x:auto}
   .annotate-form label{display:block;margin:var(--sp-1, 0.5rem) 0 var(--sp-1, 0.5rem);font-weight:600}
   .annotate-form textarea,.annotate-out textarea{width:100%;box-sizing:border-box;
     font:inherit;font-size:.875rem;line-height:1.5rem;padding:var(--sp-2, 1rem);
-    border:1px solid var(--line, #dcdcdc);border-radius:4px;background:var(--color-white, #fff);color:var(--ink, #0a0a0a)}
+    border:1px solid var(--line, #dcdcdc);border-radius:4px;background:var(--bg, #fff);color:var(--ink, #0a0a0a)}
   .annotate-out textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.875rem}
   .annotate-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2, 1rem);
     margin:var(--sp-2, 1rem) 0 0}
@@ -305,8 +309,8 @@ table{display:block;max-width:100%;overflow-x:auto}
   .annotate-list .who{font-weight:600}
   .annotate-live{font-size:.875rem;line-height:1.5rem;color:var(--muted, #595959);margin:var(--sp-1, 0.5rem) 0 0}
   body.annotate-on #tbl tbody tr{cursor:pointer}
-  body.annotate-on #tbl tbody tr:hover td{background:var(--color-light blue-25, #e9f8f4)}
-  body.annotate-on #tbl tbody tr.annotate-hit td{background:var(--color-light blue-50, #EEE7F7)}
+  body.annotate-on #tbl tbody tr:hover td{background:var(--panel, #e9f8f4)}
+  body.annotate-on #tbl tbody tr.annotate-hit td{background:var(--brand-soft, #EEE7F7)}
   #tbl tbody tr.annotate-done td:first-child{box-shadow:inset 3px 0 0 var(--brand, #2F5D9E)}
   .annotate-sheet pre{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,
     monospace;font-size:.875rem;line-height:1.5rem;padding:var(--sp-2, 1rem);

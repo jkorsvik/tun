@@ -66,7 +66,7 @@ You need four things. Infer sensible defaults from the data and **propose** them
 rather than interrogating the user field by field:
 
 | Need | What it drives | How to infer |
-|---|---|---|
+|---|---|---|---|
 | **measure** | the number being summed, KPIs, both charts | the numeric column that looks like a value/amount/count |
 | **dimension** | the bar chart, "what breaks it down" | the categorical column with a useful cardinality (3–20 distinct) |
 | **time** | the line chart (optional) | a column of dates, months, or years |
@@ -96,7 +96,7 @@ Two options. Ask which fits, in one sentence:
 > "Do the numbers need to keep updating, or is this a fixed picture?"
 
 | Mode | What you get | Use when |
-|---|---|---|
+|---|---|---|---|
 | **`paired`** *(default for recurring)* | `dash.html` + `data.js` side by side. Replace `data.js` and **everyone sees new numbers** — no rebuild, no republish. | anything recurring; anything where "is this current?" will be asked |
 | **`bundled`** | one self-contained file, data inside | it must leave Eksempel AS (email attachment), or must survive with no folder around it |
 
@@ -149,39 +149,42 @@ fixes it, and it makes the dashboard faster too.
 ### When a specialised shape answers the question better
 
 Before defaulting to `build_dashboard.py`, check whether the user's question matches a
-dedicated shape below. **Read [`shapes.md`](shapes.md) in this folder** before running any
-of these builders — it holds the exact flags, refusals and caveats to state up front
-(full chooser: [`../../docs/33-artefact-shapes.md`](../../docs/33-artefact-shapes.md)).
+dedicated shape below. **Read the recipe file named in the last column** before running any
+of these builders — it holds the exact flags, refusals and caveats to state up front. The
+recipes are split across [`shapes.md`](shapes.md), [`shapes-time.md`](shapes-time.md) and
+[`shapes-spread.md`](shapes-spread.md) so each stays under Microsoft 365 Copilot's
+20 000-character skill-file cap (full chooser:
+[`../../docs/33-artefact-shapes.md`](../../docs/33-artefact-shapes.md)).
 
-| When the question is… | Shape | Builder |
-|---|---|---|
-| "Give me the rows / a searchable list" | Register | `tools/build_register.py` |
-| "What moved between two extracts?" | Comparison | `tools/build_comparison.py` |
-| "Why did the total change?" (bridge) | Waterfall | `tools/build_waterfall.py` |
-| "How many get through each stage?" | Funnel | `tools/build_funnel.py` |
-| "Where do cases or errors concentrate?" | Heatmap | `tools/build_heatmap.py` |
-| "What is this total made of over time?" | Composition | `tools/build_composition.py` |
-| "How long do cases take / what is typical?" | Distribution | `tools/build_distribution.py` |
-| "Compare spread & tails across many units" | Box plot | `tools/build_boxplot.py` |
-| "The monthly report with targets & status" | Scorecard | `tools/build_scorecard.py` |
-| "Which of these 20 units is off target?" | Bullet | `tools/build_bullet.py` |
-| "Which few categories explain 80 %?" | Pareto | `tools/build_pareto.py` |
-| "Do people come back / stay?" | Cohort grid | `tools/build_cohort.py` |
-| "Who moved up or down in rank?" | Rank change | `tools/build_rank_change.py` |
-| "Which unit behaves differently over time?" | Small multiples | `tools/build_smallmultiples.py` |
-| "Do these two measures move together?" | Scatter | `tools/build_scatter.py` |
-| "Where did the volume flow across stages?" | Sankey | `tools/build_sankey.py` |
-| "How does this sequence fit in 3D space?" | Task space | `tools/build_task_space.py` |
-| "When in the week or year does it peak?" | Calendar | `tools/build_calendar.py` |
-| "Was the plan kept vs actual dates?" | Gantt | `tools/build_gantt.py` |
-| "When does this happen, and what overlaps?" | Timeline | `tools/build_timeline.py` |
-| "What did respondents answer?" | Survey board | `tools/build_survey_dashboard.py` |
-| "One A4 sheet to hand over on paper / PDF" | One-pager | `tools/build_onepager.py` |
-| "A front page for a folder of artefacts" | Folder index | `tools/build_index.py` |
-| "Present in a meeting, not explore" | Slide deck | `tools/build_slide_deck.py` |
-| "Millions of rows, aggregates only" | Cube | `tools/build_cube_dashboard.py` |
-| "Show every built example in one page" | Explorer | `tools/build_showcase.py` |
-| "Who does what in which order?" | Swimlane process | see `tun-process` (`tools/build_process_diagram.py`) |
+| When the question is… | Shape | Builder | Recipe |
+|---|---|---|---|
+| "Give me the rows / a searchable list" | Register | `tools/build_register.py` | `shapes.md` |
+| "What moved between two extracts?" | Comparison | `tools/build_comparison.py` | `shapes.md` |
+| "Why did the total change?" (bridge) | Waterfall | `tools/build_waterfall.py` | `shapes-time.md` |
+| "How many get through each stage?" | Funnel | `tools/build_funnel.py` | `shapes-time.md` |
+| "Where do cases or errors concentrate?" | Heatmap | `tools/build_heatmap.py` | `shapes-spread.md` |
+| "What is this total made of over time?" | Composition | `tools/build_composition.py` | `shapes-time.md` |
+| "How long do cases take / what is typical?" | Distribution | `tools/build_distribution.py` | `shapes-spread.md` |
+| "Compare spread & tails across many units" | Box plot | `tools/build_boxplot.py` | `shapes-spread.md` |
+| "The monthly report with targets & status" | Scorecard | `tools/build_scorecard.py` | `shapes.md` |
+| "Which of these 20 units is off target?" | Bullet | `tools/build_bullet.py` | `shapes-spread.md` |
+| "Which few categories explain 80 %?" | Pareto | `tools/build_pareto.py` | `shapes-spread.md` |
+| "Do people come back / stay?" | Cohort grid | `tools/build_cohort.py` | `shapes-time.md` |
+| "Who moved up or down in rank?" | Rank change | `tools/build_rank_change.py` | `shapes-time.md` |
+| "Which unit behaves differently over time?" | Small multiples | `tools/build_smallmultiples.py` | `shapes-spread.md` |
+| "Do these two measures move together?" | Scatter | `tools/build_scatter.py` | `shapes-spread.md` |
+| "Where did the volume flow across stages?" | Sankey | `tools/build_sankey.py` | `shapes-time.md` |
+| "How does this sequence fit in 3D space?" | Task space | `tools/build_task_space.py` | `shapes-time.md` |
+| "When in the week or year does it peak?" | Calendar | `tools/build_calendar.py` | `shapes-time.md` |
+| "Was the plan kept vs actual dates?" | Gantt | `tools/build_gantt.py` | `shapes-time.md` |
+| "When does this happen, and what overlaps?" | Timeline | `tools/build_timeline.py` | `shapes-time.md` |
+| "What did respondents answer?" | Survey board | `tools/build_survey_dashboard.py` | `shapes.md` |
+| "One A4 sheet to hand over on paper / PDF" | One-pager | `tools/build_onepager.py` | `shapes.md` |
+| "A front page for a folder of artefacts" | Folder index | `tools/build_index.py` | `shapes.md` |
+| "Present in a meeting, not explore" | Slide deck | `tools/build_slide_deck.py` | `shapes.md` |
+| "Millions of rows, aggregates only" | Cube | `tools/build_cube_dashboard.py` | `shapes.md` |
+| "Show every built example in one page" | Explorer | `tools/build_showcase.py` | `shapes.md` |
+| "Who does what in which order?" | Swimlane process | see `tun-process` (`tools/build_process_diagram.py`) | `tun-process` |
 
 ## Step 4b — Visual direction, in five decisions
 

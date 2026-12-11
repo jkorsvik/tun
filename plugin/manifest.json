@@ -93,6 +93,10 @@
     "mcp_servers": [],
     "scripts": [
       {
+        "name": "tun",
+        "path": "tools/tun.py"
+      },
+      {
         "name": "build_dashboard",
         "path": "tools/build_dashboard.py"
       },

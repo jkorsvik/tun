@@ -12,6 +12,7 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _harness import Suite, call_builder  # noqa: E402
 import verify_a11y  # noqa: E402
+import verify_viewports  # noqa: E402
 
 BUILDER = "build_studio.py"
 EPOCH = "1767323045"
@@ -181,6 +182,10 @@ def run(work: pathlib.Path) -> int:
     s.eq("verify_a11y dark passes on studio-nb.html", verify_a11y.check(nb_out, ("chromium",), quiet=False, dark=True), 0)
     s.eq("verify_a11y light passes on generated.html", verify_a11y.check(generated_out, ("chromium",), quiet=False, dark=False), 0)
     s.eq("verify_a11y dark passes on generated.html", verify_a11y.check(generated_out, ("chromium",), quiet=False, dark=True), 0)
+    vp_dir = work / "vp"
+    vp_dir.mkdir(exist_ok=True)
+    s.eq("verify_viewports passes on studio-nb.html", verify_viewports.check(nb_out, vp_dir, quiet=True, engines=("chromium",)), 0)
+    s.eq("verify_viewports passes on generated.html", verify_viewports.check(generated_out, vp_dir, quiet=True, engines=("chromium",)), 0)
 
     return s.finish()
 

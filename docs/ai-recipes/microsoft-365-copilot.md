@@ -25,7 +25,10 @@ document from chat. Even if a session produced one, it would be the assistant's 
 not the builder this project tests. A file without the builder's provenance block is not a
 Tún artefact, and [the shared acceptance check](common-contract.md) will reject it.
 
-So the split is: chat for the thinking, toolkit for the file.
+So the split is: chat for the thinking (or a quick draft grounded in
+[the template & skill catalog](../../templates/CATALOG.md), where every skill stays under
+Copilot's 20,000-character upload limit), and either the local toolkit or the offline browser
+**Tún Studio** (`tools/build_studio.py`) for the verified file.
 
 ## Setup
 

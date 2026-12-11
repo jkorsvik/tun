@@ -91,9 +91,10 @@ button.rst,select.ms{border:1px solid var(--bd);background:var(--panel);color:va
    44 px minimum above did not exist there. appearance:none plus a chevron drawn
    as a background hands the box back to the stylesheet. */
 select.ms{-webkit-appearance:none;appearance:none;padding-right:1.75rem;
-  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2300343e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat:no-repeat;background-position:right .5rem center;
-  background-size:.75rem .5rem}
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  /* drawn from currentColor, so the chevron follows the ink in both schemes */
+  background-repeat:no-repeat;background-position:calc(100% - 1.125rem) 50%,calc(100% - .75rem) 50%;
+  background-size:.375rem .375rem}
 button.rst:hover{border-color:var(--gr);color:var(--gr)}
 footer{padding:.5rem 1.5rem 2rem;max-width:1400px;margin:0 auto;
   font:14px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);display:flex;gap:1.1rem;flex-wrap:wrap}
