@@ -31,7 +31,7 @@ Use `raicode manage marketplace list` to check the installed version. If you pre
 
 The toolkit runs from that folder. It does not need Node, a server, an account, or pip packages to build the example. Keep the folder: the builders and templates are in it.
 
-**Have [uv](https://docs.astral.sh/uv/) and want zero cloning?** Run `tun` directly from GitHub: `uvx --from git+https://github.com/jkorsvik/tun tun inspect <file.csv>` (or `tun shapes`, `tun build dashboard ...`).
+**Have [uv](https://docs.astral.sh/uv/) and want zero cloning?** Run `tun` directly from GitHub: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>` (or `tun inspect`, `tun split --data <file> --by <col> --out <dir>`, `tun shapes`, `tun build dashboard ...`).
 
 ## Copy Tún skills to your assistant
 
