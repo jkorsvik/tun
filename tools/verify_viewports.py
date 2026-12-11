@@ -71,7 +71,8 @@ MEASURE_JS = """(minPx) => {
 
 
 def check(path: Path, out_dir: Path, quiet: bool, engines: tuple[str, ...],
-          text_floor: float = MIN_TEXT_PX, floor_above: int = 0) -> int:
+          text_floor: float = MIN_TEXT_PX, floor_above: int = 0,
+          *, no_screenshots: bool = False) -> int:
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -79,7 +80,8 @@ def check(path: Path, out_dir: Path, quiet: bool, engines: tuple[str, ...],
               "       install: uv sync --extra verify && uv run playwright install chromium")
         return 2
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    if not no_screenshots:
+        out_dir.mkdir(parents=True, exist_ok=True)
     url = path.resolve().as_uri()
     findings: list[str] = []
     with sync_playwright() as p:
@@ -97,8 +99,9 @@ def check(path: Path, out_dir: Path, quiet: bool, engines: tuple[str, ...],
                     page.goto(url)
                     page.wait_for_timeout(120)
                     m = page.evaluate(MEASURE_JS, MIN_TOUCH_PX)
-                    tag = "" if engine == "chromium" else f".{engine}"
-                    page.screenshot(path=str(out_dir / f"{path.stem}{tag}.{name}.png"), full_page=False)
+                    if not no_screenshots:
+                        tag = "" if engine == "chromium" else f".{engine}"
+                        page.screenshot(path=str(out_dir / f"{path.stem}{tag}.{name}.png"), full_page=False)
 
                     line = f"  {name:<17} {w}x{h}"
                     where = f"{name} ({w}x{h})" + (f" [{engine}]" if len(engines) > 1 else "")
@@ -141,6 +144,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("artefact", type=Path)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--no-screenshots", action="store_true",
+                    help="skip PNG captures (for batch CI runs into a throwaway directory)")
     ap.add_argument("--text-floor", type=float, default=MIN_TEXT_PX, metavar="PX")
     ap.add_argument("--text-floor-above", type=int, default=0, metavar="PX")
     add_engines_arg(ap)
@@ -149,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: no such file: {args.artefact}")
         return 2
     return check(args.artefact, args.out or args.artefact.parent / "viewport-shots",
-                 args.quiet, args.engines, args.text_floor, args.text_floor_above)
+                 args.quiet, args.engines, args.text_floor, args.text_floor_above,
+                 no_screenshots=args.no_screenshots)
 
 
 if __name__ == "__main__":

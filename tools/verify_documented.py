@@ -75,6 +75,21 @@ def _exec_tool(tool_str: str, args: list[str], cwd_str: str) -> tuple[int, str]:
     return code, buf.getvalue()
 
 
+def _job_key(tool_str: str, args: list[str], cwd_str: str) -> tuple[str, tuple[str, ...], str]:
+    """Canonical key for deduplicating identical documented commands across READMEs."""
+    norm: list[str] = []
+    skip_next = False
+    for a in args:
+        if skip_next:
+            skip_next = False
+            continue
+        if a in ("--out", "--output"):
+            skip_next = True
+            continue
+        norm.append(a)
+    return (tool_str, tuple(norm), cwd_str)
+
+
 def _prepare(doc, cwd, argv, engines, tmp: pathlib.Path, n: int):
     tool, args = (cwd / argv[0]).resolve(), list(argv[1:])
     if not tool.is_file(): return "FAIL", f"{doc.relative_to(ROOT)} documents {argv[0]}, which does not exist", None, None  # noqa: E701
@@ -88,13 +103,17 @@ def _prepare(doc, cwd, argv, engines, tmp: pathlib.Path, n: int):
         target = None
     for flag in ("--out", "--output"):
         if flag in args: set_flag(args, flag, str(tmp / f"out-{n}"))  # noqa: E701
+    if tool.name == VIEWPORTS_TOOL and "--no-screenshots" not in args:
+        args.append("--no-screenshots")
     set_flag(args, "--engines", ",".join(engines))
     return "RUN", "", target, (str(tool), args, str(cwd))
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    add_engines_arg(ap, default=ENGINES); ap.add_argument("--list", action="store_true")  # noqa: E702
+    add_engines_arg(ap, default=ENGINES)
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--skip-a11y", action="store_true", help="skip the Chromium accessibility sweep")
     args, found = ap.parse_args(argv), commands()
     print(f"documented verify commands: {len(found)} in {', '.join(SOURCES)}" + "".join(f"\n  {d.relative_to(ROOT)}: {' '.join(w)}" for d, _, w in found))
     if not found: print("✗ FAIL: found no documented verify command, so nothing was checked"); return 1  # noqa: E702
@@ -102,17 +121,31 @@ def main(argv: list[str] | None = None) -> int:
 
     before_shots = set((ROOT / "examples").rglob("*.verify.png"))
     print(f"\nrunning each in {', '.join(args.engines)}\n" + "─" * 62, flush=True)
-    counts, swept, workers = {"PASS": 0, "FAIL": 0, "SKIP": 0}, {}, max(4, min(6, (os.cpu_count() or 2) * 2))
+    cpus = os.cpu_count() or 2
+    workers = max(2, min(4, cpus)) if len(args.engines) == 1 else max(4, min(6, cpus * 2))
+    counts, swept = {"PASS": 0, "FAIL": 0, "SKIP": 0}, {}
     with tempfile.TemporaryDirectory() as td, concurrent.futures.ProcessPoolExecutor(max_workers=max(1, workers), initializer=_init_doc_worker) as pool:
         tmp = pathlib.Path(td)
         prepared = [_prepare(d, c, w, args.engines, tmp, n) for n, (d, c, w) in enumerate(found)]
         mut_ix = {i for i, (_, _, w) in enumerate(found) if "--mutation-check" in w}
-        futs = {i: pool.submit(_exec_tool, *job) for i, (st, _, _, job) in enumerate(prepared) if st == "RUN" and job is not None and i not in mut_ix}
+        key_to_fut: dict[tuple[str, tuple[str, ...], str], concurrent.futures.Future] = {}
+        futs: dict[int, concurrent.futures.Future] = {}
+        for i, (st, _, _, job) in enumerate(prepared):
+            if st != "RUN" or job is None or i in mut_ix:
+                continue
+            k = _job_key(*job)
+            if k not in key_to_fut:
+                key_to_fut[k] = pool.submit(_exec_tool, *job)
+            futs[i] = key_to_fut[k]
         results_map = {i: fut.result(timeout=600) for i, fut in futs.items()}
+        mut_results: dict[tuple[str, tuple[str, ...], str], tuple[int, str]] = {}
         for i in sorted(mut_ix):
             st, _, _, job = prepared[i]
             if st == "RUN" and job is not None:
-                results_map[i] = pool.submit(_exec_tool, *job).result(timeout=600)
+                k = _job_key(*job)
+                if k not in mut_results:
+                    mut_results[k] = pool.submit(_exec_tool, *job).result(timeout=600)
+                results_map[i] = mut_results[k]
         for i, ((doc, _, words), (st, detail, artefact, _)) in enumerate(zip(found, prepared)):
             if st == "RUN":
                 rc, out = results_map[i]
@@ -128,9 +161,10 @@ def main(argv: list[str] | None = None) -> int:
         vp_tool, a11y_tool = ROOT / "tools" / VIEWPORTS_TOOL, ROOT / "tools" / A11Y_TOOL
         if not vp_tool.is_file() or not a11y_tool.is_file():
             print("\n✗ FAIL: viewport or a11y tool missing"); return 1  # noqa: E702
-        vp_futs = [(a, d, pool.submit(_exec_tool, str(vp_tool), [str(a), "--engines", ",".join(args.engines), "--out", str(tmp / f"vp-{n}"), "--quiet"], str(ROOT)))
+        vp_futs = [(a, d, pool.submit(_exec_tool, str(vp_tool), [str(a), "--engines", ",".join(args.engines), "--out", str(tmp / f"vp-{n}"), "--quiet", "--no-screenshots"], str(ROOT)))
                    for n, (a, d) in enumerate(sorted(outstanding.items()))]
-        a11y_items = [(a, d) for a, d in sorted(swept.items()) if a.is_file()]
+        run_a11y = not args.skip_a11y and "chromium" in args.engines
+        a11y_items = [(a, d) for a, d in sorted(swept.items()) if a.is_file()] if run_a11y else []
         a11y_futs = [(a, d, pool.submit(_exec_tool, str(a11y_tool), [str(a), "--engines", "chromium", "--quiet"], str(ROOT))) for a, d in a11y_items]
 
         def drain(header: str, tool_name: str, note: str, jobs):
@@ -142,7 +176,11 @@ def main(argv: list[str] | None = None) -> int:
             return checked, failed
 
         checked, vfailed = drain(f"\nviewports: {len(outstanding)} artefact(s) no README sweeps, at the default floor", VIEWPORTS_TOOL, "floor 14 px, default", vp_futs)
-        achecked, afailed = drain(f"\naccessibility: {len(a11y_items)} verified artefact(s), six rules each", A11Y_TOOL, "chromium, six rules", a11y_futs)
+        if run_a11y:
+            achecked, afailed = drain(f"\naccessibility: {len(a11y_items)} verified artefact(s), six rules each", A11Y_TOOL, "chromium, six rules", a11y_futs)
+        else:
+            achecked, afailed = 0, 0
+            print("\naccessibility: skipped (runs on chromium engine)")
 
     for shot in set((ROOT / "examples").rglob("*.verify.png")) - before_shots: shot.unlink(missing_ok=True)  # noqa: E701
     print("─" * 62 + f"\n{counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIP']} skipped; viewports swept {checked}, {vfailed} failed; accessibility swept {achecked}, {afailed} failed")

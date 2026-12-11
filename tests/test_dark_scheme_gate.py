@@ -71,47 +71,60 @@ def dark_pages() -> list[pathlib.Path]:
 
 
 def probe_and_audit(pages: list[pathlib.Path]) -> tuple[dict, list[pathlib.Path], list[tuple[pathlib.Path, str]], dict[pathlib.Path, list]]:
-    """Measure light/dark colours and run verify_a11y PROBE_JS reusing contexts and pages."""
+    """Measure light/dark colours and run verify_a11y PROBE_JS reusing loaded pages."""
     from playwright.sync_api import sync_playwright
     probed: dict[tuple[pathlib.Path, str], dict] = {}
     findings: dict[pathlib.Path, list] = {}
+    following: list[pathlib.Path] = []
+    disarmed: list[tuple[pathlib.Path, str]] = []
+    probe_colors_js = (
+        "() => { const b = getComputedStyle(document.body); "
+        "return {attr: document.documentElement.getAttribute('data-theme'), bg: b.backgroundColor, ink: b.color}; }"
+    )
     with sync_playwright() as p:
         browser = p.chromium.launch()
         try:
-            ctx_l = browser.new_context(viewport={"width": 1366, "height": 768}, color_scheme="light")
-            pg_l = ctx_l.new_page()
+            desk_w, desk_h = verify_a11y.VIEWPORTS[0][1], verify_a11y.VIEWPORTS[0][2]
+            extra_vps = verify_a11y.VIEWPORTS[1:]
+            ctx_d = browser.new_context(viewport={"width": desk_w, "height": desk_h}, color_scheme="light")
+            pg_d = ctx_d.new_page()
+            ctx_m = browser.new_context(color_scheme="dark")
+            extra_pages = [(ctx_m.new_page(), w, h) for _lbl, w, h in extra_vps]
+            for pg, w, h in extra_pages:
+                pg.set_viewport_size({"width": w, "height": h})
+
             for path in pages:
-                pg_l.goto(path.resolve().as_uri(), wait_until="load")
-                pg_l.evaluate("() => new Promise(r => requestAnimationFrame(r))")
-                probed[(path, "light")] = pg_l.evaluate(
-                    "() => { const b = getComputedStyle(document.body); return {attr: document.documentElement.getAttribute('data-theme'), bg: b.backgroundColor, ink: b.color}; }")
-            ctx_l.close()
+                url = path.resolve().as_uri()
+                pg_d.emulate_media(color_scheme="light")
+                pg_d.goto(url, wait_until="load")
+                pg_d.add_style_tag(content=verify_a11y.FREEZE_CSS)
+                pg_d.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+                light = pg_d.evaluate(probe_colors_js)
+                probed[(path, "light")] = light
+                is_disarmed = light["attr"] is not None
+                if is_disarmed:
+                    disarmed.append((path, light["attr"]))
+                    pg_d.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
+                else:
+                    following.append(path)
+                    pg_d.emulate_media(color_scheme="dark")
+                pg_d.evaluate(verify_a11y.SETTLE_JS)
+                if not is_disarmed:
+                    probed[(path, "dark")] = pg_d.evaluate(probe_colors_js)
+                page_findings = list(pg_d.evaluate(verify_a11y.PROBE_JS)["findings"])
 
-            following = [p_ for p_ in pages if probed[(p_, "light")]["attr"] is None]
-            disarmed = [(p_, probed[(p_, "light")]["attr"]) for p_ in pages if probed[(p_, "light")]["attr"] is not None]
+                for pg, _w, _h in extra_pages:
+                    pg.emulate_media(color_scheme="light" if is_disarmed else "dark")
+                    pg.goto(url, wait_until="load")
+                    pg.add_style_tag(content=verify_a11y.FREEZE_CSS)
+                    if is_disarmed:
+                        pg.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
+                    pg.evaluate(verify_a11y.SETTLE_JS)
+                    page_findings.extend(pg.evaluate(verify_a11y.PROBE_JS)["findings"])
+                findings[path] = page_findings
 
-            for dark, theme, group in ((True, "", following), (False, "dark", [p_ for p_, _ in disarmed])):
-                if not group:
-                    continue
-                ctx = browser.new_context(color_scheme="dark" if dark else "light")
-                vp_pages = [(ctx.new_page(), w, h) for _lbl, w, h in verify_a11y.VIEWPORTS]
-                for pg, w, h in vp_pages:
-                    pg.set_viewport_size({"width": w, "height": h})
-                for path in group:
-                    url = path.resolve().as_uri()
-                    page_findings = []
-                    for idx, (pg, _w, _h) in enumerate(vp_pages):
-                        pg.goto(url, wait_until="load")
-                        pg.add_style_tag(content=verify_a11y.FREEZE_CSS)
-                        if theme:
-                            pg.evaluate("(n) => document.documentElement.setAttribute('data-theme', n)", theme)
-                        pg.evaluate(verify_a11y.SETTLE_JS)
-                        if dark and idx == 0:
-                            probed[(path, "dark")] = pg.evaluate(
-                                "() => { const b = getComputedStyle(document.body); return {attr: document.documentElement.getAttribute('data-theme'), bg: b.backgroundColor, ink: b.color}; }")
-                        page_findings.extend(pg.evaluate(verify_a11y.PROBE_JS)["findings"])
-                    findings[path] = page_findings
-                ctx.close()
+            ctx_m.close()
+            ctx_d.close()
         finally:
             browser.close()
     return probed, following, disarmed, findings

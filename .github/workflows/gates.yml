@@ -35,16 +35,20 @@ jobs:
   documented:
     if: github.server_url == 'https://github.com'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
-      - name: Cache Playwright browsers
+      - name: Cache Playwright (${{ matrix.engine }})
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: pw-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'uv.lock') }}
-      - name: Browsers (Chromium, Firefox, WebKit)
-        run: uv run --extra verify playwright install --with-deps chromium firefox webkit
-      - name: Documented verify commands, every engine
-        run: uv run --extra verify python tools/verify_documented.py --engines all
+          key: pw-${{ runner.os }}-${{ matrix.engine }}-${{ hashFiles('pyproject.toml', 'uv.lock') }}
+      - name: Browser (${{ matrix.engine }})
+        run: uv run --extra verify playwright install --with-deps ${{ matrix.engine }}
+      - name: Documented verify commands (${{ matrix.engine }})
+        run: uv run --extra verify python tools/verify_documented.py --engines ${{ matrix.engine }}
