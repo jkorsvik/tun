@@ -24,6 +24,7 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import tun_core  # noqa: E402
+import tun_refresh  # noqa: E402
 import tun_split  # noqa: E402
 
 SHAPE_ALIASES: dict[str, str] = {
@@ -780,12 +781,72 @@ def cmd_split(argv: list[str]) -> int:
     return 0
 
 
+def cmd_refresh(argv: list[str]) -> int:
+    """Refresh an existing dashboard, register, or split folder with fresh data and print deltas."""
+    ap = argparse.ArgumentParser(
+        prog="tun.py refresh",
+        description="Refresh an existing Tún HTML artefact or tun split directory with fresh data (atomic, with delta summary).",
+    )
+    ap.add_argument("target", type=pathlib.Path, help="Existing dashboard/register .html file or tun split directory")
+    ap.add_argument("--data", required=True, type=pathlib.Path, help="Fresh .csv, .tsv, .json, or .xlsx data file")
+    ap.add_argument("--out", default="", help="Write refreshed output to a different path/dir instead of replacing in place")
+    ap.add_argument("--source", default="", help="Override provenance source description (default: keep existing)")
+    ap.add_argument("--requested-by", default="", help="Override requester role (default: keep existing)")
+    ap.add_argument("--sheet", default="", help="Sheet name for .xlsx workbooks")
+    ap.add_argument("--theme", default="", help="Override brand JSON theme (default: preserve existing theme)")
+    ap.add_argument("--verify", action="store_true", help="Run browser + a11y verifier on staged output before swapping")
+    ap.add_argument("--json", dest="as_json", action="store_true", help="Emit machine-readable JSON delta report")
+    args = ap.parse_args(argv)
+
+    cfg = tun_refresh.RefreshConfig(
+        target=args.target,
+        data_path=args.data,
+        out_path=pathlib.Path(args.out) if args.out else None,
+        source=args.source,
+        requested_by=args.requested_by,
+        sheet=args.sheet,
+        theme_path=pathlib.Path(args.theme) if args.theme else None,
+        verify=args.verify,
+    )
+    report = tun_refresh.run_refresh(cfg)
+
+    if args.as_json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0
+
+    pct_str = f" ({report['row_pct']:+.1f}%)" if report["row_pct"] is not None else ""
+    print(f"refreshed {report['kind']} ({report['mode']}) -> {report['target']}")
+    print(f"  rows   : {report['old_rows']} -> {report['new_rows']} ({report['row_delta']:+d}{pct_str})")
+    if report["kind"] == "dashboard":
+        tpct = f" ({report['total_pct']:+.1f}%)" if report["total_pct"] is not None else ""
+        print(
+            f"  {report['measure']}: {report['old_total']:,.2f} -> {report['new_total']:,.2f} "
+            f"({report['total_delta']:+,.2f}{tpct})"
+        )
+        if report["added_categories"]:
+            print(f"  added {report['dimension']}  : {', '.join(report['added_categories'])}")
+        if report["removed_categories"]:
+            print(f"  removed {report['dimension']}: {', '.join(report['removed_categories'])}")
+    elif report["kind"] == "split_dir":
+        print(f"  audiences ({report['split_by']}): {report['old_audiences']} -> {report['new_audiences']}")
+        for aud, d in report["audience_deltas"].items():
+            print(f"    {aud:<24} {d['old']:>5} -> {d['new']:>5} ({d['delta']:+d})")
+        if report["verified_sample"]:
+            print(f"  verified sample: {report['verified_sample']}")
+    if report.get("screenshot"):
+        print(f"  screenshot: {report['screenshot']} (inspect before sharing)")
+    for warn in report["warnings"]:
+        print(f"  WARNING: {warn}", file=sys.stderr)
+    return 0
+
+
 def _usage() -> str:
     return (
         "usage: tun.py <command> [args...]\n\n"
         "Commands:\n"
         "  auto <file> [args...]                   Inspect and build best-fit HTML in one step\n"
         "  split --data F --by COL --out DIR       Split data into isolated audience folders (Rule 1)\n"
+        "  refresh <target> --data F [args...]     Refresh an existing artefact or split dir atomically\n"
         "  inspect <file> [--sheet NAME] [--json]  Profile data and recommend Tún shapes\n"
         "  shapes                                  List all available artefact shapes\n"
         "  build <shape> [args...]                 Build an artefact (supports --theme)\n"
@@ -804,6 +865,7 @@ def main(argv: list[str] | None = None) -> int:
     dispatch = {
         "auto": cmd_auto,
         "split": cmd_split,
+        "refresh": cmd_refresh,
         "inspect": cmd_inspect,
         "shapes": cmd_shapes,
         "build": cmd_build,
