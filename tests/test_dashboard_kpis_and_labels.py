@@ -132,6 +132,14 @@ def case_t1(s: Suite, tmp: pathlib.Path, pages: dict) -> None:
         after, asort = page.eval_on_selector_all("#tbl tbody tr td:first-child", "els => els.map(e => e.textContent)"), page.eval_on_selector("#tbl thead th", "e => e.getAttribute('aria-sort')")
         s.chk(all(c["btn"] and c["h"] >= 43.5 for c in head) and len(sc) == 1 and sc[0] in ("ascending", "descending") and before != after and asort in ("ascending", "descending") and asort != bsort and not errs,
               f"T1 [{eng}]: keyboard sort & 44px button headers")
+        parsed = page.evaluate("""() => ({
+            en: parseNum('1,234.56'), nb: parseNum('1.234,56'), pct: parseNum('1 234,50%'),
+            rows: parseCSV('Produkt,Note,Belop\\n"A","line1\\nline2","1,234.56"\\n"B","ok","2,000.00"')
+        })""")
+        s.chk(parsed["en"] == 1234.56 and parsed["nb"] == 1234.56 and parsed["pct"] == 1234.5
+              and len(parsed["rows"]) == 2 and parsed["rows"][0]["Note"] == "line1\nline2"
+              and parsed["rows"][0]["Belop"] == 1234.56,
+              f"T1 [{eng}]: parseNum('1,234.56') and multiline parseCSV", str(parsed))
 
 
 def main() -> int:

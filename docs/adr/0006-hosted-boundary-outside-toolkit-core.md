@@ -24,3 +24,8 @@ Some teams ask for live databases, multi-user form writes, server-enforced sign-
 
 - [`tests/test_skill_routes.py`](../../tests/test_skill_routes.py) asserts that `tun-help` and `tun-publish` route hosted/backend requests to `tun-host` and that `docs/36-hosting-and-functional-apps.md` preserves the no-server-in-core boundary.
 - [`tests/test_functional_app.py`](../../tests/test_functional_app.py) verifies the reference hybrid app and its script-free snapshot export.
+- [`tests/test_microapp.py`](../../tests/test_microapp.py) verifies the opt-in micro-app scaffold and its security defaults.
+
+## Addendum (2026-12-10): Opt-in micro-app scaffold
+
+`tools/build_microapp.py` (reachable via `tools/tun.py build microapp`) is an accepted opt-in **file generator**, not a runtime dependency in the toolkit core. It emits a standalone folder (`server.ts`, `server.py`, `index.html`, `README.md`) with zero third-party packages and a CSV export back to Tier 1 Tún snapshots, hosted by the user outside the toolkit. Tier 1 artefacts remain strictly serverless and self-contained.

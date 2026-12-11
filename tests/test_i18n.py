@@ -56,29 +56,30 @@ CASES = {
 }
 
 BASELINE = {
-    # 2026-12-10: re-pinned 6 single-file-dashboard hashes after ResizeObserver hidden-load race fix.
-    "dash-bundled/dash-bundled.html": "6c4110fcf46195f3be625d5ea0e9bc1400f8a006709bd7400a3b435e73341f34",
-    "dash-paired/paired/dash.html": "d6aea7aefa5abe952537acc0cba1d52444bd7cd1e5289ee5c585489f4aa6b301",
+    # 2026-12-10: re-pinned 13 hashes for P0 template fixes (parseNum/parseCSV, currentColor select chevrons,
+    # register dark hover, sticky table-wrap override, chart ARIA).
+    "dash-bundled/dash-bundled.html": "bc72bc650b49312384cc99e6f04dfcb11e19352a4ca50f8d2687c82495f06ba6",
+    "dash-paired/paired/dash.html": "bb1212cf4bc9ba07de7170b5444012d6b094b3b4afaa9b84a120df5c80cdd23a",
     "dash-paired/paired/data.js": "35713a604fb90dd269c35b033e73054f6e4353f43ab7f381ef051e7d20dab78a",
-    "dash-feedback/dash-feedback.html": "8358fe76d9bdcc73b695e5d84e4ee13b39e701bf41abfe641052ab1286056c0e",
-    "cube/cube.html": "44d2ea7cbf10c1a1930d08edea6a2b3e8b16446a40508f64095c0752ead05935",
-    "cube-feedback/cube-feedback.html": "f6737bc4e0f6f089c9ea585b8e2a773fb2b33c29b1db70a577a687779eece216",
+    "dash-feedback/dash-feedback.html": "e887213cfd1d3c0503d0fbb42fc157eee5cdf8ca80eaa55655e478f0980e3f59",
+    "cube/cube.html": "91e4c38bb14c124be163c9bc7ee180a3d5895640cef2c92119edd24d3054921a",
+    "cube-feedback/cube-feedback.html": "b764273e154bd932361d2124e8a9bc5abf017748b7001088cb719901395436c3",
     "process/process.html": "3112b3d1ccda91d7e0fb253700f6577af964ccc7b29f225f11b9b77405d3e422",
-    "fx-dash/fx-dash.html": "ec839721c986022ef7c719d29386d6b4e9c06c6c13ba427061a8d6fd53833aa9",
-    "fx-dash-paired/fxp/dash.html": "fd03f9c207e392bbacb4e8054e3311219da621b37dce24d8d74f394920251df9",
+    "fx-dash/fx-dash.html": "4681c70d24d207458f3ec6d0f2012c0e83a17431e94d47e2cf4ae3fd892e48cb",
+    "fx-dash-paired/fxp/dash.html": "d76e0c0dbbf73b48537a3448792d988371b480c5e0d09cf1ae313fc3db274452",
     "fx-dash-paired/fxp/data.js": "b780577d6b85764ed4e15a5de4d81bdcdafca25565bbfe7521276ab5efdf4ecd",
-    "fx-dash-notime/fx-dash-notime.html": "2c739f444e704fc78ee3aacc1b0b3f576d82f2d0dd7a3c787abb28e64a9d6f91",
-    "fx-cube/fx-cube.html": "d161eba56ae1cee51130411eee3f2f38b92ba362c7bb0e760a7299844127d882",
+    "fx-dash-notime/fx-dash-notime.html": "ad814dfb3d3c0a66cd9547de38e644056edbd7a74102bd102dd5b44a626710e9",
+    "fx-cube/fx-cube.html": "7028a38f1a3b981c008df56e6946153c6f23c2fae4dc29a72d8321dbf02f0775",
     "fx-process/fx-process.html": "e3fe3d7851c2ef22a57a9a5dc1fa152b1c040c0196c695869a4b980961c4bf94",
     "fx-deck/fx-deck.html": "cde971c4b080887b2b7b1c446f48ed0b5d63a3c7fcb7fb1466c446cfa24342a0",
-    "survey/survey.html": "afdfb6e9719a0fc13be31399ba77f02d4e89f2e702219b65208057e07ad3dfd6",
-    "register/register.html": "fbbba3bc5f7f7de5df20db1ebda81c383cf7e0225b14641482c13b56791f03cb",
-    "fx-survey/fx-survey.html": "9b05a7ec1a16bcacb0133c84a1ce1adc30a57d4fef6f11cac5bc1f8fb113310c",
+    "survey/survey.html": "1a5a5fb5f19732b587f5f25eed9b713a9a4bf8f8f590dfa081bbb3f5081dce8b",
+    "register/register.html": "14465023e9f448015b0c87ad562b68a522495aa8cc95dd038727fc075d4f7a3f",
+    "fx-survey/fx-survey.html": "0e18e5c3c05b7ca0b1f69a6a6c9c4e5e048478500e189a236d5d245939df9fa1",
     "timeline/timeline.html": "c6a76674ce7adbcb24dd2e95d2294e0f21babc812fdf284ad2f8f7a41bc96351",
     "index/index.html": "1d35c55136a1b5afc598c24128c809566cafe79b6fabcc33a94b516364dd7263",
     "scorecard/scorecard.html": "50ea2c1d7e71b2606b3497453a401e9f22b06e725e4097725d66a7e08eb13fe8",
     "distribution/distribution.html": "b4b7cd280ee10a5c1b789fc78b486e1a5a5dd48ea8d28f28fb0b7454da4a96c3",
-    "compare/compare.html": "f2382172264cfc55b22a02d5b528a9350a649f25a307d94eff20eb4f18526d2b",
+    "compare/compare.html": "c74f37cffc68745c67ef46c3b5d5fe53a2f21365d9ca37db317af50a9906927a",
 }
 
 FORBIDDEN_IN_EN = ("'", '"', "\\", "`", "${")

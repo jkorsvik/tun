@@ -16,18 +16,19 @@ self-contained HTML artefact.
 3. **Folder = access boundary:** never put rows in a file whose whole folder audience should not see them. Split the data first.
 4. **No-JS fallback:** include a readable static summary/table in the HTML so Mac/iOS Quick Look previews are never blank.
 5. **Origin Notice:** keep `Made with : Tún - tun.community` in the provenance comment (AGPL v3 Artefact Exception).
+6. **Honest scope (draft vs. published):** A chat assistant without a terminal can produce a small draft (under ~100 rows) by copying a built example artefact and swapping only its title, provenance and data, labelled as unverified until `tun-verify` runs in a real browser. For larger tables or anything going to a real audience, drop the CSV into **Tún Studio** (`templates/studio.html`, built with `tools/build_studio.py` — 100% in-browser, zero Python) or run `tools/tun.py` locally.
 
 ## Templates (ready to fetch directly)
 
-| Artefact shape | When to use it | Template URL |
+| Artefact shape | When to use it | Template / built reference |
 |---|---|---|
 | **Dashboard** | KPIs, filters, bar + time-series charts, sortable table | `templates/single-file-dashboard.html` |
 | **Cube dashboard** | Millions of rows pre-aggregated into a gzipped OLAP cube | `templates/cube-dashboard.html` |
 | **Row register** | Searchable, sortable, paginated list of cases/issues | `templates/register.html` |
 | **Comparison** | Before vs. after delta, new/gone rows | `templates/compare-dashboard.html` |
-| **Scorecard** | Monthly KPIs vs. targets with green/neutral/red status | `templates/scorecard.html` |
+| **Scorecard** | Monthly KPIs vs. targets with green/neutral/red status | `templates/static-page.html` (built example: `examples/39-scorecard/manedsrapport.html`) |
 | **Survey board** | Likert/rating distributions with segment filters | `templates/survey-dashboard.html` |
-| **Timeline** | Milestones and phases placed on their actual dates | `templates/timeline.html` |
+| **Timeline** | Milestones and phases placed on their actual dates | `templates/static-page.html` (built example: `examples/35-timeline/tidslinje.html`) |
 | **Process diagram** | Swimlane workflow with roles, steps, and improvement flags | `templates/process-diagram.html` |
 | **Slide deck** | Offline keyboard-navigable HTML presentation | `templates/portable-slide-deck.html` |
 | **One-pager** | Single printable A4 executive summary sheet | `templates/onepager.html` |
@@ -38,10 +39,10 @@ self-contained HTML artefact.
 
 ## Skills (uploadable to Microsoft 365 Copilot under Agents → Add → Upload skill)
 
-Every `SKILL.md` is plain Markdown under Copilot's 20,000-character limit:
+Every file under `skills/` is plain Markdown under Copilot's 20,000-character limit:
 
 - `skills/tun-help/SKILL.md` — orient, choose a shape, state governance cost
-- `skills/tun-new/SKILL.md` — build any of the 27 shapes (detailed recipes in `skills/tun-new/shapes.md`)
+- `skills/tun-new/SKILL.md` — build any of the 27 shapes (recipes split into `skills/tun-new/shapes.md`, `skills/tun-new/shapes-time.md`, `skills/tun-new/shapes-spread.md`)
 - `skills/tun-data/SKILL.md` — refresh numbers or split data by audience
 - `skills/tun-verify/SKILL.md` — verify rendered output, accessibility, and self-containment
 - `skills/tun-publish/SKILL.md` — publish to SharePoint, OneDrive, or Atlassian Artifacts

@@ -158,6 +158,37 @@ def main() -> int:
         skill_md = ROOT / entry["path"] / "SKILL.md"
         chk(skill_md.is_file(), f"manifest skill path resolves: {entry['path']}")
 
+    print("\n3b. templates/CATALOG.md links resolve, skills fit Copilot 20 KB limit, and .claude-plugin/plugin.json is valid")
+    catalog_path = ROOT / "templates" / "CATALOG.md"
+    chk(catalog_path.is_file(), "templates/CATALOG.md exists")
+    catalog = catalog_path.read_text(encoding="utf-8")
+
+    def catalog_missing_paths(text: str) -> list[str]:
+        refs = sorted(set(re.findall(
+            r"`((?:templates|skills|tools|examples)/[A-Za-z0-9_./-]+)`", text
+        )))
+        return [r for r in refs if not (ROOT / r).exists()]
+
+    bad_catalog = catalog_missing_paths(catalog)
+    chk(not bad_catalog, "every repo path in templates/CATALOG.md exists on disk", ", ".join(bad_catalog))
+
+    oversized_skills = [
+        f"{p.relative_to(ROOT)} ({p.stat().st_size} B)"
+        for p in sorted((ROOT / "skills").rglob("*.md"))
+        if p.stat().st_size >= 20_000
+    ]
+    chk(not oversized_skills,
+        "every Markdown file under skills/ fits Copilot's 20,000-byte limit",
+        ", ".join(oversized_skills))
+
+    claude_plugin_path = ROOT / ".claude-plugin" / "plugin.json"
+    chk(claude_plugin_path.is_file(), ".claude-plugin/plugin.json exists")
+    claude_plugin = json.loads(claude_plugin_path.read_text(encoding="utf-8"))
+    for sp in claude_plugin.get("skills", []):
+        chk((ROOT / sp).is_dir(), f".claude-plugin/plugin.json skill path exists: {sp}")
+    chk(len(verbs) >= 11 and all((ROOT / "skills" / v / "SKILL.md").is_file() for v in verbs),
+        "default ./skills/ root holds every user-facing tun-* skill for Claude Code auto-discovery")
+
     print("\n4. mutation controls prove each check can fail")
     chk(missing_verbs(llms.replace("tun-review", "removed"), verbs) == ["tun-review"],
         "mutation a: dropping a verb from llms.txt is caught")
@@ -168,6 +199,8 @@ def main() -> int:
     }
     chk(manifest_missing(mutated_manifest, want_all) == (["tun-host"], []),
         "mutation c: omitting a skill from plugin/manifest.json is caught")
+    chk(catalog_missing_paths(catalog + "\n`templates/does-not-exist.html`\n") == ["templates/does-not-exist.html"],
+        "mutation d: a deleted template link in CATALOG.md is caught")
 
     print()
     if FAILURES:

@@ -44,7 +44,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "offline_msg": "Ingen kjørende tjener funnet — start med bun run server.ts eller python3 server.py.",
         "saved_msg": "Rad lagret.",
         "deleted_msg": "Rad slettet.",
-        "auth_err": "Krever godkjenning (HTTP 401). Sett Authorization: Bearer <TUN_API_KEY>.",
+        "auth_err": "Krever godkjenning (HTTP 401). Oppgi API-nøkkel nedenfor eller bruk Authorization: Bearer.",
+        "key_heading": "API-nøkkel kreves",
+        "key_label": "API-nøkkel (lagres bare i denne fanen)",
+        "key_btn": "Lås opp",
+        "export_err": "Kunne ikke laste ned CSV.",
         "net_err": "Kunne ikke kontakte tjeneren.",
         "footer_note": "Bygget med Tún mikro-app-mal",
         "count_suffix": "rader",
@@ -66,7 +70,11 @@ STRINGS: dict[str, dict[str, str]] = {
         "offline_msg": "No running server detected — start with bun run server.ts or python3 server.py.",
         "saved_msg": "Item saved.",
         "deleted_msg": "Item deleted.",
-        "auth_err": "Authentication required (HTTP 401). Supply Authorization: Bearer <TUN_API_KEY>.",
+        "auth_err": "Authentication required (HTTP 401). Enter the API key below or send Authorization: Bearer.",
+        "key_heading": "API key required",
+        "key_label": "API key (kept in this tab only)",
+        "key_btn": "Unlock",
+        "export_err": "Could not download CSV.",
         "net_err": "Could not reach the server.",
         "footer_note": "Built with the Tún micro-app scaffold",
         "count_suffix": "items",
@@ -135,14 +143,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     color: var(--palette-on-dark);
   }
   .export-link {
-    display: inline-block;
-    padding: 0.5rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--palette-on-dark);
     border-radius: 0.375rem;
     background: var(--palette-on-dark);
     color: var(--palette-primary-darkest);
     text-decoration: none;
+    font: inherit;
     font-weight: 600;
     font-size: 0.875rem;
+    cursor: pointer;
   }
   .export-link:hover { text-decoration: underline; }
   .export-link:focus-visible { outline: 0.125rem solid var(--palette-on-dark); outline-offset: 0.2rem; }
@@ -154,6 +167,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     gap: 1.5rem;
   }
   .card {
+    min-width: 0;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 0.5rem;
@@ -166,11 +180,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   }
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
     gap: 0.9rem;
     align-items: end;
   }
   .field {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
@@ -181,8 +196,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     color: var(--ink);
   }
   input[type="text"],
-  input[type="search"] {
+  input[type="search"],
+  input[type="password"] {
     width: 100%;
+    min-height: 2.75rem;
     padding: 0.5rem 0.65rem;
     border: 1px solid var(--muted);
     border-radius: 0.375rem;
@@ -197,6 +214,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     outline-offset: 0.15rem;
   }
   .btn-primary {
+    min-height: 2.75rem;
     padding: 0.55rem 1.1rem;
     border: 1px solid var(--brand);
     border-radius: 0.375rem;
@@ -209,13 +227,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     justify-self: start;
   }
   .btn-delete {
-    padding: 0.3rem 0.65rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.85rem;
     border: 1px solid var(--bad-ink);
     border-radius: 0.375rem;
     background: var(--bad-bg);
     color: var(--bad-ink);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -228,8 +247,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     margin-bottom: 1rem;
   }
   .toolbar .field {
-    min-width: 14rem;
-    flex: 1 1 16rem;
+    min-width: 0;
+    flex: 1 1 14rem;
     max-width: 24rem;
   }
   .count {
@@ -256,7 +275,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     vertical-align: top;
   }
   th {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--muted);
@@ -271,7 +290,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     max-width: 68rem;
     margin: 0 auto 2rem;
     padding: 0 1.5rem;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: var(--muted);
     display: flex;
     flex-wrap: wrap;
@@ -288,10 +307,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       <h1>{{TITLE}}</h1>
       <p class="subtitle">{{SUBTITLE}}</p>
     </div>
-    <a class="export-link" href="/api/export.csv" download>{{EXPORT_CSV}}</a>
+    <button type="button" id="export-btn" class="export-link">{{EXPORT_CSV}}</button>
   </div>
 </header>
 <main>
+  <section id="auth-card" class="card" aria-labelledby="auth-heading" hidden>
+    <h2 id="auth-heading">{{KEY_HEADING}}</h2>
+    <form id="auth-form" class="form-grid">
+      <div class="field">
+        <label for="api-key-input">{{KEY_LABEL}}</label>
+        <input id="api-key-input" type="password" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <button type="submit" class="btn-primary">{{KEY_BTN}}</button>
+      </div>
+    </form>
+  </section>
+
   <section class="card" aria-labelledby="add-heading">
     <h2 id="add-heading">{{ADD_HEADING}}</h2>
     <form id="item-form" class="form-grid">
@@ -338,12 +370,41 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 (() => {
   const FIELDS = {{FIELDS_JSON}};
   const MSG = {{MSG_JSON}};
+  const EXPORT_NAME = {{EXPORT_NAME_JSON}};
   const form = document.getElementById("item-form");
+  const authCard = document.getElementById("auth-card");
+  const authForm = document.getElementById("auth-form");
+  const apiKeyInput = document.getElementById("api-key-input");
+  const exportBtn = document.getElementById("export-btn");
   const tbody = document.getElementById("items-body");
   const search = document.getElementById("search-input");
   const statusEl = document.getElementById("status");
   const countEl = document.getElementById("item-count");
   let allItems = [];
+
+  function getApiKey() {
+    try { return sessionStorage.getItem("tun_api_key") || ""; } catch (_e) { return ""; }
+  }
+
+  function setApiKey(key) {
+    try {
+      if (key) sessionStorage.setItem("tun_api_key", key);
+      else sessionStorage.removeItem("tun_api_key");
+    } catch (_e) {}
+  }
+
+  function authHeaders(extra) {
+    const h = Object.assign({}, extra || {});
+    const k = getApiKey();
+    if (k) h["Authorization"] = "Bearer " + k;
+    return h;
+  }
+
+  function requireAuth() {
+    authCard.hidden = false;
+    setStatus(MSG.auth_err, true);
+    apiKeyInput.focus();
+  }
 
   function setStatus(text, isError) {
     statusEl.textContent = text;
@@ -403,8 +464,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return;
     }
     try {
-      const res = await fetch("/api/items");
+      const res = await fetch("/api/items", { headers: authHeaders() });
+      if (res.status === 401) { requireAuth(); return; }
       if (!res.ok) throw new Error("HTTP " + res.status);
+      authCard.hidden = true;
       allItems = await res.json();
       render();
     } catch (_err) {
@@ -414,8 +477,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
   async function deleteItem(id) {
     try {
-      const res = await fetch("/api/items/" + encodeURIComponent(id), { method: "DELETE" });
-      if (res.status === 401) { setStatus(MSG.auth_err, true); return; }
+      const res = await fetch("/api/items/" + encodeURIComponent(id), {
+        method: "DELETE",
+        headers: authHeaders(),
+      });
+      if (res.status === 401) { requireAuth(); return; }
       if (!res.ok) { setStatus(MSG.net_err, true); return; }
       setStatus(MSG.deleted_msg, false);
       await loadItems();
@@ -423,6 +489,33 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       setStatus(MSG.net_err, true);
     }
   }
+
+  authForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    setApiKey((apiKeyInput.value || "").trim());
+    apiKeyInput.value = "";
+    await loadItems();
+  });
+
+  exportBtn.addEventListener("click", async () => {
+    if (window.location.protocol === "file:") { setStatus(MSG.offline_msg, false); return; }
+    try {
+      const res = await fetch("/api/export.csv", { headers: authHeaders() });
+      if (res.status === 401) { requireAuth(); return; }
+      if (!res.ok) { setStatus(MSG.export_err, true); return; }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = EXPORT_NAME;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (_err) {
+      setStatus(MSG.export_err, true);
+    }
+  });
 
   form.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -434,10 +527,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     try {
       const res = await fetch("/api/items", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: authHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify(fields),
       });
-      if (res.status === 401) { setStatus(MSG.auth_err, true); return; }
+      if (res.status === 401) { requireAuth(); return; }
       if (!res.ok) { setStatus(MSG.net_err, true); return; }
       form.reset();
       setStatus(MSG.saved_msg, false);
@@ -466,11 +559,23 @@ const EXPORT_NAME = __EXPORT_NAME_JSON__;
 const PORT = Number(process.env.PORT || "8080");
 const HOST = process.env.HOST || "127.0.0.1";
 const API_KEY = process.env.TUN_API_KEY || "";
+const TRUST_PROXY = process.env.TUN_TRUST_PROXY === "1";
+const MAX_BODY_BYTES = 1_048_576;
+
+const SEC_HEADERS: Record<string, string> = {
+  "Content-Security-Policy":
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+};
 
 const INDEX_PATH = fileURLToPath(new URL("./index.html", import.meta.url));
 const DB_PATH = fileURLToPath(new URL("./data.db", import.meta.url));
 
 const db = new Database(DB_PATH, { create: true });
+db.run("PRAGMA journal_mode=WAL;");
+db.run("PRAGMA busy_timeout=5000;");
 db.run(`
   CREATE TABLE IF NOT EXISTS items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -489,9 +594,33 @@ function isAuthorized(req: Request): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+function isSameOriginWrite(req: Request): boolean {
+  const sfs = (req.headers.get("sec-fetch-site") || "").trim().toLowerCase();
+  if (sfs && sfs !== "same-origin" && sfs !== "none") return false;
+  const origin = (req.headers.get("origin") || "").trim();
+  if (origin) {
+    const host = (req.headers.get("host") || "").trim().toLowerCase();
+    try {
+      if (!host || new URL(origin).host.toLowerCase() !== host) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+function actorOf(req: Request): string {
+  return TRUST_PROXY ? (req.headers.get("x-forwarded-user") || "").trim() : "";
+}
+
 function csvCell(val: unknown): string {
-  const s = String(val ?? "");
+  let s = String(val ?? "");
+  if (s && /^[=+\\-@\\t\\r]/.test(s)) s = "'" + s;
   return /[",\\r\\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function jsonResp(payload: unknown, status = 200): Response {
+  return Response.json(payload, { status, headers: SEC_HEADERS });
 }
 
 function rowToItem(row: { id: number; data: string; created_by: string; created_at: string }) {
@@ -506,47 +635,63 @@ const server = Bun.serve({
     const { pathname } = url;
 
     if (req.method === "GET" && pathname === "/") {
-      return new Response(Bun.file(INDEX_PATH), { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      return new Response(Bun.file(INDEX_PATH), {
+        headers: { ...SEC_HEADERS, "Content-Type": "text/html; charset=utf-8" },
+      });
     }
     if (req.method === "GET" && pathname === "/api/health") {
-      return Response.json({ ok: true });
+      return jsonResp({ ok: true });
     }
     if (req.method === "GET" && pathname === "/api/items") {
+      if (!isAuthorized(req)) return jsonResp({ error: "unauthorized" }, 401);
       const rows = db.query("SELECT id, data, created_by, created_at FROM items ORDER BY id DESC").all() as any[];
-      return Response.json(rows.map(rowToItem));
+      return jsonResp(rows.map(rowToItem));
     }
     if (req.method === "POST" && pathname === "/api/items") {
-      if (!isAuthorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });
+      if (!isAuthorized(req)) return jsonResp({ error: "unauthorized" }, 401);
+      if (!isSameOriginWrite(req)) return jsonResp({ error: "cross-origin write forbidden" }, 403);
+      const ctype = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+      if (ctype !== "application/json") return jsonResp({ error: "Content-Type must be application/json" }, 415);
+      const cl = req.headers.get("content-length");
+      if (cl !== null) {
+        const n = Number(cl);
+        if (!Number.isInteger(n) || n < 0) return jsonResp({ error: "invalid Content-Length" }, 400);
+        if (n > MAX_BODY_BYTES) return jsonResp({ error: "payload too large" }, 413);
+      }
+      const buf = await req.arrayBuffer();
+      if (buf.byteLength > MAX_BODY_BYTES) return jsonResp({ error: "payload too large" }, 413);
       let raw: unknown;
-      try { raw = await req.json(); } catch { return Response.json({ error: "invalid JSON" }, { status: 400 }); }
+      try { raw = JSON.parse(new TextDecoder().decode(buf)); } catch { return jsonResp({ error: "invalid JSON" }, 400); }
       if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-        return Response.json({ error: "JSON object required" }, { status: 400 });
+        return jsonResp({ error: "JSON object required" }, 400);
       }
       const src = (raw as Record<string, unknown>).fields && typeof (raw as Record<string, unknown>).fields === "object"
         ? (raw as Record<string, Record<string, unknown>>).fields
         : (raw as Record<string, unknown>);
       const fields: Record<string, string> = {};
       for (const f of FIELDS) fields[f] = String(src[f] ?? "");
-      const user = req.headers.get("x-forwarded-user") || "";
+      const user = actorOf(req);
       const now = new Date().toISOString();
       const res = db.query("INSERT INTO items (data, created_by, created_at) VALUES (?, ?, ?)").run(
         JSON.stringify(fields), user, now,
       );
       const id = Number(res.lastInsertRowid);
       console.log(`[POST /api/items] id=${id} user=${user || "-"}`);
-      return Response.json({ id, created_by: user, created_at: now, fields }, { status: 201 });
+      return jsonResp({ id, created_by: user, created_at: now, fields }, 201);
     }
     if (req.method === "DELETE" && pathname.startsWith("/api/items/")) {
-      if (!isAuthorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });
+      if (!isAuthorized(req)) return jsonResp({ error: "unauthorized" }, 401);
+      if (!isSameOriginWrite(req)) return jsonResp({ error: "cross-origin write forbidden" }, 403);
       const id = Number(pathname.slice("/api/items/".length));
-      if (!Number.isInteger(id) || id <= 0) return Response.json({ error: "invalid id" }, { status: 400 });
+      if (!Number.isInteger(id) || id <= 0) return jsonResp({ error: "invalid id" }, 400);
       const res = db.query("DELETE FROM items WHERE id = ?").run(id);
-      if (res.changes === 0) return Response.json({ error: "not found" }, { status: 404 });
-      const user = req.headers.get("x-forwarded-user") || "";
+      if (res.changes === 0) return jsonResp({ error: "not found" }, 404);
+      const user = actorOf(req);
       console.log(`[DELETE /api/items/${id}] user=${user || "-"}`);
-      return Response.json({ deleted: true, id });
+      return jsonResp({ deleted: true, id });
     }
     if (req.method === "GET" && pathname === "/api/export.csv") {
+      if (!isAuthorized(req)) return jsonResp({ error: "unauthorized" }, 401);
       const rows = db.query("SELECT id, data, created_by, created_at FROM items ORDER BY id ASC").all() as any[];
       const header = ["id", ...FIELDS, "created_by", "created_at"].map(csvCell).join(",");
       const lines = [header, ...rows.map((r) => {
@@ -555,12 +700,13 @@ const server = Bun.serve({
       })];
       return new Response(lines.join("\\r\\n") + "\\r\\n", {
         headers: {
+          ...SEC_HEADERS,
           "Content-Type": "text/csv; charset=utf-8",
           "Content-Disposition": `attachment; filename="${EXPORT_NAME}"`,
         },
       });
     }
-    return Response.json({ error: "not found" }, { status: 404 });
+    return jsonResp({ error: "not found" }, 404);
   },
 });
 
@@ -588,10 +734,29 @@ EXPORT_NAME = __EXPORT_NAME_JSON__
 HERE = pathlib.Path(__file__).resolve().parent
 INDEX_PATH = HERE / "index.html"
 DB_PATH = HERE / "data.db"
+MAX_BODY_BYTES = 1_048_576
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\\t", "\\r")
+SEC_HEADERS = (
+    (
+        "Content-Security-Policy",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; frame-ancestors 'none'",
+    ),
+    ("X-Content-Type-Options", "nosniff"),
+    ("Referrer-Policy", "no-referrer"),
+    ("X-Frame-Options", "DENY"),
+)
+
+
+def open_db() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA busy_timeout=5000")
+    return conn
 
 
 def init_db() -> None:
-    with sqlite3.connect(DB_PATH) as conn:
+    with open_db() as conn:
         conn.execute(
             \"\"\"CREATE TABLE IF NOT EXISTS items (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -609,14 +774,24 @@ def is_authorized(auth_header: str) -> bool:
     return hmac.compare_digest(auth_header, f"Bearer {api_key}")
 
 
+def safe_csv_cell(val: object) -> str:
+    text = "" if val is None else str(val)
+    return "'" + text if text and text[0] in FORMULA_PREFIXES else text
+
+
 class MicroAppServer(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
 class Handler(BaseHTTPRequestHandler):
+    def _send_sec_headers(self) -> None:
+        for k, v in SEC_HEADERS:
+            self.send_header(k, v)
+
     def _send_json(self, code: int, payload: object) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
+        self._send_sec_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -624,12 +799,30 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send_bytes(self, code: int, body: bytes, content_type: str, extra: dict[str, str] | None = None) -> None:
         self.send_response(code)
+        self._send_sec_headers()
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(body)
+
+    def _same_origin_write(self) -> bool:
+        sfs = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if sfs and sfs not in ("same-origin", "none"):
+            return False
+        origin = (self.headers.get("Origin") or "").strip()
+        if origin:
+            host = (self.headers.get("Host") or "").strip().lower()
+            parsed = urllib.parse.urlsplit(origin)
+            if not host or parsed.netloc.lower() != host:
+                return False
+        return True
+
+    def _actor(self) -> str:
+        if os.environ.get("TUN_TRUST_PROXY") == "1":
+            return (self.headers.get("X-Forwarded-User") or "").strip()
+        return ""
 
     def do_GET(self) -> None:  # noqa: N802
         path = urllib.parse.urlsplit(self.path).path
@@ -640,20 +833,27 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(200, {"ok": True})
             return
         if path == "/api/items":
-            with sqlite3.connect(DB_PATH) as conn:
+            if not is_authorized(self.headers.get("Authorization", "")):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            with open_db() as conn:
                 rows = conn.execute("SELECT id, data, created_by, created_at FROM items ORDER BY id DESC").fetchall()
             items = [{"id": r[0], "created_by": r[2], "created_at": r[3], "fields": json.loads(r[1])} for r in rows]
             self._send_json(200, items)
             return
         if path == "/api/export.csv":
-            with sqlite3.connect(DB_PATH) as conn:
+            if not is_authorized(self.headers.get("Authorization", "")):
+                self._send_json(401, {"error": "unauthorized"})
+                return
+            with open_db() as conn:
                 rows = conn.execute("SELECT id, data, created_by, created_at FROM items ORDER BY id ASC").fetchall()
             buf = io.StringIO()
             writer = csv.writer(buf, lineterminator="\\r\\n")
-            writer.writerow(["id", *FIELDS, "created_by", "created_at"])
+            writer.writerow([safe_csv_cell(c) for c in ("id", *FIELDS, "created_by", "created_at")])
             for rid, raw_data, created_by, created_at in rows:
                 f = json.loads(raw_data)
-                writer.writerow([rid, *(f.get(k, "") for k in FIELDS), created_by, created_at])
+                row_vals = [rid, *(f.get(k, "") for k in FIELDS), created_by, created_at]
+                writer.writerow([safe_csv_cell(v) for v in row_vals])
             self._send_bytes(
                 200,
                 buf.getvalue().encode("utf-8"),
@@ -671,8 +871,25 @@ class Handler(BaseHTTPRequestHandler):
         if not is_authorized(self.headers.get("Authorization", "")):
             self._send_json(401, {"error": "unauthorized"})
             return
+        if not self._same_origin_write():
+            self._send_json(403, {"error": "cross-origin write forbidden"})
+            return
+        ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+        if ctype != "application/json":
+            self._send_json(415, {"error": "Content-Type must be application/json"})
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            self._send_json(400, {"error": "invalid Content-Length"})
+            return
+        if length < 0:
+            self._send_json(400, {"error": "invalid Content-Length"})
+            return
+        if length > MAX_BODY_BYTES:
+            self._send_json(413, {"error": "payload too large"})
+            return
+        try:
             raw = json.loads(self.rfile.read(length).decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             self._send_json(400, {"error": "invalid JSON"})
@@ -682,9 +899,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         src = raw["fields"] if isinstance(raw.get("fields"), dict) else raw
         fields = {f: str(src.get(f, "") or "") for f in FIELDS}
-        user = self.headers.get("X-Forwarded-User", "")
+        user = self._actor()
         now = dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
-        with sqlite3.connect(DB_PATH) as conn:
+        with open_db() as conn:
             cur = conn.execute(
                 "INSERT INTO items (data, created_by, created_at) VALUES (?, ?, ?)",
                 (json.dumps(fields, ensure_ascii=False), user, now),
@@ -701,18 +918,21 @@ class Handler(BaseHTTPRequestHandler):
         if not is_authorized(self.headers.get("Authorization", "")):
             self._send_json(401, {"error": "unauthorized"})
             return
+        if not self._same_origin_write():
+            self._send_json(403, {"error": "cross-origin write forbidden"})
+            return
         raw_id = path[len("/api/items/"):]
         if not raw_id.isdigit() or int(raw_id) <= 0:
             self._send_json(400, {"error": "invalid id"})
             return
         item_id = int(raw_id)
-        with sqlite3.connect(DB_PATH) as conn:
+        with open_db() as conn:
             cur = conn.execute("DELETE FROM items WHERE id = ?", (item_id,))
             deleted = cur.rowcount
         if not deleted:
             self._send_json(404, {"error": "not found"})
             return
-        user = self.headers.get("X-Forwarded-User", "")
+        user = self._actor()
         print(f"[DELETE /api/items/{item_id}] user={user or '-'}", flush=True)
         self._send_json(200, {"deleted": True, "id": item_id})
 
@@ -759,21 +979,22 @@ python3 server.py
 ```
 
 Then open `http://127.0.0.1:8080` (override with `PORT=3000` or `HOST=0.0.0.0`).
-Both servers share the exact same SQLite database (`data.db`) and API surface.
+Both servers share the exact same SQLite database (`data.db`, WAL mode with 5 s busy timeout) and API surface.
 
 ## API
 
 - `GET /` — frontend (`index.html`)
 - `GET /api/health` — `{{"ok": true}}`
 - `GET /api/items` — list all items (JSON)
-- `POST /api/items` — create an item (JSON)
+- `POST /api/items` — create an item (JSON, `Content-Type: application/json`, max 1 MB)
 - `DELETE /api/items/:id` — delete an item by id
-- `GET /api/export.csv` — download a clean CSV snapshot for Tier 1 Tún builders
+- `GET /api/export.csv` — download a formula-neutralised CSV snapshot for Tier 1 Tún builders
 
 ## Authentication & security boundary
 
-- Set `TUN_API_KEY` in the server environment to require `Authorization: Bearer <TUN_API_KEY>` on write routes (`POST /api/items`, `DELETE /api/items/:id`).
-- If deployed behind a reverse proxy / IdP, `X-Forwarded-User` is recorded in `created_by` and logged on writes.
+- Set `TUN_API_KEY` in the server environment to require `Authorization: Bearer <TUN_API_KEY>` on **every** `/api/*` route (reads, writes, and `/api/export.csv`; only `/` and `/api/health` stay public). When the browser gets HTTP 401, `index.html` reveals a session-only unlock form and stores the key in `sessionStorage` for that tab.
+- Set `TUN_TRUST_PROXY=1` **only** when running behind an authenticating reverse proxy / IdP that strips client-supplied headers; only then is `X-Forwarded-User` recorded in `created_by`.
+- Writes (`POST`, `DELETE`) enforce same-origin checks (`Origin` / `Sec-Fetch-Site`), JSON `Content-Type`, and a 1 MB request cap. All responses carry `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `X-Frame-Options: DENY`.
 - **Never bake secrets or API keys into `index.html`.** Keep `TUN_API_KEY` strictly in server environment variables, and enforce audience access control at the server/proxy boundary.
 """
 
@@ -846,6 +1067,7 @@ def main(argv: list[str] | None = None) -> int:
         "saved_msg": t["saved_msg"],
         "deleted_msg": t["deleted_msg"],
         "auth_err": t["auth_err"],
+        "export_err": t["export_err"],
         "net_err": t["net_err"],
         "count_suffix": t["count_suffix"],
     }
@@ -858,6 +1080,9 @@ def main(argv: list[str] | None = None) -> int:
             "TITLE": html.escape(args.title),
             "SUBTITLE": html.escape(t["subtitle"]),
             "EXPORT_CSV": html.escape(t["export_csv"]),
+            "KEY_HEADING": html.escape(t["key_heading"]),
+            "KEY_LABEL": html.escape(t["key_label"]),
+            "KEY_BTN": html.escape(t["key_btn"]),
             "ADD_HEADING": html.escape(t["add_heading"]),
             "ADD_BUTTON": html.escape(t["add_button"]),
             "LIST_HEADING": html.escape(t["list_heading"]),
@@ -876,6 +1101,7 @@ def main(argv: list[str] | None = None) -> int:
             "COL_SPAN": str(len(fields) + 2),
             "FIELDS_JSON": as_script_json(fields),
             "MSG_JSON": as_script_json(js_messages),
+            "EXPORT_NAME_JSON": as_script_json(export_name),
         },
         check_leftover=True,
     )

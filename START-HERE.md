@@ -108,8 +108,10 @@ Use semantic HTML and clear labels.
 Give me the complete HTML file and tell me to open it in a browser.
 ```
 
-This is a simple first try. The bot writes its own code, not the tested Tún builders.
-Use route 1 or 2 for the full toolkit and verification.
+This is an unverified draft for small datasets (under ~100 rows): the bot writes its own code
+(or adapts a reference file from [the template catalog](templates/CATALOG.md)), not the tested
+Tún builders. For larger tables or anything you intend to publish, drop the CSV into offline
+**Tún Studio** (`tools/build_studio.py`) or use route 1 or 2 for the full toolkit and verification.
 
 ## Check before you share
 

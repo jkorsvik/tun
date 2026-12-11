@@ -19,6 +19,7 @@ import tempfile
 import time
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -160,22 +161,26 @@ class MicroAppTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(body), {"ok": True})
 
-        # POST /api/items creates 2 items -> returns 201 with ids
-        code1, body1, _ = http_request(
+        # POST /api/items creates 2 items -> X-Forwarded-User is ignored by default
+        code1, body1, resp_h = http_request(
             f"{base}/api/items",
             method="POST",
             payload={"Title": "Klargjør data", "Owner": "Analytiker", "Status": "Pågår", "Notes": "CSV, med komma"},
-            headers={"X-Forwarded-User": "ola@example.com"},
+            headers={"X-Forwarded-User": "spoofed@example.com"},
         )
         self.assertEqual(code1, 201)
+        self.assertEqual(resp_h.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(resp_h.get("X-Frame-Options"), "DENY")
+        self.assertIn("default-src 'self'", resp_h.get("Content-Security-Policy", ""))
         item1 = json.loads(body1)
         self.assertIsInstance(item1["id"], int)
-        self.assertEqual(item1["created_by"], "ola@example.com")
+        self.assertEqual(item1["created_by"], "")
 
+        # Formula-injection payload in a field must be neutralised in /api/export.csv
         code2, body2, _ = http_request(
             f"{base}/api/items",
             method="POST",
-            payload={"Title": "Verifiser rapport", "Owner": "Prosjekteier", "Status": "Ny", "Notes": "Klar til sjekk"},
+            payload={"Title": "=CMD|'/C calc'!A0", "Owner": "+Prosjekteier", "Status": "Ny", "Notes": "Klar til sjekk"},
         )
         self.assertEqual(code2, 201)
         item2 = json.loads(body2)
@@ -187,7 +192,7 @@ class MicroAppTest(unittest.TestCase):
         items = json.loads(body)
         self.assertEqual(len(items), 2)
 
-        # GET /api/export.csv returns valid CSV with headers + 2 rows
+        # GET /api/export.csv returns valid CSV with headers + 2 rows and formula neutralisation
         code, body, headers = http_request(f"{base}/api/export.csv")
         self.assertEqual(code, 200)
         self.assertIn("text/csv", headers.get("Content-Type", ""))
@@ -196,7 +201,8 @@ class MicroAppTest(unittest.TestCase):
         self.assertEqual(len(rows), 3)
         self.assertEqual(rows[1][1], "Klargjør data")
         self.assertEqual(rows[1][4], "CSV, med komma")
-        self.assertEqual(rows[2][1], "Verifiser rapport")
+        self.assertEqual(rows[2][1], "'=CMD|'/C calc'!A0")
+        self.assertEqual(rows[2][2], "'+Prosjekteier")
 
         # DELETE /api/items/<id> deletes 1 item -> GET /api/items returns 1 item
         code, body, _ = http_request(f"{base}/api/items/{item1['id']}", method="DELETE")
@@ -218,11 +224,21 @@ class MicroAppTest(unittest.TestCase):
         persisted = json.loads(body)
         self.assertEqual(len(persisted), 1)
         self.assertEqual(persisted[0]["id"], item2["id"])
-        self.assertEqual(persisted[0]["fields"]["Title"], "Verifiser rapport")
+        self.assertEqual(persisted[0]["fields"]["Title"], "=CMD|'/C calc'!A0")
 
-    def test_tun_api_key_enforcement(self) -> None:
+    def test_tun_api_key_enforcement_reads_and_writes(self) -> None:
         app_dir = self._scaffold()
         _proc, base = self._start_python_server(app_dir, env_extra={"TUN_API_KEY": "super-secret-token"})
+        auth = {"Authorization": "Bearer super-secret-token"}
+
+        # GET / and /api/health stay public
+        self.assertEqual(http_request(f"{base}/")[0], 200)
+        self.assertEqual(http_request(f"{base}/api/health")[0], 200)
+
+        # GET /api/items and /api/export.csv MUST reject unauthenticated requests (401)
+        self.assertEqual(http_request(f"{base}/api/items")[0], 401)
+        self.assertEqual(http_request(f"{base}/api/export.csv")[0], 401)
+        self.assertEqual(http_request(f"{base}/api/items", headers={"Authorization": "Bearer wrong"})[0], 401)
 
         # POST without header returns 401
         code, _, _ = http_request(
@@ -232,34 +248,82 @@ class MicroAppTest(unittest.TestCase):
         )
         self.assertEqual(code, 401)
 
-        # POST with wrong token returns 401
-        code, _, _ = http_request(
-            f"{base}/api/items",
-            method="POST",
-            payload={"Title": "Feil nøkkel", "Owner": "Test", "Status": "Ny", "Notes": ""},
-            headers={"Authorization": "Bearer wrong-token"},
-        )
-        self.assertEqual(code, 401)
-
-        # POST with valid Bearer token returns 201
+        # POST, GET, export and DELETE succeed with valid Bearer token
         code, body, _ = http_request(
             f"{base}/api/items",
             method="POST",
             payload={"Title": "Med nøkkel", "Owner": "Test", "Status": "Godkjent", "Notes": ""},
-            headers={"Authorization": "Bearer super-secret-token"},
+            headers=auth,
         )
         self.assertEqual(code, 201)
         created = json.loads(body)
 
+        self.assertEqual(http_request(f"{base}/api/items", headers=auth)[0], 200)
+        self.assertEqual(http_request(f"{base}/api/export.csv", headers=auth)[0], 200)
+
         # DELETE without header returns 401; with valid token returns 200
-        code, _, _ = http_request(f"{base}/api/items/{created['id']}", method="DELETE")
-        self.assertEqual(code, 401)
-        code, _, _ = http_request(
-            f"{base}/api/items/{created['id']}",
-            method="DELETE",
-            headers={"Authorization": "Bearer super-secret-token"},
+        self.assertEqual(http_request(f"{base}/api/items/{created['id']}", method="DELETE")[0], 401)
+        self.assertEqual(http_request(f"{base}/api/items/{created['id']}", method="DELETE", headers=auth)[0], 200)
+
+    def test_security_controls_csrf_ctype_size_and_proxy_trust(self) -> None:
+        app_dir = self._scaffold()
+        _proc, base = self._start_python_server(app_dir, env_extra={"TUN_TRUST_PROXY": "1"})
+
+        # 415 on non-JSON Content-Type
+        req = urllib.request.Request(
+            f"{base}/api/items",
+            data=b'{"Title":"x"}',
+            headers={"Content-Type": "text/plain"},
+            method="POST",
         )
-        self.assertEqual(code, 200)
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            urllib.request.urlopen(req, timeout=5.0)
+        self.assertEqual(ctx.exception.code, 415)
+
+        # 403 on cross-origin Origin or Sec-Fetch-Site: cross-site
+        code, _, _ = http_request(
+            f"{base}/api/items",
+            method="POST",
+            payload={"Title": "CSRF"},
+            headers={"Origin": "http://evil.example"},
+        )
+        self.assertEqual(code, 403)
+        code, _, _ = http_request(
+            f"{base}/api/items",
+            method="POST",
+            payload={"Title": "CSRF2"},
+            headers={"Sec-Fetch-Site": "cross-site"},
+        )
+        self.assertEqual(code, 403)
+
+        # 413 on oversized Content-Length (> 1 MB)
+        import http.client
+        parsed = urllib.parse.urlsplit(base)
+        conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=5.0)
+        conn.putrequest("POST", "/api/items")
+        conn.putheader("Content-Type", "application/json")
+        conn.putheader("Content-Length", str(1_100_000))
+        conn.endheaders()
+        resp_big = conn.getresponse()
+        self.assertEqual(resp_big.status, 413)
+        conn.close()
+
+        # TUN_TRUST_PROXY=1 honours X-Forwarded-User
+        code, body, _ = http_request(
+            f"{base}/api/items",
+            method="POST",
+            payload={"Title": "Proxy user"},
+            headers={"X-Forwarded-User": "ola@example.com"},
+        )
+        self.assertEqual(code, 201)
+        self.assertEqual(json.loads(body)["created_by"], "ola@example.com")
+
+        # Static parity checks on server.ts so Bun matches Python security controls
+        ts_text = (app_dir / "server.ts").read_text(encoding="utf-8")
+        for token in ("TUN_TRUST_PROXY", "isSameOriginWrite", "MAX_BODY_BYTES",
+                      "PRAGMA journal_mode=WAL", "Content-Security-Policy",
+                      "X-Content-Type-Options", "application/json"):
+            self.assertIn(token, ts_text, f"server.ts missing {token}")
 
     def test_bun_server_syntax_if_installed(self) -> None:
         bun_bin = shutil.which("bun")
