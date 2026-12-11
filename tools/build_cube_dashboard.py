@@ -15,9 +15,8 @@ from __future__ import annotations
 import argparse, array, base64, datetime as dt, html, pathlib, struct, sys, zlib
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import build_size, build_stamp, feedback_link, i18n, tun_brand, tun_core, tun_tokens  # noqa: E402
+import build_stamp, feedback_link, i18n, tun_brand, tun_core, tun_page  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die, number_or_zero  # noqa: E402
-from tun_tokens import strip_css_comments  # noqa: E402
 
 TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "templates" / "cube-dashboard.html"
 STRINGS, MAX_CELLS_DEFAULT, INT32_MAX = "cube-dashboard", 2_000_000, 2_147_483_647
@@ -213,12 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     b64 = base64.b64encode(gz).decode("ascii")
     meta.update(title=args.title, built=build_stamp.naive(), requested_by=args.requested_by, source=args.source or args.data.name)
     source = i18n.fill(t["source_line"], name=args.source or args.data.name, rows=f"{meta['source_rows']:,}", cells=f"{meta['n']:,}", dims=", ".join(meta["dims"]))
-    feedback = ""
-    if args.feedback_to:
-        try:
-            feedback = feedback_link.block(args.feedback_to, title=args.title, built=meta["built"], source=source, lang=args.lang)
-        except ValueError as exc:
-            die(f"--feedback-to: {exc}")
+    feedback = tun_page.make_feedback(args, title=args.title, built=meta["built"], source=source)
 
     grouped = lambda n: i18n.group_int(n, args.lang)
     nojs_facts = "".join(f"<div><dt>{html.escape(lbl)}</dt><dd>{val}</dd></div>" for lbl, val in (
@@ -226,10 +220,9 @@ def main(argv: list[str] | None = None) -> int:
         (t["nojs_dims"], grouped(len(meta["dims"]))), (t["nojs_density"], f"{meta['density'] * 100:.0f}%")))
     nojs_dims = "".join(f"<li>{html.escape(d)}</li>" for d in meta["dims"])
 
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    skeleton = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    skeleton, token_css = tun_page.prepare_template(TEMPLATE, args, t)
     page = tun_core.fill_template(skeleton, {
-        "{{TOKEN_CSS}}": strip_css_comments(token_css), "{{META}}": as_script_json(meta), "{{DATA}}": b64,
+        "{{TOKEN_CSS}}": token_css, "{{META}}": as_script_json(meta), "{{DATA}}": b64,
         "{{NOJS_FACTS}}": nojs_facts, "{{NOJS_DIMS}}": nojs_dims, "{{TITLE}}": html.escape(args.title),
         "{{SOURCE_DESCRIPTION}}": html.escape(source), "{{BUILD_TIMESTAMP}}": meta["built"],
         "{{REQUESTED_BY}}": html.escape(args.requested_by or NOT_STATED), "{{FEEDBACK_BLOCK}}": feedback,
@@ -249,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"reduction     : none — {meta['n']:,} cells for {meta['source_rows']:,} rows")
             print(f"\nwarning: the cube is not smaller than the data ({meta['density'] * 100:.0f}% of cells populated). "
                   f"Drop a dimension / coarsen --time-grain, or use tools/build_dashboard.py.", file=sys.stderr)
-    build_size.enforce(args.out)
+    tun_page.build_size.enforce(args.out)
     print(f"\nverify it renders before sharing:\n  python3 tools/verify_dashboard.py {args.out}")
     return 0
 

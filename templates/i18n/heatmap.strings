@@ -4,12 +4,10 @@
 # value in its own cell, and draws an empty cell as hatched rather than as zero.
 
 [nb]
-html_lang = nb
 svg_title = Varmekart
 svg_desc = Varmekart med {rows} rader og {cols} kolonner. Hver rute er farget etter verdien, og verdien står i ruten.
 cell_missing = {row} / {col}: ingen data
 cell_title = {row} / {col}: {value}
-dash = –
 caption = Hver rute er ett møte mellom {measure} og de to kolonnene, og fargen følger skalaen under.
 caption_scale = Verdien står i ruten, så fargen er en andre lesning av et tall som allerede er på siden, ikke den eneste.
 legend_head = Skalaen
@@ -30,7 +28,6 @@ agg_sum = sum
 agg_mean = gjennomsnitt
 agg_count = antall rader
 head_notes = Slik er bildet laget
-head_table = Tallene bak bildet
 table_caption = Hver rad med sin sum, og hver kolonne med sin sum, så tallene i bildet kan kontrolleres.
 col_row = Rad
 col_total_sum = Sum
@@ -41,15 +38,12 @@ duplicates = {n} dupliserte rad(er) er slått sammen
 skipped = {n} rad(er) manglet rad- eller kolonneverdi og er ikke talt
 footer_a = Selvstendig fil: alle tallene er regnet ut på forhånd, og ingenting hentes når den åpnes.
 footer_b = Ingen server, ingen innlogging, ingen skript. En rute uten data er skravert, aldri tegnet som null.
-footer_built = Bygget
 
 [en]
-html_lang = en
 svg_title = Heatmap
 svg_desc = Heatmap with {rows} rows and {cols} columns. Each cell is shaded by its value, and the value is printed in the cell.
 cell_missing = {row} / {col}: no data
 cell_title = {row} / {col}: {value}
-dash = –
 caption = Each cell is one meeting of {measure} and the two columns, and its colour follows the scale below.
 caption_scale = The value is printed in the cell, so the colour is a second reading of a number already on the page, not the only one.
 legend_head = The scale
@@ -70,7 +64,6 @@ agg_sum = sum
 agg_mean = average
 agg_count = row count
 head_notes = How the picture was made
-head_table = The numbers behind the picture
 table_caption = Each row with its total, and each column with its total, so the figures in the picture can be checked.
 col_row = Row
 col_total_sum = Sum
@@ -81,4 +74,3 @@ duplicates = {n} duplicate row(s) combined
 skipped = {n} row(s) had no row or column value and are not counted
 footer_a = Self-contained file: every figure is worked out in advance, and nothing is fetched when it opens.
 footer_b = No server, no sign-in, no script. A cell with no data is hatched, never drawn as zero.
-footer_built = Built

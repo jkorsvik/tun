@@ -3,7 +3,6 @@
 # One row per unit: a value, a target, and the gap between them, on a shared axis.
 
 [nb]
-html_lang = nb
 svg_title = Verdi mot mål
 svg_desc = {n} enheter, hver med verdien av {value} og målet i {target}, tegnet på én akse.
 sub_line = {n} enheter mot mål, der {direction} er bedre
@@ -22,7 +21,6 @@ note_zero = Aksen starter på null når alle verdiene er positive, fordi en søy
 note_order = Radene står {rule}.
 order_gap = sortert etter avvik, lengst bak øverst
 order_name = sortert etter navn
-head_table = Tallene bak bildet
 table_caption = Én rad per enhet: verdi, mål, avvik med fortegn, og om enheten ligger foran, på eller bak målet.
 col_label = Enhet
 col_value = Verdi
@@ -35,10 +33,8 @@ state_at = på målet
 source_line = Kilde: {name} · {rows} rader
 footer_a = Bildet sammenligner hver enhet med sitt eget mål på én felles akse. Det sier ikke hvorfor en enhet ligger bak, og en rød linje er ikke en forklaring.
 footer_b = Verdi, mål og avvik står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.
-footer_built = Bygget
 
 [en]
-html_lang = en
 svg_title = Value against target
 svg_desc = {n} units, each with the value of {value} and the target in {target}, drawn on one axis.
 sub_line = {n} units against target, where {direction} is better
@@ -57,7 +53,6 @@ note_zero = The axis starts at zero when every value is positive, because a bar 
 note_order = The rows are {rule}.
 order_gap = sorted by gap, furthest behind first
 order_name = sorted by name
-head_table = The numbers behind the picture
 table_caption = One row per unit: value, target, the gap with its sign, and whether the unit is ahead, on or behind the target.
 col_label = Unit
 col_value = Value
@@ -70,4 +65,3 @@ state_at = on target
 source_line = Source: {name} · {rows} rows
 footer_a = The picture compares each unit with its own target on one shared axis. It does not say why a unit is behind, and a red line is not an explanation.
 footer_b = Value, target and gap are in the table, so the picture can be checked instead of trusted. The file carries no script.
-footer_built = Built

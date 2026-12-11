@@ -4,7 +4,6 @@
 # The words here are the ones a reader needs to read a bar and to check it against a row.
 
 [nb]
-html_lang = nb
 caption = Hver linje er en rad fra kilden, plassert etter sin egen start og slutt på én tidsakse. Tabellen under har de samme tallene.
 head_table = Radene bak bildet
 table_caption = Samme rader som på tidslinjen, i samme rekkefølge. Her står datoene.
@@ -22,7 +21,6 @@ svg_desc = {n} rader fra {from} til {to}, hver plassert etter sin egen start og 
 sub_line = {rows} rader · {from} til {to}
 footer_a = Selvstendig fil: alle radene ligger i filen, og ingenting hentes når den åpnes.
 footer_b = Ingen server, ingen innlogging.
-footer_built = Bygget
 unknown = ikke oppgitt
 source_line = {name} — {rows} rader, {from} til {to}
 ticks_days = dagsmerker
@@ -31,7 +29,6 @@ ticks_months = månedsmerker
 ticks_quarters = kvartalsmerker
 
 [en]
-html_lang = en
 caption = Each line is a row from the source, placed by its own start and end on one time axis. The table below holds the same numbers.
 head_table = The rows behind the picture
 table_caption = The same rows as on the timeline, in the same order. Here the dates are written out.
@@ -49,7 +46,6 @@ svg_desc = {n} rows from {from} to {to}, each placed by its own start and end.
 sub_line = {rows} rows · {from} to {to}
 footer_a = Self-contained file: every row is in the file, and nothing is fetched when it opens.
 footer_b = No server, no sign-in.
-footer_built = Built
 unknown = not stated
 source_line = {name} — {rows} rows, {from} to {to}
 ticks_days = day ticks

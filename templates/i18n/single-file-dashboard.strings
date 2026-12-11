@@ -3,7 +3,6 @@
 # The JavaScript escapes (backslash-u) in a few nb values are kept on purpose.
 
 [nb]
-html_lang = nb
 c_delta_example = opp 6,2 %
 export_short = Lagre datafil
 drop_title = Oppdatere tallene?
@@ -17,7 +16,6 @@ footer_b = ingen Power BI-lisens kreves
 footer_built = bygget
 from = fra
 c_filter_example = Produkt
-num_locale = nb-NO
 no_data = Ingen data
 few_points = For få punkter
 kpi_total = Total
@@ -58,7 +56,6 @@ chart2_title = {measure} over {time}
 chart2_default = Utvikling
 
 [en]
-html_lang = en
 c_delta_example = up 6.2%
 export_short = Save data file
 drop_title = Update the numbers?
@@ -72,7 +69,6 @@ footer_b = no Power BI licence needed
 footer_built = built
 from = from
 c_filter_example = Product
-num_locale = en-GB
 no_data = No data
 few_points = Too few points
 kpi_total = Total

@@ -5,7 +5,6 @@
 # against the table underneath.
 
 [nb]
-html_lang = nb
 head_table = Tallene bak kortene
 table_caption = Hver linje er en serie fra kilden, periode for periode. Kortene over er de samme tallene, med siste periode framhevet.
 col_kpi = Nøkkeltall
@@ -38,13 +37,11 @@ note_scale = Hvert forløp har sin egen skala, så to kort kan ikke sammenlignes
 note_hole = En periode som mangler i en serie tegnes som et brudd, aldri som en rett linje mellom to punkter.
 footer_a = Selvstendig fil: alle tallene er regnet ut på forhånd, og ingenting hentes når den åpnes.
 footer_b = Ingen server, ingen innlogging, ingen skript.
-footer_built = Bygget
 sub_line = {n} mål · {periods} perioder, {from} til {to}
 source_line = {name} — {rows} rader, {kpis} mål
 period_missing = mangler
 
 [en]
-html_lang = en
 head_table = The numbers behind the cards
 table_caption = Each row is one series from the source, period by period. The cards above hold the same figures, with the latest period marked.
 col_kpi = Measure
@@ -77,7 +74,6 @@ note_scale = Every trend has its own scale, so two cards cannot be compared in h
 note_hole = A period missing from a series is drawn as a break, never as a straight line between two points.
 footer_a = Self-contained file: every figure is worked out in advance, and nothing is fetched when it opens.
 footer_b = No server, no sign-in, no script.
-footer_built = Built
 sub_line = {n} measures · {periods} periods, {from} to {to}
 source_line = {name} — {rows} rows, {kpis} measures
 period_missing = missing

@@ -4,9 +4,6 @@
 # uses when they want the list itself — search, sort, page, and the count.
 
 [nb]
-html_lang = nb
-num_locale = nb-NO
-dec = ,
 all = Alle
 reset = Nullstill
 search_label = Søk i listen
@@ -25,7 +22,6 @@ rows_total = Rader
 cols_total = Kolonner
 footer_a = Selvstendig fil: radene ligger i filen, og ingenting hentes når den åpnes
 footer_b = Ingen server, ingen innlogging
-footer_built = Bygget
 source_line = {name} — {rows} rader, {cols} kolonner
 nojs_head = Uten skript
 nojs_body = Denne filen viser de første {shown} av {total} radene uten skript. Alt ligger i filen, men søk, sortering og de øvrige sidene tegnes av skriptet når det kjører.
@@ -34,9 +30,6 @@ next = Neste
 aria_table = Register
 
 [en]
-html_lang = en
-num_locale = en-GB
-dec = .
 all = All
 reset = Reset
 search_label = Search the list
@@ -55,7 +48,6 @@ rows_total = Rows
 cols_total = Columns
 footer_a = Self-contained file: the rows are inside it, and nothing is fetched when it opens
 footer_b = No server, no sign-in
-footer_built = Built
 source_line = {name} — {rows} rows, {cols} columns
 nojs_head = Without script
 nojs_body = This file shows the first {shown} of {total} rows with no script. Everything is in the file, but search, sorting and the other pages are drawn by the script when it runs.

@@ -3,7 +3,6 @@
 # source_line: the nb line keeps its dash and its English words, as it always had.
 
 [nb]
-html_lang = nb
 boot = dekoder datasett…
 measure_label = Mål
 reset = Nullstill filtre
@@ -23,8 +22,6 @@ c_csv_1 = CSV: det leseren ser, ikke radene
 c_csv_2 = verdiene er de aggregerte cellene under gjeldende utvalg, og filen bærer kilde og utvalg
 filters = Filtre
 details = Detaljer
-num_locale = nb-NO
-dec = ,
 unit_bn = mrd
 unit_m = mill.
 c_fmt = kompakt tallformat, med enhet
@@ -64,7 +61,6 @@ err_load = Klarte ikke å laste data:
 source_line = {name} — {rows} rows aggregated to {cells} cube cells over {dims}
 
 [en]
-html_lang = en
 boot = decoding dataset…
 measure_label = Measure
 reset = Reset filters
@@ -84,8 +80,6 @@ c_csv_1 = CSV: what the reader sees, not the rows
 c_csv_2 = the values are the aggregated cells under the current selection, and the file carries source and selection
 filters = Filters
 details = Details
-num_locale = en-GB
-dec = .
 unit_bn = bn
 unit_m = M
 c_fmt = compact number format, with unit

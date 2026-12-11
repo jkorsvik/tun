@@ -4,7 +4,6 @@
 # spread as well as on level.
 
 [nb]
-html_lang = nb
 svg_title = Boksplott
 svg_desc = {n} grupper, fordelingen av {value} i hver, tegnet på én akse.
 sub_line = {groups} grupper, {rows} observasjoner av {value}
@@ -19,7 +18,6 @@ note_order = Radene står {rule}.
 order_median = sortert etter median, lavest øverst
 order_name = sortert etter gruppens navn
 note_n = Antall observasjoner står ved hver gruppe i tabellen. En boks over få observasjoner ser lik ut som en over mange, og det er grunnen til at tallet står der.
-head_table = Tallene bak bildet
 table_caption = Én rad per gruppe: hvor mange observasjoner den har, halene, de tre kvartilene, og hvor mange observasjoner som ligger utenfor.
 col_group = Gruppe
 col_n = Antall
@@ -33,10 +31,8 @@ source_line = Kilde: {name} · {rows} rader
 skipped = {n} rad(er) uten gruppe eller uten tall er ikke tegnet.
 footer_a = Hver boks er én gruppe, tegnet på samme akse. Bildet sammenligner spredning og nivå mellom grupper; det viser ikke formen på fordelingen i den enkelte gruppen.
 footer_b = Kvartiler, haler og antall står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.
-footer_built = Bygget
 
 [en]
-html_lang = en
 svg_title = Box plot
 svg_desc = {n} groups, the distribution of {value} in each, drawn on one axis.
 sub_line = {groups} groups, {rows} observations of {value}
@@ -51,7 +47,6 @@ note_order = The rows are {rule}.
 order_median = sorted by median, lowest first
 order_name = sorted by the name of the group
 note_n = The number of observations is beside each group in the table. A box over a few observations looks exactly like one over many, which is why the number is there.
-head_table = The numbers behind the picture
 table_caption = One row per group: how many observations it holds, the whiskers, the three quartiles, and how many observations lie beyond.
 col_group = Group
 col_n = Count
@@ -65,4 +60,3 @@ source_line = Source: {name} · {rows} rows
 skipped = {n} row(s) with no group or no number are not drawn.
 footer_a = Each box is one group, drawn on the same axis. The picture compares spread and level between groups; it does not show the shape of the distribution inside a group.
 footer_b = Quartiles, whiskers and counts are in the table, so the picture can be checked instead of trusted. The file carries no script.
-footer_built = Built

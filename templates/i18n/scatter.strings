@@ -4,7 +4,6 @@
 # the two move together, and how much of the plane is empty.
 
 [nb]
-html_lang = nb
 svg_title = Spredning
 svg_desc = {n} punkter: {x} mot {y}. Hvert punkt er én enhet.
 sub_line = {n} enheter, {x} mot {y}
@@ -19,7 +18,6 @@ summary_overlap = {n} punkt(er) deler plass med et annet punkt i bildet. Alle st
 trend_on = Den stiplede linjen er minste kvadraters tilpasning: r = {r} over {n} punkter. En linje gjennom en sky er et sammendrag av dette utvalget, ikke en mekanisme, og ikke et anslag.
 trend_strong = r = {r} er nær ±1, så punktene følger hverandre tett her. Det sier ingenting om hvilken av dem som beveger den andre.
 trend_weak = r = {r} er nær null, så de to målene følger hverandre svakt i dette utvalget. En sammenheng kan finnes uten å være lineær.
-head_table = Tallene bak bildet
 table_caption = Én rad per enhet. Nr er nummeret punktet har i bildet, så en rad kan finnes igjen.
 col_no = Nr
 col_label = Enhet
@@ -31,12 +29,10 @@ source_line = Kilde: {name} · {rows} rader
 skipped = {n} rad(er) uten navn eller uten tall i begge kolonnene er ikke tegnet.
 footer_a = Hvert punkt er én enhet målt på to akser. Bildet viser om de to målene følger hverandre i dette utvalget; det viser ikke hva som påvirker hva, og en enhet som ligger alene kan være den mest interessante eller den mest feilregistrerte.
 footer_b = Aksene spenner over dataene og er merket med runde hakk, ikke med null: les tallene før du leser avstanden. Filen har ingen skript.
-footer_built = Bygget
 plus = +{value}
 minus = −{value}
 
 [en]
-html_lang = en
 svg_title = Scatter
 svg_desc = {n} points: {x} against {y}. Each point is one unit.
 sub_line = {n} units, {x} against {y}
@@ -51,7 +47,6 @@ summary_overlap = {n} point(s) share a place with another point in the picture. 
 trend_on = The dashed line is a least-squares fit: r = {r} over {n} points. A line through a cloud is a summary of this sample, not a mechanism, and not a forecast.
 trend_strong = r = {r} is near ±1, so the points track each other closely here. It says nothing about which of them moves the other.
 trend_weak = r = {r} is near zero, so the two measures track each other weakly in this sample. A relationship can exist without being linear.
-head_table = The numbers behind the picture
 table_caption = One row per unit. No is the number the point carries in the picture, so a row can be found again.
 col_no = No
 col_label = Unit
@@ -63,6 +58,5 @@ source_line = Source: {name} · {rows} rows
 skipped = {n} row(s) with no name or no number in either column are not drawn.
 footer_a = Each point is one unit measured on two axes. The picture shows whether the two measures track each other in this sample; it does not show what influences what, and a unit standing alone may be the most interesting or the most mis-recorded.
 footer_b = The axes span the data and are labelled with round ticks, not zero: read the numbers before you read the distance. The file carries no script.
-footer_built = Built
 plus = +{value}
 minus = −{value}

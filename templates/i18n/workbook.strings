@@ -2,7 +2,6 @@
 # Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
 
 [nb]
-html_lang = nb
 tabs_label = Visninger i arbeidsboken
 views_label = visninger
 source_label = Kilde
@@ -15,7 +14,6 @@ nojs_list_heading = Inkluderte visninger
 footer_note = Selvstendig fil uten eksterne avhengigheter. Hver fane kjører isolert i sin egen ramme.
 
 [en]
-html_lang = en
 tabs_label = Workbook views
 views_label = views
 source_label = Source

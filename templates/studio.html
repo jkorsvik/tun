@@ -332,7 +332,7 @@
         <h3>{{T:data_heading}}</h3>
         <div id="dropzone" class="dropzone">
           <p>{{T:drop_prompt}}</p>
-          <input id="file-input" class="sr-only-input" type="file" accept=".csv,.tsv,.json,text/csv,text/tab-separated-values,application/json" aria-label="{{T:pick_file}}">
+          <input id="file-input" class="sr-only-input" type="file" accept=".csv,.tsv,.json,.xlsx,text/csv,text/tab-separated-values,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="{{T:pick_file}}">
           <div class="drop-actions">
             <button type="button" id="pick-file-btn" class="btn">{{T:pick_file}}</button>
             <button type="button" id="load-demo-btn" class="btn btn-primary">{{T:load_demo}}</button>
@@ -377,6 +377,12 @@
           <label for="cfg-measure">{{T:label_measure}}</label>
           <select id="cfg-measure"></select>
         </div>
+        <div class="field" id="field-time">
+          <label for="cfg-time">{{T:label_time}}</label>
+          <select id="cfg-time">
+            <option value="">{{T:time_none}}</option>
+          </select>
+        </div>
         <div class="field" id="field-filter">
           <label for="cfg-filter">{{T:label_filter}}</label>
           <select id="cfg-filter">
@@ -404,6 +410,7 @@
 <script>
 (function () {
   var STUDIO_LANG = document.documentElement.lang === 'en' ? 'en' : 'nb';
+  var STUDIO_TEMPLATES = {{STUDIO_TEMPLATES_JSON}};
   var DEMO_ROWS = [
     { Maaned: '2026-01', Region: 'Oslo', Produkt: 'Boliglan', Kanal: 'Nett', Belop: '420000', Antall: '14' },
     { Maaned: '2026-01', Region: 'Bergen', Produkt: 'Kort', Kanal: 'Kontor', Belop: '185000', Antall: '42' },
@@ -438,9 +445,12 @@
   var elShape = document.getElementById('cfg-shape');
   var elDim = document.getElementById('cfg-dim');
   var elMeasure = document.getElementById('cfg-measure');
+  var elTime = document.getElementById('cfg-time');
   var elFilter = document.getElementById('cfg-filter');
   var elFieldDim = document.getElementById('field-dim');
   var elFieldMeasure = document.getElementById('field-measure');
+  var elFieldTime = document.getElementById('field-time');
+  var elFieldFilter = document.getElementById('field-filter');
   var elDownload = document.getElementById('download-btn');
   var elPreviewEmpty = document.getElementById('preview-empty');
   var elPreview = document.getElementById('studio-preview');
@@ -642,12 +652,199 @@
     return types;
   }
 
-  function populateSelect(selectEl, options, includeNone) {
+  function colLettersToIndex(letters) {
+    var idx = 0;
+    for (var i = 0; i < letters.length; i++) {
+      idx = idx * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return idx - 1;
+  }
+
+  function excelSerialToIso(serial) {
+    if (!isFinite(serial) || serial < 1) { return String(serial); }
+    var days = Math.floor(serial);
+    if (days > 59) { days -= 1; }
+    var d = new Date(Date.UTC(1899, 11, 31) + days * 86400000);
+    var y = d.getUTCFullYear();
+    var m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    var day = String(d.getUTCDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  async function inflateRawBytes(bytes) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error(STUDIO_LANG === 'en' ? 'Browser does not support DecompressionStream for .xlsx files.' : 'Nettleseren støtter ikke DecompressionStream for .xlsx-filer.');
+    }
+    var ds = new DecompressionStream('deflate-raw');
+    var writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    var out = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(out);
+  }
+
+  async function unzipEntries(buf) {
+    var u8 = new Uint8Array(buf);
+    var dv = new DataView(buf);
+    var eocd = -1;
+    var minPos = Math.max(0, u8.length - 65557);
+    for (var i = u8.length - 22; i >= minPos; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) {
+      throw new Error(STUDIO_LANG === 'en' ? 'Not a valid .xlsx archive.' : 'Ikke en gyldig .xlsx-fil.');
+    }
+    var cdSize = dv.getUint32(eocd + 12, true);
+    var cdOff = dv.getUint32(eocd + 16, true);
+    var dec = new TextDecoder('utf-8');
+    var entries = {};
+    var pos = cdOff;
+    var end = cdOff + cdSize;
+    while (pos < end) {
+      if (dv.getUint32(pos, true) !== 0x02014b50) { break; }
+      var method = dv.getUint16(pos + 10, true);
+      var compSize = dv.getUint32(pos + 20, true);
+      var nameLen = dv.getUint16(pos + 28, true);
+      var extraLen = dv.getUint16(pos + 30, true);
+      var cmtLen = dv.getUint16(pos + 32, true);
+      var lfhOff = dv.getUint32(pos + 42, true);
+      var name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+      pos += 46 + nameLen + extraLen + cmtLen;
+      var lNameLen = dv.getUint16(lfhOff + 26, true);
+      var lExtraLen = dv.getUint16(lfhOff + 28, true);
+      var dataOff = lfhOff + 30 + lNameLen + lExtraLen;
+      var raw = u8.subarray(dataOff, dataOff + compSize);
+      if (method === 0) {
+        entries[name] = raw;
+      } else if (method === 8) {
+        entries[name] = await inflateRawBytes(raw);
+      }
+    }
+    return entries;
+  }
+
+  async function parseXlsxBuffer(buf) {
+    var entries = await unzipEntries(buf);
+    var dec = new TextDecoder('utf-8');
+    var parser = new DOMParser();
+
+    var shared = [];
+    if (entries['xl/sharedStrings.xml']) {
+      var ssDoc = parser.parseFromString(dec.decode(entries['xl/sharedStrings.xml']), 'application/xml');
+      var sis = ssDoc.getElementsByTagName('si');
+      for (var i = 0; i < sis.length; i++) {
+        var ts = sis[i].getElementsByTagName('t');
+        var txt = '';
+        for (var j = 0; j < ts.length; j++) { txt += ts[j].textContent || ''; }
+        shared.push(txt);
+      }
+    }
+
+    var dateStyles = {};
+    if (entries['xl/styles.xml']) {
+      var stDoc = parser.parseFromString(dec.decode(entries['xl/styles.xml']), 'application/xml');
+      var customDateFmts = {};
+      var numFmts = stDoc.getElementsByTagName('numFmt');
+      for (var nf = 0; nf < numFmts.length; nf++) {
+        var id = Number(numFmts[nf].getAttribute('numFmtId'));
+        var code = (numFmts[nf].getAttribute('formatCode') || '').replace(/"[^"]*"/g, '');
+        if (/[ymd]/i.test(code)) { customDateFmts[id] = true; }
+      }
+      var cellXfs = stDoc.getElementsByTagName('cellXfs')[0];
+      if (cellXfs) {
+        var xfs = cellXfs.getElementsByTagName('xf');
+        for (var xi = 0; xi < xfs.length; xi++) {
+          var fid = Number(xfs[xi].getAttribute('numFmtId') || '0');
+          if ((fid >= 14 && fid <= 22) || (fid >= 45 && fid <= 47) || customDateFmts[fid]) {
+            dateStyles[xi] = true;
+          }
+        }
+      }
+    }
+
+    var sheetPath = 'xl/worksheets/sheet1.xml';
+    if (entries['xl/workbook.xml'] && entries['xl/_rels/workbook.xml.rels']) {
+      var wbDoc = parser.parseFromString(dec.decode(entries['xl/workbook.xml']), 'application/xml');
+      var relDoc = parser.parseFromString(dec.decode(entries['xl/_rels/workbook.xml.rels']), 'application/xml');
+      var firstSheet = wbDoc.getElementsByTagName('sheet')[0];
+      var rid = firstSheet && (firstSheet.getAttribute('r:id') || firstSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
+      var rels = relDoc.getElementsByTagName('Relationship');
+      for (var ri = 0; ri < rels.length; ri++) {
+        if (rels[ri].getAttribute('Id') === rid) {
+          var target = (rels[ri].getAttribute('Target') || '').replace(/^\/+/, '');
+          sheetPath = target.indexOf('xl/') === 0 ? target : 'xl/' + target;
+          break;
+        }
+      }
+    }
+    if (!entries[sheetPath]) {
+      var fallback = Object.keys(entries).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/i.test(k); }).sort()[0];
+      if (!fallback) {
+        throw new Error(STUDIO_LANG === 'en' ? 'No worksheet found in .xlsx file.' : 'Fant ingen regneark i .xlsx-filen.');
+      }
+      sheetPath = fallback;
+    }
+
+    var shDoc = parser.parseFromString(dec.decode(entries[sheetPath]), 'application/xml');
+    var xmlRows = shDoc.getElementsByTagName('row');
+    var grid = [];
+    for (var r = 0; r < xmlRows.length; r++) {
+      var cells = xmlRows[r].getElementsByTagName('c');
+      var rowArr = [];
+      for (var c = 0; c < cells.length; c++) {
+        var cell = cells[c];
+        var ref = cell.getAttribute('r') || '';
+        var m = /^([A-Z]+)/.exec(ref);
+        var colIdx = m ? colLettersToIndex(m[1]) : rowArr.length;
+        var t = cell.getAttribute('t') || '';
+        var s = Number(cell.getAttribute('s') || '-1');
+        var val = '';
+        if (t === 'inlineStr') {
+          var its = cell.getElementsByTagName('t');
+          for (var ti = 0; ti < its.length; ti++) { val += its[ti].textContent || ''; }
+        } else {
+          var vEl = cell.getElementsByTagName('v')[0];
+          var rawV = vEl ? (vEl.textContent || '') : '';
+          if (t === 's') {
+            val = shared[Number(rawV)] != null ? shared[Number(rawV)] : '';
+          } else if (t === 'b') {
+            val = rawV === '1' ? 'TRUE' : 'FALSE';
+          } else if (rawV !== '' && dateStyles[s] && !isNaN(Number(rawV))) {
+            val = excelSerialToIso(Number(rawV));
+          } else {
+            val = rawV;
+          }
+        }
+        rowArr[colIdx] = String(val).trim();
+      }
+      if (rowArr.some(function (x) { return x != null && x !== ''; })) {
+        grid.push(rowArr);
+      }
+    }
+    if (grid.length < 2) {
+      throw new Error(STUDIO_LANG === 'en' ? 'Worksheet needs a header row and at least one data row.' : 'Regnearket trenger en overskriftsrad og minst en datarad.');
+    }
+    var width = 0;
+    for (var g = 0; g < grid.length; g++) { if (grid[g].length > width) { width = grid[g].length; } }
+    var headers = [];
+    for (var h = 0; h < width; h++) { headers.push(grid[0][h] || ('Col_' + (h + 1))); }
+    var rows = [];
+    for (var rr = 1; rr < grid.length; rr++) {
+      var obj = {};
+      for (var cc = 0; cc < headers.length; cc++) {
+        obj[headers[cc]] = grid[rr][cc] != null ? grid[rr][cc] : '';
+      }
+      rows.push(obj);
+    }
+    return { columns: headers, rows: rows };
+  }
+
+  function populateSelect(selectEl, options, noneLabel) {
     selectEl.innerHTML = '';
-    if (includeNone) {
+    if (noneLabel) {
       var noneOpt = document.createElement('option');
       noneOpt.value = '';
-      noneOpt.textContent = STUDIO_LANG === 'en' ? 'No filter' : 'Ingen filter';
+      noneOpt.textContent = noneLabel;
       selectEl.appendChild(noneOpt);
     }
     for (var i = 0; i < options.length; i++) {
@@ -665,6 +862,7 @@
     state.filename = filename || 'data';
 
     var numCols = columns.filter(function (c) { return state.types[c] === 'numeric'; });
+    var dateCols = columns.filter(function (c) { return state.types[c] === 'date'; });
     var catCols = columns.filter(function (c) { return state.types[c] !== 'numeric'; });
     var pureCatCols = columns.filter(function (c) { return state.types[c] === 'categorical'; });
 
@@ -675,12 +873,14 @@
       return { value: c, label: c + ' (' + state.types[c] + ')' };
     });
 
-    populateSelect(elDim, allOpts, false);
-    populateSelect(elMeasure, measureOpts, false);
-    populateSelect(elFilter, allOpts, true);
+    populateSelect(elDim, allOpts, '');
+    populateSelect(elMeasure, measureOpts, '');
+    populateSelect(elTime, allOpts, STUDIO_LANG === 'en' ? 'No time column' : 'Ingen tidskolonne');
+    populateSelect(elFilter, allOpts, STUDIO_LANG === 'en' ? 'No filter' : 'Ingen filter');
 
     var defaultDim = pureCatCols[0] || catCols[0] || columns[0] || '';
     var defaultMeasure = numCols[0] || columns[columns.length - 1] || '';
+    var defaultTime = dateCols[0] || '';
     var defaultFilter = '';
     for (var i = 0; i < pureCatCols.length; i++) {
       if (pureCatCols[i] !== defaultDim) {
@@ -690,6 +890,7 @@
     }
     if (defaultDim) { elDim.value = defaultDim; }
     if (defaultMeasure) { elMeasure.value = defaultMeasure; }
+    elTime.value = defaultTime;
     elFilter.value = defaultFilter;
 
     if (filename) {
@@ -710,16 +911,239 @@
     var isDash = elShape.value === 'dashboard';
     elFieldDim.hidden = !isDash;
     elFieldMeasure.hidden = !isDash;
+    elFieldTime.hidden = !isDash;
+    elFieldFilter.hidden = !isDash;
   }
 
-  function formatNum(n, lang) {
-    if (!isFinite(n)) { return '0'; }
-    var rounded = Math.abs(n - Math.round(n)) < 0.005 ? Math.round(n) : Math.round(n * 10) / 10;
-    var parts = String(rounded).split('.');
+  function groupInt(n, lang) {
+    var s = String(Math.round(n));
     var sep = lang === 'en' ? ',' : ' ';
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  }
+
+  function groupIntNbsp(n, lang) {
+    var s = String(Math.round(n));
+    var sep = lang === 'en' ? ',' : '\u00a0';
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  }
+
+  function staticNum(v, lang) {
+    if (typeof v !== 'number' || !isFinite(v)) {
+      return escHtml(v == null ? '' : String(v));
+    }
+    if (Math.abs(v - Math.round(v)) < 1e-9) {
+      return groupInt(v, lang);
+    }
+    var sign = v < 0 ? '-' : '';
+    var rounded = Math.round(Math.abs(v) * 10) / 10;
+    var whole = Math.floor(rounded);
+    var frac = Math.round((rounded - whole) * 10);
     var dec = lang === 'en' ? '.' : ',';
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-    return parts.length > 1 ? parts[0] + dec + parts[1] : parts[0];
+    return sign + groupInt(whole, lang) + dec + frac;
+  }
+
+  function tok(name) {
+    return '{' + '{' + name + '}' + '}';
+  }
+
+  function applyI18n(text, table) {
+    var decoded = text.split('[[TUN_L]]').join('{' + '{').split('[[TUN_R]]').join('}' + '}');
+    var re = new RegExp('\\{' + '\\{T:([a-z0-9_]+)\\}' + '\\}', 'g');
+    return decoded.replace(re, function (_, key) {
+      return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : '';
+    });
+  }
+
+  function fillSlots(text, map) {
+    return text.replace(/\{([a-z][a-z0-9]*)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(map, k) ? String(map[k]) : m;
+    });
+  }
+
+  function replaceOnce(text, replacements) {
+    var keys = Object.keys(replacements).sort(function (a, b) { return b.length - a.length; });
+    var escaped = keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+    var re = new RegExp(escaped.join('|'), 'g');
+    return text.replace(re, function (m) { return replacements[m]; });
+  }
+
+  function buildDashboardFromTemplate(title, reqBy, source, builtIso, lang) {
+    var bundle = STUDIO_TEMPLATES.dashboard;
+    var t = bundle.i18n[lang];
+    var dimCol = elDim.value || state.columns[0] || '';
+    var measCol = elMeasure.value || state.columns[0] || '';
+    var timeCol = elTime.value || '';
+    var filterCol = elFilter.value || '';
+    var filters = [];
+    if (filterCol) { filters.push(filterCol); }
+    if (dimCol && filters.indexOf(dimCol) === -1) { filters.push(dimCol); }
+    if (!filters.length && state.columns.length) { filters.push(state.columns[0]); }
+
+    var coercedRows = [];
+    var measureTotal = 0;
+    var dimSet = {};
+    for (var i = 0; i < state.rows.length; i++) {
+      var srcRow = state.rows[i];
+      var outRow = {};
+      for (var c = 0; c < state.columns.length; c++) {
+        var col = state.columns[c];
+        var raw = srcRow[col];
+        if (state.types[col] === 'numeric' || col === measCol) {
+          var parsed = parseNumber(raw);
+          outRow[col] = isNaN(parsed) ? (raw == null ? '' : String(raw)) : parsed;
+        } else {
+          outRow[col] = raw == null ? '' : String(raw);
+        }
+      }
+      if (typeof outRow[measCol] === 'number' && isFinite(outRow[measCol])) {
+        measureTotal += outRow[measCol];
+      }
+      dimSet[String(outRow[dimCol] == null ? '' : outRow[dimCol])] = true;
+      coercedRows.push(outRow);
+    }
+
+    var payload = safeJson(coercedRows);
+    var metaJs = safeJson({ generated: builtIso, source: source, rows: coercedRows.length });
+    var dataBlock = '<' + 'script>\nwindow.DASHBOARD_DATA=' + payload + ';\nwindow.DASHBOARD_META=' + metaJs + ';\n</' + 'script>';
+
+    var nojsFacts = [
+      [fillSlots(t.kpi_total, { measure: measCol }), staticNum(measureTotal, lang)],
+      [t.kpi_rows, groupInt(coercedRows.length, lang)],
+      [fillSlots(t.kpi_unique, { dimension: dimCol }), groupInt(Object.keys(dimSet).length, lang)]
+    ].map(function (pair) {
+      return '<div><dt>' + escHtml(pair[0]) + '</dt><dd>' + pair[1] + '</dd></div>';
+    }).join('');
+
+    var nojsCols = [dimCol, timeCol, measCol].filter(Boolean);
+    var nojsHead = nojsCols.map(function (col) {
+      return '<th class="' + (col === measCol ? 'num' : '') + '">' + escHtml(col) + '</th>';
+    }).join('');
+    var nojsRows = coercedRows.slice(0, 8).map(function (row) {
+      return '<tr>' + nojsCols.map(function (col) {
+        var isM = col === measCol;
+        var cellTxt = isM ? staticNum(row[col], lang) : escHtml(row[col] == null ? '' : String(row[col]));
+        return '<td class="' + (isM ? 'num' : '') + '">' + cellTxt + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+
+    var kpiCards = '    { label: `' + t.kpi_total + ' ${META.measure}`, value: fmt(total) },\n' +
+      '    { label: "' + t.kpi_rows + '", value: fmt(rows.length) },\n' +
+      '    { label: `' + t.kpi_unique + ' ${META.dimension}`, value: fmt(dims) },\n' +
+      '    { label: "' + t.kpi_avg + '", value: fmt(avg) }';
+
+    var page = applyI18n(bundle.template, t);
+    var rep = {};
+    rep['"' + tok('DIMENSION_COL') + '"'] = safeJson(dimCol);
+    rep['"' + tok('TIME_COL') + '"'] = safeJson(timeCol);
+    rep['"' + tok('MEASURE_COL') + '"'] = safeJson(measCol);
+    rep['DATA_META.source || "' + tok('SOURCE_DESCRIPTION') + '"'] = 'DATA_META.source || ' + safeJson(source);
+    rep[tok('DATA_BLOCK')] = dataBlock;
+    rep[tok('DATA_MODE')] = 'bundled';
+    rep[tok('DASHBOARD_TITLE')] = escHtml(title);
+    rep[tok('NOJS_FACTS')] = nojsFacts;
+    rep[tok('NOJS_HEAD')] = nojsHead;
+    rep[tok('NOJS_ROWS')] = nojsRows;
+    rep[tok('SOURCE_DESCRIPTION')] = escHtml(source);
+    rep[tok('EXTRACT_TIMESTAMP')] = escHtml(builtIso);
+    rep[tok('BUILD_TIMESTAMP')] = escHtml(builtIso);
+    rep[tok('REQUESTED_BY')] = escHtml(reqBy);
+    rep[tok('ROW_COUNT')] = groupInt(coercedRows.length, lang);
+    rep[tok('FILTER_COLS_JSON')] = safeJson(filters);
+    rep[tok('CHART1_TITLE')] = escHtml(fillSlots(t.chart1_title, { measure: measCol, dimension: dimCol }));
+    rep[tok('CHART2_TITLE')] = escHtml(timeCol ? fillSlots(t.chart2_title, { measure: measCol, time: timeCol }) : t.chart2_default);
+    rep[tok('KPI_CARDS')] = kpiCards;
+    rep[tok('FEEDBACK_BLOCK')] = '';
+    return replaceOnce(page, rep);
+  }
+
+  function buildRegisterFromTemplate(title, reqBy, source, builtIso, lang) {
+    var bundle = STUDIO_TEMPLATES.register;
+    var t = bundle.i18n[lang];
+    var cols = state.columns.slice();
+    var numericIdx = [];
+    for (var c = 0; c < cols.length; c++) {
+      if (state.types[cols[c]] === 'numeric') { numericIdx.push(c); }
+    }
+    var packed = state.rows.map(function (row) {
+      return cols.map(function (col, idx) {
+        var raw = row[col] == null ? '' : String(row[col]);
+        if (numericIdx.indexOf(idx) !== -1 && raw !== '') {
+          var n = parseNumber(raw);
+          return isNaN(n) ? raw : n;
+        }
+        return raw;
+      });
+    });
+
+    var sortCol = 0;
+    var sortDir = 1;
+    var pageSize = 50;
+    var meta = {
+      columns: cols,
+      numeric: numericIdx,
+      sortCol: sortCol,
+      sortDir: sortDir,
+      pageSize: pageSize,
+      rows: packed.length
+    };
+    var regStrings = {
+      rows_shown: t.rows_shown,
+      rows_empty: t.rows_empty,
+      sort_label: t.sort_label,
+      sort_asc: t.sort_asc,
+      sort_desc: t.sort_desc,
+      locale: t.num_locale || (lang === 'en' ? 'en-GB' : 'nb-NO')
+    };
+
+    var firstCount = Math.min(25, packed.length);
+    var sourceLine = fillSlots(t.source_line, {
+      name: source,
+      rows: groupIntNbsp(packed.length, lang),
+      cols: cols.length
+    });
+    var nojsNote = fillSlots(t.nojs_body, {
+      shown: groupIntNbsp(firstCount, lang),
+      total: groupIntNbsp(packed.length, lang)
+    });
+    var nojsHead = cols.map(function (col, idx) {
+      var isNum = numericIdx.indexOf(idx) !== -1;
+      var cls = isNum ? ' class="num"' : '';
+      var aria = idx === sortCol ? 'ascending' : 'none';
+      return '<th scope="col" data-col="' + idx + '"' + cls + ' aria-sort="' + aria + '"><button type="button">' + escHtml(col) + '<span class="arrow" aria-hidden="true"></span></button></th>';
+    }).join('');
+    var nojsRows = state.rows.slice(0, firstCount).map(function (row) {
+      return '<tr>' + cols.map(function (col, idx) {
+        var isNum = numericIdx.indexOf(idx) !== -1;
+        var cls = isNum ? ' class="num"' : '';
+        return '<td data-label="' + escHtml(col) + '"' + cls + '>' + escHtml(row[col] == null ? '' : String(row[col])) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    var pageSizeOpts = [25, 50, 100, 250].map(function (n) {
+      return '<option value="' + n + '"' + (n === pageSize ? ' selected' : '') + '>' + n + '</option>';
+    }).join('');
+    var sortOpts = cols.map(function (col, idx) {
+      return '<option value="' + idx + '"' + (idx === sortCol ? ' selected' : '') + '>' + escHtml(col) + '</option>';
+    }).join('');
+
+    var page = applyI18n(bundle.template, t);
+    var rep = {};
+    rep[tok('TITLE')] = escHtml(title);
+    rep[tok('SOURCE_DESCRIPTION')] = escHtml(sourceLine);
+    rep[tok('EXTRACT_TIMESTAMP')] = escHtml(builtIso);
+    rep[tok('BUILD_TIMESTAMP')] = escHtml(builtIso);
+    rep[tok('REQUESTED_BY')] = escHtml(reqBy);
+    rep[tok('ROWS_INLINED')] = groupIntNbsp(packed.length, lang);
+    rep[tok('COLUMNS_INLINED')] = groupIntNbsp(cols.length, lang);
+    rep[tok('PAGE_SIZE_OPTIONS')] = pageSizeOpts;
+    rep[tok('NOJS_NOTE')] = escHtml(nojsNote);
+    rep[tok('NOJS_HEAD')] = nojsHead;
+    rep[tok('NOJS_ROWS')] = nojsRows;
+    rep[tok('SORT_OPTIONS')] = sortOpts;
+    rep[tok('REGISTER_META')] = safeJson(meta);
+    rep[tok('REGISTER_ROWS')] = safeJson(packed);
+    rep[tok('REGISTER_STRINGS')] = safeJson(regStrings);
+    rep[tok('FEEDBACK_BLOCK')] = '';
+    return replaceOnce(page, rep);
   }
 
   function buildArtefactHtml() {
@@ -729,185 +1153,10 @@
     var title = (elTitle.value || '').trim() || (lang === 'en' ? 'Standalone Report' : 'Selvstendig rapport');
     var reqBy = (elRequestedBy.value || '').trim() || (lang === 'en' ? 'not stated' : 'ikke oppgitt');
     var source = (elSource.value || '').trim() || state.filename || 'data';
-    var dimCol = elDim.value || state.columns[0] || '';
-    var measCol = elMeasure.value || state.columns[0] || '';
-    var filterCol = elFilter.value || '';
-    var builtIso = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-
-    var L = lang === 'en' ? {
-      all: 'All',
-      reset: 'Reset',
-      filterLabel: 'Filter',
-      searchLabel: 'Search rows',
-      searchPh: 'Type to filter rows...',
-      kpiTotal: 'Total',
-      kpiAvg: 'Average per row',
-      kpiRows: 'Rows',
-      kpiGroups: 'Categories',
-      chartTitle: 'Breakdown by ' + dimCol,
-      tableTitle: 'Data table',
-      regTitle: 'Records',
-      showing: 'Showing',
-      of: 'of',
-      rowsWord: 'rows',
-      sourceLabel: 'Source',
-      builtLabel: 'Built',
-      reqLabel: 'Requested by',
-      nojsTitle: 'Static preview (JavaScript disabled)',
-      nojsBody: 'Open this file in a regular browser to use interactive filtering and sorting.',
-      footerNote: 'Self-contained offline artefact. Made with : Tún - tun.community'
-    } : {
-      all: 'Alle',
-      reset: 'Nullstill',
-      filterLabel: 'Filter',
-      searchLabel: 'Søk i rader',
-      searchPh: 'Skriv for å filtrere rader...',
-      kpiTotal: 'Sum',
-      kpiAvg: 'Snitt per rad',
-      kpiRows: 'Rader',
-      kpiGroups: 'Kategorier',
-      chartTitle: 'Fordeling per ' + dimCol,
-      tableTitle: 'Datatabell',
-      regTitle: 'Oppføringer',
-      showing: 'Viser',
-      of: 'av',
-      rowsWord: 'rader',
-      sourceLabel: 'Kilde',
-      builtLabel: 'Bygget',
-      reqLabel: 'Bestilt av',
-      nojsTitle: 'Statisk forhåndsvisning (JavaScript er slått av)',
-      nojsBody: 'Åpne filen i en vanlig nettleser for å bruke interaktiv filtrering og sortering.',
-      footerNote: 'Selvstendig frakoblet artefakt. Made with : Tún - tun.community'
-    };
-
-    var totalSum = 0;
-    var groupSet = {};
-    for (var i = 0; i < state.rows.length; i++) {
-      var v = parseNumber(state.rows[i][measCol]);
-      if (!isNaN(v)) { totalSum += v; }
-      var g = String(state.rows[i][dimCol] || '');
-      groupSet[g] = true;
-    }
-
-    var previewRowsHtml = '';
-    var maxNojs = Math.min(state.rows.length, 10);
-    for (var r = 0; r < maxNojs; r++) {
-      previewRowsHtml += '<tr>';
-      for (var c = 0; c < state.columns.length; c++) {
-        previewRowsHtml += '<td>' + escHtml(state.rows[r][state.columns[c]]) + '</td>';
-      }
-      previewRowsHtml += '</tr>';
-    }
-    var nojsHeadHtml = state.columns.map(function (c) { return '<th>' + escHtml(c) + '</th>'; }).join('');
-
-    var inlineFavicon = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%225%22%20fill%3D%22%231B3559%22%2F%3E%3Ctext%20x%3D%2216%22%20y%3D%2222%22%20text-anchor%3D%22middle%22%20fill%3D%22%23F7F5EF%22%20font-family%3D%22sans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22700%22%3Eu%3C%2Ftext%3E%3C%2Fsvg%3E';
-
-    var payload = {
-      lang: lang,
-      shape: shape,
-      columns: state.columns,
-      types: state.types,
-      rows: state.rows,
-      dimCol: dimCol,
-      measCol: measCol,
-      filterCol: filterCol,
-      labels: L
-    };
-
-    var parts = [];
-    parts.push('<!DOCTYPE html>');
-    parts.push('<!--');
-    parts.push('  Copyright (C) 2026 The Tún authors (see AUTHORS.md)');
-    parts.push('  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3');
-    parts.push('  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see');
-    parts.push('  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed');
-    parts.push('  under terms of your choice, provided the Origin Notice is preserved.');
-    parts.push('  SPDX-License-Identifier: AGPL-3.0-or-later');
-    parts.push('-->');
-    parts.push('<html lang="' + lang + '">');
-    parts.push('<head>');
-    parts.push('<meta charset="utf-8">');
-    parts.push('<link rel="icon" type="image/svg+xml" href="' + inlineFavicon + '">');
-    parts.push('<meta name="viewport" content="width=device-width,initial-scale=1">');
-    parts.push('<title>' + escHtml(title) + '</title>');
-    parts.push('<!--');
-    parts.push('  ' + escHtml(title));
-    parts.push('  PROVENANCE  (do not delete - this is how output gets traced back)');
-    parts.push('    Made by     : Tún Studio');
-    parts.push('    Source data : ' + escHtml(source));
-    parts.push('    Built       : ' + escHtml(builtIso));
-    parts.push('    Requested by: ' + escHtml(reqBy));
-    parts.push('    Rows        : ' + state.rows.length);
-    parts.push('    Made with   : Tún - tun.community');
-    parts.push('-->');
-    parts.push('<style>');
-    parts.push(':root{--bg:#ffffff;--panel:#f8f8f8;--ink:#111418;--muted:#555555;--line:#d9dee3;--brand:#2B4C7E;--on-brand:#ffffff;--brand-dark:#1B3559;--on-dark:#F7F5EF;--brand-soft:#e3f0ef;--on-brand-soft:#1B3559}');
-    parts.push('@media screen and (prefers-color-scheme: dark){:root{--bg:#1B3559;--panel:#0E1C2E;--ink:#F7F5EF;--muted:#DCE6F5;--line:#2a4266;--brand:#9CC0E8;--on-brand:#0E1C2E;--brand-dark:#0E1C2E;--on-dark:#F7F5EF;--brand-soft:#123a44;--on-brand-soft:#F7F5EF}}');
-    parts.push('*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}');
-    parts.push('body{margin:0;background:var(--bg);color:var(--ink);font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5;min-height:100vh;display:flex;flex-direction:column}');
-    parts.push('header{background:var(--brand-dark);color:var(--on-dark);padding:1rem 1.5rem}');
-    parts.push('.wrap{max-width:74rem;margin:0 auto;width:100%}');
-    parts.push('header h1{margin:0;font-size:1.375rem;line-height:1.875rem;font-weight:600;color:var(--on-dark)}');
-    parts.push('.meta{margin:0.25rem 0 0;font-size:0.875rem;color:var(--on-dark)}');
-    parts.push('main{flex:1 1 auto;padding:1rem 1.5rem}');
-    parts.push('.card{background:var(--panel);border:1px solid var(--line);border-radius:0.5rem;padding:1rem 1.25rem;margin-bottom:1rem}');
-    parts.push('.card h2{margin:0 0 0.75rem;font-size:1.0625rem;line-height:1.5rem;color:var(--ink)}');
-    parts.push('.controls{display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;margin-bottom:1rem;background:var(--panel);border:1px solid var(--line);border-radius:0.5rem;padding:0.875rem 1rem}');
-    parts.push('.ctrl-group{display:flex;flex-direction:column;gap:0.25rem;min-width:12rem}');
-    parts.push('.ctrl-group label{font-size:0.875rem;font-weight:600;color:var(--ink)}');
-    parts.push('.ctrl-group select,.ctrl-group input{min-height:2.75rem;padding:0.375rem 0.625rem;font:inherit;font-size:0.9375rem;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:0.375rem}');
-    parts.push('.ctrl-group select{-webkit-appearance:none;appearance:none;padding-right:1.75rem;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-repeat:no-repeat;background-position:calc(100% - 1.125rem) 50%,calc(100% - .75rem) 50%;background-size:.375rem .375rem}');
-    parts.push('.btn-reset{min-height:2.75rem;padding:0.375rem 0.875rem;font:inherit;font-size:0.875rem;font-weight:600;background:var(--brand);color:var(--on-brand);border:1px solid var(--brand);border-radius:0.375rem;cursor:pointer}');
-    parts.push('.btn-reset:focus-visible,select:focus-visible,input:focus-visible,.sort-btn:focus-visible{outline:0.1875rem solid var(--brand);outline-offset:0.125rem}');
-    parts.push('.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:0.75rem;margin-bottom:1rem}');
-    parts.push('.kpi{background:var(--panel);border:1px solid var(--line);border-radius:0.5rem;padding:0.875rem 1rem}');
-    parts.push('.kpi-label{font-size:0.875rem;color:var(--muted);margin:0}');
-    parts.push('.kpi-val{font-size:1.5rem;line-height:2rem;font-weight:700;color:var(--ink);margin:0.25rem 0 0}');
-    parts.push('.chart-wrap{overflow-x:auto}');
-    parts.push('svg.bar-chart{width:100%;height:auto;display:block;color:var(--ink)}');
-    parts.push('svg.bar-chart text{fill:var(--ink);color:var(--ink);font-size:0.875rem;font-family:inherit}');
-    parts.push('.tbl-wrap{overflow-x:auto}');
-    parts.push('table{width:100%;border-collapse:collapse;font-size:0.9375rem}');
-    parts.push('th,td{text-align:left;padding:0.5rem 0.625rem;border-bottom:1px solid var(--line);color:var(--ink)}');
-    parts.push('th{background:var(--panel);font-weight:600}');
-    parts.push('td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}');
-    parts.push('.sort-btn{appearance:none;background:transparent;border:0;padding:0;min-height:2.75rem;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:0.25rem}');
-    parts.push('.reg-count{margin:0 0 0.5rem;font-size:0.875rem;color:var(--muted)}');
-    parts.push('html.js .nojs-box{display:none}html:not(.js) .app-root{display:none}');
-    parts.push('footer{background:var(--panel);border-top:1px solid var(--line);padding:0.875rem 1.5rem;color:var(--muted);font-size:0.875rem}');
-    parts.push('footer p{margin:0.25rem 0}');
-    parts.push('@media(max-width:40rem){header,main,footer{padding-left:1rem;padding-right:1rem}}');
-    parts.push('</style>');
-    parts.push('</head>');
-    parts.push('<body>');
-    parts.push('<' + 'script>document.documentElement.className+=" js"</' + 'script>');
-    parts.push('<header><div class="wrap"><h1>' + escHtml(title) + '</h1><p class="meta">' + escHtml(L.sourceLabel) + ': ' + escHtml(source) + ' · ' + escHtml(L.reqLabel) + ': ' + escHtml(reqBy) + '</p></div></header>');
-    parts.push('<main><div class="wrap">');
-    parts.push('<section class="card nojs-box"><h2>' + escHtml(L.nojsTitle) + '</h2><p>' + escHtml(L.nojsBody) + '</p><p><strong>' + escHtml(L.kpiRows) + ':</strong> ' + state.rows.length + ' · <strong>' + escHtml(L.kpiTotal) + ' (' + escHtml(measCol) + '):</strong> ' + escHtml(formatNum(totalSum, lang)) + '</p><div class="tbl-wrap"><table><thead><tr>' + nojsHeadHtml + '</tr></thead><tbody>' + previewRowsHtml + '</tbody></table></div></section>');
-    parts.push('<div class="app-root" id="app-root"></div>');
-    parts.push('</div></main>');
-    parts.push('<footer><div class="wrap"><p>' + escHtml(L.footerNote) + '</p><p>' + escHtml(L.sourceLabel) + ': ' + escHtml(source) + ' · ' + escHtml(L.builtLabel) + ': ' + escHtml(builtIso) + ' · ' + escHtml(L.reqLabel) + ': ' + escHtml(reqBy) + '</p></div></footer>');
-    parts.push('<' + 'script>');
-    parts.push('(function(){');
-    parts.push('var D=' + safeJson(payload) + ';');
-    parts.push('var root=document.getElementById("app-root");');
-    parts.push('var filterVal="",searchVal="",sortCol="",sortAsc=true;');
-    parts.push('function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\\x27/g,"&#39;");}');
-    parts.push('function num(raw){if(typeof raw==="number")return isFinite(raw)?raw:NaN;var s=String(raw==null?"":raw).trim().replace(/\\u00a0/g,"").replace(/\\s+/g,"");if(!s)return NaN;if(/^-?\\d{1,3}(\\.\\d{3})+(,\\d+)?$/.test(s))s=s.replace(/\\./g,"").replace(",",".");else if(/^-?\\d+,\\d+$/.test(s))s=s.replace(",",".");else if(/^-?\\d{1,3}(,\\d{3})+(\\.\\d+)?$/.test(s))s=s.replace(/,/g,"");var n=Number(s);return isFinite(n)?n:NaN;}');
-    parts.push('function fmt(n){if(!isFinite(n))return "0";var r=Math.abs(n-Math.round(n))<0.005?Math.round(n):Math.round(n*10)/10;var p=String(r).split(".");var sep=D.lang==="en"?",":" ";var dec=D.lang==="en"?"." :",";p[0]=p[0].replace(/\\B(?=(\\d{3})+(?!\\d))/g,sep);return p.length>1?p[0]+dec+p[1]:p[0];}');
-    parts.push('function getFiltered(){var out=[];var q=searchVal.trim().toLowerCase();for(var i=0;i<D.rows.length;i++){var row=D.rows[i];if(D.filterCol&&filterVal&&String(row[D.filterCol]||"")!==filterVal)continue;if(q){var hit=false;for(var c=0;c<D.columns.length;c++){if(String(row[D.columns[c]]||"").toLowerCase().indexOf(q)!==-1){hit=true;break;}}if(!hit)continue;}out.push(row);}if(sortCol){var isNum=D.types[sortCol]==="numeric";out.sort(function(a,b){if(isNum){var na=num(a[sortCol]),nb=num(b[sortCol]);if(isNaN(na))na=-Infinity;if(isNaN(nb))nb=-Infinity;return sortAsc?na-nb:nb-na;}var sa=String(a[sortCol]||""),sb=String(b[sortCol]||"");return sortAsc?sa.localeCompare(sb):sb.localeCompare(sa);});}return out;}');
-    parts.push('function buildShell(){var h="";var hasCtrl=(D.shape==="register")||Boolean(D.filterCol);if(hasCtrl){h+="<div class=\\"controls\\">";if(D.shape==="register"){h+="<div class=\\"ctrl-group\\"><label for=\\"reg-search\\">"+esc(D.labels.searchLabel)+"</label><input id=\\"reg-search\\" type=\\"search\\" placeholder=\\""+esc(D.labels.searchPh)+"\\"></div>";}if(D.filterCol){var vals=[],seen={};for(var i=0;i<D.rows.length;i++){var v=String(D.rows[i][D.filterCol]||"");if(v&&!seen[v]){seen[v]=true;vals.push(v);}}vals.sort();h+="<div class=\\"ctrl-group\\"><label for=\\"art-filter\\">"+esc(D.filterCol)+"</label><select id=\\"art-filter\\"><option value=\\"\\">"+esc(D.labels.all)+"</option>";for(var j=0;j<vals.length;j++){h+="<option value=\\""+esc(vals[j])+"\\">"+esc(vals[j])+"</option>";}h+="</select></div>";}h+="<button type=\\"button\\" id=\\"art-reset\\" class=\\"btn-reset\\">"+esc(D.labels.reset)+"</button></div>";}');
-    parts.push('if(D.shape==="dashboard"){h+="<div class=\\"kpis\\" id=\\"kpis\\"></div><section class=\\"card\\"><h2>"+esc(D.labels.chartTitle)+"</h2><div class=\\"chart-wrap\\" id=\\"chart-wrap\\"></div></section><section class=\\"card\\"><h2>"+esc(D.labels.tableTitle)+"</h2><div class=\\"tbl-wrap\\" id=\\"tbl-wrap\\"></div></section>";}else{h+="<section class=\\"card\\"><h2>"+esc(D.labels.regTitle)+"</h2><p class=\\"reg-count\\" id=\\"reg-count\\"></p><div class=\\"tbl-wrap\\" id=\\"tbl-wrap\\"></div></section>";}root.innerHTML=h;');
-    parts.push('var sf=document.getElementById("art-filter");if(sf){sf.addEventListener("change",function(){filterVal=sf.value;render();});}var si=document.getElementById("reg-search");if(si){si.addEventListener("input",function(){searchVal=si.value;render();});}var rb=document.getElementById("art-reset");if(rb){rb.addEventListener("click",function(){filterVal="";searchVal="";sortCol="";sortAsc=true;if(sf)sf.value="";if(si)si.value="";render();});}}');
-    parts.push('function renderTable(rows){var h="<table><thead><tr>";for(var c=0;c<D.columns.length;c++){var col=D.columns[c],cls=D.types[col]==="numeric"?" class=\\"num\\"":"";var arrow=sortCol===col?(sortAsc?" ▲":" ▼"):"";var aria=sortCol===col?(sortAsc?"ascending":"descending"):"none";h+="<th"+cls+" aria-sort=\\""+aria+"\\"><button type=\\"button\\" class=\\"sort-btn\\" data-col=\\""+esc(col)+"\\">"+esc(col)+arrow+"</button></th>";}h+="</tr></thead><tbody>";for(var r=0;r<rows.length;r++){h+="<tr>";for(var c2=0;c2<D.columns.length;c2++){var col2=D.columns[c2],isN=D.types[col2]==="numeric";var raw=rows[r][col2];var disp=isN&&!isNaN(num(raw))?fmt(num(raw)):raw;h+="<td"+(isN?" class=\\"num\\"":"")+">"+esc(disp)+"</td>";}h+="</tr>";}h+="</tbody></table>";var wrap=document.getElementById("tbl-wrap");wrap.innerHTML=h;var btns=wrap.querySelectorAll(".sort-btn");for(var i=0;i<btns.length;i++){btns[i].addEventListener("click",function(ev){var col=ev.currentTarget.getAttribute("data-col");if(sortCol===col){sortAsc=!sortAsc;}else{sortCol=col;sortAsc=true;}render();});}}');
-    parts.push('function renderChart(rows){var wrap=document.getElementById("chart-wrap");if(!wrap)return;var agg={},order=[];for(var i=0;i<rows.length;i++){var k=String(rows[i][D.dimCol]||"—");var v=num(rows[i][D.measCol]);if(isNaN(v))continue;if(!(k in agg)){agg[k]=0;order.push(k);}agg[k]+=v;}var items=order.map(function(k){return{k:k,v:agg[k]};}).sort(function(a,b){return b.v-a.v;});var maxV=items.length?Math.max.apply(null,items.map(function(x){return Math.abs(x.v);})):1;if(maxV<=0)maxV=1;var boxW=Math.round(wrap.getBoundingClientRect().width)||616;var svgW=Math.max(280,boxW);var narrow=svgW<420;var padL=narrow?96:140,padR=narrow?72:96,barW=Math.max(60,svgW-padL-padR),rowH=34,svgH=Math.max(44,items.length*rowH+12);var maxChars=narrow?11:18;var s="<svg class=\\"bar-chart\\" viewBox=\\"0 0 "+svgW+" "+svgH+"\\" role=\\"img\\" aria-label=\\""+esc(D.labels.chartTitle)+"\\"><title>"+esc(D.labels.chartTitle)+"</title>";for(var j=0;j<items.length;j++){var y=6+j*rowH,w=Math.max(2,Math.round((Math.abs(items[j].v)/maxV)*barW));var lbl=items[j].k.length>maxChars?items[j].k.slice(0,maxChars-1)+"…":items[j].k;s+="<text x=\\""+(padL-8)+"\\" y=\\""+(y+19)+"\\" text-anchor=\\"end\\">"+esc(lbl)+"</text>";s+="<rect x=\\""+padL+"\\" y=\\""+(y+4)+"\\" width=\\""+w+"\\" height=\\"22\\" rx=\\"3\\" fill=\\"var(--brand)\\"/>";s+="<text x=\\""+(padL+w+8)+"\\" y=\\""+(y+19)+"\\" text-anchor=\\"start\\">"+esc(fmt(items[j].v))+"</text>";}s+="</svg>";wrap.innerHTML=s;}');
-    parts.push('function render(){var rows=getFiltered();if(D.shape==="dashboard"){var sum=0,cnt=0,gs={};for(var i=0;i<rows.length;i++){var v=num(rows[i][D.measCol]);if(!isNaN(v)){sum+=v;cnt++;}gs[String(rows[i][D.dimCol]||"")]=true;}var avg=cnt?sum/cnt:0;document.getElementById("kpis").innerHTML="<div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiTotal)+" ("+esc(D.measCol)+")</p><p class=\\"kpi-val\\" id=\\"kpi-total\\">"+esc(fmt(sum))+"</p></div><div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiAvg)+"</p><p class=\\"kpi-val\\" id=\\"kpi-avg\\">"+esc(fmt(avg))+"</p></div><div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiRows)+"</p><p class=\\"kpi-val\\" id=\\"kpi-count\\">"+esc(fmt(rows.length))+"</p></div><div class=\\"kpi\\"><p class=\\"kpi-label\\">"+esc(D.labels.kpiGroups)+"</p><p class=\\"kpi-val\\" id=\\"kpi-groups\\">"+esc(fmt(Object.keys(gs).length))+"</p></div>";renderChart(rows);}else{document.getElementById("reg-count").textContent=D.labels.showing+" "+fmt(rows.length)+" "+D.labels.of+" "+fmt(D.rows.length)+" "+D.labels.rowsWord;}renderTable(rows);}');
-    parts.push('buildShell();render();if(typeof ResizeObserver==="function"&&D.shape==="dashboard"){var cw=document.getElementById("chart-wrap");if(cw){var lastW=Math.round(cw.getBoundingClientRect().width);new ResizeObserver(function(){var w=Math.round(cw.getBoundingClientRect().width);if(w&&w!==lastW){lastW=w;renderChart(getFiltered());}}).observe(cw);}}');
-    parts.push('})();');
-    parts.push('</' + 'script>');
-    parts.push('</body>');
-    parts.push('</html>');
-    return parts.join('\n');
+    var builtIso = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    return shape === 'register'
+      ? buildRegisterFromTemplate(title, reqBy, source, builtIso, lang)
+      : buildDashboardFromTemplate(title, reqBy, source, builtIso, lang);
   }
 
   function renderPreview() {
@@ -925,6 +1174,17 @@
   function handleFile(file) {
     if (!file) { return; }
     var reader = new FileReader();
+    if (/\.xlsx$/i.test(file.name)) {
+      reader.onload = function () {
+        parseXlsxBuffer(reader.result).then(function (parsed) {
+          loadDataset(parsed.columns, parsed.rows, file.name);
+        }).catch(function (err) {
+          elStatus.textContent = (STUDIO_LANG === 'en' ? 'Could not read .xlsx file: ' : 'Kunne ikke lese .xlsx-filen: ') + err.message;
+        });
+      };
+      reader.readAsArrayBuffer(file);
+      return;
+    }
     reader.onload = function () {
       try {
         var text = String(reader.result || '');
@@ -974,7 +1234,7 @@
     inp.addEventListener('input', renderPreview);
   });
 
-  [elLang, elShape, elDim, elMeasure, elFilter].forEach(function (sel) {
+  [elLang, elShape, elDim, elMeasure, elTime, elFilter].forEach(function (sel) {
     sel.addEventListener('change', function () {
       updateShapeFields();
       renderPreview();

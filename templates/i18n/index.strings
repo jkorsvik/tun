@@ -5,7 +5,6 @@
 # reader needs to choose a file, and the ones that say a file cannot account for itself.
 
 [nb]
-html_lang = nb
 head_built = Filene i denne mappen
 note_built = Hvert kort er lest ut av filens egen opphavsblokk. Klikk på tittelen for å åpne filen.
 head_bare = Filer som ikke sier hvor de kommer fra
@@ -21,11 +20,9 @@ sub_line_one = {folder} · 1 fil med opphavsblokk
 sub_line_none = {folder} · ingen filer med opphavsblokk
 footer_a = Selvstendig fil: ingen skript, ingen server, og ingenting hentes når den åpnes.
 footer_b = Kortene er lest ut av provenance-blokken i hver fil. En fil som ikke kan redegjøre for seg selv, står i sin egen liste.
-footer_built = Bygget
 footer_folder = Mappe
 
 [en]
-html_lang = en
 head_built = The files in this folder
 note_built = Each card is read out of the provenance block inside the file itself. Click a title to open the file.
 head_bare = Files that do not say where they came from
@@ -41,5 +38,4 @@ sub_line_one = {folder} · 1 file with a provenance block
 sub_line_none = {folder} · no files with a provenance block
 footer_a = Self-contained file: no scripts, no server, and nothing is fetched when it opens.
 footer_b = The cards are read out of the provenance block inside each file. A file that cannot account for itself is listed separately.
-footer_built = Built
 footer_folder = Folder

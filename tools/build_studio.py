@@ -17,15 +17,30 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-import build_size  # noqa: E402
 import build_stamp  # noqa: E402
 import i18n  # noqa: E402
 import tun_brand  # noqa: E402
-import tun_tokens  # noqa: E402
-from tun_core import NOT_STATED, fill_template  # noqa: E402
+import tun_page  # noqa: E402
+from tun_core import NOT_STATED, as_script_json, fill_template  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "studio.html"
+DASHBOARD_TEMPLATE = ROOT / "templates" / "single-file-dashboard.html"
+REGISTER_TEMPLATE = ROOT / "templates" / "register.html"
 STRINGS = "studio"
+
+
+def _embed_templates(args: argparse.Namespace, stripped_tokens: str) -> str:
+    """Bundle the real dashboard and register templates (tokens + brand applied) + i18n tables."""
+    def prep(path: pathlib.Path, strings_name: str) -> dict[str, object]:
+        raw = tun_brand.prepare(path.read_text(encoding="utf-8"), args)
+        raw = raw.replace("{{TOKEN_CSS}}", stripped_tokens)
+        raw = raw.replace("{{", "[[TUN_L]]").replace("}}", "[[TUN_R]]")
+        return {"template": raw, "i18n": i18n.load_all(strings_name)}
+
+    return as_script_json({
+        "dashboard": prep(DASHBOARD_TEMPLATE, "single-file-dashboard"),
+        "register": prep(REGISTER_TEMPLATE, "register"),
+    })
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,25 +58,22 @@ def main(argv: list[str] | None = None) -> int:
     requested_by = args.requested_by.strip() or NOT_STATED
 
     t = i18n.load(STRINGS, args.lang)
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    tmpl = tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args)
-    tmpl = i18n.apply(tmpl, t)
+    tmpl, stripped_tokens = tun_page.prepare_template(TEMPLATE, args, t)
 
     out_html = fill_template(
         tmpl,
         {
-            "TOKEN_CSS": tun_tokens.strip_css_comments(token_css),
+            "TOKEN_CSS": stripped_tokens,
             "TITLE": html.escape(args.title),
             "SOURCE": html.escape(source_desc),
             "BUILD_TIMESTAMP": html.escape(build_ts),
             "REQUESTED_BY": html.escape(requested_by),
+            "STUDIO_TEMPLATES_JSON": _embed_templates(args, stripped_tokens),
         },
         check_leftover=True,
     )
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(out_html, encoding="utf-8")
-    size_mb = build_size.enforce(args.out)
+    size_mb = tun_page.write_page(args.out, out_html)
 
     print(f"built {args.out}  ({size_mb:.2f} MB)")
     print(f"  next: python3 {ROOT / 'tools' / 'verify_a11y.py'} {args.out}")

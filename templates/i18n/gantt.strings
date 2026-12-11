@@ -4,7 +4,6 @@
 # a signed number of days, and an unfinished task is a word rather than a bar.
 
 [nb]
-html_lang = nb
 svg_title = Fremdrift mot plan
 svg_desc = {n} tiltak fra {first} til {last}, med en planlagt og en faktisk linje per tiltak. Planen er merket med kolonnen {plan}.
 sub_line = {n} tiltak, {first} til {last}
@@ -38,10 +37,8 @@ source_line = Kilde: {name} · {rows} rader
 skipped = {n} rad(er) uten tiltaksnavn er ikke tegnet.
 footer_a = Bildet sammenligner planen med det som skjedde, per tiltak, på én datoakse. Det sier ingenting om hvor mye arbeid som gjenstår, bare hvor datoene ligger.
 footer_b = Alle datoer og alle avvik står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.
-footer_built = Bygget
 
 [en]
-html_lang = en
 svg_title = Progress against plan
 svg_desc = {n} tasks from {first} to {last}, with a planned and an actual line per task. The plan comes from the column {plan}.
 sub_line = {n} tasks, {first} to {last}
@@ -75,4 +72,3 @@ source_line = Source: {name} · {rows} rows
 skipped = {n} row(s) with no task name are not drawn.
 footer_a = The picture compares the plan with what happened, per task, on one date axis. It says nothing about how much work remains, only where the dates lie.
 footer_b = Every date and every difference is in the table, so the picture can be checked instead of trusted. The file carries no script.
-footer_built = Built

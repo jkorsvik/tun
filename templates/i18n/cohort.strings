@@ -1,7 +1,6 @@
 # Cohort grid: one row per cohort, one column per period since the cohort started.
 # A value goes into HTML, so an `en` value never holds a quote, a backslash or a backtick.
 [nb]
-html_lang = nb
 period_month = måned
 period_week = uke
 none = ingen
@@ -14,7 +13,6 @@ word_other = personer
 head_notes = Slik er kohortene regnet ut
 footer_a = Tallene er hentet fra uttrekket og regnet ut da filen ble laget. Ingen ting oppdateres av seg selv.
 footer_b = En selvstendig fil: ingen server, ingen nettverk, ingen lisens.
-footer_built = Bygget
 caption_intro = Hver rad er de som hadde sin første aktivitet i perioden lengst til venstre. +1 er én periode senere, +2 to perioder senere.
 scroll_hint = Dra sidelengs for å se alle periodene.
 caption_future = En skravert rute betyr at perioden ikke har skjedd ennå for kohorten, ikke at ingen kom tilbake.
@@ -35,7 +33,6 @@ meta_5 = Kohorter under {mincohort} {word} er ikke tegnet. De er {smalllist}.
 meta_6 = Perioden er {period}. Datoer som ikke kunne leses, stoppet bygget.
 [en]
 scroll_hint = Drag sideways to see every period.
-html_lang = en
 period_month = month
 period_week = week
 none = none
@@ -48,7 +45,6 @@ word_other = people
 head_notes = How the cohorts are derived
 footer_a = The figures come from the extract and were worked out when the file was built. Nothing updates by itself.
 footer_b = One self-contained file: no server, no network, no licence.
-footer_built = Built
 caption_intro = Each row is the people whose first activity was in the period on the left. +1 is one period later, +2 is two.
 caption_future = A hatched cell means the period has not happened yet for that cohort, not that nobody came back.
 band_0 = 0 to 9 %
