@@ -188,6 +188,11 @@ def main() -> int:
     bad_cmd = run_tun("not_a_command")
     chk(bad_cmd.returncode == 2, f"unknown subcommand exits 2 (got {bad_cmd.returncode})")
 
+    section("7. pyproject.toml console script entry point for uvx")
+    pyproj = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    chk('tun = "tools.tun:main"' in pyproj and 'build-backend = "hatchling.build"' in pyproj,
+        "pyproject.toml exposes tun = tools.tun:main via hatchling for uvx")
+
     print(f"\n{CHECKS - len(FAILED)}/{CHECKS} checks passed.")
     if FAILED:
         print("FAILED:", ", ".join(FAILED), file=sys.stderr)

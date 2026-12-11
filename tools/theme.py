@@ -85,6 +85,19 @@ def load_theme(path: str | pathlib.Path) -> dict[str, str]:
     return validate_theme(data)
 
 
+def _on_color(hex_color: str) -> str:
+    s = hex_color.lstrip("#")
+    if len(s) == 3:
+        s = "".join(c * 2 for c in s)
+    rgb = [int(s[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    lin = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in rgb]
+    lum = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    # WCAG contrast against white (#ffffff, L=1.0) vs dark ink (#10161a, L~0.008)
+    c_white = 1.05 / (lum + 0.05)
+    c_dark = (lum + 0.05) / 0.058
+    return "#ffffff" if c_white >= c_dark else "#10161a"
+
+
 def theme_css(theme: dict[str, Any]) -> str:
     """Emit an offline-safe <style data-tun-theme="...">:root{...}</style> override block."""
     clean = validate_theme(theme)
@@ -95,6 +108,7 @@ def theme_css(theme: dict[str, Any]) -> str:
             f"--accent:{c}",
             f"--primary:{c}",
             f"--brand:{c}",
+            f"--on-brand:{_on_color(c)}",
             f"--palette-primary:{c}",
             f"--palette-accent:{c}",
         ])

@@ -18,7 +18,15 @@ self-contained HTML artefact.
 5. **Origin Notice:** keep `Made with : Tún - tun.community` in the provenance comment (AGPL v3 Artefact Exception).
 6. **Honest scope (draft vs. published):** A chat assistant without a terminal can produce a small draft (under ~100 rows) by copying a built example artefact and swapping only its title, provenance and data, labelled as unverified until `tun-verify` runs in a real browser. For larger tables or anything going to a real audience, drop the CSV into **Tún Studio** (`templates/studio.html`, built with `tools/build_studio.py` — 100% in-browser, zero Python) or run `tools/tun.py` locally.
 
-## Templates (ready to fetch directly)
+## Ready-to-fill no-code shells (4 slots only — recommended for chat assistants)
+
+Instead of assembling a raw template + tokens + i18n from 6 files, fetch one of these pre-baked, verified shells and edit **only the 4 marked `NOCODE:SLOT` blocks** (title, provenance, no-JS summary rows, inline JSON data):
+
+- `templates/nocode/dashboard-nb.html` — Norwegian dashboard (KPIs, filters, bar + time chart, table, dark mode, Quick Look fallback)
+- `templates/nocode/dashboard-en.html` — English dashboard
+- `templates/nocode/register-nb.html` — Norwegian searchable, sortable, paginated row register
+
+## Raw templates (for builders & advanced customisation)
 
 | Artefact shape | When to use it | Template / built reference |
 |---|---|---|
@@ -55,6 +63,7 @@ Every file under `skills/` is plain Markdown under Copilot's 20,000-character li
 
 ## When you DO have a terminal (`uv`, `bun` or stdlib Python 3.9+)
 
+- **Zero-clone one-liner (with `uv`):** `uvx --from git+https://github.com/jkorsvik/tun tun inspect <file>`
 - **Inspect any CSV, TSV, JSON or Excel (`.xlsx`) file:** `python3 tools/tun.py inspect <file>` (`py -3` on Windows)
 - **Build any shape (zero packages):** `python3 tools/tun.py build <shape> ...`
 - **Compose a multi-tab workbook:** `python3 tools/tun.py compose --title "..." --tab "A=a.html" --tab "B=b.html" --out pack.html`

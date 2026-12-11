@@ -189,6 +189,16 @@ def main() -> int:
     chk(len(verbs) >= 11 and all((ROOT / "skills" / v / "SKILL.md").is_file() for v in verbs),
         "default ./skills/ root holds every user-facing tun-* skill for Claude Code auto-discovery")
 
+    for rel in ("templates/nocode/dashboard-nb.html", "templates/nocode/dashboard-en.html",
+                "templates/nocode/register-nb.html"):
+        sp = ROOT / rel
+        chk(sp.is_file(), f"no-code shell exists: {rel}")
+        if sp.is_file():
+            txt = sp.read_text(encoding="utf-8")
+            missing_slots = [n for n in (1, 2, 3, 4) if f"NOCODE:SLOT {n}:" not in txt]
+            chk(not missing_slots and "tun.community" in txt and "Made with" in txt,
+                f"{rel} carries all 4 NOCODE:SLOT markers and Origin Notice", str(missing_slots))
+
     print("\n4. mutation controls prove each check can fail")
     chk(missing_verbs(llms.replace("tun-review", "removed"), verbs) == ["tun-review"],
         "mutation a: dropping a verb from llms.txt is caught")

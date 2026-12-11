@@ -49,7 +49,14 @@ def check(label: str, ok: bool, detail: str = "") -> None:
         print(f"  FAIL {label}{(' — ' + detail) if detail else ''}")
 
 
-def run(args: list[str], env: dict | None = None) -> subprocess.CompletedProcess:
+def run(args: list[str], env: dict | None = None):
+    if env is None and args:
+        p = pathlib.Path(args[0])
+        if p.parent == TOOLS and p.name.startswith("build_") and p.suffix == ".py":
+            if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
+                sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            import _harness  # noqa: E402
+            return _harness.call_builder(p.stem, args[1:], epoch=None)
     return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=ROOT,
                           timeout=120, env=env)
 

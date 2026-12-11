@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "tun"
 version = "0.1.0"
@@ -7,6 +11,13 @@ requires-python = ">=3.9"
 # The Tier 1 path — build + publish a dashboard — needs NO dependencies at all.
 # tools/ is stdlib-only Python on purpose, so nothing has to be installed to use it.
 dependencies = []
+
+[project.scripts]
+tun = "tools.tun:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tools", "templates"]
+exclude = ["tools/hooks"]
 
 [project.optional-dependencies]
 # Only needed for `tun-verify` / setup.py, which open the finished dashboard in a

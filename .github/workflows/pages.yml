@@ -40,10 +40,12 @@ jobs:
           cp -r docs _site/docs
           cp -r templates _site/templates
           cp -r skills _site/skills
+          python3 tools/build_studio.py --title "Tún Studio" --requested-by "Tún" --out _site/studio.html
           cp README.md INSTALL.md START-HERE.md llms.txt LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS.md _site/
           test -f _site/INSTALL.md
           test -f _site/START-HERE.md
           test -f _site/llms.txt
+          test -f _site/studio.html
           test -f _site/docs/ai-recipes/fixtures/tun-recipe.html
           # A reader should not need a Markdown viewer to read the licence, install guide, start guide or README.
           for f in README INSTALL START-HERE LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS; do
@@ -54,6 +56,8 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
             <url><loc>https://jkorsvik.github.io/tun/</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/studio.html</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/templates/CATALOG.md</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/llms.txt</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/START-HERE.txt</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/INSTALL.txt</loc></url>

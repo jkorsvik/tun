@@ -349,8 +349,12 @@ def main() -> int:
         chk(css.startswith('<style data-tun-theme="Nordlys AS">:root{') and css.endswith("}</style>"),
             "theme_css emits <style data-tun-theme=\"...\">:root{...}</style>", css)
         for token in ("--accent:#1E6091", "--primary:#1E6091", "--brand:#1E6091",
+                      "--on-brand:#ffffff",
                       "--bg:#FAFAFA", "--surface:#FAFAFA", "--ink:#1A1A1A", "--text:#1A1A1A"):
             chk(token in css, f"theme_css includes {token}")
+        bright_css = theme.theme_css({"name": "Sun", "accent": "#FFCC00"})
+        chk("--on-brand:#10161a" in bright_css,
+            "bright yellow accent automatically selects dark --on-brand for WCAG contrast", bright_css)
 
         sample_html = (
             "<!doctype html><html><head><title>Test</title></head>"

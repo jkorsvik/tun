@@ -164,9 +164,12 @@ class Branding(unittest.TestCase):
                 for slot in ('TUN_FAVICON', 'TUN_CREDIT', 'TUN_CREDIT_CSS'):
                     self.assertEqual(text.count('{{' + slot + '}}'), 1)
                 self.assertIn('{{TUN_FAVICON}}', text.split('</head>')[0])
+        if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+        import _harness  # noqa: E402
         for path in builders:
             with self.subTest(builder=path.name):
-                run = subprocess.run([sys.executable, str(path), '--help'], capture_output=True, text=True)
+                run = _harness.call_builder(path.stem, ['--help'], epoch=None)
                 self.assertEqual(run.returncode, 0, run.stderr)
                 self.assertIn('--favicon', run.stdout)
                 self.assertIn('--no-tun-hint', run.stdout)

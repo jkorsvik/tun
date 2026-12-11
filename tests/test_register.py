@@ -50,13 +50,20 @@ def chk(ok: bool, what: str, detail: str = "") -> None:
         FAILURES.append(what)
 
 
-def build(out: pathlib.Path, *extra: str, data: pathlib.Path = CSV_IN) -> subprocess.CompletedProcess:
-    args = [sys.executable, str(BUILDER), "--data", str(data), "--title", "Avvik 2026",
+def _call_reg(args: list[str]):
+    if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+    import _harness  # noqa: E402
+    return _harness.call_builder("build_register", args, epoch=None)
+
+
+def build(out: pathlib.Path, *extra: str, data: pathlib.Path = CSV_IN):
+    args = ["--data", str(data), "--title", "Avvik 2026",
             "--columns", "Saksnummer,Enhet,Avvik,Mottatt,Status,Dager,Belop",
             "--numeric", "Dager,Belop", "--sort", "Dager", "--desc",
             "--source", "Syntetisk eksempeldata (avvik.csv)", "--requested-by", "Kvalitet",
             "--out", str(out), *extra]
-    return subprocess.run(args, capture_output=True, text=True)
+    return _call_reg(args)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -98,21 +105,16 @@ def main(argv: list[str] | None = None) -> int:
 
     print("\n2. a build that cannot be what it says does not build")
     narrow = work / "narrow.html"
-    res = subprocess.run([sys.executable, str(BUILDER), "--data", str(CSV_IN),
-                          "--title", "x", "--columns", "Saksnummer,NotAColumn",
-                          "--out", str(narrow)], capture_output=True, text=True)
+    res = _call_reg(["--data", str(CSV_IN), "--title", "x", "--columns", "Saksnummer,NotAColumn", "--out", str(narrow)])
     chk(res.returncode == 2 and "NotAColumn" in res.stderr,
         "a column that does not exist is refused by name")
-    res = subprocess.run([sys.executable, str(BUILDER), "--data", str(CSV_IN),
-                          "--title", "x", "--columns", "Saksnummer,Dager",
-                          "--numeric", "Saksbehandler", "--out", str(narrow)],
-                         capture_output=True, text=True)
+    res = _call_reg(["--data", str(CSV_IN), "--title", "x", "--columns", "Saksnummer,Dager",
+                     "--numeric", "Saksbehandler", "--out", str(narrow)])
     chk(res.returncode == 2 and "Saksbehandler" in res.stderr,
         "--numeric on a column that is not shown is refused")
     long_cell = work / "long.csv"
     long_cell.write_text("A,B\n" + "x" * 500 + ",1\n", encoding="utf-8")
-    res = subprocess.run([sys.executable, str(BUILDER), "--data", str(long_cell),
-                          "--title", "x", "--out", str(narrow)], capture_output=True, text=True)
+    res = _call_reg(["--data", str(long_cell), "--title", "x", "--out", str(narrow)])
     chk(res.returncode == 2 and "paragraph" in res.stderr,
         "a paragraph in a cell is refused, with the reason")
 
@@ -149,10 +151,8 @@ def main(argv: list[str] | None = None) -> int:
         "a build without --group-by carries no group band and no grouping flag, so the "
         "feature is additive")
 
-    res = subprocess.run([sys.executable, str(BUILDER), "--data", str(CSV_IN),
-                          "--title", "x", "--columns", "Saksnummer,Dager",
-                          "--group-by", "Enhet", "--out", str(work / "nogroup.html")],
-                         capture_output=True, text=True)
+    res = _call_reg(["--data", str(CSV_IN), "--title", "x", "--columns", "Saksnummer,Dager",
+                     "--group-by", "Enhet", "--out", str(work / "nogroup.html")])
     chk(res.returncode == 2 and "Enhet" in res.stderr,
         "--group-by on a column that is not written is refused by name")
 
