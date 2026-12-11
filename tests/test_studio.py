@@ -18,6 +18,7 @@ import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _harness import Suite, call_builder  # noqa: E402
+import tun_split  # noqa: E402
 import verify_a11y  # noqa: E402
 import verify_dashboard  # noqa: E402
 import verify_viewports  # noqa: E402
@@ -185,7 +186,69 @@ def run(work: pathlib.Path) -> int:
             s.chk(isinstance(dash_html, str) and len(dash_html) > 10000, "window.__TUN_STUDIO_BUILD__() returns full dashboard HTML")
             dash_out.write_text(dash_html, encoding="utf-8")
 
-            # Switch shape to register and verify real register.html features (search + pager)
+            # 2a-split: Rule-1 audience split to ZIP (dashboard mode on demo rows)
+            s.chk(page.locator("#split-zip-btn").is_disabled(), "split ZIP button disabled until audience column chosen")
+            page.locator("#cfg-split-by").select_option("Region")
+            s.chk(not page.locator("#split-zip-btn").is_disabled(), "split ZIP button enables when Region chosen")
+            dash_zip_res = page.evaluate("() => window.__TUN_STUDIO_SPLIT_ZIP__('Region')")
+            s.eq("dashboard split ZIP has 4 regions", dash_zip_res["audiences"], 4)
+            dash_zip_path = work / "studio-dash-split.zip"
+            dash_zip_path.write_bytes(bytes(dash_zip_res["bytes"]))
+            dash_extract = work / "studio-dash-split"
+            with zipfile.ZipFile(dash_zip_path, "r") as zf:
+                s.chk(zf.testzip() is None, "dashboard split ZIP passes CRC integrity check")
+                names = set(zf.namelist())
+                s.chk("SPLIT-MANIFEST.txt" in names, "split ZIP contains root SPLIT-MANIFEST.txt")
+                zf.extractall(dash_extract)
+            for entry in dash_zip_res["folders"]:
+                aud_html = dash_extract / entry["folder"] / entry["file"]
+                s.chk(aud_html.is_file(), f"split ZIP wrote {entry['folder']}/{entry['file']}")
+                tun_split.verify_folder_isolation(
+                    aud_html,
+                    shape="dashboard",
+                    mode="bundled",
+                    by_col="Region",
+                    expected_audience=entry["audience"],
+                    expected_count=entry["rows"],
+                )
+            s.chk(True, "every Studio dashboard split folder passes tun_split.verify_folder_isolation")
+            oslo_entry = next(f for f in dash_zip_res["folders"] if f["folder"] == "oslo")
+            split_oslo_html = dash_extract / oslo_entry["folder"] / oslo_entry["file"]
+            oslo_dash_text = split_oslo_html.read_text(encoding="utf-8")
+            import re as _re
+            s.chk(bool(_re.search(r'dimension:\s*"Produkt"', oslo_dash_text)),
+                  "split dashboard promotes Produkt when splitting by Region")
+            s.chk(bool(_re.search(r'filters:\s*\["Produkt"\]', oslo_dash_text)),
+                  "split dashboard excludes split column Region from filters")
+
+            # Mutation controls on Studio's browser-side Rule-1 verifier (__TUN_STUDIO_VERIFY_ISOLATION__)
+            s.chk(
+                page.evaluate(
+                    "([h, cnt]) => { window.__TUN_STUDIO_VERIFY_ISOLATION__(h, 'dashboard', 'Region', 'Oslo', cnt); return true; }",
+                    [oslo_dash_text, oslo_entry["rows"]],
+                ),
+                "__TUN_STUDIO_VERIFY_ISOLATION__ accepts clean split dashboard HTML",
+            )
+            tampered_dash = oslo_dash_text.replace('"Oslo"', '"LEAKED"', 1)
+            dash_caught = page.evaluate(
+                "([h, cnt]) => { try { window.__TUN_STUDIO_VERIFY_ISOLATION__(h, 'dashboard', 'Region', 'Oslo', cnt); return ''; } catch (e) { return String(e.message); } }",
+                [tampered_dash, oslo_entry["rows"]],
+            )
+            s.chk("isolation leak" in dash_caught.lower(),
+                  "__TUN_STUDIO_VERIFY_ISOLATION__ catches planted foreign row in dashboard", dash_caught)
+            cnt_caught = page.evaluate(
+                "([h, cnt]) => { try { window.__TUN_STUDIO_VERIFY_ISOLATION__(h, 'dashboard', 'Region', 'Oslo', cnt + 1); return ''; } catch (e) { return String(e.message); } }",
+                [oslo_dash_text, oslo_entry["rows"]],
+            )
+            s.chk("mismatch" in cnt_caught.lower(),
+                  "__TUN_STUDIO_VERIFY_ISOLATION__ catches row count mismatch", cnt_caught)
+            missing_caught = page.evaluate(
+                "() => { try { window.__TUN_STUDIO_VERIFY_ISOLATION__('<html><body>no script</body></html>', 'dashboard', 'Region', 'Oslo', 1); return ''; } catch (e) { return String(e.message); } }"
+            )
+            s.chk("missing" in missing_caught.lower(),
+                  "__TUN_STUDIO_VERIFY_ISOLATION__ rejects HTML missing script payload", missing_caught)
+
+            # Switch shape to register and verify real register.html features (search + pager) + register split ZIP
             page.locator("#cfg-shape").select_option("register")
             frame.locator("#q").wait_for(state="visible", timeout=5000)
             reg_rows = frame.locator("#tbl tbody tr").count()
@@ -196,6 +259,35 @@ def run(work: pathlib.Path) -> int:
             s.chk(isinstance(reg_html, str) and len(reg_html) > 10000, "window.__TUN_STUDIO_BUILD__() returns full register HTML")
             reg_out.write_text(reg_html, encoding="utf-8")
 
+            reg_zip_res = page.evaluate("() => window.__TUN_STUDIO_SPLIT_ZIP__('Region')")
+            reg_zip_path = work / "studio-reg-split.zip"
+            reg_zip_path.write_bytes(bytes(reg_zip_res["bytes"]))
+            reg_extract = work / "studio-reg-split"
+            with zipfile.ZipFile(reg_zip_path, "r") as zf:
+                s.chk(zf.testzip() is None, "register split ZIP passes CRC integrity check")
+                zf.extractall(reg_extract)
+            for entry in reg_zip_res["folders"]:
+                aud_html = reg_extract / entry["folder"] / entry["file"]
+                tun_split.verify_folder_isolation(
+                    aud_html,
+                    shape="register",
+                    mode="bundled",
+                    by_col="Region",
+                    expected_audience=entry["audience"],
+                    expected_count=entry["rows"],
+                )
+            s.chk(True, "every Studio register split folder passes tun_split.verify_folder_isolation")
+
+            oslo_reg_entry = next(f for f in reg_zip_res["folders"] if f["folder"] == "oslo")
+            oslo_reg_text = (reg_extract / oslo_reg_entry["folder"] / oslo_reg_entry["file"]).read_text(encoding="utf-8")
+            tampered_reg = oslo_reg_text.replace('"Oslo"', '"LEAKED"', 1)
+            reg_caught = page.evaluate(
+                "([h, cnt]) => { try { window.__TUN_STUDIO_VERIFY_ISOLATION__(h, 'register', 'Region', 'Oslo', cnt); return ''; } catch (e) { return String(e.message); } }",
+                [tampered_reg, oslo_reg_entry["rows"]],
+            )
+            s.chk("isolation leak" in reg_caught.lower(),
+                  "__TUN_STUDIO_VERIFY_ISOLATION__ catches planted foreign row in register", reg_caught)
+
             # Switch back to dashboard and upload a real .xlsx file offline
             page.locator("#cfg-shape").select_option("dashboard")
             page.locator("#file-input").set_input_files(str(xlsx_path))
@@ -204,6 +296,73 @@ def run(work: pathlib.Path) -> int:
             xlsx_html = page.evaluate("() => window.__TUN_STUDIO_BUILD__()")
             s.chk("2026-01-01" in xlsx_html and "Nord" in xlsx_html and "5 000" in xlsx_html,
                   "offline .xlsx reader parses sharedStrings, numbers, and date serials")
+
+            # Edge cases: Win32 reserved names, NFC/NFD unification, __proto__, collisions, path traversal, leading-zero IDs
+            edge_csv = work / "edge-split.csv"
+            edge_csv.write_text(
+                "Aud,Sak,Belop\n"
+                "CON,S1,10\n"
+                "Ålesund,S2,20\n"
+                "A\u030alesund,S3,30\n"
+                "__proto__,S4,40\n"
+                "__proto__,S5,50\n"
+                "Oslo,S6,60\n"
+                "Oslo!,S7,70\n"
+                "../../etc,S8,80\n",
+                encoding="utf-8",
+            )
+            page.locator("#file-input").set_input_files(str(edge_csv))
+            page.wait_for_function("() => document.getElementById('data-status').textContent.includes('edge-split.csv')", timeout=5000)
+            edge_zip = page.evaluate("() => window.__TUN_STUDIO_SPLIT_ZIP__('Aud')")
+            edge_folders = {f["folder"]: f["rows"] for f in edge_zip["folders"]}
+            s.eq(
+                "Studio split handles CON, NFC/NFD, __proto__, slug collisions, and path traversal",
+                edge_folders,
+                {"con-aud": 1, "alesund": 2, "proto": 2, "oslo": 1, "oslo-2": 1, "etc": 1},
+            )
+            edge_zip_path = work / "edge-split.zip"
+            edge_zip_path.write_bytes(bytes(edge_zip["bytes"]))
+            with zipfile.ZipFile(edge_zip_path, "r") as zf:
+                s.chk(zf.testzip() is None, "Unicode/edge-case split ZIP passes CRC integrity check")
+                manifest_txt = zf.read("SPLIT-MANIFEST.txt").decode("utf-8")
+                s.chk("disambiguated folder slug" in manifest_txt, "SPLIT-MANIFEST.txt records slug disambiguation")
+
+            # Leading-zero numeric audience codes ("007" vs "7") remain exact strings, never coerced
+            num_id_csv = work / "num-ids.csv"
+            num_id_csv.write_text("Code,Item,Belop\n007,A,100\n7,B,200\n", encoding="utf-8")
+            page.locator("#file-input").set_input_files(str(num_id_csv))
+            page.wait_for_function("() => document.getElementById('data-status').textContent.includes('num-ids.csv')", timeout=5000)
+            num_zip = page.evaluate("() => window.__TUN_STUDIO_SPLIT_ZIP__('Code')")
+            num_zip_path = work / "num-ids.zip"
+            num_zip_path.write_bytes(bytes(num_zip["bytes"]))
+            num_extract = work / "num-ids"
+            with zipfile.ZipFile(num_zip_path, "r") as zf:
+                zf.extractall(num_extract)
+            f007 = next(f for f in num_zip["folders"] if f["audience"] == "007")
+            html_007 = (num_extract / f007["folder"] / f007["file"]).read_text(encoding="utf-8")
+            s.chk('"007"' in html_007, "leading-zero split column value '007' stays string (not coerced to 7)")
+            for entry in num_zip["folders"]:
+                tun_split.verify_folder_isolation(
+                    num_extract / entry["folder"] / entry["file"],
+                    shape="dashboard",
+                    mode="bundled",
+                    by_col="Code",
+                    expected_audience=entry["audience"],
+                    expected_count=entry["rows"],
+                )
+            s.chk(True, "leading-zero '007' and '7' split folders pass tun_split.verify_folder_isolation")
+
+            blank_csv = work / "blank-aud.csv"
+            blank_csv.write_text("Region,Produkt,Belop\nOslo,Kort,10\n,Kort,20\n", encoding="utf-8")
+            page.locator("#file-input").set_input_files(str(blank_csv))
+            page.wait_for_function("() => document.getElementById('data-status').textContent.includes('blank-aud.csv')", timeout=5000)
+            page.locator("#cfg-split-by").select_option("Region")
+            page.locator("#split-zip-btn").click()
+            blank_msg = page.locator("#split-status").inner_text()
+            s.chk("2" in blank_msg and "Regel 1" in blank_msg,
+                  "Studio split refuses blank audience cell with row number", blank_msg)
+            s.chk("is-error" in (page.locator("#split-status").get_attribute("class") or ""),
+                  "Studio split marks refusal message with is-error class")
 
             s.eq("studio zero console errors", studio_console_errors, [])
             s.eq("studio zero page errors", studio_page_errors, [])
@@ -272,11 +431,13 @@ def run(work: pathlib.Path) -> int:
         finally:
             browser.close()
 
-    # 3. Production verifier gates on Studio, generated dashboard, and generated register
+    # 3. Production verifier gates on Studio, generated dashboard, split audience dashboard, and register
     saved_argv = sys.argv[:]
     try:
         sys.argv = ["verify_dashboard.py", str(dash_out)]
         s.eq("verify_dashboard passes on Studio-exported dashboard", verify_dashboard.main(), 0)
+        sys.argv = ["verify_dashboard.py", str(split_oslo_html)]
+        s.eq("verify_dashboard passes on Studio-split Oslo dashboard", verify_dashboard.main(), 0)
     finally:
         sys.argv = saved_argv
 
