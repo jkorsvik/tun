@@ -40,7 +40,7 @@ These come up every time. None of them require going back:
 
 | "It needs…" | What you actually do |
 |---|---|
-| **different rows per person** | one data file per audience, each in its own permissioned folder. Split the data *before* writing it. SharePoint enforces access — visibly, auditably. |
+| **different rows per person** | one folder per audience via `python3 tools/tun.py split --data <file> --by <col> --mode paired --out <dir>` (`py -3` on Windows, or Studio's *Split by audience* ZIP). Splits in memory *before* writing and verifies zero cross-audience leaks. SharePoint enforces access — visibly, auditably. |
 | **to stay up to date** | `--mode paired`. Replace `data.js` and everyone sees new numbers. No rebuild, no republish. |
 | **scheduled refresh** | a job that regenerates one small `data.js` and drops it in the folder. That's a few lines, not a platform. |
 | **live/DirectQuery** | ask what decision needs sub-daily data. Usually the answer is "none". If it genuinely does, paired mode + a frequent job gets close; Parquet + DuckDB-WASM handles big data. |

@@ -41,6 +41,10 @@ real:
 Do not pick the folder yourself. Ask. Getting this wrong is the main way this project
 could cause harm.
 
+If the output came from **`tun split`** (or Studio's *Split by audience* ZIP), **never upload
+the parent directory or `SPLIT-MANIFEST.txt`**. Copy each audience's subfolder only into that
+audience's own permissioned folder, and check permissions per subfolder in Step 3.
+
 ## Step 2 — Choose the destination
 
 Three options, and the choice matters:

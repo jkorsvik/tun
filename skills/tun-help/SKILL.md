@@ -107,8 +107,11 @@ surprised. Each one is cheap to hear up front and expensive to discover late.
   spreadsheet or a PowerPoint. One person rebuilds it.
 - **No live data and no calls out.** Offline and self-contained means exactly that;
   there is no API, no refresh button that can work.
-- **Everything in the file is readable by anyone who can open it.** If different people
-  must see different rows, this is the wrong tool — that is a Power BI job.
+- **Everything in one file is readable by anyone who can open it.** Never rely on a browser
+  filter to hide rows. When different groups need different rows, split first with
+  `python3 tools/tun.py split --data <file> --by <col> --out <dir>` (`py -3` on Windows, or
+  Studio's *Split by audience* ZIP) so each audience gets its own permissioned folder; use
+  Power BI only when you need dynamic row-level security over hundreds of individual users.
 - **Download, not preview, is the normal path** on SharePoint and OneDrive. Expect the
   browser to save the file rather than render it, and say so before you send the link.
   Atlassian Artifacts is the exception: it shows the file in the browser

@@ -35,13 +35,25 @@ Ask, in plain language:
   > "Then I'll build one per audience — same dashboard, different data file, each in its
   > own folder so SharePoint controls who gets which. Which groups, and who's in each?"
 
-  Then split the data *before* writing it (one `--data` extract per group), build with
-  `--mode paired`, and give each group its own folder. The folder permission **is** the
-  security boundary, and it is visible and auditable in a way a filter expression isn't.
+  Use **`tun split`** to partition the data in memory *before* writing any file, build one
+  isolated folder per audience (pass `--mode paired` for recurring reports; defaults to
+  `bundled`), verify folder-level and row-level isolation automatically, and write a
+  sender-only `SPLIT-MANIFEST.txt` in the parent directory:
+
+  ```bash
+  python3 tools/tun.py split --data <file.xlsx> --by <AudienceCol> --mode paired \
+    --title "<title>" --source "<source>" --requested-by "<role>" --out <parent-dir>
+  ```
+
+  Without cloning the repo (`uv` installed): `uvx --from git+https://github.com/jkorsvik/tun tun split ...`.
+  With no terminal at all: open **Tún Studio** (`https://jkorsvik.github.io/tun/studio.html`),
+  drop the file, pick the audience column in section 3 (*Del per målgruppe* / *Split by
+  audience*), and download the ZIP.
 
   > ⚠️ The rule that does not bend: **never write a row into a file whose audience
   > shouldn't see it.** Split the data, don't filter it at display time — a filter in the
-  > browser is decoration, the data is still in the file.
+  > browser is decoration, the data is still in the file. Share only each subfolder, never
+  > the parent directory or `SPLIT-MANIFEST.txt`.
 
 Also check: does the data contain personal data (names, account numbers, national ID)? If
 so, flag it — the file is as readable as the folder it sits in, and it will land on
@@ -115,6 +127,18 @@ For custom HTML, use `tools/tun_brand.py`: put `{{TUN_FAVICON}}` in `<head>`,
 metadata line. Run `tun_brand.apply(template)` before inserting user content.
 For slides, keep the credit visible beside the slide controls. Inline the icon;
 no external icon request, tracking, script, or overlay is needed.
+
+For a one-command build from `.csv`, `.tsv`, `.json`, or `.xlsx` (auto-detecting the best
+shape — dashboard, register, cube, timeline, scorecard, or survey — and verifying it):
+
+```bash
+python3 tools/tun.py auto <source.xlsx> --title "<title>" \
+  --source "<where this data came from>" --requested-by "<role>" \
+  --out <output.html> --verify
+```
+
+Or target `build_dashboard.py` directly when you want explicit flags (`--mode paired`,
+`--kpis`, `--measure-kind`, `--filters`):
 
 ```bash
 python3 tools/build_dashboard.py \
