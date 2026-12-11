@@ -79,6 +79,11 @@ MAX_ANSWERS = 400_000        # above this the file stops being attachable; see b
 # die and NOT_STATED are tun_core's, so a refusal reads the same from every builder.
 
 
+def _cell(row: dict, col: str) -> str:
+    val = row.get(col)
+    return "" if val is None else str(val).strip()
+
+
 def load_answers(path: pathlib.Path, q_col: str, a_col: str, segments: list[str]) -> list[dict]:
     # tun_core reads the table, so a semicolon export from a Norwegian Excel gets the same
     # columns as a comma one instead of arriving as a single column called "Q;A;Enhet".
@@ -91,11 +96,11 @@ def load_answers(path: pathlib.Path, q_col: str, a_col: str, segments: list[str]
             die(f"column {col!r} is not in {path.name}. Available: {', '.join(have)}")
     rows = []
     for row in table:
-        q = (row.get(q_col) or "").strip()
-        a = (row.get(a_col) or "").strip()
+        q = _cell(row, q_col)
+        a = _cell(row, a_col)
         if not q or not a:
             continue
-        rows.append({"q": q, "a": a, "seg": [(row.get(c) or "").strip() for c in segments],
+        rows.append({"q": q, "a": a, "seg": [_cell(row, c) for c in segments],
                      "r": None})
     return rows
 
@@ -115,9 +120,9 @@ def load_wide(path: pathlib.Path, questions: list[str], segments: list[str]) -> 
             die(f"column {col!r} is not in {path.name}. Available: {', '.join(have)}")
     rows = []
     for r, row in enumerate(table):
-        seg = [(row.get(c) or "").strip() for c in segments]
+        seg = [_cell(row, c) for c in segments]
         for q in questions:
-            a = (row.get(q) or "").strip()
+            a = _cell(row, q)
             if a:
                 rows.append({"q": q, "a": a, "seg": seg, "r": r})
     return rows
