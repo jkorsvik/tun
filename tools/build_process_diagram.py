@@ -1055,32 +1055,28 @@ def route(plan: Plan, caps: dict) -> tuple:
         labels[e.order] = (pu + 3, pv + 4, pu + 3 + o.pill_along(e.label),
                            pv + 4 + o.pill_across(e.label))
 
-    placed: dict[int, list] = {}   # edge order -> its segments
+    box_rects = [(b.id, b.u - 3.0, b.v - 3.0, b.u + b.du + 3.0, b.v + b.dv + 3.0)
+                 for b in boxes.values()]
+    label_rects = [(order, r[0] - 1.0, r[1] - 1.0, r[2] + 1.0, r[3] + 1.0)
+                   for order, r in labels.items()]
+    placed_u: dict[int, list] = {}   # edge order -> [(v, u_lo, u_hi)]
+    placed_v: dict[int, list] = {}   # edge order -> [(u, v_lo, v_hi)]
 
-    def ok(pts: list, e: Edge) -> bool:
-        segs = segments(pts)
-        for idx, seg in enumerate(segs):
-            for b in boxes.values():
-                if (idx == 0 and b.id == e.src) or (idx == len(segs) - 1 and b.id == e.dst):
-                    continue
-                if seg_hits_rect(seg, b.rect(), 3):
-                    return False
-            for other, osegs in placed.items():
-                if other == e.order:
-                    continue
-                for o, fixed, lo, hi in osegs:
-                    if o == seg[0] and abs(fixed - seg[1]) < MIN_SEP \
-                            and lo < seg[3] + MIN_SEP and hi > seg[2] - MIN_SEP:
-                        return False
-            for order, rect in labels.items():
-                if order != e.order and seg_hits_rect(seg, rect, 1):
-                    return False
-        return True
+    def set_placed(order: int, segs: list) -> None:
+        placed_u[order] = [(f, lo, hi) for ori, f, lo, hi in segs if ori == "u"]
+        placed_v[order] = [(f, lo, hi) for ori, f, lo, hi in segs if ori == "v"]
 
-    def cost(pts: list, e: Edge) -> float:
-        segs = segments(pts)
-        n_cross = sum(1 for other, osegs in placed.items() if other != e.order
-                      for a in segs for b in osegs if crosses(a, b))
+    def cost_segs(segs: list, pts: list, e: Edge) -> float:
+        e_order, n_cross = e.order, 0
+        for ori, fixed, lo, hi in segs:
+            lo_e, hi_e = lo + 1e-6, hi - 1e-6
+            opp = placed_v if ori == "u" else placed_u
+            for other, osegs in opp.items():
+                if other == e_order:
+                    continue
+                for of, olo, ohi in osegs:
+                    if lo_e < of < hi_e and olo + 1e-6 < fixed < ohi - 1e-6:
+                        n_cross += 1
         return n_cross * CROSS_COST + path_length(pts) + (len(segs) - 1) * BEND_COST
 
     def candidates(e: Edge):
@@ -1130,27 +1126,104 @@ def route(plan: Plan, caps: dict) -> tuple:
                                    (ut, vt)]
 
     def best(e: Edge) -> tuple | None:
-        scored = ((cost(p, e), p) for p in candidates(e) if ok(p, e))
-        return min(scored, key=lambda cp: cp[0], default=None)
+        src_id, dst_id, e_order = e.src, e.dst, e.order
+        other_u = [seg for o_id, segs in placed_u.items() if o_id != e_order for seg in segs]
+        other_v = [seg for o_id, segs in placed_v.items() if o_id != e_order for seg in segs]
+        other_lbl = [(u1, v1, u2, v2) for order, u1, v1, u2, v2 in label_rects if order != e_order]
+        best_c, best_p, best_s = float("inf"), None, None
+        for p in candidates(e):
+            # Branch-and-bound: n_cross >= 0, so length + bends alone is a strict lower bound.
+            plen = 0.0
+            n_pts = len(p)
+            for k in range(n_pts - 1):
+                u1, v1 = p[k]
+                u2, v2 = p[k + 1]
+                du = u1 - u2
+                dv = v1 - v2
+                plen += (-du if du < 0 else du) + (-dv if dv < 0 else dv)
+            segs = segments(p)
+            base_c = plen + (len(segs) - 1) * BEND_COST
+            if best_p is not None and base_c >= best_c:
+                continue
+            n_last = len(segs) - 1
+            valid = True
+            for idx, (ori, fixed, lo, hi) in enumerate(segs):
+                f_lo, f_hi = fixed - MIN_SEP, fixed + MIN_SEP
+                lo_sep, hi_sep = lo - MIN_SEP, hi + MIN_SEP
+                if ori == "u":
+                    for of, olo, ohi in other_u:
+                        if f_lo < of < f_hi and olo < hi_sep and ohi > lo_sep:
+                            valid = False
+                            break
+                    if not valid:
+                        break
+                    for bid, u1, v1, u2, v2 in box_rects:
+                        if v1 < fixed < v2 and lo < u2 and hi > u1:
+                            if not ((idx == 0 and bid == src_id) or (idx == n_last and bid == dst_id)):
+                                valid = False
+                                break
+                    if not valid:
+                        break
+                    for u1, v1, u2, v2 in other_lbl:
+                        if v1 < fixed < v2 and lo < u2 and hi > u1:
+                            valid = False
+                            break
+                    if not valid:
+                        break
+                else:
+                    for of, olo, ohi in other_v:
+                        if f_lo < of < f_hi and olo < hi_sep and ohi > lo_sep:
+                            valid = False
+                            break
+                    if not valid:
+                        break
+                    for bid, u1, v1, u2, v2 in box_rects:
+                        if u1 < fixed < u2 and lo < v2 and hi > v1:
+                            if not ((idx == 0 and bid == src_id) or (idx == n_last and bid == dst_id)):
+                                valid = False
+                                break
+                    if not valid:
+                        break
+                    for u1, v1, u2, v2 in other_lbl:
+                        if u1 < fixed < u2 and lo < v2 and hi > v1:
+                            valid = False
+                            break
+                    if not valid:
+                        break
+            if not valid:
+                continue
+            n_cross = 0
+            for ori, fixed, lo, hi in segs:
+                lo_e, hi_e = lo + 1e-6, hi - 1e-6
+                f_lo_e, f_hi_e = fixed - 1e-6, fixed + 1e-6
+                for of, olo, ohi in (other_v if ori == "u" else other_u):
+                    if lo_e < of < hi_e and olo < f_lo_e and ohi > f_hi_e:
+                        n_cross += 1
+            c = n_cross * CROSS_COST + base_c
+            if best_p is None or c < best_c:
+                best_c, best_p, best_s = c, p, segs
+        return None if best_p is None else (best_c, best_p, best_s)
 
     chosen: dict[int, list] = {}
+    chosen_segs: dict[int, list] = {}
     for e in route_order:
         found = best(e)
         if found is None:
             return None, needs(plan, e)
-        chosen[e.order] = found[1]
-        placed[e.order] = segments(found[1])
+        chosen[e.order], chosen_segs[e.order] = found[1], found[2]
+        set_placed(e.order, found[2])
 
     for _pass in range(RIPUP_PASSES):
         improved = False
         for e in route_order:
-            current = cost(chosen[e.order], e)
-            del placed[e.order]
+            current = cost_segs(chosen_segs[e.order], chosen[e.order], e)
+            del placed_u[e.order]
+            del placed_v[e.order]
             found = best(e)
             if found is not None and found[0] < current - 1e-6:
-                chosen[e.order] = found[1]
+                chosen[e.order], chosen_segs[e.order] = found[1], found[2]
                 improved = True
-            placed[e.order] = segments(chosen[e.order])
+            set_placed(e.order, chosen_segs[e.order])
         if not improved:
             break
     routes = [Route(e, chosen[e.order], e.order in back, labels.get(e.order))

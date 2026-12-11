@@ -146,12 +146,16 @@ def browser_checks(payloads: list[str], expected: list[str]) -> None:
                 page.click("#start-example")
                 frame = page.locator("#stage-frame")
                 chk(frame.evaluate("f => f.srcdoc") == expected[0], f"{engine}: first stage equals its source")
-                mismatches = []
-                for index, wanted in enumerate(expected):
-                    if index:
-                        page.evaluate("document.getElementById('stage-next').click()")
-                    if frame.evaluate("f => f.srcdoc") != wanted:
-                        mismatches.append(str(index + 1))
+                mismatches = page.evaluate("""(expected) => {
+                  const frame = document.getElementById('stage-frame');
+                  const next = document.getElementById('stage-next');
+                  const bad = [];
+                  for (let i = 0; i < expected.length; i++) {
+                    if (i) next.click();
+                    if (frame.srcdoc !== expected[i]) bad.push(String(i + 1));
+                  }
+                  return bad;
+                }""", expected)
                 chk(not mismatches, f"{engine}: all {len(expected)} pages decode through the stage (fallback={fallback})", str(mismatches))
                 page.click('[data-lang="en"]')
                 chk(page.locator("#start-example").inner_text() == "Open the first example", f"{engine}: action switches to English")

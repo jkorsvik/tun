@@ -27,10 +27,16 @@ class Absent(Exception):
     """A gate that the list names is not on disk."""
 
 
+_BROWSER_RE = re.compile(
+    r"(?:^\s*(?:from|import)\s+playwright\b|\bpw_pool\b|\bcheck_svg_layout\(|\bverify_a11y\.check\(|\bverify_viewports\.check\()",
+    re.MULTILINE,
+)
+
+
 def browser_need(path: pathlib.Path) -> bool:
     try: src = path.read_text(encoding="utf-8", errors="replace")  # noqa: E701
     except OSError: return False  # noqa: E701
-    return "playwright" in src or "check_svg_layout(" in src or "pw_pool" in src
+    return bool(_BROWSER_RE.search(src))
 
 
 def resolve(no_browser: bool, fast: bool = False) -> tuple[list[pathlib.Path], list[pathlib.Path]]:
@@ -125,23 +131,43 @@ def main(argv: list[str] | None = None) -> int:
 
     cpus = os.cpu_count() or 2
     static_jobs = args.jobs or min(8, max(2, cpus))
-    browser_jobs = args.jobs or min(3, max(2, cpus // 2))
+    browser_jobs = args.jobs or (min(3, cpus - 1) if cpus >= 3 else 2)
     jobs = static_jobs
+    _HEAVY = ("test_process_diagram.py", "test_explorer.py", "test_showcase.py",
+              "test_dark_scheme_gate.py", "test_escaping_and_dialogs.py",
+              "test_dashboard_kpis_and_labels.py", "test_register.py",
+              "test_build_and_row25_gates.py", "test_setup_first_run.py")
+    lpt_key = lambda p: (_HEAVY.index(p.name) if p.name in _HEAVY else len(_HEAVY), -p.stat().st_size)  # noqa: E731
     started, results = time.monotonic(), []
     if ROOT == _REAL_ROOT and os.path.abspath(args.python) == os.path.abspath(sys.executable):
-        static_run = sorted([p for p in run if not browser_need(p)], key=lambda p: -p.stat().st_size)
-        browser_run = sorted([p for p in run if browser_need(p)], key=lambda p: -p.stat().st_size)
-        if static_run:
-            with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, static_jobs), initializer=_init_worker, initargs=(False,)) as pool:
-                for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in static_run]):
+        static_run = sorted([p for p in run if not browser_need(p)], key=lpt_key)
+        browser_run = sorted([p for p in run if browser_need(p)], key=lpt_key)
+        if cpus >= 3:
+            with contextlib.ExitStack() as stack:
+                futs = []
+                if browser_run:
+                    jobs = browser_jobs
+                    bpool = stack.enter_context(concurrent.futures.ProcessPoolExecutor(
+                        max_workers=max(1, browser_jobs), initializer=_init_worker, initargs=(True,)))
+                    futs.extend(bpool.submit(_worker_one, str(p)) for p in browser_run)
+                if static_run:
+                    spool = stack.enter_context(concurrent.futures.ProcessPoolExecutor(
+                        max_workers=max(1, min(static_jobs, max(2, cpus))), initializer=_init_worker, initargs=(False,)))
+                    futs.extend(spool.submit(_worker_one, str(p)) for p in static_run)
+                for fut in concurrent.futures.as_completed(futs):
                     p_str, code, took, out = fut.result(timeout=1800)
                     results.append((pathlib.Path(p_str), code, took, out))
-        if browser_run:
-            jobs = browser_jobs
-            with concurrent.futures.ProcessPoolExecutor(max_workers=max(1, browser_jobs), initializer=_init_worker, initargs=(True,)) as pool:
-                for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in browser_run]):
-                    p_str, code, took, out = fut.result(timeout=1800)
-                    results.append((pathlib.Path(p_str), code, took, out))
+        else:
+            for pool_run, use_pw, n_w in ((static_run, False, static_jobs), (browser_run, True, browser_jobs)):
+                if not pool_run:
+                    continue
+                if use_pw:
+                    jobs = n_w
+                with concurrent.futures.ProcessPoolExecutor(
+                        max_workers=max(1, n_w), initializer=_init_worker, initargs=(use_pw,)) as pool:
+                    for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in pool_run]):
+                        p_str, code, took, out = fut.result(timeout=1800)
+                        results.append((pathlib.Path(p_str), code, took, out))
     else:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, static_jobs)) as pool:
             for fut in concurrent.futures.as_completed([pool.submit(one, args.python, p) for p in run]):

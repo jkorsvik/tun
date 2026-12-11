@@ -303,6 +303,16 @@ def responsive_contract() -> None:
             True)
 
 
+_LAYOUT_CACHE: dict[tuple[str, object], object] = {}
+
+
+def _cached_layout(text: str, spec, o=None):
+    key = (text, o or bpd.TB)
+    if key not in _LAYOUT_CACHE:
+        _LAYOUT_CACHE[key] = bpd.layout(spec) if o is None else bpd.layout(spec, o)
+    return _LAYOUT_CACHE[key]
+
+
 def orientation_contract() -> None:
     """The rows drawing (flow left to right) next to the columns drawing (the no-JS floor)."""
     print("\nthe flow can also run left to right, lanes as rows")
@@ -311,15 +321,17 @@ def orientation_contract() -> None:
                        ("fan-in", FANIN_HEAD + "flow\n" + "".join(f"  {ln}\n" for ln in FANIN_FLOW)),
                        ("hard", HARD)):
         spec = bpd.parse_spec(text, name)
-        tb, lr = bpd.layout(spec), bpd.layout(spec, bpd.LR)
+        tb, lr = _cached_layout(text, spec, bpd.TB), _cached_layout(text, spec, bpd.LR)
         chk(f"{name}: the rows layout passes check_layout", bpd.check_layout(lr), [])
         chk(f"{name}: both drawings number the steps the same, in plan order",
             {i: b.number for i, b in lr.boxes.items()} == {i: b.number for i, b in tb.boxes.items()}
             and lr.order == tb.order, True)
         chk(f"{name}: rows run left to right (wider than tall), columns top to bottom",
             (lr.screen_w > lr.screen_h, tb.screen_h > tb.screen_w or len(spec.lanes) > 3), (True, True))
-    spec = bpd.parse_spec(WIDE_SPEC.read_text(encoding="utf-8"), WIDE_SPEC.name)
-    page = bpd.render_html(spec, bpd.layout(spec), WIDE_SPEC.name, lr=bpd.layout(spec, bpd.LR))
+    wide_txt = WIDE_SPEC.read_text(encoding="utf-8")
+    spec = bpd.parse_spec(wide_txt, WIDE_SPEC.name)
+    page = bpd.render_html(spec, _cached_layout(wide_txt, spec, bpd.TB), WIDE_SPEC.name,
+                           lr=_cached_layout(wide_txt, spec, bpd.LR))
     svgs = re.findall(r'<svg [^>]*class="(pd [^"]*)"', page)
     chk("the page carries both drawings, columns shown by default (the no-JS floor)",
         svgs, ["pd pd-tb on", "pd pd-lr"])
@@ -363,7 +375,7 @@ flow
     for name, text in texts.items():
         spec = bpd.parse_spec(text, name)
         for o in (bpd.TB, bpd.LR, bpd.rows_orient(spec)):
-            lay = bpd.layout(spec, o)
+            lay = _cached_layout(text, spec, o)
             cut = [n.id for n in spec.nodes if not breaks_only_between_words(n.label, lay.boxes[n.id].lines)]
             chk(f"{name} ({o.name}, box {o.box_w:.0f}): no label is cut inside a word", cut, [])
             chk(f"{name} ({o.name}): and the layout still passes check_layout", bpd.check_layout(lay), [])
@@ -375,12 +387,12 @@ def rows_width() -> None:
                        ("fan-in", FANIN_HEAD + "flow\n" + "".join(f"  {ln}\n" for ln in FANIN_FLOW))):
         spec = bpd.parse_spec(text, name)
         o = bpd.rows_orient(spec)
-        lay = bpd.layout(spec, o)
+        lay = _cached_layout(text, spec, o)
         fits = lambda l: (l.screen_w * bpd.FIT_FLOOR <= bpd.ROWS_FIT_W  # noqa: E731
                           and l.screen_h * bpd.FIT_FLOOR <= bpd.ROWS_FIT_H)
         wider = bpd.Orient("lr", o.box_w + bpd.ROWS_BOX_STEP, bpd.PORT_MARGIN_LR, bpd.HEAD_W_LR)
         chk(f"{name}: box {o.box_w:.0f} fits, and one step wider would not (or is the widest)",
-            (fits(lay), o.box_w >= bpd.ROWS_BOX_MAX or not fits(bpd.layout(spec, wider))), (True, True))
+            (fits(lay), o.box_w >= bpd.ROWS_BOX_MAX or not fits(_cached_layout(text, spec, wider))), (True, True))
 
 
 def main() -> int:

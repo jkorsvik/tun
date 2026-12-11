@@ -62,7 +62,7 @@ Users can invoke these as slash commands (`/tun-new`) or in plain conversation (
 | `tun-for-communicators` | Translate jargon | Explains technical terms using communications analogies and translates technical messages before answering |
 | `tun-feedback` | Log feedback | Records local feedback or drafts a GitHub issue after user approval |
 
-If your environment is a browser-only chat bot or no-code harness with no terminal or local filesystem (Microsoft 365 Copilot, ChatGPT web, Grok, Claude web), tell the user you cannot run the local Tún verifiers there, read [`templates/CATALOG.md`](templates/CATALOG.md) (also published at `https://jkorsvik.github.io/tun/templates/CATALOG.md` alongside every raw template and `SKILL.md`), and generate a single self-contained HTML file with inline CSS/JS/SVG and provenance.
+If your environment is a browser-only chat bot or no-code harness with no terminal or local filesystem (Microsoft 365 Copilot, ChatGPT web, Grok, Claude web), tell the user you cannot run the local Tún verifiers there, read [`templates/CATALOG.md`](templates/CATALOG.md) (published at `https://jkorsvik.github.io/tun/templates/CATALOG.md`), and either edit the 4 `NOCODE:SLOT` blocks in a pre-baked shell (`templates/nocode/dashboard-nb.html`, `dashboard-en.html`, `register-nb.html`) for small drafts (<100 rows) or route the user to the zero-install browser **Tún Studio** (`https://jkorsvik.github.io/tun/studio.html`). When `uv` is available on a terminal without cloning, `uvx --from git+https://github.com/jkorsvik/tun tun inspect <file>` runs the unified CLI directly.
 
 ## Key documentation
 
