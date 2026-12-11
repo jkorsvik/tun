@@ -96,13 +96,20 @@ dashboard that quietly shows a tenth of the business.
 
 ## Step 3 — Rebuild in place
 
-Keep the original favicon choice and visible Tún link choice when rebuilding.
-Read the existing icon's data URI and pass it with `--favicon` if it is custom.
-Use `--no-tun-hint` only if the user already removed the hint. With no override,
-the builder adds the Tún square mark and quiet `tun.community` footer link.
+For any dashboard (bundled or paired), register, or `tun split` directory, **`tun refresh`**
+reads the existing artefact's embedded columns, filters, language, provenance, and theme,
+rebuilds atomically in a staging folder, runs `--verify`, swaps in place only on success,
+and prints the exact before/after row and headline deltas (warning loudly if rows drop >50%):
 
-Same output path, same column arguments as the original build, including
-`--kpis` or `--measure-kind` when the original had them (its KPI cards show which):
+```bash
+python3 tools/tun.py refresh <dashboard.html | split-dir/> --data <fresh.xlsx> --verify
+```
+
+On Windows, `python3` is `py -3`. Without cloning (`uv` installed):
+`uvx --from git+https://github.com/jkorsvik/tun tun refresh <target> --data <fresh.xlsx>`.
+
+Or run `build_dashboard.py` directly when you need to change columns, `--kpis`,
+`--measure-kind`, or `--favicon` (keep the original favicon and `--no-tun-hint` choices):
 
 ```bash
 python3 tools/build_dashboard.py \
@@ -114,8 +121,6 @@ python3 tools/build_dashboard.py \
   --requested-by "<original requester>" \
   --out <same/path/dashboard.html>
 ```
-
-On Windows, `python3` is `py -3`: `python3` is not a command there unless the Microsoft Store alias is installed. The rest of the line is the same.
 
 Overwriting the same path is deliberate: the share link keeps working and SharePoint
 keeps the old version in its version history.

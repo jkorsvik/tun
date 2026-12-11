@@ -53,7 +53,7 @@ _WIN_RESERVED = frozenset(
     | {f"lpt{i}" for i in range(1, 10)}
 )
 
-_SCRIPT_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
+SCRIPT_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
 
 
 @dataclass(frozen=True)
@@ -161,7 +161,7 @@ def write_temp_csv(
         os.utime(dest, ns=(st.st_atime_ns, st.st_mtime_ns))
 
 
-def _decode_assignment(script_text: str, line_pattern: str) -> Any:
+def decode_assignment(script_text: str, line_pattern: str) -> Any:
     """Find a line-anchored JS assignment inside a script block and decode its JSON value."""
     m = re.search(line_pattern, script_text, re.MULTILINE)
     if m is None:
@@ -173,11 +173,11 @@ def _decode_assignment(script_text: str, line_pattern: str) -> Any:
     return obj
 
 
-def _extract_from_html_scripts(html_text: str, line_pattern: str) -> Any:
+def extract_from_html_scripts(html_text: str, line_pattern: str) -> Any:
     """Extract a line-anchored JS JSON assignment exclusively from <script> elements."""
-    for block in _SCRIPT_RE.findall(html_text):
+    for block in SCRIPT_RE.findall(html_text):
         if re.search(line_pattern, block, re.MULTILINE):
-            return _decode_assignment(block, line_pattern)
+            return decode_assignment(block, line_pattern)
     raise ValueError(f"no <script> element holds {line_pattern!r}")
 
 
@@ -235,10 +235,10 @@ def verify_folder_isolation(
             data_js = folder / "data.js"
             if '<script src="./data.js"></script>' not in html_text:
                 raise ValueError(f"{html_file.name} missing paired ./data.js script tag")
-            for block in _SCRIPT_RE.findall(html_text):
+            for block in SCRIPT_RE.findall(html_text):
                 if re.search(r"^\s*window\.DASHBOARD_DATA\s*=", block, re.MULTILINE):
                     raise ValueError(f"{html_file.name} unexpectedly inlines DASHBOARD_DATA in paired mode")
-            rows = _decode_assignment(data_js.read_text(encoding="utf-8"), r"^\s*window\.DASHBOARD_DATA\s*=")
+            rows = decode_assignment(data_js.read_text(encoding="utf-8"), r"^\s*window\.DASHBOARD_DATA\s*=")
             # Verify the paired shell's provenance row count agrees with the isolated dataset.
             m_rc = re.search(r"^\s*Rows inlined:\s*([0-9 \u00a0,]+)\s*$", html_text, re.MULTILINE)
             if not m_rc or int(re.sub(r"[^0-9]", "", m_rc.group(1))) != expected_count:
@@ -248,7 +248,7 @@ def verify_folder_isolation(
             if nojs_m and nojs_m.group(1).count("<tr>") > min(expected_count, 8):
                 raise ValueError(f"{html_file.name} no-JS preview holds more rows than audience count")
         else:
-            rows = _extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
+            rows = extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
 
         if not isinstance(rows, list):
             raise ValueError("DASHBOARD_DATA is not a JSON list")
@@ -267,8 +267,8 @@ def verify_folder_isolation(
         return
 
     if shape == "register":
-        meta = _extract_from_html_scripts(html_text, r"^\s*const\s+META\s*=")
-        rows = _extract_from_html_scripts(html_text, r"^\s*const\s+ROWS\s*=")
+        meta = extract_from_html_scripts(html_text, r"^\s*const\s+META\s*=")
+        rows = extract_from_html_scripts(html_text, r"^\s*const\s+ROWS\s*=")
         if not isinstance(meta, dict) or not isinstance(rows, list):
             raise ValueError("REGISTER payload malformed")
         if len(rows) != expected_count:
@@ -330,6 +330,30 @@ def apply_theme(out_file: pathlib.Path, theme_file: pathlib.Path) -> None:
     out_file.write_text(updated, encoding="utf-8")
 
 
+def validate_clean_target(
+    out_dir: pathlib.Path,
+    *,
+    protected_paths: Sequence[pathlib.Path] = (),
+    action: str = "--clean",
+) -> None:
+    """Validate that a non-empty `out_dir` is a safe previous `tun split` directory."""
+    resolved_out = out_dir.resolve()
+    if resolved_out == resolved_out.parent or resolved_out == pathlib.Path.home().resolve():
+        tun_core.die(f"refusing {action} on filesystem root or home directory: {resolved_out}")
+    for protected in protected_paths:
+        resolved_p = protected.resolve()
+        if resolved_p == resolved_out or resolved_p.is_relative_to(resolved_out):
+            tun_core.die(
+                f"refusing {action} on {out_dir}: it contains input file {protected}. "
+                "Write split output to a dedicated subdirectory instead."
+            )
+    if not (out_dir / "SPLIT-MANIFEST.txt").is_file():
+        tun_core.die(
+            f"refusing {action} on {out_dir}: no SPLIT-MANIFEST.txt found. "
+            f"{action} only modifies directories previously created by tun split."
+        )
+
+
 def _prepare_output_dir(
     out_dir: pathlib.Path,
     *,
@@ -346,21 +370,7 @@ def _prepare_output_dir(
                     f"--out {out_dir} is not empty. Choose a fresh directory, or pass --clean "
                     "if it is a previous tun split output directory (Rule 1)."
                 )
-            resolved_out = out_dir.resolve()
-            if resolved_out == resolved_out.parent or resolved_out == pathlib.Path.home().resolve():
-                tun_core.die(f"refusing --clean on filesystem root or home directory: {resolved_out}")
-            for protected in protected_paths:
-                resolved_p = protected.resolve()
-                if resolved_p == resolved_out or resolved_p.is_relative_to(resolved_out):
-                    tun_core.die(
-                        f"refusing --clean on {out_dir}: it contains input file {protected}. "
-                        "Write split output to a dedicated subdirectory instead."
-                    )
-            if not (out_dir / "SPLIT-MANIFEST.txt").is_file():
-                tun_core.die(
-                    f"refusing --clean on {out_dir}: no SPLIT-MANIFEST.txt found. "
-                    "--clean only clears directories previously created by tun split."
-                )
+            validate_clean_target(out_dir, protected_paths=protected_paths, action="--clean")
             for child in list(out_dir.iterdir()):
                 if child.is_dir() and not child.is_symlink():
                     shutil.rmtree(child)
