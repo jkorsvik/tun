@@ -80,8 +80,8 @@ def path_for(name: str) -> pathlib.Path:
     return base / f"{name}.strings"
 
 
-def load_all(name: str) -> dict[str, dict[str, str]]:
-    """Both languages of one table, checked to hold the same keys."""
+def _load_raw(name: str) -> dict[str, dict[str, str]]:
+    """Load and validate one raw strings file without common-table inheritance."""
     p = path_for(name)
     use_cache = not os.environ.get("TUN_I18N_DIR")
     key = (str(p), p.stat().st_mtime_ns) if use_cache else None
@@ -98,6 +98,15 @@ def load_all(name: str) -> dict[str, dict[str, str]]:
             _CACHE[key] = tables
         cached = tables
     return {lang: dict(tbl) for lang, tbl in cached.items()}
+
+
+def load_all(name: str) -> dict[str, dict[str, str]]:
+    """Both languages of one table, checked to hold the same keys (inheriting _common.strings)."""
+    merged = _load_raw("_common") if name != "_common" and path_for("_common").is_file() else {l: {} for l in LANGS}
+    local = _load_raw(name)
+    for lang in LANGS:
+        merged[lang].update(local[lang])
+    return merged
 
 
 def load(name: str, lang: str) -> dict[str, str]:

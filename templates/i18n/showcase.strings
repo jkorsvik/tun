@@ -4,7 +4,6 @@
 # Bokmål, like the rest of the artefact chrome; the prose beside each card stays English.
 
 [nb]
-html_lang = nb
 filter_label = Finn et eksempel
 filter_placeholder = Skriv et ord, en type eller et verktøy
 count_all = {n} eksempler
@@ -66,7 +65,6 @@ agent_install = Installasjon
 agent_recipes = KI-oppskrifter
 
 [en]
-html_lang = en
 filter_label = Find an example
 filter_placeholder = Type a word, a kind or a tool
 count_all = {n} examples

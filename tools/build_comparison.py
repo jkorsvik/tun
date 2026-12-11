@@ -53,15 +53,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-import build_size  # noqa: E402
 import review_layer  # noqa: E402
 import build_stamp  # noqa: E402
 import feedback_link  # noqa: E402
 import tun_brand  # noqa: E402
 import i18n  # noqa: E402
 import tun_core  # noqa: E402
-import tun_tokens  # noqa: E402
-from tun_tokens import strip_css_comments  # noqa: E402
+import tun_page  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "compare-dashboard.html"
@@ -229,19 +227,14 @@ def main(argv: list[str] | None = None) -> int:
     }
     js_strings = {"added": t["added"], "gone": t["gone"]}
 
-    if args.feedback_to:
-        page_feedback = feedback_link.block(args.feedback_to, title=args.title, built=stamp,
-                                           source=source, lang=args.lang)
-    else:
-        page_feedback = ""
+    page_feedback = tun_page.make_feedback(args, title=args.title, built=stamp, source=source)
     # The tokens are inlined here rather than written into the template, so this page shares
     # one seam with every other artefact. auto_dark: a reader whose system is dark gets a
     # dark comparison with no script, and the status colours come from the theme rather than
     # from a hex chosen for white.
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
+    page, token_css = tun_page.prepare_template(TEMPLATE, args, t)
     substitutions = {
-        "{{TOKEN_CSS}}": strip_css_comments(token_css),
+        "{{TOKEN_CSS}}": token_css,
         "{{TITLE}}": html.escape(args.title),
         "{{SUBTITLE}}": html.escape(
             f"{before_label} \u2192 {after_label} \u00b7 {args.key} \u00b7 "
@@ -292,14 +285,12 @@ def main(argv: list[str] | None = None) -> int:
     if left:
         die(f"the template still holds {', '.join(sorted(set(left)))} after filling")
 
-    data = page.encode("utf-8")
-    if len(data) > MAX_BYTES:
-        die(f"the file is {len(data) / 1048576:.1f} MB, over the 40 MB ceiling. "
-            f"Compare fewer keys, or aggregate before building.")
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes(data)
-    build_size.enforce(args.out)
-    print(f"built {args.out}  ({len(data) / 1048576:.2f} MB  {len(rows)} keys, "
+    size_mb = tun_page.write_page(
+        args.out, page, max_bytes=MAX_BYTES,
+        max_bytes_msg=(f"the file is {len(page.encode('utf-8')) / 1048576:.1f} MB, over the 40 MB ceiling. "
+                       f"Compare fewer keys, or aggregate before building."),
+    )
+    print(f"built {args.out}  ({size_mb:.2f} MB  {len(rows)} keys, "
           f"{moved} moved, {added} new, {gone} gone)")
     print(f"  next: python3 {ROOT / 'tools' / 'verify_dashboard.py'} {args.out}")
     return 0

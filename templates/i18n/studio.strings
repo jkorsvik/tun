@@ -2,12 +2,11 @@
 # Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
 
 [nb]
-html_lang = nb
 subtitle = Lag selvstendige og frakoblede dashbord i nettleseren uten Python eller nettverk
 controls_heading = Oppsett og data
 preview_heading = Forhåndsvisning
 data_heading = 1. Last inn data
-drop_prompt = Slipp en CSV-, TSV- eller JSON-fil her, eller velg fra maskinen
+drop_prompt = Slipp en CSV-, TSV-, JSON- eller XLSX-fil her, eller velg fra maskinen
 pick_file = Velg datafil
 load_demo = Last inn syntetisk demo
 data_status_empty = Ingen data lastet inn ennå.
@@ -19,10 +18,12 @@ label_out_lang = Utgangsspråk
 lang_nb = Norsk bokmål (nb)
 lang_en = Engelsk (en)
 label_shape = Visningsform
-shape_dashboard = Dashbord (nøkkeltall, filter, stolpediagram, tabell)
-shape_register = Register (søkbar og sorterbar tabell)
+shape_dashboard = Dashbord (nøkkeltall, filter, stolpe- og linjediagram, tabell)
+shape_register = Register (søkbar, sorterbar og paginert tabell)
 label_dimension = Dimensjon (kategori)
 label_measure = Måltall (tallkolonne)
+label_time = Tidskolonne (linjediagram, valgfritt)
+time_none = Ingen tidskolonne
 label_filter = Filterkolonne
 filter_none = Ingen filter
 download_btn = Last ned selvstendig HTML
@@ -36,12 +37,11 @@ built_label = Bygget
 requested_by_label = Bestilt av
 
 [en]
-html_lang = en
 subtitle = Build standalone offline dashboards in the browser with no Python or network
 controls_heading = Setup and data
 preview_heading = Live preview
 data_heading = 1. Load data
-drop_prompt = Drop a CSV, TSV, or JSON file here, or choose from your computer
+drop_prompt = Drop a CSV, TSV, JSON, or XLSX file here, or choose from your computer
 pick_file = Choose data file
 load_demo = Load synthetic demo
 data_status_empty = No data loaded yet.
@@ -53,10 +53,12 @@ label_out_lang = Output language
 lang_nb = Norwegian Bokmal (nb)
 lang_en = English (en)
 label_shape = Artefact shape
-shape_dashboard = Dashboard (KPIs, filter, bar chart, table)
-shape_register = Register (searchable sortable table)
+shape_dashboard = Dashboard (KPIs, filters, bar and trend charts, table)
+shape_register = Register (searchable sortable paged table)
 label_dimension = Dimension (category)
 label_measure = Measure (numeric column)
+label_time = Time column (trend chart, optional)
+time_none = No time column
 label_filter = Filter column
 filter_none = No filter
 download_btn = Download standalone HTML

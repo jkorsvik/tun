@@ -3,7 +3,6 @@
 # One row of flows from a node to a node, drawn in stages, with every total printed.
 
 [nb]
-html_lang = nb
 svg_title = Overføringningsdiagram
 svg_desc = {nodes} noder og {edges} overføringer av {value}, til sammen {total}. Hver node har like mye inn som ut, bortsett fra start og slutt.
 sub_line = {nodes} noder, {edges} overføringer, til sammen {total}
@@ -32,10 +31,8 @@ col_out = Ut
 source_line = Kilde: {name} · {rows} overføringer
 footer_a = Bildet viser hvor mengden gikk, ikke hvorfor. En bred kollega er et faktum, ikke en forklaring.
 footer_b = Alle overføringer, andeler og nodetotaler står i tabellene, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.
-footer_built = Bygget
 
 [en]
-html_lang = en
 svg_title = Flow diagram
 svg_desc = {nodes} nodes and {edges} flows of {value}, {total} in all. Every node takes in as much as it passes on, apart from the start and the end.
 sub_line = {nodes} nodes, {edges} flows, {total} in all
@@ -64,4 +61,3 @@ col_out = Out
 source_line = Source: {name} · {rows} flows
 footer_a = The picture shows where the quantity went, not why. A wide band is a fact, not an explanation.
 footer_b = Every flow, share and node total is in the tables, so the picture can be checked instead of trusted. The file carries no script.
-footer_built = Built

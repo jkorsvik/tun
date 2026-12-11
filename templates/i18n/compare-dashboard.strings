@@ -4,9 +4,6 @@
 # the ones a reader needs to say what moved, by how much, and what is new or gone.
 
 [nb]
-html_lang = nb
-num_locale = nb-NO
-dec = ,
 search_label = Søk i nøklene
 search_placeholder = Skriv en region, en enhet, et navn
 show_label = Vis
@@ -38,14 +35,10 @@ total = Sum
 nojs_note = Uten skript viser denne filen de største endringene, ferdig tegnet. Alle nøklene ligger i filen; søk, filter og sortering tegnes av skriptet når det kjører.
 footer_a = Selvstendig fil: tallene ligger i filen, og ingenting hentes når den åpnes.
 footer_b = Ingen server, ingen innlogging.
-footer_built = Bygget
 added = ny
 gone = borte
 
 [en]
-html_lang = en
-num_locale = en-GB
-dec = .
 search_label = Search the keys
 search_placeholder = Type a region, a unit, a name
 show_label = Show
@@ -77,6 +70,5 @@ total = Total
 nojs_note = Without scripts this file shows the largest changes, pre-drawn. Every key is in the file; search, filtering and sorting are drawn by the script when it runs.
 footer_a = Self-contained file: the numbers are in the file, and nothing is fetched when it opens.
 footer_b = No server, no sign-in.
-footer_built = Built
 added = new
 gone = missing

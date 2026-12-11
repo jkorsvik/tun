@@ -17,12 +17,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-import build_size  # noqa: E402
 import build_stamp  # noqa: E402
 import i18n  # noqa: E402
 import tun_brand  # noqa: E402
-import tun_core  # noqa: E402
-import tun_tokens  # noqa: E402
+import tun_page  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die, fill_template  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "workbook.html"
@@ -111,9 +109,7 @@ def main(argv: list[str] | None = None) -> int:
     requested_by = args.requested_by.strip() or NOT_STATED
 
     t = i18n.load(STRINGS, args.lang)
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    tmpl = tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args)
-    tmpl = i18n.apply(tmpl, t)
+    tmpl, token_css = tun_page.prepare_template(TEMPLATE, args, t)
 
     views_payload = [
         {"label": label, "filename": path.name, "html": content}
@@ -123,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     out_html = fill_template(
         tmpl,
         {
-            "TOKEN_CSS": tun_tokens.strip_css_comments(token_css),
+            "TOKEN_CSS": token_css,
             "TITLE": html.escape(args.title),
             "SOURCE": html.escape(source_desc),
             "EXTRACT_TIMESTAMP": html.escape(extract_ts),
@@ -145,9 +141,7 @@ def main(argv: list[str] | None = None) -> int:
             die(f"--theme requires tools/theme.py: {exc}")
         out_html = theme.apply_theme_to_html(out_html, theme.load_theme(args.theme))
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(out_html, encoding="utf-8")
-    size_mb = build_size.enforce(args.out)
+    size_mb = tun_page.write_page(args.out, out_html)
 
     print(f"built {args.out}  ({len(loaded_tabs)} views, {size_mb:.2f} MB)")
     print(f"  next: python3 {ROOT / 'tools' / 'verify_a11y.py'} {args.out}")

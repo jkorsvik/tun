@@ -1,0 +1,18 @@
+# Shared default strings inherited by all templates/i18n/*.strings tables.
+# Any table may override a key locally; see tools/i18n.py.
+
+[nb]
+html_lang = nb
+footer_built = Bygget
+head_table = Tallene bak bildet
+num_locale = nb-NO
+dec = ,
+dash = –
+
+[en]
+html_lang = en
+footer_built = Built
+head_table = The numbers behind the picture
+num_locale = en-GB
+dec = .
+dash = –

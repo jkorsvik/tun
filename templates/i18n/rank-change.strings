@@ -4,7 +4,6 @@
 # rather than compare two lists by eye.
 
 [nb]
-html_lang = nb
 svg_title = Rangendring
 svg_desc = {before} rader i den første perioden og {after} i den andre, med en linje per enhet som finnes i begge. Rangene er utledet fra verdiene.
 sub_line = {before} enheter i den første perioden, {after} i den andre, fra {first} til {last}
@@ -20,7 +19,6 @@ ties_none = Ingen delte plasser: hver rang er brukt én gang.
 ties_line = {n} rad(er) deler plass med raden over eller under, så rangene hopper: 1, 1, 3. En delt plass er ikke en feil, men den må stå skrevet, ellers ser den ut som en.
 entered = ny
 left = borte
-head_table = Tallene bak bildet
 table_caption = Rangene er utledet fra verdiene i hver periode, ikke fra rekkefølgen i filen. En strek betyr at enheten ikke finnes i den perioden.
 col_entity = Enhet
 col_before_value = Verdi {{PERIOD_FROM}}
@@ -32,15 +30,12 @@ col_rank_delta = Plasser
 plus = +{value}
 minus = −{value}
 unchanged = 0
-dash = –
 source_line = Kilde: {name} · {entities} enheter
 footer_a = Rang er ikke det samme som verdi. En enhet kan klatre flere plasser på en avrundingsfeil og falle en plass mens den vokser, så verdien står ved hvert navn.
 footer_b = En heltrukket linje er en klatring, en stiplet er et fall, og en vannrett linje er samme plass. Retningen går også fram av hvilken kolonne linjen ender høyere i, så fargen er ikke den eneste bæreren. En enhet som bare finnes i én av periodene er tegnet uten linje og merket «ny» eller «borte». Filen har ingen skript: et filter ville lagt kolonnene på nytt, og kolonnene er påstanden.
-footer_built = Bygget
 
 [en]
 scroll_hint = Drag sideways in the picture to see the whole table.
-html_lang = en
 svg_title = Rank change
 svg_desc = {before} rows in the first period and {after} in the second, with one line per entity present in both. The ranks are derived from the values.
 sub_line = {before} entities in the first period, {after} in the second, from {first} to {last}
@@ -55,7 +50,6 @@ ties_none = No shared ranks: every rank is used once.
 ties_line = {n} row(s) share a rank with the row above or below, so the ranks skip: 1, 1, 3. A shared rank is not an error, but it has to be stated or it reads like one.
 entered = new
 left = gone
-head_table = The numbers behind the picture
 table_caption = The ranks are derived from the values in each period, not from the order in the file. A dash means the entity is not in that period.
 col_entity = Entity
 col_before_value = Value {{PERIOD_FROM}}
@@ -67,8 +61,6 @@ col_rank_delta = Places
 plus = +{value}
 minus = −{value}
 unchanged = 0
-dash = –
 source_line = Source: {name} · {entities} entities
 footer_a = Rank is not value. An entity can climb several places on a rounding difference and fall one place while growing, so the value stands beside every name.
 footer_b = A solid line climbs, a dashed line falls, and a horizontal line holds its place. The direction also follows from which column the line ends higher in, so the style is not the only carrier. An entity present in only one period is drawn with no line and marked new or gone. The file has no script: a filter would re-lay the columns, and the columns are the claim.
-footer_built = Built

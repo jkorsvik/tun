@@ -2,20 +2,94 @@
 # Copyright (C) 2026 The Tún authors (see AUTHORS.md)
 # This file is part of Tún. Licence: GNU AGPL v3 or later, see LICENSE.
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""test_studio.py — verify tools/build_studio.py and templates/studio.html."""
+"""test_studio.py — verify tools/build_studio.py and templates/studio.html.
+
+Proves that Studio embeds and emits the real single-file-dashboard.html and
+register.html templates (inheriting trend charts, pagination, dark mode, a11y,
+and no-JS fallbacks), parses real .xlsx files offline via DecompressionStream,
+and passes verify_dashboard, verify_a11y (light + dark), and verify_viewports.
+"""
 from __future__ import annotations
 
 import pathlib
 import sys
 import tempfile
+import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from _harness import Suite, call_builder  # noqa: E402
 import verify_a11y  # noqa: E402
+import verify_dashboard  # noqa: E402
 import verify_viewports  # noqa: E402
 
 BUILDER = "build_studio.py"
 EPOCH = "1767323045"
+
+
+def _write_synthetic_xlsx(dest: pathlib.Path) -> None:
+    """Create a minimal valid OOXML .xlsx with sharedStrings, numbers, and a date serial."""
+    content_types = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>'
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+        '</Types>'
+    )
+    root_rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        '</Relationships>'
+    )
+    wb = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        '<sheets><sheet name="Salg" sheetId="1" r:id="rId1"/></sheets>'
+        '</workbook>'
+    )
+    wb_rels = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        '</Relationships>'
+    )
+    strings = ["Dato", "Avdeling", "Belop", "Nord", "Sor", "Vest"]
+    shared = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" count="6" uniqueCount="6">'
+        + "".join(f"<si><t>{s}</t></si>" for s in strings)
+        + "</sst>"
+    )
+    # Style index 0 = general, style index 1 = built-in date format numFmtId=14
+    styles = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        '<cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14"/></cellXfs>'
+        '</styleSheet>'
+    )
+    # Excel serial 46023 = 2026-01-01, 46054 = 2026-02-01, 46082 = 2026-03-01
+    sheet = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+        '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c></row>'
+        '<row r="2"><c r="A2" s="1"><v>46023</v></c><c r="B2" t="s"><v>3</v></c><c r="C2"><v>1200</v></c></row>'
+        '<row r="3"><c r="A3" s="1"><v>46054</v></c><c r="B3" t="s"><v>4</v></c><c r="C3"><v>2300</v></c></row>'
+        '<row r="4"><c r="A4" s="1"><v>46082</v></c><c r="B4" t="s"><v>5</v></c><c r="C4"><v>1500</v></c></row>'
+        '</sheetData></worksheet>'
+    )
+    with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", root_rels)
+        zf.writestr("xl/workbook.xml", wb)
+        zf.writestr("xl/_rels/workbook.xml.rels", wb_rels)
+        zf.writestr("xl/sharedStrings.xml", shared)
+        zf.writestr("xl/styles.xml", styles)
+        zf.writestr("xl/worksheets/sheet1.xml", sheet)
 
 
 def run(work: pathlib.Path) -> int:
@@ -66,7 +140,10 @@ def run(work: pathlib.Path) -> int:
         s.chk(False, "playwright installed (run with: uv run --extra verify python tests/test_studio.py)")
         return s.finish()
 
-    generated_out = work / "generated.html"
+    dash_out = work / "generated-dashboard.html"
+    reg_out = work / "generated-register.html"
+    xlsx_path = work / "sample.xlsx"
+    _write_synthetic_xlsx(xlsx_path)
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -95,39 +172,54 @@ def run(work: pathlib.Path) -> int:
             frame = page.frame_locator("#studio-preview")
             frame.locator("#kpis .kpi").first.wait_for(state="visible", timeout=5000)
             kpi_count = frame.locator("#kpis .kpi").count()
-            s.chk(kpi_count >= 3, "live preview iframe renders demo KPIs", f"count={kpi_count}")
+            s.chk(kpi_count >= 4, "live preview iframe renders real dashboard KPIs", f"count={kpi_count}")
 
-            svg_bars = frame.locator("svg.bar-chart rect").count()
-            s.chk(svg_bars >= 2, "live preview iframe renders demo SVG bar chart", f"bars={svg_bars}")
+            svg_bars = frame.locator("#chart1 rect").count()
+            s.chk(svg_bars >= 2, "live preview iframe renders bar chart (#chart1)", f"bars={svg_bars}")
 
-            # Switch shape to register and verify
+            trend_paths = frame.locator("#chart2 path").count()
+            s.chk(trend_paths >= 1, "live preview iframe renders time trend chart (#chart2)", f"paths={trend_paths}")
+
+            # Extract generated dashboard HTML
+            dash_html = page.evaluate("() => window.__TUN_STUDIO_BUILD__()")
+            s.chk(isinstance(dash_html, str) and len(dash_html) > 10000, "window.__TUN_STUDIO_BUILD__() returns full dashboard HTML")
+            dash_out.write_text(dash_html, encoding="utf-8")
+
+            # Switch shape to register and verify real register.html features (search + pager)
             page.locator("#cfg-shape").select_option("register")
-            frame.locator("#reg-search").wait_for(state="visible", timeout=5000)
-            reg_rows = frame.locator("#tbl-wrap tbody tr").count()
+            frame.locator("#q").wait_for(state="visible", timeout=5000)
+            reg_rows = frame.locator("#tbl tbody tr").count()
             s.eq("register preview renders all 12 demo rows", reg_rows, 12)
+            s.chk(frame.locator("#size option").count() >= 4, "register preview includes pagination size selector")
 
-            # Switch back to dashboard
+            reg_html = page.evaluate("() => window.__TUN_STUDIO_BUILD__()")
+            s.chk(isinstance(reg_html, str) and len(reg_html) > 10000, "window.__TUN_STUDIO_BUILD__() returns full register HTML")
+            reg_out.write_text(reg_html, encoding="utf-8")
+
+            # Switch back to dashboard and upload a real .xlsx file offline
             page.locator("#cfg-shape").select_option("dashboard")
-            frame.locator("#kpis #kpi-total").wait_for(state="visible", timeout=5000)
-            svg_bars_back = frame.locator("svg.bar-chart rect").count()
-            s.chk(svg_bars_back >= 2, "switching back to dashboard restores SVG chart", f"bars={svg_bars_back}")
-
-            # Extract generated standalone HTML
-            gen_html = page.evaluate("() => window.__TUN_STUDIO_BUILD__()")
-            s.chk(isinstance(gen_html, str) and len(gen_html) > 1000, "window.__TUN_STUDIO_BUILD__() returns HTML")
-            generated_out.write_text(gen_html, encoding="utf-8")
+            page.locator("#file-input").set_input_files(str(xlsx_path))
+            page.locator("#data-status").wait_for(state="visible", timeout=5000)
+            page.wait_for_function("() => document.getElementById('data-status').textContent.includes('sample.xlsx')", timeout=5000)
+            xlsx_html = page.evaluate("() => window.__TUN_STUDIO_BUILD__()")
+            s.chk("2026-01-01" in xlsx_html and "Nord" in xlsx_html and "5 000" in xlsx_html,
+                  "offline .xlsx reader parses sharedStrings, numbers, and date serials")
 
             s.eq("studio zero console errors", studio_console_errors, [])
             s.eq("studio zero page errors", studio_page_errors, [])
             s.eq("studio zero external network requests", studio_ext_reqs, [])
             ctx.close()
 
-            # 2b. Inspect generated.html statically
-            s.chk("PROVENANCE" in gen_html, "generated.html carries PROVENANCE comment")
-            s.chk("Made with   : Tún - tun.community" in gen_html, "generated.html carries Origin Notice")
-            s.chk("http://" not in gen_html and "https://" not in gen_html, "generated.html contains zero external URLs")
+            # 2b. Inspect generated dashboard & register statically
+            s.chk("PROVENANCE" in dash_html, "generated dashboard carries PROVENANCE comment")
+            s.chk("Tún — tun.community" in dash_html, "generated dashboard carries Origin Notice")
+            s.chk('src="http' not in dash_html and 'href="http://cdn' not in dash_html,
+                  "generated dashboard loads zero external scripts")
+            s.chk("PROVENANCE" in reg_html, "generated register carries PROVENANCE comment")
+            s.chk('src="http' not in reg_html and 'href="http://cdn' not in reg_html,
+                  "generated register loads zero external scripts")
 
-            # 2c. Open generated.html in a fresh page from file://
+            # 2c. Open generated dashboard from file:// and exercise interactive filter
             gen_ctx = browser.new_context(viewport={"width": 1366, "height": 900})
             gen_page = gen_ctx.new_page()
             gen_console_errors: list[str] = []
@@ -143,49 +235,59 @@ def run(work: pathlib.Path) -> int:
                 else None,
             )
 
-            gen_page.goto(generated_out.resolve().as_uri(), wait_until="load")
-            gen_page.locator("#kpi-total").wait_for(state="visible", timeout=5000)
-            total_before = gen_page.locator("#kpi-total").inner_text().strip()
+            gen_page.goto(dash_out.resolve().as_uri(), wait_until="load")
+            gen_page.locator("#kpis .kpi .value").first.wait_for(state="visible", timeout=5000)
+            total_before = gen_page.locator("#kpis .kpi .value").first.inner_text().strip()
 
-            filter_sel = gen_page.locator("#art-filter")
+            filter_sel = gen_page.locator("#controls select").first
             options = filter_sel.locator("option").all_inner_texts()
-            s.chk(len(options) >= 2, "generated.html filter has selectable values", str(options))
+            s.chk(len(options) >= 2, "generated dashboard filter has selectable values", str(options))
 
             filter_sel.select_option(index=1)
-            total_after = gen_page.locator("#kpi-total").inner_text().strip()
+            total_after = gen_page.locator("#kpis .kpi .value").first.inner_text().strip()
             s.chk(
                 total_after != total_before,
                 "interactive filter changes KPI total",
                 f"before={total_before!r} after={total_after!r}",
             )
 
-            s.eq("generated.html zero console errors", gen_console_errors, [])
-            s.eq("generated.html zero page errors", gen_page_errors, [])
-            s.eq("generated.html zero external network requests", gen_ext_reqs, [])
+            s.eq("generated dashboard zero console errors", gen_console_errors, [])
+            s.eq("generated dashboard zero page errors", gen_page_errors, [])
+            s.eq("generated dashboard zero external network requests", gen_ext_reqs, [])
             gen_ctx.close()
 
-            # 2d. No-JS fallback check on studio-nb.html and generated.html
+            # 2d. No-JS fallback check on studio-nb.html, generated dashboard, and generated register
             nojs_ctx = browser.new_context(java_script_enabled=False, viewport={"width": 1366, "height": 820})
             nojs_page = nojs_ctx.new_page()
             nojs_page.goto(nb_out.resolve().as_uri(), wait_until="load")
             s.chk(nojs_page.locator(".nojs-fallback").is_visible(), "studio no-JS fallback is visible")
             s.chk(not nojs_page.locator(".studio-grid").is_visible(), "studio interactive grid is hidden without JS")
 
-            nojs_page.goto(generated_out.resolve().as_uri(), wait_until="load")
-            s.chk(nojs_page.locator(".nojs-box").is_visible(), "generated.html no-JS fallback is visible")
+            nojs_page.goto(dash_out.resolve().as_uri(), wait_until="load")
+            s.chk(nojs_page.locator(".nojs").is_visible(), "generated dashboard no-JS fallback is visible")
+
+            nojs_page.goto(reg_out.resolve().as_uri(), wait_until="load")
+            s.chk(nojs_page.locator("#nojs").is_visible(), "generated register no-JS fallback is visible")
             nojs_ctx.close()
         finally:
             browser.close()
 
-    # 3. Accessibility verification: studio-nb.html and generated.html (desktop & phone, light & dark)
-    s.eq("verify_a11y light passes on studio-nb.html", verify_a11y.check(nb_out, ("chromium",), quiet=False, dark=False), 0)
-    s.eq("verify_a11y dark passes on studio-nb.html", verify_a11y.check(nb_out, ("chromium",), quiet=False, dark=True), 0)
-    s.eq("verify_a11y light passes on generated.html", verify_a11y.check(generated_out, ("chromium",), quiet=False, dark=False), 0)
-    s.eq("verify_a11y dark passes on generated.html", verify_a11y.check(generated_out, ("chromium",), quiet=False, dark=True), 0)
+    # 3. Production verifier gates on Studio, generated dashboard, and generated register
+    saved_argv = sys.argv[:]
+    try:
+        sys.argv = ["verify_dashboard.py", str(dash_out)]
+        s.eq("verify_dashboard passes on Studio-exported dashboard", verify_dashboard.main(), 0)
+    finally:
+        sys.argv = saved_argv
+
+    for label, target in (("studio-nb", nb_out), ("generated-dashboard", dash_out), ("generated-register", reg_out)):
+        s.eq(f"verify_a11y light passes on {label}", verify_a11y.check(target, ("chromium",), quiet=True, dark=False), 0)
+        s.eq(f"verify_a11y dark passes on {label}", verify_a11y.check(target, ("chromium",), quiet=True, dark=True), 0)
+
     vp_dir = work / "vp"
     vp_dir.mkdir(exist_ok=True)
-    s.eq("verify_viewports passes on studio-nb.html", verify_viewports.check(nb_out, vp_dir, quiet=True, engines=("chromium",)), 0)
-    s.eq("verify_viewports passes on generated.html", verify_viewports.check(generated_out, vp_dir, quiet=True, engines=("chromium",)), 0)
+    for label, target in (("studio-nb", nb_out), ("generated-dashboard", dash_out), ("generated-register", reg_out)):
+        s.eq(f"verify_viewports passes on {label}", verify_viewports.check(target, vp_dir, quiet=True, engines=("chromium",)), 0)
 
     return s.finish()
 

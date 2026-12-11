@@ -4,7 +4,6 @@
 # compare the shapes instead of comparing two different axes.
 
 [nb]
-html_lang = nb
 svg_title = Småflater
 svg_desc = {panels} paneler over {periods} perioder, alle tegnet på én skala fra {low} til {high}.
 sub_line = {panels} grupper, {periods} perioder ({first} til {last}), alle på én skala
@@ -19,7 +18,6 @@ order_latest = Panelene er sortert etter siste verdi, høyest først. Rekkefølg
 order_change = Panelene er sortert etter endring fra første til siste periode, størst først. En gruppe som har falt mye kan stå over en som ligger høyere.
 truncate_head = Aksen starter ikke på null
 truncate_line = Den nederste linjen i hvert panel er {low}, ikke null. En liten bevegelse ser da stor ut. Det er et valg, ikke en måling, og det står her fordi det ikke skal være til å overse.
-head_table = Tallene bak bildet
 table_caption = Hver rad er én gruppe. «Perioder» viser hvor mange perioder gruppen faktisk har en rad for, av {{COL_PERIODS}} på aksen.
 col_group = Gruppe
 col_first = Første
@@ -35,11 +33,9 @@ source_line = Kilde: {name} · {rows} rader
 skipped = {n} rad(er) uten gruppe, periode eller tall er ikke tegnet
 footer_a = Hvert panel er én gruppe. Alle panelene bruker samme skala, og skalaen står skrevet i hvert panel: gir du hvert panel sin egen akse, ser en gruppe som beveger seg mellom 4 og 8 lik ut som en som beveger seg mellom 400 og 800.
 footer_b = Manglende periode er et brudd i linjen, ikke en null. Filen har ingen skript: et filter ville lagt rutenettet på nytt, og rutenettet er påstanden.
-footer_built = Bygget
 
 [en]
 scroll_hint = Drag sideways in the picture to see every group.
-html_lang = en
 svg_title = Small multiples
 svg_desc = {panels} panels over {periods} periods, all drawn on one scale from {low} to {high}.
 sub_line = {panels} groups, {periods} periods ({first} to {last}), all on one scale
@@ -53,7 +49,6 @@ order_latest = The panels are sorted by latest value, highest first. That order 
 order_change = The panels are sorted by the change from the first to the last period, largest first. A group that fell a long way can sit above one that is higher.
 truncate_head = The axis does not start at zero
 truncate_line = The bottom rule in every panel is {low}, not zero. A small movement then looks large. That is a choice, not a measurement, and it is stated here because it must not be easy to miss.
-head_table = The numbers behind the picture
 table_caption = Each row is one group. “Periods” shows how many periods the group actually has a row for, out of {{COL_PERIODS}} on the axis.
 col_group = Group
 col_first = First
@@ -69,4 +64,3 @@ source_line = Source: {name} · {rows} rows
 skipped = {n} row(s) with no group, period or number are not drawn
 footer_a = Each panel is one group. Every panel uses the same scale, and the scale is written in every panel: give each panel its own axis and a group that moves between 4 and 8 looks exactly like one that moves between 400 and 800.
 footer_b = A missing period is a break in the line, not a zero. The file has no script: a filter would re-lay the grid, and the grid is the claim.
-footer_built = Built

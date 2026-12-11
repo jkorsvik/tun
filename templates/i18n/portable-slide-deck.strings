@@ -3,7 +3,6 @@
 # s1_* to s3_*, card_* and sec_* are the three sample slides: replace them with your own.
 
 [nb]
-html_lang = nb
 title = Portable presentasjon
 c_wrap_kind = Norwegian compound word
 c_wrap_a = a 34-character real word ("Trygde-
@@ -36,7 +35,6 @@ msg_refused = Nettleseren avslo fullskjerm. Presentasjonen virker fortsatt i net
 default_section = Lysbilde
 
 [en]
-html_lang = en
 title = Portable presentation
 c_wrap_kind = compound word
 c_wrap_a = a real 34-character compound word

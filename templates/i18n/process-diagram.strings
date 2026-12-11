@@ -5,7 +5,6 @@
 # pct_suffix starts with a space in nb: the value is everything after the first '= '.
 
 [nb]
-html_lang = nb
 tabs_label = Visninger
 tab_flow = Flyt
 tab_steps = Steg
@@ -74,7 +73,6 @@ role_in = {n} inn
 role_out = {n} ut
 
 [en]
-html_lang = en
 tabs_label = Views
 tab_flow = Flow
 tab_steps = Steps

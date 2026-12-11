@@ -3,9 +3,6 @@
 # source_line: one line naming what was counted, never who answered.
 
 [nb]
-html_lang = nb
-num_locale = nb-NO
-dec = ,
 all = Alle
 reset = Nullstill
 answered = svarte
@@ -16,7 +13,6 @@ suppression_note = Tallene er antall svar, ikke andel av alle som fikk spørsmå
 no_rows = Ingen svar med dette utvalget.
 footer_a = Selvstendig fil: tallene ligger i filen, og ingenting hentes når den åpnes
 footer_b = Ingen server, ingen innlogging
-footer_built = Bygget
 from = fra
 source_line = {name} — {answers} svar på {questions} spørsmål
 kpi_answers = Svar i utvalget
@@ -30,9 +26,6 @@ cross_dropped = Ikke vist. Minst én kombinasjon har færre enn 5 svar, og siden
 cross_filtered = Krysstabellene gjelder hele utvalget. Nullstill filteret for å se dem igjen.
 
 [en]
-html_lang = en
-num_locale = en-GB
-dec = .
 all = All
 reset = Reset
 answered = answered
@@ -43,7 +36,6 @@ suppression_note = The numbers are counts of answers, not a share of everyone wh
 no_rows = No answers in this selection.
 footer_a = Standalone file: the numbers are inside it, and nothing is fetched when it opens
 footer_b = No server, no sign-in
-footer_built = Built
 from = from
 source_line = {name} — {answers} answers to {questions} questions
 kpi_answers = Answers in selection
