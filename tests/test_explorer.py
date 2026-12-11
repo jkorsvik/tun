@@ -83,9 +83,11 @@ def static_checks() -> None:
     ok("#55d68a" not in template, "the bright mint glow is back in the Explorer")
 
 
-def _check_engine(engine: str, url: str) -> None:
+def _check_engine(engine: str, url: str) -> int:
     import os
     from playwright.sync_api import sync_playwright
+    global CHECKS
+    CHECKS = 0
     save_shots = os.environ.get("TUN_EXPLORER_SHOTS") == "1"
     shot_dir = pathlib.Path.home() / ".raiwork" / "tmp"
     with sync_playwright() as pw:
@@ -218,15 +220,28 @@ def _check_engine(engine: str, url: str) -> None:
             context.close()
         finally:
             browser.close()
+    return CHECKS
 
 
 def browser_checks() -> None:
     import concurrent.futures
+    import multiprocessing
+    global CHECKS
     url = PAGE.as_uri()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+    # Inside check_all.py, pw_pool shares one single-threaded Playwright loop per worker
+    # process, so threads cannot share it. Run Chromium + WebKit in clean spawned subprocesses
+    # when invoked standalone, or sequentially on the pooled browser when running inside pw_pool.
+    pw_pool = sys.modules.get("pw_pool")
+    if pw_pool is not None and getattr(pw_pool, "_ACTIVE", False):
+        total = 0
+        for engine in ("chromium", "webkit"):
+            total += _check_engine(engine, url)
+        CHECKS += total
+        return
+    ctx = multiprocessing.get_context("spawn")
+    with concurrent.futures.ProcessPoolExecutor(max_workers=2, mp_context=ctx) as pool:
         futs = [pool.submit(_check_engine, engine, url) for engine in ("chromium", "webkit")]
-        for fut in futs:
-            fut.result()
+        CHECKS += sum(fut.result() for fut in futs)
 
 
 def main() -> int:

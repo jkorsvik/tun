@@ -139,9 +139,13 @@ def main(argv: list[str] | None = None) -> int:
             futs[i] = key_to_fut[k]
         results_map = {i: fut.result(timeout=600) for i, fut in futs.items()}
         mut_results: dict[tuple[str, tuple[str, ...], str], tuple[int, str]] = {}
+        run_muts = "chromium" in args.engines
         for i in sorted(mut_ix):
             st, _, _, job = prepared[i]
             if st == "RUN" and job is not None:
+                if not run_muts:
+                    prepared[i] = ("SKIP", "mutation-check runs on chromium engine", prepared[i][2], None)
+                    continue
                 k = _job_key(*job)
                 if k not in mut_results:
                     mut_results[k] = pool.submit(_exec_tool, *job).result(timeout=600)
