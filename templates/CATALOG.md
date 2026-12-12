@@ -48,6 +48,7 @@ Instead of assembling a raw template + tokens + i18n from 6 files, fetch one of 
 | **Scenario calculator** | Interactive "What if?" model with sliders, presets, sensitivity table, and live substituted formulas (zero `eval`) | `templates/calculator.html` |
 | **Project room** | Executive status, chronological milestones, decision log with visible reasoning, risks and validated artefact links | `templates/project-room.html` |
 | **Connected folder workspace** | Offline seed snapshot + Chromium/Edge File System Access API folder connection with conflict guard and Firefox/Safari fallback | `templates/folder-workspace.html` |
+| **Diff report** | Zero-JS before-vs-after change summary emitted by `tun diff --out diff.html` | `templates/diff-report.html` |
 | **Static analytical charts** | Waterfall, funnel, heatmap, cohort, distribution, composition, scatter, boxplot, Gantt, calendar, bullet, Pareto, Sankey, small multiples, rank change | `templates/static-page.html` |
 
 ## Skills (uploadable to Microsoft 365 Copilot under Agents → Add → Upload skill)
@@ -68,14 +69,16 @@ Every file under `skills/` is plain Markdown under Copilot's 20,000-character li
 
 ## When you DO have a terminal (`uv`, `bun` or stdlib Python 3.9+)
 
-- **Zero-clone one-liner (with `uv`):** `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>` (or `tun inspect`, `tun split`, `tun refresh`, `tun export-pptx`, `tun verify`)
+- **Zero-clone one-liner (with `uv`):** `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>` (or `tun inspect`, `tun split`, `tun refresh`, `tun diff`, `tun manifest`, `tun export-pptx`, `tun verify`)
 - **Inspect any CSV, TSV, JSON or Excel (`.xlsx`) file:** `python3 tools/tun.py inspect <file>` (`py -3` on Windows)
 - **Inspect and build best-fit artefact in one step:** `python3 tools/tun.py auto <file> --out work/out.html` (also supports `--against <earlier>` for comparisons and folders for indexes)
 - **Split by audience before writing files (Rule 1 + SHA-256 manifest):** `python3 tools/tun.py split --data <file> --by <col> --out work/split`
 - **Refresh an existing artefact or split folder atomically (one-off, live `--watch`, or OS `--emit-schedule <cron|systemd|launchd|schtasks>`):** `python3 tools/tun.py refresh <target> --data <fresh_file>`
+- **Compare two builds before publishing ("What changed?"):** `python3 tools/tun.py diff <old.html> <new.html> [--threshold 10] [--out diff.html] [--fail-on-major]`
+- **Write or verify a SHA-256 sidecar manifest (`tun.json`, consumed by `build_index.py`):** `python3 tools/tun.py manifest <file-or-dir> [--check]`
 - **Export a Tún HTML slide deck to editable 16:9 PowerPoint (`.pptx`, stdlib only):** `python3 tools/tun.py export-pptx <deck.html> --out work/deck.pptx` (or `--pptx` on `tools/build_slide_deck.py`)
 - **Build any shape (zero packages):** `python3 tools/tun.py build <shape> ...`
 - **Compose a multi-tab workbook:** `python3 tools/tun.py compose --title "..." --tab "A=a.html" --tab "B=b.html" --out pack.html`
 - **Build offline browser Studio (or open live at `https://jkorsvik.github.io/tun/studio.html`):** `python3 tools/tun.py build studio --out work/tun-studio.html`
 - **Scaffold a minimal Bun/Python micro-backend app (live state / forms):** `python3 tools/tun.py build microapp --title "..." --out work/my-app`
-- **Verify any built HTML or Rule-1 split directory in a real browser + a11y:** `uv run --extra verify python tools/tun.py verify <file.html-or-split-dir>` (or `tools/verify_dashboard.py <file.html>`)
+- **Verify any built HTML or Rule-1 split directory in a real browser + a11y (add `--cvd` on `verify_a11y.py` for colour-vision simulation):** `uv run --extra verify python tools/tun.py verify <file.html-or-split-dir>` (or `tools/verify_dashboard.py <file.html>`)

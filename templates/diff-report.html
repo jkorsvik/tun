@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="{{HTML_LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+{{TUN_FAVICON}}
+<!--
+  {{TITLE_COMMENT}}
+  PROVENANCE  (do not delete — this is how output gets traced back)
+    Source data : {{SOURCE_COMMENT}}
+    Extracted   : {{EXTRACT_TIMESTAMP}}
+    Built       : {{BUILD_TIMESTAMP}}
+    Requested by: {{REQUESTED_BY_COMMENT}}
+    Generator   : tools/tun_diff.py
+    Made with   : Tún — tun.community
+    Records     : {{RECORDS_COMMENT}}
+
+  This is a self-contained artefact: no server, no CDN dependency, no licence
+  required to view. It works offline, from a OneDrive/SharePoint-synced folder.
+  There is no script in this file.
+-->
+<style>
+{{TOKEN_CSS}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.5rem}
+header .in,main,footer{max-width:72rem;margin:0 auto}
+h1{margin:0;font-size:1.5rem;line-height:1.3;font-weight:700}
+header .sub{margin:.375rem 0 0;font-size:.875rem;line-height:1.5;color:inherit}
+main{padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+h2{margin:0 0 .75rem;font-size:1.125rem;line-height:1.5;font-weight:700;color:var(--ink)}
+h3{margin:1rem 0 .5rem;font-size:1rem;line-height:1.5;font-weight:600;color:var(--ink)}
+.summary-box{padding:1rem 1.25rem;border-radius:.5rem;background:var(--brand-soft);
+  color:var(--on-brand-soft);border-left:.25rem solid var(--brand);
+  font-size:1rem;line-height:1.5;font-weight:600}
+.summary-box.has-major{border-left-color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(13rem,100%),1fr));
+  gap:.75rem;margin:0;padding:0;list-style:none}
+.kpis li{background:var(--panel);border:1px solid var(--line);
+  border-left:.25rem solid var(--brand);border-radius:.5rem;padding:.875rem 1rem}
+.kpi-label{display:block;font-size:.875rem;line-height:1.4;color:var(--muted);font-weight:600}
+.kpi-val{display:block;margin:.25rem 0;font-size:1.375rem;line-height:1.3;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi-sub{display:block;font-size:.875rem;line-height:1.4;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.375rem;background:var(--panel)}
+table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.875rem;line-height:1.5}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;
+  color:var(--ink)}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);font-weight:700;white-space:nowrap;
+  border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.is-pos{color:var(--ok);font-weight:600}
+td.is-neg{color:var(--bad-ink);font-weight:600}
+.badge{display:inline-block;padding:.125rem .5rem;border-radius:999px;font-size:.875rem;
+  line-height:1.35;font-weight:600;white-space:nowrap}
+.badge-major{background:var(--bad-bg);color:var(--bad-ink);border:1px solid var(--bad)}
+.badge-ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.badge-info{background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--brand)}
+.badge-muted{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.diff-list{margin:0;padding-left:1.25rem;font-size:.9375rem;line-height:1.6}
+.diff-list li{margin:.25rem 0}
+.empty-note{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.5}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875rem}
+footer{padding:1.25rem 1.5rem 2rem;color:var(--muted);font-size:.875rem;line-height:1.5;
+  border-top:1px solid var(--line)}
+footer p{margin:.25rem 0}
+@media (max-width:44rem){
+  header{padding:1.25rem 1rem}
+  main{padding:1rem;gap:1rem}
+  .card{padding:1rem}
+  th,td{padding:.4rem .5rem}
+  footer{padding:1rem 1rem 2rem}
+}
+@media print{
+  body{background:var(--bg);color:var(--ink)}
+  header{background:var(--bg);color:var(--ink);border-bottom:2px solid var(--ink)}
+  .card,.summary-box,tr{break-inside:avoid}
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme]) header{color:var(--ink);border-bottom:1px solid var(--line)}
+}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink);border-bottom:1px solid var(--line)}
+}
+{{TUN_CREDIT_CSS}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <h1>{{TITLE}}</h1>
+    <p class="sub">{{SUBTITLE}}</p>
+  </div>
+</header>
+<main>
+{{MAIN_HTML}}
+</main>
+<footer>
+  <p>{{FOOTER_NOTE}}</p>
+  <p>{{FOOTER_SOURCE}} · {{FOOTER_BUILT}} {{BUILD_TIMESTAMP}}{{TUN_CREDIT}}</p>
+</footer>
+</body>
+</html>

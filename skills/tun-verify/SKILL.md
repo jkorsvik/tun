@@ -84,6 +84,7 @@ the CSS; do not widen the rule.
 
 ```bash
 python3 tools/verify_a11y.py dashboards/<slug>/dash.html
+python3 tools/verify_a11y.py dashboards/<slug>/dash.html --cvd
 ```
 
 Six rules: `lang` and `<title>` present, one `<h1>` and no skipped heading level, an
@@ -91,6 +92,11 @@ accessible name on every control and meaningful image, WCAG AA text contrast aga
 background actually behind the text, no `aria-hidden` on something focusable, no duplicate
 `id`, no `tabindex` above zero. It prints what it did not check underneath, so a green run
 is not a claim that the page is accessible, only that none of the six fired.
+
+Add `--cvd` on categorical charts and dashboards to simulate deuteranopia and protanopia
+(Viénot 1999) and catch series colours that collapse into one colour. For folders carrying
+a `tun.json` sidecar manifest, `python3 tools/tun.py manifest <folder> --check` verifies
+every artefact's SHA-256 digest and byte size against disk.
 
 Most findings are one line of CSS. A light grey caption on white, a `<select>` with no
 label, a chart `<svg>` with no name: fix the markup, do not reach for a waiver.

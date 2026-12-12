@@ -129,16 +129,22 @@ keeps the old version in its version history.
 
 ```bash
 python3 tools/verify_dashboard.py <dashboard.html>
+python3 tools/tun.py diff <old.html> <new.html> --threshold 10 --out work/endringer.html
 ```
 
 Then do the thing that catches real errors: **compare the new headline number to the
-old one** and say it out loud.
+old one** and say it out loud (`tun diff` computes the exact moved dimensions, row delta,
+and major-change warnings across dashboards, registers, calculators, project rooms, and
+tables, and `--fail-on-major` gates automated runs):
 
 > "Total Belop went from 648 924 441 to 701 233 908 — up 8%, and there are 40 more rows.
 > That looks like a normal month."
 
 If a number moved implausibly, investigate before publishing. This comparison is the
 main defence against a broken extract sailing through every automated check.
+If the folder holds several artefacts, write or verify a sidecar SHA-256 manifest with
+`python3 tools/tun.py manifest <folder>` (`--check` verifies every file before sharing;
+`tools/build_index.py` reads verified `tun.json` entries automatically).
 
 ## Step 5 — Republish
 
