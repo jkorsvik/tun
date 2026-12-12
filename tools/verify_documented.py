@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOL = re.compile(r"(?:^|/)(?:tools|examples/[^/]+)/(verify_[a-z_]+)\.py$")
 SOURCES = ("AGENTS.md", "examples/*/README.md")
 VIEWPORTS_TOOL, A11Y_TOOL = "verify_viewports.py", "verify_a11y.py"
+# These mutation modes hard-code Chromium even though normal verification takes --engines.
+CHROMIUM_ONLY_MUTATIONS = {"verify_editable_document.py", "verify_process_diagram.py", "verify_xlsx_from_file.py"}
 
 
 def fenced_lines(text: str) -> list[str]:
@@ -101,6 +103,8 @@ def _prepare(doc, cwd, argv, engines, tmp: pathlib.Path, n: int):
         return "SKIP", "no .html argument", None, None
     else:
         target = None
+    if "--mutation-check" in args and tool.name in CHROMIUM_ONLY_MUTATIONS and "chromium" not in engines:
+        return "SKIP", "mutation-check runs on chromium engine", target, None
     for flag in ("--out", "--output"):
         if flag in args: set_flag(args, flag, str(tmp / f"out-{n}"))  # noqa: E701
     if tool.name in (VIEWPORTS_TOOL, "verify_dashboard.py", "verify_standalone_core.py") and "--no-screenshots" not in args:
@@ -139,13 +143,9 @@ def main(argv: list[str] | None = None) -> int:
             futs[i] = key_to_fut[k]
         results_map = {i: fut.result(timeout=600) for i, fut in futs.items()}
         mut_results: dict[tuple[str, tuple[str, ...], str], tuple[int, str]] = {}
-        run_muts = "chromium" in args.engines
         for i in sorted(mut_ix):
             st, _, _, job = prepared[i]
             if st == "RUN" and job is not None:
-                if not run_muts:
-                    prepared[i] = ("SKIP", "mutation-check runs on chromium engine", prepared[i][2], None)
-                    continue
                 k = _job_key(*job)
                 if k not in mut_results:
                     mut_results[k] = pool.submit(_exec_tool, *job).result(timeout=600)
