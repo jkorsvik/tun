@@ -4,7 +4,7 @@
 
 **Status: capability read from vendor documentation, not a product test.** No Gemini plan,
 model, version or date is recorded below because no Gemini web or AI Studio session was run for
-this recipe. **Last product run: Not run.** Owner: Tún maintainers.
+this recipe. **Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native product run: Not run). **Owner:** Tún maintainers.
 
 **Capability, as documented**
 
@@ -18,8 +18,22 @@ images and video, Google documents attaching **one code folder, or one GitHub re
 says Gemini runs the repository's Python, and the exported file is Gemini's own output.
 
 So there are two honest exits. Either you use Gemini to draft and export and then discard the
-export in favour of the canonical build, or you use it only for the brief. The recipe below does
-both, in that order, and is explicit about which artefact is which.
+export in favour of Tún Studio or the canonical local build, or you use it only for the brief.
+The recipe below does both, in that order, and is explicit about which artefact is which.
+
+### No terminal? Use Tún Studio
+
+If you have no terminal, open [**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) in
+your browser (or build an offline copy locally with
+`python3 tools/tun.py build studio --out work/tun-studio.html`, `py -3` on Windows). Drop in
+`.csv`, `.tsv`, `.json`, or multi-sheet `.xlsx` files to export a bundled dashboard, a paired
+ZIP (`HTML` + `data.js`), a row register, or a browser-side **Rule-1 Split-to-ZIP** archive
+(one isolated folder per audience plus a SHA-256 `SPLIT-MANIFEST.txt`) — all client-side with
+no server upload.
+
+When you do have a local terminal for real data after the canonical fixture passes, use
+`tools/tun.py` (`tun inspect`, `tun auto`, `tun split`, `tun refresh`, `tun verify`) or
+`uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`.
 
 ## Setup
 
@@ -103,6 +117,16 @@ py -3 tools/ai_recipe.py browser
 
 **Browser PASS** — Chromium from `file://`, network blocked, 10 → 5 on Traffic → 10 on Reset, no
 errors, no external requests. Requires provisioned Playwright and Chromium.
+
+## Manual visual checks
+
+An exported file, an in-page preview, or a **Static PASS** is not browser-verified. Before
+sharing, open `work/ai-recipes/tun-recipe.html` directly from `file://` in a real browser
+(and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the 4 rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check that no axis, bar, or table labels overlap or clip, and confirm light and dark mode legibility.
 
 Hand off the `.html` as a file. In OneDrive or SharePoint, tell the recipient to download and
 open it in a browser.

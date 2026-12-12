@@ -4,7 +4,7 @@
 
 **Status: capability read from vendor documentation, not a product test.** No version, edition
 or date is recorded below because no Microsoft 365 Copilot session was run for this recipe.
-**Last product run: Not run.** Owner: Tún maintainers.
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native product run: Not run). **Owner:** Tún maintainers.
 
 **Capability, as documented**
 
@@ -13,8 +13,8 @@ or date is recorded below because no Microsoft 365 Copilot session was run for t
 | Yes — prompted responses are grounded in public web data | No | Depends on edition; no confirmed raw `.html` download | No | No |
 
 The consequence, stated plainly: **Copilot Chat is where you settle what the dashboard must
-say. It is not where the Tún file is built.** The file comes from the toolkit on your own
-machine, using the same commands every other recipe uses.
+say. It is not where the Tún file is built.** The file comes from **Tún Studio** in your
+browser or from the toolkit on your own machine, using the same commands every other recipe uses.
 
 ## Why the file cannot come from here
 
@@ -27,8 +27,24 @@ Tún artefact, and [the shared acceptance check](common-contract.md) will reject
 
 So the split is: chat for the thinking (or a quick draft grounded in
 [the template & skill catalog](../../templates/CATALOG.md), where every skill stays under
-Copilot's 20,000-character upload limit), and either the local toolkit or the offline browser
-**Tún Studio** (`tools/build_studio.py`) for the verified file.
+Copilot's 20,000-character upload limit), and either the offline browser
+[**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) (no terminal needed) or the local
+toolkit (`tools/ai_recipe.py` for the canonical check; `tools/tun.py` for day-to-day data) for
+the verified file.
+
+### No terminal? Use Tún Studio
+
+Open [**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) in your browser (or build an
+offline copy with `python3 tools/tun.py build studio --out work/tun-studio.html`, `py -3` on
+Windows). Drop in `.csv`, `.tsv`, `.json`, or multi-sheet `.xlsx` files to export a bundled
+dashboard, a paired ZIP (`HTML` + `data.js`), or a searchable row register — 100% locally with
+nothing uploaded. For multi-audience data, use Studio's browser-side **Rule-1 Split-to-ZIP**
+to produce one isolated folder per audience plus a sender-only `SPLIT-MANIFEST.txt` carrying
+SHA-256 digests.
+
+When you do have a local terminal for real data beyond the canonical fixture, use
+`tools/tun.py` (`tun inspect`, `tun auto`, `tun split`, `tun refresh`, `tun verify`) or
+`uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`.
 
 ## Setup
 
@@ -104,7 +120,17 @@ py -3 tools/ai_recipe.py browser
 ```
 
 **Browser PASS** means Chromium opened the file from `file://` with the network blocked, showed
-10, changed to 5 for Traffic, and returned to 10 on Reset. Open the screenshot and look at it.
+10, changed to 5 for Traffic, and returned to 10 on Reset.
+
+## Manual visual checks
+
+Generated output (or a **Static PASS**) is not browser-verified. Before sharing the file, open
+`work/ai-recipes/tun-recipe.html` directly from `file://` in a real browser (and inspect
+`tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the 4 rows (Traffic 5, Weather 1, Calendar 4) and overall total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check that no axis, bar, or table labels overlap or clip, and that text and charts stay legible in both light and dark mode.
 
 Hand the `.html` over as a file: attach it, or put it in the folder whose permissions match the
 audience. If you use OneDrive or SharePoint, tell the recipient to download it and open it in a

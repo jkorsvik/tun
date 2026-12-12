@@ -16,7 +16,7 @@ self-contained HTML artefact.
 3. **Folder = access boundary:** never put rows in a file whose whole folder audience should not see them. Split the data first.
 4. **No-JS fallback:** include a readable static summary/table in the HTML so Mac/iOS Quick Look previews are never blank.
 5. **Origin Notice:** keep `Made with : Tún - tun.community` in the provenance comment (AGPL v3 Artefact Exception).
-6. **Honest scope (draft vs. published):** A chat assistant without a terminal can produce a small draft (under ~100 rows) by copying a built example artefact and swapping only its title, provenance and data, labelled as unverified until `tun-verify` runs in a real browser. For larger tables or anything going to a real audience, drop the CSV into **Tún Studio** (`templates/studio.html`, built with `tools/build_studio.py` — 100% in-browser, zero Python) or run `tools/tun.py` locally.
+6. **Honest scope (draft vs. published):** A chat assistant without a terminal can produce a small draft (under ~100 rows) by copying a built example artefact and swapping only its title, provenance and data, labelled as unverified until `tun-verify` runs in a real browser. For larger tables or anything going to a real audience, drop the CSV, TSV, JSON, or multi-sheet `.xlsx` into [**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) (`templates/studio.html`, built locally with `tools/build_studio.py` — 100% in-browser, zero Python, including paired ZIP and browser-side Rule-1 Split-to-ZIP) or run `tools/tun.py` locally.
 
 ## Ready-to-fill no-code shells (4 slots only — recommended for chat assistants)
 
@@ -38,11 +38,13 @@ Instead of assembling a raw template + tokens + i18n from 6 files, fetch one of 
 | **Survey board** | Likert/rating distributions with segment filters | `templates/survey-dashboard.html` |
 | **Timeline** | Milestones and phases placed on their actual dates | `templates/static-page.html` (built example: `examples/35-timeline/tidslinje.html`) |
 | **Process diagram** | Swimlane workflow with roles, steps, and improvement flags | `templates/process-diagram.html` |
+| **Task space (3D)** | Interactive 3D raw-WebGL sequence/workflow space with static projection and full table | `templates/task-space.html` |
 | **Slide deck** | Offline keyboard-navigable HTML presentation | `templates/portable-slide-deck.html` |
 | **One-pager** | Single printable A4 executive summary sheet | `templates/onepager.html` |
 | **Folder index** | Front page listing every Tún artefact in a shared folder | `templates/index.html` |
 | **Multi-view workbook** | Combine 2+ built Tún HTML artefacts into one tabbed file | `templates/workbook.html` |
-| **Offline browser Studio** | Single-file drag-and-drop browser builder (zero Python/terminal) | `templates/studio.html` |
+| **Explorer showcase** | Filterable gallery shell embedding built Tún example artefacts | `templates/showcase.html` |
+| **Offline browser Studio** | Single-file drag-and-drop browser builder (zero Python/terminal; live at `https://jkorsvik.github.io/tun/studio.html`) | `templates/studio.html` |
 | **Static analytical charts** | Waterfall, funnel, heatmap, cohort, distribution, composition, scatter, boxplot, Gantt, calendar, bullet, Pareto, Sankey, small multiples, rank change | `templates/static-page.html` |
 
 ## Skills (uploadable to Microsoft 365 Copilot under Agents → Add → Upload skill)
@@ -63,10 +65,13 @@ Every file under `skills/` is plain Markdown under Copilot's 20,000-character li
 
 ## When you DO have a terminal (`uv`, `bun` or stdlib Python 3.9+)
 
-- **Zero-clone one-liner (with `uv`):** `uvx --from git+https://github.com/jkorsvik/tun tun inspect <file>`
+- **Zero-clone one-liner (with `uv`):** `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>` (or `tun inspect`, `tun split`, `tun refresh`, `tun verify`)
 - **Inspect any CSV, TSV, JSON or Excel (`.xlsx`) file:** `python3 tools/tun.py inspect <file>` (`py -3` on Windows)
+- **Inspect and build best-fit artefact in one step:** `python3 tools/tun.py auto <file> --out work/out.html` (also supports `--against <earlier>` for comparisons and folders for indexes)
+- **Split by audience before writing files (Rule 1 + SHA-256 manifest):** `python3 tools/tun.py split --data <file> --by <col> --out work/split`
+- **Refresh an existing artefact or split folder atomically:** `python3 tools/tun.py refresh <target> --data <fresh_file>`
 - **Build any shape (zero packages):** `python3 tools/tun.py build <shape> ...`
 - **Compose a multi-tab workbook:** `python3 tools/tun.py compose --title "..." --tab "A=a.html" --tab "B=b.html" --out pack.html`
-- **Build offline browser Studio:** `python3 tools/tun.py build studio --out work/tun-studio.html`
+- **Build offline browser Studio (or open live at `https://jkorsvik.github.io/tun/studio.html`):** `python3 tools/tun.py build studio --out work/tun-studio.html`
 - **Scaffold a minimal Bun/Python micro-backend app (live state / forms):** `python3 tools/tun.py build microapp --title "..." --out work/my-app`
-- **Verify in a real browser (one command with `uv`):** `uv run --extra verify python tools/verify_dashboard.py <file.html>`
+- **Verify any built HTML or Rule-1 split directory in a real browser + a11y:** `uv run --extra verify python tools/tun.py verify <file.html-or-split-dir>` (or `tools/verify_dashboard.py <file.html>`)

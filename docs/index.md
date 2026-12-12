@@ -34,7 +34,7 @@ For assistant-specific steps, see the [AI recipes](https://github.com/jkorsvik/t
 
 ## Read this by who you are
 
-Thirty-five documents is too many to read in order, and reading the wrong one wastes the
+Thirty-six documents is too many to read in order, and reading the wrong one wastes the
 ten minutes that decides whether this project is for you. So every document opens with one
 line saying who it is for, and this page files it under that same reader:
 
@@ -55,7 +55,7 @@ reader and marked as another fails the suite.
 |---|---|
 | [START-HERE](../START-HERE.md) | **The shortest route.** Build an example, install the Agent Skills, or use the chat-bot prompt |
 | [Onboarding](04-onboarding.md) | Windows details, verification, publishing and the data boundary |
-| [Which shape answers which question](33-artefact-shapes.md) | Twenty-seven builders, the question each answers in the words people use, what to do when two shapes compete, and the five questions this format does not answer |
+| [Which shape answers which question](33-artefact-shapes.md) | Twenty-seven artefact shapes (thirty-one builders including workbook, Studio, Explorer and microapp), the question each answers in the words people use, what to do when two shapes compete, and the five questions this format does not answer |
 | [The skill tree](03-skill-tree.md) | What you can ask for, in your own words: build, check, ship, and the honest exit |
 | [Vision](00-vision.md) | Why an information tool should be a document, and who that serves |
 | [What was built](27-what-was-built.md) | Applications made this way, by pattern, and the one lesson each taught |
@@ -75,7 +75,7 @@ reader and marked as another fails the suite.
 
 | | |
 |---|---|
-| [Artefact ideas: what to build next](34-artefact-ideas.md) | The gaps the twenty shapes leave, each with the trap that makes it harder than it looks, plus the ideas that are not a chart, and the five things every new shape has to pay for |
+| [Artefact ideas: what to build next](34-artefact-ideas.md) | The gaps the shipped shapes leave, each with the trap that makes it harder than it looks, plus the ideas that are not a chart, and the five things every new shape has to pay for |
 | [Visual identity and style guide](35-visual-identity.md) | The shared Tún mark, measured palette, typography and component rules for the home page and Explorer |
 | [Printable artefacts: one sheet, measured](32-printable-artefacts.md) | Why a one-pager is a different artefact rather than a print stylesheet, why its failure mode is growth rather than breakage, and how the page box, the HTML bars and the 9 pt floor are measured |
 | [Tenant constraints](01-tenant-constraints.md) | **Read this first.** What SharePoint and OneDrive actually do with an HTML file: measured in our tenant, not assumed, and one row retracted when a better test contradicted it |

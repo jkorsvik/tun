@@ -29,7 +29,18 @@ missing, run the `check` step and look at the file yourself in Chrome.
    cd tun
    ```
 
-2. Add the project rule. Create `.cursor/rules/tun-recipe.mdc` with this frontmatter and
+2. Copy the Tún Agent Skills into Cursor's personal skills folder (`~/.cursor/skills/`,
+   synced with Cloud Agents). Check first without writing, then install:
+
+   ```bash
+   python3 setup.py --install --tool cursor --check
+   python3 setup.py --install --tool cursor
+   ```
+
+   Windows PowerShell: `py -3 setup.py --install --tool cursor --check`, then drop `--check`.
+   `--install` copies only the `tun-*` skills and never replaces an existing folder.
+
+3. Optionally add a project rule. Create `.cursor/rules/tun-recipe.mdc` with this frontmatter and
    body — `alwaysApply: true` is what makes it apply without you `@`-mentioning it:
 
    ```markdown
@@ -49,7 +60,7 @@ missing, run the `check` step and look at the file yourself in Chrome.
    frontmatter. Cursor reads `AGENTS.md` in the root and in subdirectories, and combines
    nested files with "more specific instructions taking precedence".
 
-3. No package install. The builders are standard library Python only. Python 3.12 or later for this guide.
+4. No package install. The builders are standard library Python only. Python 3.12 or later for this guide.
 
 ## The prompt
 
@@ -92,9 +103,9 @@ python3 tools/ai_recipe.py browser      # needs provisioned Playwright + Chromiu
 ```
 
 `check` compares the output against the canonical structure and content: four rows, total
-10, the Origin Notice present, and the builder-output and fixture digests.
-`browser` opens the file from a `file://` URL with remote requests blocked and exercises
-the filter; it writes a screenshot.
+10, the Origin Notice present, and the builder-output and fixture digests. A build or
+**Static PASS** is not browser-verified. `browser` opens the file from a `file://` URL with
+remote requests blocked and exercises the filter; it writes a screenshot.
 
 To validate a copy someone sent you rather than your own build, pass the path — it is the
 only optional argument, and only `check` and `browser` accept it:
@@ -102,6 +113,26 @@ only optional argument, and only `check` and `browser` accept it:
 ```bash
 python3 tools/ai_recipe.py check ~/Downloads/tun-recipe.html
 ```
+
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in a real browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows):
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Licence and the Origin Notice
 
@@ -139,7 +170,8 @@ opens which. Split the data before it is written.
 
 ## Status
 
-**Last product run:** Not run. The commands in this recipe are the repository's documented
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands;
+native product run: Not run). The commands in this recipe are the repository's documented
 ones; the capability claims are from Cursor's published documentation, read 2026-11-18.
 Nobody has driven this recipe end to end in Cursor and recorded the result yet.
 

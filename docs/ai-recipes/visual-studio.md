@@ -124,14 +124,36 @@ py -3 tools/ai_recipe.py check
 py -3 tools/ai_recipe.py browser
 ```
 
-`check` asserts four rows, total 10, the Origin Notice, and the builder-output and fixture digests. `browser` loads the file over `file://` with remote requests blocked, drives
-the filter, and writes a screenshot you should look at.
+`check` asserts four rows, total 10, the Origin Notice, and the builder-output and fixture
+digests. A build or **Static PASS** is not browser-verified. `browser` loads the file over
+`file://` with remote requests blocked, drives the filter, and writes a screenshot you
+should look at.
 
 For a downloaded copy:
 
 ```powershell
 py -3 tools/ai_recipe.py check "$HOME/Downloads/tun-recipe.html"
 ```
+
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in a real browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` in
+**View → Terminal** (`py -3` on Windows, `python3` on macOS/Linux):
+
+- `py -3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `py -3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `py -3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Licence and the Origin Notice
 
@@ -170,7 +192,8 @@ the rows are in the file. Build one artefact per audience, each in its own folde
 
 ## Status
 
-**Last product run:** Not run. Commands are the repository's documented ones; capability and
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands;
+native product run: Not run). Commands are the repository's documented ones; capability and
 version claims are from Microsoft's published documentation, read 2026-11-18. No end-to-end
 run recorded in Visual Studio against this recipe.
 

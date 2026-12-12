@@ -5,7 +5,8 @@
 **Reader:** user — you have Claude Code in a terminal and want a Tún file from the shared
 fixture, with a verification step you can trust.
 
-**Owner:** Tún maintainers. **Supported version:** Claude Code with Agent Skills support —
+**Owner:** Tún maintainers. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native
+product run: Not run). **Supported version:** Claude Code with Agent Skills support —
 `claude --version` reports 2.1.327 on the machine this was written on, which shows the CLI is
 installed, not that it is a proven minimum. Two documented version floors matter for edge
 cases: `/add-dir` skill loading needs 2.1.257+, and claude.ai skill syncing needs 2.1.273+.
@@ -136,12 +137,28 @@ Browser PASS: Chromium file:// offline, filter and reset work, zero external req
 
 What that proves: the file opens from `file://` with no network, the Category filter takes
 the total from 10 to 5, Reset returns it to 10, and there are zero page errors and zero
-external requests. What it does not prove: that it looks good. Open the PNG, and open the
-file in your own browser. Check four rows — Traffic 5, Weather 1, Calendar 4 — total 10, no
-overlapping labels.
+external requests. Generated output or **Static PASS** is not browser-verified, and if
+`browser` prints `Browser check blocked`, Playwright or Chromium is missing (**Not run** — say so).
 
-If `browser` prints `Browser check blocked`, Playwright or Chromium is missing. That is
-**Not run**. Say so.
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in your own browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Select Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check that no labels overlap or clip and that text and charts stay legible in both light and dark modes.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows) — or ask Claude Code to run it:
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## What the file promises
 

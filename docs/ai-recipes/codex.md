@@ -5,7 +5,8 @@
 **Reader:** user — you have Codex CLI in a terminal and want a Tún file from the shared
 fixture, without giving the agent more access than the job needs.
 
-**Owner:** Tún maintainers. **Supported version:** Codex CLI with Agent Skills support —
+**Owner:** Tún maintainers. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native
+product run: Not run). **Supported version:** Codex CLI with Agent Skills support —
 the feature is current in this CLI, and `codex --version` reports `codex-cli 0.148.0` on the
 machine this was written on. That is the observed version, not a proven minimum. On Linux
 and WSL2 the sandbox needs `bubblewrap` installed first; on macOS it uses Seatbelt out of the
@@ -47,10 +48,11 @@ home at `~/.codex/` for config and `AGENTS.md`; skills are not read from there.
 From a shell, not inside Codex:
 
 ```bash
-python3 setup.py --install --tool agents --check
+python3 setup.py --install --tool codex --check
 ```
 
-Windows PowerShell: `py -3 setup.py --install --tool agents --check`.
+Windows PowerShell: `py -3 setup.py --install --tool codex --check` (`--tool codex` is a
+verified alias for `--tool agents`; both target `~/.agents/skills`).
 
 `--check` writes nothing and lists each skill as match or missing. Drop `--check` to copy the
 Tún `tun-*` skills into `~/.agents/skills` — the folder Codex reads for personal skills.
@@ -127,10 +129,28 @@ Browser PASS: Chromium file:// offline, filter and reset work, zero external req
 
 The browser check proves the file opens offline from `file://`, filtering to Traffic takes
 the total from 10 to 5, Reset returns it to 10, and there are zero page errors and zero
-external requests. It does not prove the page looks right. Open the PNG and the HTML
-yourself: rows Traffic 5, Weather 1, Calendar 4, total 10, no overlapping labels.
+external requests. Generated output or **Static PASS** is not browser-verified; if `browser`
+prints `Browser check blocked`, Playwright or Chromium is missing (**Not run**).
 
-If it prints `Browser check blocked`, Playwright or Chromium is missing: **Not run**.
+### Manual visual checks
+
+Open `work/ai-recipes/tun-recipe.html` directly from `file://` in a real browser (and inspect
+`tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Select Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows):
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html` (run outside the sandbox)
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## What the file promises
 
