@@ -13,15 +13,16 @@ Every item names its evidence, so it can be checked instead of trusted.
 
 Shipped and in use:
 
-- Twenty-nine artefact kinds from stdlib-only builders (`tools/build_*.py`), all of them with
+- Thirty artefact kinds from stdlib-only builders (`tools/build_*.py`), all of them with
   `--lang nb|en`: bundled and paired dashboards, the dense cube, the register, the
   comparison, the timeline, the Gantt, the calendar, the distribution, the survey board, the
   folder index, the printable one-pager, the scorecard, the bullet, the Pareto, the Sankey,
   the waterfall bridge, the composition, the funnel, the heatmap, the cohort grid, the small
   multiples, the rank change, the scatter, the box plot, process diagrams, portable slide
-  decks, the raw-WebGL task space, scenario calculators and project rooms. Twenty-seven of the twenty-nine templates behind them inline the shared colour seam and
-  follow the reader's system dark setting; the two that do not are named, with their reasons,
-  in `tests/test_dark_scheme_gate.py`.
+  decks (with stdlib editable `.pptx` export), the raw-WebGL task space, scenario calculators,
+  project rooms and connected folder workspaces. Twenty-eight of the thirty follow the
+  reader's system dark setting on the shared colour seam; the two that stay light by design
+  are named, with their reasons, in `tests/test_dark_scheme_gate.py`.
 - Nine `tun-*` skills, installable into RAIWork, Claude Code and every Agent Skills tool
   (`python3 setup.py --tool raiwork|agents|claude`).
 - Verification in a real browser, in Chromium, Firefox and WebKit (`--engines`), run on every

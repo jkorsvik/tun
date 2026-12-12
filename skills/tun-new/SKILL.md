@@ -204,10 +204,11 @@ recipes are split across [`shapes.md`](shapes.md), [`shapes-time.md`](shapes-tim
 | "When does this happen, and what overlaps?" | Timeline | `tools/build_timeline.py` | `shapes-time.md` |
 | "What if we change these assumptions?" | Scenario calculator | `tools/build_calculator.py` | `shapes.md` |
 | "Where does the project stand, what was decided, and why?" | Project room | `tools/build_project_room.py` | `shapes.md` |
+| "A local workspace connected to a folder of notes & extracts" | Connected folder workspace | `tools/build_folder_workspace.py` | `shapes.md` |
 | "What did respondents answer?" | Survey board | `tools/build_survey_dashboard.py` | `shapes.md` |
 | "One A4 sheet to hand over on paper / PDF" | One-pager | `tools/build_onepager.py` | `shapes.md` |
 | "A front page for a folder of artefacts" | Folder index | `tools/build_index.py` | `shapes.md` |
-| "Present in a meeting, not explore" | Slide deck | `tools/build_slide_deck.py` | `shapes.md` |
+| "Present in a meeting, not explore" (+ editable `.pptx`) | Slide deck (`--pptx` / `tun export-pptx`) | `tools/build_slide_deck.py` | `shapes.md` |
 | "Millions of rows, aggregates only" | Cube | `tools/build_cube_dashboard.py` | `shapes.md` |
 | "Show every built example in one page" | Explorer | `tools/build_showcase.py` | `shapes.md` |
 | "Who does what in which order?" | Swimlane process | see `tun-process` (`tools/build_process_diagram.py`) | `tun-process` |

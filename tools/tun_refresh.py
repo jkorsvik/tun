@@ -81,6 +81,9 @@ _NON_REFRESHABLE_HINTS: dict[str, str] = {
     "studio": "tun build studio",
     "workbook": "tun build workbook (or tun compose)",
     "index": "tun build index (or tun auto <dir>)",
+    "calculator": "tun build calculator",
+    "project_room": "tun build project_room",
+    "folder_workspace": "tun build folder_workspace",
 }
 
 

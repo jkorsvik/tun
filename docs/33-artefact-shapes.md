@@ -42,9 +42,10 @@ builder and to a working example. If your question is not in this table, it is o
 | "Who does what, in which order, and where it breaks" | A process diagram: declared lanes and steps, with the faults marked | `tools/build_process_diagram.py` | [23](../examples/23-process-diagram/) |
 | "It has to be one sheet I can hand over" | A printable one-pager: four figures, the chart, the sentences, on one A4 | `tools/build_onepager.py` | [37](../examples/37-printable-onepager/) |
 | "A folder of these needs a front page" | A folder index: what each file answers, read from its own provenance block | `tools/build_index.py` | [34](../examples/34-folder-index/) |
-| "I have to present it, not explore it" | A slide deck: keyboard navigation, a section rail, same offline guarantee | `tools/build_slide_deck.py` | [18](../examples/18-portable-slide-deck/) |
+| "I have to present it, not explore it" | A slide deck: keyboard navigation, a section rail, same offline guarantee (plus editable 16:9 `.pptx` export via `--pptx` or `tools/export_pptx.py`) | `tools/build_slide_deck.py` | [18](../examples/18-portable-slide-deck/) |
 | "What if we change these assumptions" | A scenario calculator: interactive sliders and numeric inputs, with every output printing its exact symbolic formula and live substituted calculation beside the number | `tools/build_calculator.py` | [58](../examples/58-scenario-calculator/) |
 | "Where does the project stand, what was decided, and why" | A project room: executive status, chronological milestones, decision log with visible reasoning, open risks and validated artefact links in one traceable snapshot | `tools/build_project_room.py` | [59](../examples/59-project-room/) |
+| "Give me a small workspace connected to a folder of notes and extracts" | A connected folder workspace: offline seed snapshot (full static no-JS parity), Chromium/Edge folder connection with explicit Read-only/Read-Write status and pre-write conflict blocking, and Firefox/Safari fallback picker | `tools/build_folder_workspace.py` | [60](../examples/60-folder-workspace/) |
 | "The reader disagrees and wants to say which row" | A review layer on an existing artefact, handed back as one text block | [31](31-review-roundtrip.md) | [36](../examples/36-review-roundtrip/) |
 
 ## When two shapes compete
@@ -88,6 +89,12 @@ The questions overlap, and the choice is usually decided by what the reader will
 - **Project room, timeline or scorecard.** A timeline plots dates and a scorecard tracks KPI
   targets. A project room links chronological milestones directly to recorded decisions,
   visible reasoning and open risks so stakeholders see both where work stands and why.
+- **Connected folder workspace, folder index or project room.** A folder index is a read-only
+  front page built from existing artefacts' provenance blocks, and a project room is a fixed
+  stakeholder snapshot linking milestones to decisions and risks. A connected folder workspace
+  is for a working local or OneDrive-synced folder where the reader browses files, edits notes,
+  inspects CSV extracts, and saves back with explicit permissions and pre-write conflict
+  protection.
 
 ## What no shape answers
 

@@ -163,7 +163,23 @@ double-counts.
 
 ## Automating a recurring refresh
 
-If a dashboard needs refreshing on a schedule, that is a small pipeline: extract →
-build → verify → copy to the synced folder. Only automate it once the manual path has
-run cleanly a few times, and make sure a failure is **loud** — a silently stale
-dashboard is worse than an obviously broken one, because people keep trusting it.
+Once the manual refresh has run cleanly a few times, you can either **watch a synced file
+live** or **generate a native OS schedule snippet** — zero server, zero daemon framework:
+
+```bash
+# Watch a source file (SHA-256 content dedup ignores OneDrive metadata touches;
+# corrupt or in-progress saves leave the live artefact intact):
+python3 tools/tun.py refresh <dashboard.html | split-dir/> --data <source.csv> \
+  --watch --interval 5 --verify
+
+# Emit a ready-to-install OS schedule (cron | systemd | launchd | schtasks):
+python3 tools/tun.py refresh <dashboard.html | split-dir/> --data <source.csv> \
+  --emit-schedule schtasks --cadence weekdays --at 07:30 --job-name <slug> --verify
+```
+
+- `--cadence` accepts `every-15m`, `hourly`, `daily`, `weekdays`, or `weekly`; `--at HH:MM`
+  sets local start time. Use `cron` or `systemd` on Linux, `launchd` on macOS, and
+  `schtasks` on Windows (`py -3`).
+- `--watch` accepts `--interval <seconds>`, `--max-cycles <N>`, `--no-initial`, and `--json`.
+- Make sure failures stay **loud** — a silently stale dashboard is worse than an obviously
+  broken one, because people keep trusting it.

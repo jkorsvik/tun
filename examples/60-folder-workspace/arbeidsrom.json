@@ -1,0 +1,52 @@
+{
+  "workspace": "Kvartalsavslutning Q4 — Mappearbeidsrom",
+  "summary": {
+    "purpose": "Samlet arbeidsrom for kvartalsavslutning med statusnotat, avviksuttrekk, beslutninger og sjekkliste. Koble til din lokale mappe for direkte lesing og lagring med konfliktvern.",
+    "owner": "Økonomi- og rapporteringsgruppe",
+    "period": "Q4 2026",
+    "folder_hint": "OneDrive / Kvartalsavslutning-Q4"
+  },
+  "agreement": {
+    "access_rule": "Mappetilgangen er sikkerhetsgrensen — filen sender ingenting til sky, ingen skjult server og ingen bakgrunnssynkronisering. Del ulike mapper når ulike mottakere skal se ulikt innhold.",
+    "conflict_policy": "Før hver lagring sammenligner arbeidsrommet filens tidsstempel, størrelse og kontrollsum på disk mot det som ble åpnet. Ved endring på disk stoppes overskriving til du velger handling.",
+    "browser_support": "Chromium og Edge gir direkte lesing og skriving mot valgt mappe via File System Access API. Firefox og Safari bytter automatisk til sikker reservemodus med mappevalg og nedlasting av kopi."
+  },
+  "files": [
+    {
+      "name": "statusnotat.md",
+      "kind": "markdown",
+      "title": "Statusnotat kvartalsavslutning",
+      "updated": "2026-10-21",
+      "owner": "Controller",
+      "summary": "Hovedpunkter for uke 43, åpne avstemmingslinjer og frist før ledergjennomgang.",
+      "content": "# Statusnotat — Kvartalsavslutning Q4\n\n## Fremdrift uke 43\n- Hovedbok for drift og varekostnad er avstemt for fire av fem enheter.\n- Fem åpne avvikslinjer over 25 000 kr er samlet i avvik-uttrekk.csv for oppfølging.\n- Endelig frist for manuelle korrigeringsbilag er torsdag kl. 14:00.\n\n## Neste steg\n- Avklare manglende leverandørbilag for driftssystemer i enhet Sør.\n- Kjøre avsluttende kontroll mot sjekkliste.json før publisering til ledergruppen."
+    },
+    {
+      "name": "avvik-uttrekk.csv",
+      "kind": "csv",
+      "title": "Avviksuttrekk hovedbok per enhet",
+      "updated": "2026-10-22",
+      "owner": "Regnskapsteam",
+      "summary": "Fem syntetiske avstemmingslinjer over 25 000 kr som krever oppfølging før stenging.",
+      "content": "Enhet,Konto,Avvik_kr,Status,Ansvarlig\nNord,3120 Salgsinntekt,-48500,Under avklaring,Controller Nord\nVest,4210 Varekostnad,32400,Dokumentert,Regnskap Vest\nSør,6340 Driftssystemer,-61200,Avventer bilag,IT-økonomi\nØst,7140 Konsulenttjenester,27800,Godkjent,Controller Øst\nFelles,2960 Påløpte kostnader,-39100,Under avklaring,Hovedbok"
+    },
+    {
+      "name": "beslutninger.md",
+      "kind": "markdown",
+      "title": "Beslutningsnotat og periodiseringsregler",
+      "updated": "2026-10-20",
+      "owner": "Økonomileder",
+      "summary": "Avklarte periodiseringsgrenser og ansvar for godkjenning av korrigeringsbilag.",
+      "content": "# Beslutninger — Q4-avslutning\n\n## Periodiseringsgrense\n- Avvik under 25 000 kr på enkeltkonto bokføres samlet i neste periode med mindre de påvirker ekstern rapportering.\n- Alle manuelle korrigeringer over 50 000 kr krever skriftlig begrunnelse i statusnotatet.\n\n## Godkjenningsflyt\n- Controller i hver enhet kvitterer ut sine avvik før hovedbok stenges.\n- Økonomileder signerer samlet kontrollpunkt i sjekkliste.json."
+    },
+    {
+      "name": "sjekkliste.json",
+      "kind": "json",
+      "title": "Kontrollpunkter før stenging",
+      "updated": "2026-10-23",
+      "owner": "Rapporteringsansvarlig",
+      "summary": "Strukturert kontrolliste for avstemming, dokumentasjon og godkjenning.",
+      "content": "{\n  \"periode\": \"2026-Q4\",\n  \"status\": \"under_arbeid\",\n  \"frist\": \"2026-10-29\",\n  \"punkter\": [\n    {\"id\": \"K-01\", \"tittel\": \"Bank- og hovedboksavstemming\", \"ferdig\": true},\n    {\"id\": \"K-02\", \"tittel\": \"Gjennomgang av fem åpne avvikslinjer\", \"ferdig\": false},\n    {\"id\": \"K-03\", \"tittel\": \"Kontroll av manuelle periodiseringer\", \"ferdig\": true},\n    {\"id\": \"K-04\", \"tittel\": \"Sluttgodkjenning fra økonomileder\", \"ferdig\": false}\n  ]\n}"
+    }
+  ]
+}

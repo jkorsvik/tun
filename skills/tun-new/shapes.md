@@ -165,10 +165,13 @@ python3 tools/build_index.py --dir dashboards/ --title "<folder title>" \
 
 A dashboard in a meeting is a bad slide: someone else drives the screen. `tools/build_slide_deck.py`
 writes the starter deck from `templates/portable-slide-deck.html`: keyboard navigation, a section
-rail, and the same offline guarantee.
+rail, and the same offline guarantee. Pass `--pptx <path>.pptx` to also export an editable 16:9
+PowerPoint copy, or convert any built HTML slide deck later with
+`python3 tools/tun.py export-pptx <deck.html> --out <deck.pptx>` (`tools/export_pptx.py`, stdlib
+only, preserves provenance in Slide 1 speaker notes).
 
 ```bash
-python3 tools/build_slide_deck.py --lang nb --out dashboards/<slug>-slides.html
+python3 tools/build_slide_deck.py --lang nb --out dashboards/<slug>-slides.html --pptx dashboards/<slug>-slides.pptx
 ```
 
 - **it is a starter, not a finished deck.** You write the slides into the file; the builder only
@@ -316,6 +319,31 @@ python3 tools/build_project_room.py \
 - **full static parity without JavaScript:** every milestone, decision, reasoning block,
   risk and `#dec-...` / `#ms-...` fragment link is rendered at build time. The folder
   remains the access boundary — split data before building if audiences differ.
+
+### When a team wants a small local workspace on a folder: build a connected folder workspace
+
+A snapshot is read-only; sometimes a team wants notes, CSV extracts, and checklists in one
+portable HTML file that can connect directly to a synced OneDrive or local folder.
+`tools/build_folder_workspace.py` builds one self-contained file (`examples/60-folder-workspace/`)
+that opens in full offline snapshot mode (and works without JavaScript), connects a local
+folder in Chromium/Edge via the File System Access API with explicit `Read-only`/`Read/Write`
+status and pre-write conflict blocking, and falls back cleanly in Firefox/Safari to a folder
+chooser with download-copy export:
+
+```bash
+python3 tools/build_folder_workspace.py \
+    --data <workspace>.json \
+    --title "<title>" \
+    --source "<where the seed workspace came from>" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/<slug>-arbeidsrom.html
+```
+
+- **explicit permissions and conflict protection:** re-reads modified timestamp, byte size and
+  content hash before saving so background sync edits are never silently overwritten.
+- **untrusted `.html` files stay read-only text**, hidden dotfiles/dirs (`.git`, `.env`) are
+  ignored, and folder permissions stay the access boundary.
 
 ### When the question is "what have we actually got": build the index
 
