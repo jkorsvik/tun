@@ -32,13 +32,48 @@ Run `uv run --extra verify python tools/ai_recipe.py browser` on Windows, macOS 
 
 **Browser PASS** means Chromium opened the exact reference as a local file with the network blocked. It rendered the heading, table and chart. It showed 10, changed to 5 for Traffic, and returned to 10 on Reset. The gate also checks page errors and requests. If the browser is not available, record **browser not verified**. A preview inside an assistant is not this check.
 
-Open the screenshot next to the HTML. Confirm the title and source, check one row against the CSV, and look for cut-off labels. Open the downloaded file in the recipient's browser if it differs from yours.
+### Manual visual checks
+
+Automated assertions cannot see overlapping labels, broken contrast, or a number that is off by 1000×. Before trusting or sharing any artefact, open the `.html` file directly from `file://` in a real browser (and inspect the `.verify.png` screenshot if `browser` ran):
+
+- **Numbers match source:** confirm the title, provenance source line, row count (4 rows), overall total (10), and category breakdown (Traffic 5, Weather 1, Calendar 4) match `fixtures/excuses.csv`.
+- **Labels and layout:** confirm axis labels, bar labels, KPI cards, and table headers do not overlap or clip.
+- **Light and dark legibility:** toggle light/dark appearance (or system theme) and verify text, chart bars, and table borders stay readable.
+- **Live interaction:** choose **Traffic** in the Category filter and confirm KPIs, chart, and table all update to 5 (2 rows); click **Reset** and confirm everything returns to 10 (4 rows).
+- **Recipient browser:** if recipients use a different browser (for example Edge or Safari), open the downloaded copy there once.
 
 ## Hand off the file
 
 Share the original `.html` file in a folder with the correct audience, or attach it if your policy allows. For OneDrive or SharePoint, tell recipients to download the HTML and open it in a browser. A preview can limit scripts. No server or hosted app is required.
 
-Keep Tún's [Origin Notice](../../COPYING.ARTEFACT-EXCEPTION) in the generated HTML. Do not strip the provenance comment or relabel another generator's work as Tún. Do not add secrets or restricted rows to a prompt, repository, or output. A filter does not protect rows. Split the data before building files for different audiences, and verify folder permissions separately.
+Keep Tún's [Origin Notice](../../COPYING.ARTEFACT-EXCEPTION) in the generated HTML (`Made with   : Tún — tun.community`). Do not strip the provenance comment or relabel another generator's work as Tún. Do not add secrets or restricted rows to a prompt, repository, or output. A filter does not protect rows. Split the data before building files for different audiences, and verify folder permissions separately.
+
+## Zero-terminal fallback: Tún Studio
+
+If your assistant cannot execute Python — or you have no terminal at all — open [**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) in any modern browser (or build your own offline copy locally with `python3 tools/tun.py build studio --out work/tun-studio.html`, `py -3` on Windows):
+
+- **100% client-side:** data is parsed inside your browser tab; nothing is uploaded to a server.
+- **Formats & outputs:** drop in `.csv`, `.tsv`, `.json`, or multi-sheet `.xlsx` to export a bundled dashboard HTML, a paired ZIP (`HTML` + `data.js`), or a searchable row register.
+- **Browser-side Rule-1 Split-to-ZIP:** pick an audience column to generate a ZIP with one isolated folder per audience plus a sender-only `SPLIT-MANIFEST.txt` carrying SHA-256 digests. Share each subfolder only with its matching audience — never share the parent archive.
+- Studio output is a real Tún artefact with provenance and Origin Notice, but it is not byte-identical to `tools/ai_recipe.py build` (which pins `SOURCE_DATE_EPOCH` and adds the recipe stamp comment). Verify Studio outputs visually in a browser (and with `tools/tun.py verify` when a terminal is available).
+
+## Beyond the canonical recipe: unified CLI (`tools/tun.py`)
+
+Once the canonical `tools/ai_recipe.py` flow passes and you move to your own data, `tools/tun.py` gives one cross-platform entry point (`python3` on macOS/Linux, `py -3` on Windows; zero external packages):
+
+| Task | Command |
+|---|---|
+| Profile a `.csv`/`.tsv`/`.json`/`.xlsx` and recommend shapes | `python3 tools/tun.py inspect <file>` |
+| Inspect and build the best-fit artefact in one step | `python3 tools/tun.py auto <file> --out work/out.html` |
+| Split by audience before writing files (Rule 1 + SHA-256 manifest) | `python3 tools/tun.py split --data <file> --by <col> --out work/split` |
+| Refresh an existing artefact or split directory with delta summary | `python3 tools/tun.py refresh <target> --data <fresh_file>` |
+| Verify any built HTML or Rule-1 split directory in Chromium + a11y | `uv run --extra verify python tools/tun.py verify <target>` |
+
+With [uv](https://docs.astral.sh/uv/), the same CLI runs with zero cloning directly from GitHub:
+
+```text
+uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx> --out work/out.html
+```
 
 ## Record what ran
 

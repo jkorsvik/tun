@@ -68,7 +68,18 @@ workaround, it is the interface: the commands are short and the output is a file
    instruction files are what the selected coding agent reads. Setting only one of the two
    leaves the other path unguided.
 
-4. Activation: the vendor lists a JetBrains AI subscription, your own API keys, an
+4. **For Junie and agents reading `~/.agents/skills/`**, copy the Tún Agent Skills with one
+   command (`--tool junie` is a verified alias for `agents`). Check first without writing:
+
+   ```bash
+   python3 setup.py --install --tool junie --check
+   python3 setup.py --install --tool junie
+   ```
+
+   Windows PowerShell: `py -3 setup.py --install --tool junie --check`, then drop `--check`.
+   `--install` copies only the `tun-*` skills and never replaces an existing folder.
+
+5. Activation: the vendor lists a JetBrains AI subscription, your own API keys, an
    authorized provider account for integrated agents, or external coding agents. The
    documentation does not state which plan each feature needs — check your licence before
    assuming the agent is available.
@@ -113,8 +124,10 @@ python3 tools/ai_recipe.py check
 python3 tools/ai_recipe.py browser      # needs provisioned Playwright + Chromium
 ```
 
-`check` asserts four rows, total 10, the Origin Notice, and the builder-output and fixture digests. `browser` loads the file over `file://` with remote requests blocked, drives
-the filter, and writes a screenshot you should look at.
+`check` asserts four rows, total 10, the Origin Notice, and the builder-output and fixture
+digests. A build or **Static PASS** is not browser-verified. `browser` loads the file over
+`file://` with remote requests blocked, drives the filter, and writes a screenshot you
+should look at.
 
 For a downloaded copy:
 
@@ -124,6 +137,26 @@ python3 tools/ai_recipe.py check ~/Downloads/tun-recipe.html
 
 The IDE's own preview panes show you the page; they do not assert the numbers. Use the
 command for the verdict.
+
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in a real browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows):
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Licence and the Origin Notice
 
@@ -162,7 +195,8 @@ the rows are in the file. Build one artefact per audience, each in its own folde
 
 ## Status
 
-**Last product run:** Not run. Commands are the repository's documented ones; capability
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands;
+native product run: Not run). Commands are the repository's documented ones; capability
 claims are from the vendor's published documentation, read 2026-11-18. No end-to-end run
 recorded in a JetBrains IDE against this recipe.
 

@@ -6,7 +6,8 @@
 in VS Code. No repository changes, no account beyond the Copilot subscription you already
 have.
 
-**Owner:** Tún maintainers. **Supported version:** VS Code with GitHub Copilot Chat, running
+**Owner:** Tún maintainers. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native
+product run: Not run). **Supported version:** VS Code with GitHub Copilot Chat, running
 the **Copilot harness**. Microsoft's docs do not pin a minimum VS Code version for Agent
 Skills on the page I read, so this recipe does not claim one: check **Help → About** and
 whether **Chat: Open Customizations** offers a `Skills` tab — if it does, the feature is
@@ -37,9 +38,23 @@ already: no Node, no server, no pip.
 
 ## 2. Make the skills visible in VS Code
 
-In the toolkit folder, copy the `skills/tun-*` folders into `.github/skills/` using your file manager. Create the destination if needed. Skip any folder that already exists instead of merging or replacing it. Each copied skill must have its own `SKILL.md`.
+**Personal install (recommended — available across workspaces).** The current Copilot harness
+reads personal skills from `~/.copilot/skills/`. Check first without writing, then copy:
 
-The current Copilot harness reads `.github/skills/`. Its personal location is `~/.copilot/skills/`, not `~/.agents/skills/`. Use one location, not both. If you cannot copy skills, open Agent mode and run the reference commands in the integrated terminal instead.
+```bash
+python3 setup.py --install --tool copilot --check
+python3 setup.py --install --tool copilot
+```
+
+Windows PowerShell: `py -3 setup.py --install --tool copilot --check`, then drop `--check`.
+`--install` copies only the Tún `tun-*` skills and never replaces an existing folder. If you
+also use the open Agent Skills folder (`~/.agents/skills/`), `setup.py --install --tool vscode`
+(alias for `agents`) writes there instead — pick one folder, not both, so skills do not appear twice.
+
+**Project-local alternative:** copy the `skills/tun-*` folders into `.github/skills/` inside
+the toolkit folder (skipping any folder that already exists; each copied skill must have its
+own `SKILL.md`). If you cannot copy skills, open Agent mode and run the reference commands in
+the integrated terminal instead.
 
 ## 3. Confirm the skills loaded
 
@@ -103,10 +118,25 @@ Browser PASS: Chromium file:// offline, filter and reset work, zero external req
 If Playwright is missing, `browser` fails with `Browser check blocked` rather than
 pretending to pass. That is a **Not run**, not a pass. Report it as Not run.
 
-**Still yours to do:** open the PNG it wrote, and open `work/ai-recipes/tun-recipe.html` in
-your own browser. Confirm the four rows read Traffic 5, Weather 1, Calendar 4; the total
-reads 10; the Category filter to Traffic gives 5; Reset returns 10; nothing overlaps and
-the colours are the Tún palette. No automated check replaces this.
+### Manual visual checks
+
+Generated output (or **Static PASS**) is not browser-verified. Open `work/ai-recipes/tun-recipe.html`
+directly from `file://` in your own browser and inspect `tun-recipe.verify.png` if `browser` ran:
+
+- Confirm the four rows read Traffic 5, Weather 1, Calendar 4 and the total reads 10.
+- Select Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check that no labels overlap or clip and that light and dark mode both remain legible with the Tún palette. No automated check replaces this.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use the unified CLI (`python3`
+on macOS/Linux, `py -3` on Windows) — or ask Copilot in Agent mode to run it:
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html` (inspect and build the best-fit shape)
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split` (Rule-1 audience folders + SHA-256 manifest)
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>` (atomic refresh with delta summary)
+- `uv run --extra verify python tools/tun.py verify work/out.html` (browser + accessibility check)
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## What the file promises
 
@@ -153,7 +183,7 @@ Do not turn it into a hosted app. If the answer needs a server, it is the wrong 
   documentation and from reading the Tún launcher's source. I did not install and drive
   Copilot in VS Code, so I have no first-hand result for it.
 - Documentation inspection is not a product test. The commands, paths and flags here were
-  checked against the code in this repository (`setup.py --install`, `tools/ai_recipe.py`);
+  checked against the code in this repository (`setup.py --install --tool copilot`, `tools/ai_recipe.py`);
   the behaviour of Copilot itself is quoted from Microsoft's and GitHub's docs, not observed.
 - Vendor pages read 2026-11-18: VS Code Agent Skills
   (<https://code.visualstudio.com/docs/agent-customization/agent-skills>) for the harness

@@ -206,7 +206,9 @@ def main(argv: list[str] | None = None) -> int:
         cache[digest] = (base64.b64encode(shot).decode("ascii"), encode_live(raw))
     if fresh_shots: _save_cache(cache, args.width, args.height, args.quality)  # noqa: E701
     tables = i18n.load_all(STRINGS)
-    for tbl in tables.values(): tbl["count_all"] = i18n.fill(tbl["count_all"], n=len(examples))  # noqa: E701
+    for tbl in tables.values():
+        tbl["count_all"] = i18n.fill(tbl["count_all"], n=len(examples))
+        tbl["meta_description"] = i18n.fill(tbl["meta_description"], n=len(examples))
     strings = tables[args.start_lang]
     cards, embedded, compressed = [], 0, 0
     for ex in examples:
@@ -246,7 +248,6 @@ def main(argv: list[str] | None = None) -> int:
     page = fill_template(skeleton, {
         "LANG_JSON": as_script_json(tables), "START_LANG": as_script_json(args.start_lang), "TITLE": html.escape(args.title),
         "CHIPS": chips, "TECH_STATS": tech_stats, "THINGS": things, "CARDS": "\n".join(cards),
-        "COUNT_ONE_JS": as_script_json(strings["count_one"]), "COUNT_MANY_JS": as_script_json(strings["count_many"]),
         "SOURCE_DESCRIPTION": html.escape(args.source), "EXTRACT_TIMESTAMP": build_stamp.from_mtime(newest, "%Y-%m-%d %H:%M", aware=False),
         "BUILD_TIMESTAMP": build_stamp.naive(), "REQUESTED_BY": html.escape(args.requested_by),
         "ROWS_INLINED": f"{len(with_page)} runnable artefact(s) of {len(examples)}, {embedded / 1e6:.1f} MB of page carried gzip-compressed in this file",

@@ -5,7 +5,8 @@
 **Reader:** user — you want a Tún file produced by the Copilot coding agent and handed back
 as a pull request you review and merge yourself, never a push to your branch.
 
-**Owner:** Tún maintainers. **Supported edition:** Copilot coding agent on GitHub, with a
+**Owner:** Tún maintainers. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native
+product run: Not run). **Supported edition:** Copilot coding agent on GitHub, with a
 Copilot plan that includes the agent and a repository that grants Copilot write access.
 Sessions on GitHub Actions are capped at **59 minutes** and cannot be extended.
 
@@ -34,7 +35,7 @@ On Windows PowerShell: `py -3 tools/ai_recipe.py build` then
 `Copy-Item work/ai-recipes/tun-recipe.html examples/ai-recipe/tun-recipe.html`.
 
 Only do this when the file is synthetic, as the shared fixture is. **Never commit real
-customer data to this repository** — that is a hard rule in `AGENTS.md`, .
+customer data to this repository** — that is a hard rule in `AGENTS.md`.
 
 ## What this environment can and cannot do
 
@@ -107,16 +108,32 @@ own rule is that a clean build is not evidence.
 
 The agent can prove: the canonical build is reproducible (`check` compares the HTML content
 against a fresh build), the provenance and Origin Notice are present, and four rows total
-10. That is structural.
+10. That is structural — a passing pull-request build or **Static PASS** is not browser-verified.
 
-You still prove: that the page looks right. Download the pull request's file, open it in
-your browser, and look at it. If you want the automated browser layer, run it on your own
-machine after checkout:
+### Manual visual checks
+
+Download `examples/ai-recipe/tun-recipe.html` from the pull request, open it directly from
+`file://` in a real browser, and inspect `tun-recipe.verify.png` after running `browser` locally:
 
 ```bash
 uv sync --extra verify && uv run playwright install chromium
 uv run --extra verify python tools/ai_recipe.py browser examples/ai-recipe/tun-recipe.html
 ```
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify legibility in both light and dark themes.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+For real customer or internal data (which must **never** be committed to Git), run `tools/tun.py`
+locally in `work/` (`python3` on macOS/Linux, `py -3` on Windows) — or zero-clone via `uvx`:
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Data boundaries
 

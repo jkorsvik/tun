@@ -131,15 +131,37 @@ python3 tools/ai_recipe.py check
 python3 tools/ai_recipe.py browser      # needs provisioned Playwright + Chromium
 ```
 
-`check` asserts four rows, total 10, the Origin Notice, and exact agreement with this toolkit and fixture. `browser` loads the file over `file://` with remote requests blocked, drives
-the filter, and writes a screenshot. RAIWork's `browser_*` tools can open the file too, but
-they show you the page; the command is the assertion.
+`check` asserts four rows, total 10, the Origin Notice, and exact agreement with this toolkit
+and fixture. A build or **Static PASS** is not browser-verified. `browser` loads the file over
+`file://` with remote requests blocked, drives the filter, and writes a screenshot. RAIWork's
+`browser_*` tools can open the file too, but they show you the page; the command is the
+assertion.
 
 For a copy someone sent you:
 
 ```bash
 python3 tools/ai_recipe.py check ~/Downloads/tun-recipe.html
 ```
+
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in a real browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows):
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Licence and the Origin Notice
 
@@ -179,7 +201,8 @@ each in its own folder, and let destination permissions decide access.
 
 ## Status
 
-**Last product run:** Not run. The install path, the shadowing behaviour and the package
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands;
+native product run: Not run). The install path, the shadowing behaviour and the package
 boundary were read from the installed 0.1.9 manifest, its README and the RAIWork CLI's own
 help text on 2026-11-18. No end-to-end run through this prompt has been recorded.
 

@@ -52,7 +52,19 @@ obstacle — approve the two Tún commands and nothing wider.
    mode-specific rules and before generic rules, and can be turned off with
    `"roo-cline.useAgentRules": false`.
 
-3. No package install. Python 3.12 or later for this guide; the builders are standard library only.
+3. Copy the Tún Agent Skills into `~/.agents/skills/` (verified aliases `--tool cline` and
+   `--tool roo` both map to `agents`). Check first without writing, then install:
+
+   ```bash
+   python3 setup.py --install --tool cline --check
+   python3 setup.py --install --tool cline
+   ```
+
+   For Roo Code, `--tool roo` does the same thing (`py -3 setup.py --install --tool roo` on
+   Windows PowerShell). `--install` copies only the `tun-*` skills and never replaces an
+   existing folder.
+
+4. No package install. Python 3.12 or later for this guide; the builders are standard library only.
 
 ## The prompt
 
@@ -92,14 +104,34 @@ python3 tools/ai_recipe.py browser      # needs provisioned Playwright + Chromiu
 ```
 
 `check` asserts four rows, total 10, the Origin Notice, and the recorded builder revision
-and data identity. `browser` loads it over `file://` with remote requests blocked, drives
-the filter, and writes a screenshot.
+and data identity. A build or **Static PASS** is not browser-verified. `browser` loads it
+over `file://` with remote requests blocked, drives the filter, and writes a screenshot.
 
 To inspect a copy rather than your own build:
 
 ```bash
 python3 tools/ai_recipe.py check ~/Downloads/tun-recipe.html
 ```
+
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in a real browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows):
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Licence and the Origin Notice
 
@@ -136,7 +168,8 @@ its own artefact in its own folder.
 
 ## Status
 
-**Last product run:** Not run. Commands are the repository's documented ones; capability
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands;
+native product run: Not run). Commands are the repository's documented ones; capability
 claims are from each vendor's published documentation, read 2026-11-18. No end-to-end run
 recorded in either Cline or Roo Code.
 

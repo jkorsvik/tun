@@ -71,7 +71,20 @@ conversations". Use **Devin Local**. Workflows are Cascade-only; do not build th
    only `.devin/global_rules.md` loads." A stale `.windsurf/` rule that contradicts the new
    one is a real failure mode here — if the agent disobeys, look there.
 
-4. No package install. Python 3.12 or later for this guide; the builders are standard library only.
+4. Copy the Tún Agent Skills into the Windsurf skills folder (`~/.codeium/windsurf/skills/`)
+   — check first without writing, then install:
+
+   ```bash
+   python3 setup.py --install --tool windsurf --check
+   python3 setup.py --install --tool windsurf
+   ```
+
+   Windows PowerShell: `py -3 setup.py --install --tool windsurf --check`, then drop `--check`
+   (or use `--tool agents` for `~/.agents/skills/` if your Devin Desktop harness reads the
+   shared Agent Skills folder — pick one folder, not both). `--install` copies only the
+   `tun-*` skills and never replaces an existing folder.
+
+5. No package install. Python 3.12 or later for this guide; the builders are standard library only.
 
 ## The prompt
 
@@ -112,8 +125,9 @@ python3 tools/ai_recipe.py browser      # needs provisioned Playwright + Chromiu
 ```
 
 `check` asserts the canonical structure and content: four rows, total 10, the Origin Notice,
-and the builder-output and fixture digests. `browser` loads the file over
-`file://` with remote requests blocked, drives the filter, and takes a screenshot.
+and the builder-output and fixture digests. A build or **Static PASS** is not browser-verified.
+`browser` loads the file over `file://` with remote requests blocked, drives the filter, and
+takes a screenshot.
 
 If a colleague sends you a copy to inspect:
 
@@ -123,6 +137,26 @@ python3 tools/ai_recipe.py check ~/Downloads/tun-recipe.html
 
 Do not substitute Previews for `browser`. A preview shows you the page; it does not assert
 the numbers.
+
+### Manual visual checks
+
+Before trusting or sharing the file, open `work/ai-recipes/tun-recipe.html` directly from
+`file://` in a real browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the four rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
+
+## Day-to-day workflow (`tools/tun.py`)
+
+Once the canonical recipe passes and you move to your own data, use `tools/tun.py` (`python3`
+on macOS/Linux, `py -3` on Windows):
+
+- `python3 tools/tun.py auto <file.xlsx> --out work/out.html`
+- `python3 tools/tun.py split --data <file.csv> --by <col> --out work/split`
+- `python3 tools/tun.py refresh work/out.html --data <fresh.csv>`
+- `uv run --extra verify python tools/tun.py verify work/out.html`
+- Zero-clone with `uv`: `uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`
 
 ## Licence and the Origin Notice
 
@@ -157,7 +191,8 @@ destination's permissions govern access. Split the data before it is written.
 
 ## Status
 
-**Last product run:** Not run. The commands are the repository's documented ones; the
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands;
+native product run: Not run). The commands are the repository's documented ones; the
 capability claims are from the vendor's published documentation, read 2026-11-18. No
 end-to-end run in Devin Desktop (or Windsurf) has been recorded against this recipe.
 

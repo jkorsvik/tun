@@ -4,7 +4,7 @@
 
 **Status: capability read from vendor documentation, not a product test.** No Claude plan,
 model, version or date is recorded below because no Claude.ai `Artifacts` session was run for this
-recipe. **Last product run: Not run.** Owner: Tún maintainers.
+recipe. **Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native product run: Not run). **Owner:** Tún maintainers.
 
 **Capability, as documented**
 
@@ -30,6 +30,20 @@ only one passes [the shared acceptance check](common-contract.md).
 So an `Artifact` is a good place to **think in public**: to draft the subtitle, argue about which
 claims four rows support, sketch a layout. It is a bad place to **end up**, because the result
 cannot be handed to a recipient who has no Claude account and no link permission.
+
+### No terminal? Use Tún Studio
+
+If you want a genuine, offline Tún HTML file without opening a terminal, open
+[**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) in your browser (or build an
+offline copy locally with `python3 tools/tun.py build studio --out work/tun-studio.html`,
+`py -3` on Windows). Drop in `.csv`, `.tsv`, `.json`, or multi-sheet `.xlsx` files to export a
+bundled dashboard, a paired ZIP (`HTML` + `data.js`), a row register, or a browser-side
+**Rule-1 Split-to-ZIP** archive (one isolated folder per audience plus a SHA-256
+`SPLIT-MANIFEST.txt`) — all locally in your browser with zero server upload.
+
+When you do have a local terminal for real data after the canonical fixture passes, use
+`tools/tun.py` (`tun inspect`, `tun auto`, `tun split`, `tun refresh`, `tun verify`) or
+`uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`.
 
 ## Setup
 
@@ -114,6 +128,16 @@ py -3 tools/ai_recipe.py browser
 
 **Browser PASS** — Chromium, `file://`, network blocked, 10 → 5 on Traffic → 10 on Reset, zero
 external requests. Requires provisioned Playwright and Chromium.
+
+## Manual visual checks
+
+A hosted `Artifact` preview or a **Static PASS** is not local browser verification. Before
+sharing the file, open `work/ai-recipes/tun-recipe.html` directly from `file://` in a real
+browser (and inspect `tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the 4 rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check that no labels overlap or clip and that both light and dark modes remain readable.
 
 Hand off the `.html`, not the share link. Anthropic's sharing page is explicit that a recipient
 who opens an "anyone with the link" artefact sees the artefact but the parts that use connected

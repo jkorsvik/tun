@@ -4,7 +4,7 @@
 
 **Status: capability read from vendor documentation, not a product test.** No ChatGPT plan,
 model, version or date is recorded below because no ChatGPT session was run for this recipe.
-**Last product run: Not run.** Owner: Tún maintainers.
+**Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native product run: Not run). **Owner:** Tún maintainers.
 
 **Capability, as documented**
 
@@ -18,8 +18,22 @@ it still does not produce a Tún file, for one reason: the sandbox has no reposi
 page states the analysis environment cannot make external web requests or API calls, so it cannot
 clone the toolkit, install nothing, and run the builder. Code it writes is its own.
 
-The division of labour is therefore: **ChatGPT to explore the data, the toolkit to build the
-artefact.**
+The division of labour is therefore: **ChatGPT to explore the data, Tún Studio or the local
+toolkit to build the artefact.**
+
+### No terminal? Use Tún Studio
+
+If you want to build the Tún file without a terminal, open
+[**Tún Studio**](https://jkorsvik.github.io/tun/studio.html) in your browser (or build an
+offline copy locally with `python3 tools/tun.py build studio --out work/tun-studio.html`,
+`py -3` on Windows). Drop in `.csv`, `.tsv`, `.json`, or multi-sheet `.xlsx` files to export a
+bundled dashboard, a paired ZIP (`HTML` + `data.js`), a row register, or a browser-side
+**Rule-1 Split-to-ZIP** archive (one isolated folder per audience plus a SHA-256
+`SPLIT-MANIFEST.txt`) — all inside your browser tab, with zero upload.
+
+When you do have a local terminal for real data after the canonical fixture passes, use
+`tools/tun.py` (`tun inspect`, `tun auto`, `tun split`, `tun refresh`, `tun verify`) or
+`uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`.
 
 ## Setup
 
@@ -101,6 +115,16 @@ Reset, no errors, no external requests. Needs provisioned Playwright and Chromiu
 
 ChatGPT's own preview of an HTML file, if it shows one, is **not** this check. It renders inside
 the vendor's sandbox with the vendor's rules.
+
+## Manual visual checks
+
+A generated HTML file, a ChatGPT preview, or a **Static PASS** is not browser-verified. Open
+`work/ai-recipes/tun-recipe.html` directly from `file://` in a real browser (and inspect
+`tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the 4 rows (Traffic 5, Weather 1, Calendar 4) and total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check for overlapping or clipped labels and verify light and dark mode legibility.
 
 Hand off the `.html` as a file. In OneDrive or SharePoint, say "download then open in a browser".
 

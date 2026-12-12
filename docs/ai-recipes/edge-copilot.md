@@ -4,7 +4,7 @@
 
 **Status: capability read from vendor documentation, not a product test.** No Edge or Copilot
 version, edition or date is recorded below because no Edge Copilot session was run for this
-recipe. **Last product run: Not run.** Owner: Tún maintainers.
+recipe. **Last product run:** Not run. **Last reviewed:** 2026-12-12 (docs and toolkit commands; native product run: Not run). **Owner:** Tún maintainers.
 
 **Capability, as documented**
 
@@ -28,8 +28,22 @@ Not documented anywhere I read: returning a downloadable `.html` file, or execut
 in a terminal. Treat "make me a dashboard file" as a request it will answer with prose or an
 in-page attempt, not with an artefact.
 
-That is not a dead end. It changes the order of work: **read first in Edge, build second in the
-toolkit, look third in Edge.**
+That is not a dead end. It changes the order of work: **read first in Edge, build second in
+Tún Studio or the local toolkit, look third in Edge.**
+
+### No terminal? Use Tún Studio directly in Edge
+
+Because you are already in Edge, you can open [**Tún Studio**](https://jkorsvik.github.io/tun/studio.html)
+in a tab with zero Python or terminal access (or build your own offline copy with
+`python3 tools/tun.py build studio --out work/tun-studio.html`, `py -3` on Windows). Drop in
+`.csv`, `.tsv`, `.json`, or multi-sheet `.xlsx` files to export a bundled dashboard, a paired
+ZIP (`HTML` + `data.js`), a row register, or a browser-side **Rule-1 Split-to-ZIP** archive
+(one isolated folder per audience plus a SHA-256 `SPLIT-MANIFEST.txt`). Everything runs inside
+the browser tab; no data is uploaded.
+
+When you have a local terminal for real data after the canonical fixture passes, use
+`tools/tun.py` (`tun inspect`, `tun auto`, `tun split`, `tun refresh`, `tun verify`) or
+`uvx --from git+https://github.com/jkorsvik/tun tun auto <file.xlsx>`.
 
 ## Setup
 
@@ -106,10 +120,16 @@ py -3 tools/ai_recipe.py browser
 10, filtered to 5 for Traffic, and returned to 10 on Reset. This needs provisioned Playwright
 and Chromium.
 
-**Opening the file in Edge yourself is a third thing and it is worth doing**: it is a real
-browser, the one your recipient may use, and it is not the automated gate. It proves the file
-opens and that one number matches the CSV. It does not prove the filter still works, because
-you would be checking by eye. Record it as a manual check.
+## Manual visual checks
+
+Generated HTML or a **Static PASS** is not browser-verified — and opening the file in Edge
+yourself is a separate manual check, not a substitute for the automated gate. Open
+`work/ai-recipes/tun-recipe.html` directly from `file://` in Edge (and inspect
+`tun-recipe.verify.png` if `browser` ran):
+
+- Confirm the 4 rows (Traffic 5, Weather 1, Calendar 4) and overall total (10) match `fixtures/excuses.csv`.
+- Click Category **Traffic** and confirm KPIs, chart, and table update to 5; click **Reset** and confirm they return to 10.
+- Check that labels do not overlap or clip, and verify light and dark mode legibility. Record manual inspection separately from automated `Browser PASS`.
 
 Hand off the `.html` as a file. In OneDrive or SharePoint, tell the recipient to download and
 open it in a browser; the preview can limit scripts.

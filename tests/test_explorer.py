@@ -56,11 +56,15 @@ def static_checks() -> None:
     ok("55-task-space" in slugs, "the 3D example is not in the Explorer")
     for key in ("all", "explore", "explain", "process", "scale", "native"):
         ok(f'data-path="{key}"' in text, f"missing guided path {key}")
-    for feature in ("stage-expand", "stage-download", "stage-share", "stage-progress", "stage-recipe", "stage-prev", "stage-next"):
-        ok(f'id="{feature}"' in text, f"missing stage feature {feature}")
+    for feature in ("stage-expand", "stage-download", "stage-share", "stage-progress", "stage-recipe", "stage-prev", "stage-next", "clear-filters", "fs"):
+        ok(f'id="{feature}"' in text, f"missing Explorer feature {feature}")
     ok("55-task-space" in text, "the task-space payload is not embedded")
     ok('class="primary"' in text and "https://github.com/jkorsvik/tun" in text,
        "the hero does not offer both getting started and source code")
+    hero_actions = re.search(r'<p class="hero-actions">(.*?)</p>', text, re.S)
+    ok(hero_actions is not None and len(re.findall(r'class="primary"', hero_actions.group(1))) == 1,
+       "the hero must keep exactly one primary CTA")
+    ok(f'content="Utforsk {expected} ' in text, "meta description does not carry the live example count")
     ok("CONTRIBUTING.md" in text and 'id="stage-source"' in text,
        "the gallery has no contribution route or example source link")
     for leaked in ("https://example.com/tun/issues", "[issue #", "Rører ikke", "Eksempel AS-branding"):
@@ -72,6 +76,14 @@ def static_checks() -> None:
     ok(build_showcase.decode_live(payloads[0]) == build_showcase.inline_siblings(first["page"]),
        "the first gzip payload does not decode to its source page")
     template = (ROOT / "templates" / "showcase.html").read_text(encoding="utf-8")
+    for label, source in (("templates/showcase.html", template), ("examples/54-showcase/oversikt.html", text)):
+        paths_match = re.search(r"var PATHS = (\{.*?\});", source, re.S)
+        ok(paths_match is not None, f"PATHS definition is missing from {label}")
+        paths_json = re.sub(r'(\b(?:all|explore|explain|process|scale|native))\s*:', r'"\1":', paths_match.group(1))
+        paths_map = json.loads(paths_json)
+        non_all_parts = [part for key, parts in paths_map.items() if key != "all" for part in parts]
+        orphans = [slug for slug in slugs if not any(part in slug for part in non_all_parts)]
+        ok(not orphans, f"{label}: orphaned example slugs not mapped to any non-all path: {orphans}")
     guide = (ROOT / "docs" / "35-visual-identity.md").read_text(encoding="utf-8")
     brand_values = ("#030a07", "#07150f", "#0d2b21", "#b4c6bb", "#effcf4", "#c1d3c9", "#f7f7f5")
     ok(all(value in template for value in brand_values), "the Explorer is missing a shared Tún brand value")
@@ -103,6 +115,8 @@ def _check_engine(engine: str, url: str) -> int:
                "the first example has the wrong navigation state")
             ok(page.locator("#stage-source").get_attribute("href").endswith("/examples/01-hello-dashboard"),
                "the example source link is wrong")
+            ok(not page.locator("#clear-filters").is_visible(),
+               "clear-filters should be hidden when no filter is active")
             page.goto(url + "?example=55", wait_until="load")
             labels = page.locator("#stage-frame").content_frame.locator(".task-label")
             labels.first.wait_for()
@@ -116,32 +130,113 @@ def _check_engine(engine: str, url: str) -> int:
                    f"path {path} has no position")
                 ok(page.locator("#stage-progress").evaluate("el => el.style.width !== ''"),
                    f"path {path} has no progress")
+                vis_cards = page.locator("#grid .card:visible").count()
+                if path == "all":
+                    ok(vis_cards == EXPECTED, f"path all should show all {EXPECTED} cards, got {vis_cards}")
+                    ok(not page.locator("#clear-filters").is_visible(), "path all should hide clear-filters")
+                else:
+                    ok(0 < vis_cards < EXPECTED, f"path {path} did not filter grid cards (got {vis_cards})")
+                    ok(page.locator("#clear-filters").is_visible(), f"path {path} should reveal clear-filters")
+                    ok(page.locator("#count").text_content().strip().startswith(f"{vis_cards} "),
+                       f"path {path} count did not match visible cards ({vis_cards})")
+            # Unified filtering: path + search + .shot preserving path + #clear-filters reset
+            page.locator('[data-path="scale"]').click()
+            scale_count = page.locator("#grid .card:visible").count()
+            ok(0 < scale_count < EXPECTED and "path=scale" in page.url,
+               "clicking scale path did not filter grid and sync URL")
+            page.locator("#example-32 .shot").click()
+            ok("active" in (page.locator('[data-path="scale"]').get_attribute("class") or ""),
+               "clicking .shot reset the active path instead of preserving it")
+            ok(page.locator("#grid .card:visible").count() == scale_count,
+               "clicking .shot changed the active path filter on the grid")
+            ok(page.locator("#stage-pos").text_content().strip().endswith("32"),
+               "clicking .shot did not open card 32 in the stage")
+            page.fill("#q", "register")
+            narrowed = page.locator("#grid .card:visible").count()
+            ok(1 <= narrowed < scale_count,
+               f"search inside active path did not narrow grid (got {narrowed} of {scale_count})")
+            ok(page.locator("#count").text_content().strip().startswith(f"{narrowed} "),
+               "search count did not update within active path")
+            page.fill("#q", "zzzz-no-match-anywhere")
+            ok(page.locator("#none").is_visible() and page.locator("#grid .card:visible").count() == 0,
+               "non-matching search should show empty state")
+            page.locator("#stage-expand").click()
+            page.locator("#viewer").wait_for(state="visible")
+            ok("32" in page.locator("#pos").text_content(),
+               "stage-expand failed to fall back cleanly when search hid the stage card")
+            page.locator("#shut").click()
+            page.locator("#clear-filters").click()
+            ok("active" in (page.locator('[data-path="all"]').get_attribute("class") or ""),
+               "clear-filters did not restore path to all")
+            ok(page.locator("#q").input_value() == "", "clear-filters did not clear search input")
+            ok(page.locator("#grid .card:visible").count() == EXPECTED,
+               "clear-filters did not restore all cards")
+            ok(not page.locator("#clear-filters").is_visible() and not page.locator("#none").is_visible(),
+               "clear-filters left itself or empty notice visible")
+            ok("path=" not in page.url, "clear-filters did not remove ?path from URL")
             page.wait_for_function("!document.querySelector('.stage').classList.contains('switching')")
             page.goto(url + "?path=scale&example=03", wait_until="load")
             ok("cube" in page.locator("#stage-title").text_content().lower(), "deep link failed")
+            ok(page.locator("#grid .card:visible").count() == scale_count,
+               "deep link ?path=scale did not filter the card grid on initial load")
             page.locator("#stage-expand").click()
             page.locator("#viewer").wait_for(state="visible")
-            ok(page.locator("#viewer").is_visible(), "full-screen did not open")
-            page.wait_for_function("document.fullscreenElement===document.documentElement", timeout=2500)
-            ok(page.evaluate("document.fullscreenElement===document.documentElement"),
-               f"{engine}: Full screen did not enter the browser Fullscreen API")
-            ok(page.evaluate("!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#viewer')"),
-               f"{engine}: the fullscreen page covers the dialog and intercepts clicks")
+            ok(page.locator("#viewer").is_visible(), "expanded dialog did not open")
+            ok(not page.evaluate("!!document.fullscreenElement"),
+               f"{engine}: #stage-expand must open flex-fitted modal without forcing Fullscreen API")
             box = page.locator("#viewer").bounding_box()
             ok(box["width"] >= 1440 * 0.8 and box["height"] >= 1000 * 0.8,
-               "full-screen dialog is too small on desktop")
-            ok("03" in page.locator("#pos").text_content(), "full-screen opened the wrong example")
+               "expanded dialog is too small on desktop")
+            ok("03" in page.locator("#pos").text_content(), "expanded dialog opened the wrong example")
             page.locator("#big").content_frame.get_by_text("Transaksjonsoversikt", exact=False).first.wait_for()
             page.locator("#big").element_handle().content_frame().wait_for_load_state("load")
             ok("transaksjonsoversikt" in page.locator("#big").content_frame.locator("body").inner_text().lower(),
-               "full-screen did not render the cube")
+               "expanded dialog did not render the cube")
+            ok(page.locator("#fs").is_visible() and page.locator("#fs").get_attribute("aria-pressed") == "false",
+               f"{engine}: opt-in #fs button missing or wrong initial aria-pressed")
+            page.locator("#fs").click()
+            page.wait_for_function("document.fullscreenElement===document.documentElement", timeout=2500)
+            page.wait_for_function("document.documentElement.classList.contains('tun-fullscreen')", timeout=2500)
+            ok(page.evaluate("document.fullscreenElement===document.documentElement"),
+               f"{engine}: #fs did not enter the browser Fullscreen API")
+            ok(page.evaluate("!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('#viewer')"),
+               f"{engine}: the fullscreen page covers the dialog and intercepts clicks")
+            ok(page.locator("#fs").get_attribute("aria-pressed") == "true",
+               f"{engine}: #fs did not update aria-pressed after entering fullscreen")
             if save_shots:
                 page.screenshot(path=str(shot_dir / f"explorer-{engine}-fullscreen.png"))
+            # Escape from parent while in browser fullscreen exits fullscreen first, keeping #viewer open.
+            page.locator("#fs").focus()
+            page.keyboard.press("Escape")
+            page.wait_for_function("!document.fullscreenElement && !document.documentElement.classList.contains('tun-fullscreen')", timeout=2500)
+            ok(page.evaluate("document.fullscreenElement === null"),
+               f"{engine}: first Escape in fullscreen did not exit browser fullscreen")
+            ok(page.locator("#viewer").is_visible() and page.locator("#fs").get_attribute("aria-pressed") == "false",
+               f"{engine}: first Escape in fullscreen should keep #viewer open with aria-pressed=false")
             page.keyboard.press("Escape")
             page.locator("#viewer").wait_for(state="hidden", timeout=2500)
-            ok(not page.locator("#viewer").is_visible(), "Escape did not close full-screen")
+            ok(not page.locator("#viewer").is_visible(), "second Escape did not close dialog")
             ok(page.evaluate("document.activeElement.id") == "stage-expand",
-               "full-screen did not return focus to its opener")
+               "dialog did not return focus to its opener")
+            # Escape from inside #big iframe while in browser fullscreen also exits fullscreen first, then closes.
+            page.locator("#stage-expand").click()
+            page.locator("#viewer").wait_for(state="visible")
+            page.locator("#big").content_frame.get_by_text("Transaksjonsoversikt", exact=False).first.wait_for()
+            page.locator("#big").element_handle().content_frame().wait_for_load_state("load")
+            page.locator("#fs").click()
+            page.wait_for_function("document.fullscreenElement===document.documentElement && document.documentElement.classList.contains('tun-fullscreen')", timeout=2500)
+            page.locator("#big").content_frame.get_by_role("button", name="Nullstill filtre", exact=True).click()
+            page.locator("#big").content_frame.get_by_role("button", name="Nullstill filtre", exact=True).press("Escape")
+            page.wait_for_function("!document.fullscreenElement && !document.documentElement.classList.contains('tun-fullscreen')", timeout=2500)
+            ok(page.evaluate("document.fullscreenElement === null"),
+               f"{engine}: Escape inside #big in fullscreen did not exit browser fullscreen")
+            ok(page.locator("#viewer").is_visible() and page.locator("#fs").get_attribute("aria-pressed") == "false",
+               f"{engine}: Escape inside #big in fullscreen should keep #viewer open with aria-pressed=false")
+            page.locator("#big").content_frame.get_by_role("button", name="Nullstill filtre", exact=True).press("Escape")
+            page.locator("#viewer").wait_for(state="hidden", timeout=2500)
+            ok(not page.locator("#viewer").is_visible(),
+               f"{engine}: second Escape inside #big did not close dialog")
+            # Direct Escape inside #big when NOT in fullscreen still closes immediately.
             page.locator("#stage-expand").click()
             page.locator("#big").content_frame.get_by_text("Transaksjonsoversikt", exact=False).first.wait_for()
             page.locator("#big").element_handle().content_frame().wait_for_load_state("load")
@@ -150,13 +245,13 @@ def _check_engine(engine: str, url: str) -> int:
             page.locator("#big").content_frame.get_by_role("button", name="Nullstill filtre", exact=True).press("Escape")
             page.locator("#viewer").wait_for(state="hidden", timeout=2500)
             diagnostic = page.evaluate("JSON.stringify({active:document.activeElement.id,messages:window._dialogTestMessages})")
-            ok(not page.locator("#viewer").is_visible(), f"{engine}: Escape inside the artefact did not close full-screen: {diagnostic}")
+            ok(not page.locator("#viewer").is_visible(), f"{engine}: Escape inside the artefact did not close dialog: {diagnostic}")
             page.locator("#stage-expand").click()
             page.locator("#next").click()
-            ok("04" in page.locator("#pos").text_content(), "full-screen Next did not advance")
+            ok("17" in page.locator("#pos").text_content(), "dialog Next did not advance within scale path")
             page.locator("#next").focus()
             page.keyboard.press("ArrowRight")
-            ok("05" in page.locator("#pos").text_content(), "full-screen ArrowRight did not advance")
+            ok("27" in page.locator("#pos").text_content(), "dialog ArrowRight did not advance within scale path")
             page.locator("#shut").click()
             page.goto(url + "?example=55", wait_until="load")
             with tempfile.TemporaryDirectory() as raw:
@@ -170,6 +265,13 @@ def _check_engine(engine: str, url: str) -> int:
                "language switch did not update the guided paths")
             ok(page.locator('.hero-actions a[data-i18n="hero_start"]').get_attribute("href") == "https://tun.community/en/#first",
                "the getting-started link did not follow the language")
+            ok(page.locator("#stage-expand").text_content() == "Expand",
+               "language switch did not update #stage-expand")
+            ok(page.locator("#viewer").get_attribute("aria-label") == "Preview of the example"
+               and page.locator("#prev").get_attribute("aria-label") == "Previous"
+               and page.locator("#next").get_attribute("aria-label") == "Next"
+               and page.locator(".lang").get_attribute("aria-label") == "Language",
+               "language switch left stale Norwegian aria-label attributes")
             page.locator("#stage-share").click()
             page.wait_for_function("document.querySelector('#stage-share').textContent === 'Copied'", timeout=2500)
             if save_shots:
@@ -185,23 +287,25 @@ def _check_engine(engine: str, url: str) -> int:
                "mobile stage header is clipped")
             page.locator("#stage-expand").click()
             page.locator("#viewer").wait_for(state="visible")
+            ok(not page.evaluate("!!document.fullscreenElement"),
+               f"{engine}: mobile #stage-expand must not force Fullscreen API")
             page.wait_for_function("const p=document.querySelector('#pos').getBoundingClientRect(),b=document.querySelector('#prev').getBoundingClientRect();p.bottom<=b.top+1", timeout=2500)
             mobile_box = page.locator("#viewer").bounding_box()
             ok(mobile_box["width"] >= 390 * 0.9 and mobile_box["height"] >= 844 * 0.8,
-               "full-screen dialog is too small on mobile")
+               "expanded dialog is too small on mobile")
             ok(mobile_box["x"] >= 0 and mobile_box["x"] + mobile_box["width"] <= 390,
-               "full-screen dialog overflows the phone viewport")
+               "expanded dialog overflows the phone viewport")
             pos_box = page.locator("#pos").bounding_box()
             prev_box = page.locator("#prev").bounding_box()
             ok(pos_box["y"] + pos_box["height"] <= prev_box["y"] + 1,
-               "mobile full-screen position and controls are cramped together")
-            ok("01" in page.locator("#pos").text_content(), "mobile full-screen opened the wrong example")
+               "mobile dialog position and controls are cramped together")
+            ok("01" in page.locator("#pos").text_content(), "mobile dialog opened the wrong example")
             page.locator("#next").click()
-            ok("02" in page.locator("#pos").text_content(), "mobile full-screen Next did not advance")
+            ok("02" in page.locator("#pos").text_content(), "mobile dialog Next did not advance")
             if save_shots:
                 page.screenshot(path=str(shot_dir / f"explorer-{engine}-mobile-fullscreen.png"))
             page.locator("#shut").click()
-            ok(not page.locator("#viewer").is_visible(), "mobile Close did not dismiss full-screen")
+            ok(not page.locator("#viewer").is_visible(), "mobile Close did not dismiss dialog")
             if save_shots:
                 page.wait_for_timeout(350)
                 page.screenshot(path=str(shot_dir / f"explorer-{engine}-mobile.png"))
@@ -210,7 +314,12 @@ def _check_engine(engine: str, url: str) -> int:
             page.locator("#viewer").wait_for(state="visible")
             ok(page.locator("#viewer").is_visible() and not page.evaluate("!!document.fullscreenElement"),
                f"{engine}: modal fallback did not open without Fullscreen API support")
+            ok(not page.locator("#fs").is_visible(),
+               f"{engine}: #fs should hide when requestFullscreen is unavailable")
             page.locator("#shut").click()
+            # Embedded artefacts that probe document.fullscreenEnabled (e.g. example 17)
+            # emit a pre-existing WebKit sandbox permission-policy notice (see test_showcase.py).
+            errors = [e for e in errors if "Permission policy 'Fullscreen'" not in e]
             ok(not errors, f"{engine} console errors: {errors}")
             page.close()
             context = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
