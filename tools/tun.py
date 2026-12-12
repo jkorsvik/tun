@@ -23,6 +23,7 @@ TOOLS_DIR = pathlib.Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import tun_artefact  # noqa: E402
 import tun_core  # noqa: E402
 import tun_refresh  # noqa: E402
 import tun_split  # noqa: E402
@@ -56,6 +57,8 @@ _DATE_PATTERNS = (
     re.compile(r"^\d{2}/\d{2}/\d{4}$"),
     re.compile(r"^\d{4}-Q[1-4]$", re.IGNORECASE),
 )
+_ISO_MONTH_RE = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])$")
+_ISO_DATE_RE = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$")
 
 _START_TOKENS = ("start", "fra", "from", "begin", "startdato", "start_date")
 _END_TOKENS = ("end", "slutt", "til", "to", "finish", "sluttdato", "end_date", "due")
@@ -63,9 +66,25 @@ _TARGET_TOKENS = ("maal", "mal", "mål", "target", "budsj", "budget", "goal")
 _ACTUAL_TOKENS = ("faktisk", "actual", "verdi", "value", "resultat", "result", "tall")
 _METRIC_TOKENS = ("kpi", "metric", "indikator", "indicator", "maaltall", "måltall")
 _STATUS_TOKENS = ("status", "retning", "direction", "ampel", "rag")
+_UNIT_TOKENS = ("unit", "enhet", "units", "enheter")
+_DIRECTION_TOKENS = ("direction", "retning")
+_TL_TASK_TOKENS = ("task", "oppgave", "milepael", "milepæl", "aktivitet", "activity", "tiltak", "navn", "name", "tittel", "title")
+_TL_GROUP_TOKENS = ("group", "gruppe", "fase", "phase")
+_TL_OWNER_TOKENS = ("owner", "ansvarlig", "eier")
+_TL_STATUS_TOKENS = ("status", "tilstand")
 _QUESTION_TOKENS = ("sporsmal", "spørsmål", "question", "spm")
 _ANSWER_TOKENS = ("svar", "answer", "response", "valg")
-_MEASURE_PREF_TOKENS = ("belop", "beløp", "amount", "verdi", "value", "sum", "total", "salg", "sales", "revenue", "kost", "cost")
+_MEASURE_PREF_TOKENS = (
+    "belop", "beløp", "amount", "verdi", "value", "sum", "total",
+    "salg", "sales", "revenue", "omsetning", "kost", "cost",
+)
+_ID_TOKENS = (
+    "id", "nr", "nummer", "orgnr", "postnr", "saksnr",
+    "telefon", "konto", "kode", "zip", "aar", "år", "year",
+)
+
+_TIMELINE_MAX_ROWS = 60
+_SCORECARD_MAX_PERIODS = 36
 
 
 def _py_cmd() -> str:
@@ -85,6 +104,10 @@ def _format_cmd(parts: list[str]) -> str:
     return f"{py} " + " ".join(_quote_arg(p) for p in parts)
 
 
+def _humanize_stem(path: pathlib.Path) -> str:
+    return re.sub(r"[-_]+", " ", path.stem).strip().title() or path.stem or "Rapport"
+
+
 def _norm_col(name: str) -> str:
     return re.sub(r"[^a-z0-9æøå]+", "_", name.strip().lower()).strip("_")
 
@@ -102,6 +125,20 @@ def _is_date_value(value: Any) -> bool:
         return False
     text = value.strip()
     return bool(text) and any(pat.match(text) for pat in _DATE_PATTERNS)
+
+
+def _is_strict_iso_month(text: str) -> bool:
+    return bool(_ISO_MONTH_RE.match(text))
+
+
+def _is_strict_iso_date(text: str) -> bool:
+    if not _ISO_DATE_RE.match(text):
+        return False
+    try:
+        dt.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
 
 
 def _read_rows(path: pathlib.Path, sheet: str | None = None) -> list[dict[str, Any]]:
@@ -143,9 +180,16 @@ def _profile_column(name: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
 
     date_hits = sum(1 for v in non_null_vals if _is_date_value(v))
     if date_hits >= max(1, int(non_null * 0.95)):
+        if all(_is_strict_iso_month(s) for s in str_vals):
+            date_fmt = "YYYY-MM"
+        elif all(_is_strict_iso_date(s) for s in str_vals):
+            date_fmt = "YYYY-MM-DD"
+        else:
+            date_fmt = "other"
         return {
             "name": name,
             "kind": "date",
+            "format": date_fmt,
             "non_null": non_null,
             "null": null_count,
             "distinct": distinct,
@@ -159,6 +203,11 @@ def _profile_column(name: str, rows: list[dict[str, Any]]) -> dict[str, Any]:
         if isinstance(v, bool):
             all_num = False
             break
+        if isinstance(v, str):
+            s = v.strip()
+            if len(s) > 1 and s[0] == "0" and s[1].isdigit():
+                all_num = False
+                break
         n = tun_core.to_number(v)
         if n is None:
             all_num = False
@@ -201,26 +250,36 @@ def _recommend_shapes(row_count: int, col_profiles: list[dict[str, Any]]) -> lis
     num_cols = [c for c in col_profiles if c["kind"] == "numeric"]
     cat_cols = [c for c in col_profiles if c["kind"] == "categorical"]
     date_cols = [c for c in col_profiles if c["kind"] == "date"]
+    iso_date_cols = [c for c in date_cols if c.get("format") == "YYYY-MM-DD" and c["null"] == 0]
+    period_cols = [c for c in date_cols if c.get("format") == "YYYY-MM"]
 
     # 1. Cube for large analytical datasets
     if row_count > 20_000 and num_cols and cat_cols:
         add("cube", f"{row_count:,} rows with categorical and numeric columns — dense OLAP cube stays fast and compact.")
 
-    # 2. Timeline for start/end date spans or >= 2 date columns
-    start_cols = [n for n in names if _col_matches(n, _START_TOKENS)]
-    end_cols = [n for n in names if _col_matches(n, _END_TOKENS)]
-    if len(date_cols) >= 2 or (start_cols and end_cols and any(c["name"] in start_cols + end_cols for c in date_cols)):
-        pair = [c["name"] for c in date_cols[:2]]
-        add("timeline", f"Date range columns detected ({', '.join(pair) if pair else ', '.join(start_cols[:1] + end_cols[:1])}).")
+    # 2. Timeline: requires <= 60 rows and >= 2 complete strict YYYY-MM-DD columns (build_timeline.py contract)
+    if row_count <= _TIMELINE_MAX_ROWS and len(iso_date_cols) >= 2:
+        iso_names = [c["name"] for c in iso_date_cols]
+        matched_start = [n for n in iso_names if _col_matches(n, _START_TOKENS)]
+        matched_end = [n for n in iso_names if _col_matches(n, _END_TOKENS) and n not in matched_start[:1]]
+        pair = (matched_start[:1] + matched_end[:1]) if (matched_start and matched_end) else iso_names[:2]
+        add("timeline", f"Date range columns detected ({', '.join(pair)}).")
 
-    # 3. Scorecard for target/actual or metric/status columns
+    # 3. Scorecard: requires YYYY-MM period column, numeric value, unit column, and metric/target signals
     has_target = any(_col_matches(n, _TARGET_TOKENS) for n in names)
     has_actual = any(_col_matches(n, _ACTUAL_TOKENS) for n in names)
     has_metric = any(_col_matches(n, _METRIC_TOKENS) for n in names)
     has_status = any(_col_matches(n, _STATUS_TOKENS) for n in names)
-    if (has_target and (has_actual or has_metric)) or (has_metric and has_status):
+    has_unit = any(_col_matches(n, _UNIT_TOKENS) for n in names)
+    if (
+        period_cols
+        and period_cols[0]["distinct"] <= _SCORECARD_MAX_PERIODS
+        and num_cols
+        and has_unit
+        and ((has_target and (has_actual or has_metric)) or (has_metric and has_status))
+    ):
         matched = [n for n in names if _col_matches(n, _TARGET_TOKENS + _ACTUAL_TOKENS + _METRIC_TOKENS + _STATUS_TOKENS)]
-        add("scorecard", f"Target/metric columns detected ({', '.join(matched[:4])}).")
+        add("scorecard", f"Monthly target/metric columns detected ({', '.join(matched[:4])}).")
 
     # 4. Survey for question/answer columns
     has_q = any(_col_matches(n, _QUESTION_TOKENS) for n in names)
@@ -239,10 +298,12 @@ def _recommend_shapes(row_count: int, col_profiles: list[dict[str, Any]]) -> lis
 
 
 def _pick_measure(num_cols: list[dict[str, Any]]) -> str:
-    for c in num_cols:
+    non_id = [c for c in num_cols if not _col_matches(c["name"], _ID_TOKENS)]
+    pool = non_id or num_cols
+    for c in pool:
         if _col_matches(c["name"], _MEASURE_PREF_TOKENS):
             return c["name"]
-    return num_cols[-1]["name"]
+    return pool[-1]["name"]
 
 
 def _pick_dimension(
@@ -303,8 +364,7 @@ def _plan_build(
     strict: bool = False,
 ) -> tuple[str, list[str]]:
     """Return (builder_relpath, argv_list) for the given shape and profiled columns."""
-    stem = pathlib.Path(path_str).stem
-    eff_title = title.strip() or re.sub(r"[-_]+", " ", stem).strip().title() or "Rapport"
+    eff_title = title.strip() or _humanize_stem(pathlib.Path(path_str))
     top = _canonical_auto_shape(shape)
 
     if strict and top not in AUTO_SHAPES:
@@ -354,14 +414,38 @@ def _plan_build(
             tun_core.die("cannot plan --shape cube: dataset needs at least one dimension column and one numeric column")
 
     if top == "timeline":
-        start_col = next((n for n in names if _col_matches(n, _START_TOKENS)), date_cols[0]["name"] if date_cols else names[0])
-        end_col = next(
-            (n for n in names if _col_matches(n, _END_TOKENS) and n != start_col),
-            date_cols[1]["name"] if len(date_cols) > 1 else start_col,
+        complete_iso = [c["name"] for c in date_cols if c.get("format") == "YYYY-MM-DD" and c["null"] == 0]
+        iso_date_names = (
+            complete_iso
+            if len(complete_iso) >= 2
+            else [c["name"] for c in date_cols if c.get("format") == "YYYY-MM-DD"]
         )
+        date_pool = iso_date_names or [c["name"] for c in date_cols]
+        if date_pool:
+            start_col = next((n for n in date_pool if _col_matches(n, _START_TOKENS)), date_pool[0])
+            end_col = next(
+                (n for n in date_pool if _col_matches(n, _END_TOKENS) and n != start_col),
+                next((n for n in date_pool if n != start_col), start_col),
+            )
+        else:
+            start_col = next((n for n in names if _col_matches(n, _START_TOKENS)), names[0])
+            end_col = next(
+                (n for n in names if _col_matches(n, _END_TOKENS) and n != start_col),
+                names[min(1, len(names) - 1)],
+            )
+        used_tl = {start_col, end_col}
+        group_col = next((n for n in names if n not in used_tl and _col_matches(n, _TL_GROUP_TOKENS)), "")
+        if group_col:
+            used_tl.add(group_col)
+        owner_col = next((n for n in names if n not in used_tl and _col_matches(n, _TL_OWNER_TOKENS)), "")
+        if owner_col:
+            used_tl.add(owner_col)
+        status_col = next((n for n in names if n not in used_tl and _col_matches(n, _TL_STATUS_TOKENS)), "")
+        if status_col:
+            used_tl.add(status_col)
         task_col = next(
-            (c["name"] for c in (text_cols + cat_cols) if c["name"] not in (start_col, end_col)),
-            names[0],
+            (n for n in names if n not in used_tl and _col_matches(n, _TL_TASK_TOKENS)),
+            next((c["name"] for c in (text_cols + cat_cols) if c["name"] not in used_tl), names[0]),
         )
         args = [
             "--data", path_str,
@@ -371,20 +455,43 @@ def _plan_build(
             "--end-col", end_col,
         ]
         # build_timeline.py treats non-empty default optional flags (Group/Owner/Status) as required;
-        # clear any default that the dataset does not actually contain.
-        for default_name, flag in (("Group", "--group-col"), ("Owner", "--owner-col"), ("Status", "--status-col")):
-            if default_name not in names:
+        # map detected Norwegian/English columns explicitly and clear only missing ones.
+        for detected, default_name, flag in (
+            (group_col, "Group", "--group-col"),
+            (owner_col, "Owner", "--owner-col"),
+            (status_col, "Status", "--status-col"),
+        ):
+            if not detected:
                 args.extend([flag, ""])
+            elif detected != default_name:
+                args.extend([flag, detected])
         args.extend(["--out", out])
         return "tools/build_timeline.py", args
 
     if top == "scorecard":
-        kpi_col = next((n for n in names if _col_matches(n, _METRIC_TOKENS)), cat_cols[0]["name"] if cat_cols else names[0])
-        period_col = date_cols[0]["name"] if date_cols else next((n for n in names if "period" in _norm_col(n) or "maan" in _norm_col(n)), names[0])
-        target_col = next((n for n in names if _col_matches(n, _TARGET_TOKENS)), "")
+        period_cols = [c["name"] for c in date_cols if c.get("format") == "YYYY-MM"]
+        period_col = (
+            period_cols[0]
+            if period_cols
+            else (
+                date_cols[0]["name"]
+                if date_cols
+                else next((n for n in names if "period" in _norm_col(n) or "maan" in _norm_col(n)), names[0])
+            )
+        )
+        unit_col = next((n for n in names if _col_matches(n, _UNIT_TOKENS)), "")
+        direction_col = next((n for n in names if _col_matches(n, _DIRECTION_TOKENS)), "")
+        num_names = [c["name"] for c in num_cols]
+        num_pool = num_names or names
+        target_col = next((n for n in num_pool if _col_matches(n, _TARGET_TOKENS)), "")
         value_col = next(
-            (n for n in names if _col_matches(n, _ACTUAL_TOKENS) and n != target_col),
-            next((c["name"] for c in num_cols if c["name"] != target_col), num_cols[0]["name"] if num_cols else names[0]),
+            (n for n in num_pool if _col_matches(n, _ACTUAL_TOKENS) and n != target_col),
+            next((n for n in num_pool if n != target_col), num_pool[0]),
+        )
+        reserved = {period_col, unit_col, direction_col, target_col, value_col}
+        kpi_col = next(
+            (n for n in names if n not in reserved and _col_matches(n, _METRIC_TOKENS)),
+            next((c["name"] for c in (cat_cols + text_cols) if c["name"] not in reserved), names[0]),
         )
         args = [
             "--data", path_str,
@@ -395,25 +502,43 @@ def _plan_build(
         ]
         if target_col:
             args.extend(["--target-col", target_col])
+        if unit_col:
+            args.extend(["--unit-col", unit_col])
+        if direction_col:
+            args.extend(["--direction-col", direction_col])
         args.extend(["--out", out])
         return "tools/build_scorecard.py", args
 
     if top == "survey_dashboard":
         q_col = next((n for n in names if _col_matches(n, _QUESTION_TOKENS)), names[0])
-        a_col = next((n for n in names if _col_matches(n, _ANSWER_TOKENS)), names[min(1, len(names) - 1)])
-        return "tools/build_survey_dashboard.py", [
+        a_col = next(
+            (n for n in names if _col_matches(n, _ANSWER_TOKENS) and n != q_col),
+            names[min(1, len(names) - 1)],
+        )
+        seg_cols = [
+            c["name"]
+            for c in cat_cols
+            if c["name"] not in (q_col, a_col) and 2 <= c["distinct"] <= 20
+        ][:3]
+        args = [
             "--data", path_str,
             "--title", eff_title,
             "--question-col", q_col,
             "--answer-col", a_col,
-            "--out", out,
         ]
+        if seg_cols:
+            args.extend(["--segments", ",".join(seg_cols)])
+        args.extend(["--out", out])
+        return "tools/build_survey_dashboard.py", args
 
     args = [
         "--data", path_str,
         "--title", eff_title,
-        "--out", out,
     ]
+    reg_num_cols = [c["name"] for c in num_cols if not _col_matches(c["name"], _ID_TOKENS)]
+    if reg_num_cols:
+        args.extend(["--numeric", ",".join(reg_num_cols)])
+    args.extend(["--out", out])
     return "tools/build_register.py", args
 
 
@@ -421,7 +546,11 @@ def _build_suggested_command(
     path_str: str,
     col_profiles: list[dict[str, Any]],
     recommendations: list[dict[str, str]],
+    *,
+    sheet: str = "",
 ) -> str:
+    if sheet:
+        return _format_cmd(["tools/tun.py", "auto", path_str, "--sheet", sheet, "--out", "work/out.html"])
     top = recommendations[0]["shape"] if recommendations else "register"
     script, args = _plan_build(path_str, col_profiles, top)
     return _format_cmd([script, *args])
@@ -442,7 +571,11 @@ def cmd_inspect(argv: list[str]) -> int:
     col_names = tun_core.columns(rows)
     col_profiles = [_profile_column(name, rows) for name in col_names]
     recommendations = _recommend_shapes(len(rows), col_profiles)
-    suggested_command = _build_suggested_command(args.file, col_profiles, recommendations) if col_profiles else ""
+    suggested_command = (
+        _build_suggested_command(args.file, col_profiles, recommendations, sheet=args.sheet)
+        if col_profiles
+        else ""
+    )
 
     payload = {
         "file": str(path),
@@ -600,12 +733,181 @@ def cmd_build(argv: list[str]) -> int:
     return 0
 
 
+def _verify_single_file(
+    path: pathlib.Path,
+    *,
+    engines: str = "",
+    no_a11y: bool = False,
+    spec: pathlib.Path | None = None,
+) -> int:
+    kind = tun_artefact.detect_artefact_kind(path)
+    cmds = tun_artefact.verifier_commands(
+        path,
+        kind=kind,
+        engines=engines,
+        no_a11y=no_a11y,
+        spec=spec,
+    )
+    print(f"tun verify: {path.name} (detected: {kind})")
+    if kind == "process_diagram" and spec is None:
+        print("  note: no --spec provided; running generic core + a11y checks (pass --spec <file>.process.txt for geometry checks)")
+    for cmd in cmds:
+        v_tool = pathlib.Path(cmd[1])
+        if not v_tool.is_file():
+            tun_core.die(f"{v_tool}: verifier not found")
+        proc = subprocess.run(cmd)
+        if proc.returncode != 0:
+            return proc.returncode
+    return 0
+
+
+def _verify_split_dir(
+    split_dir: pathlib.Path,
+    *,
+    engines: str = "",
+    no_a11y: bool = False,
+) -> int:
+    parsed = tun_split.parse_split_manifest(split_dir)
+    entries = parsed["entries"]
+    isolated = [e for e in entries if e["isolated"]]
+    if not isolated:
+        tun_core.die(f"{split_dir}: SPLIT-MANIFEST.txt lists no isolated audience folders")
+
+    expected_top = {e["folder"] for e in entries} | {"SPLIT-MANIFEST.txt"}
+    actual_top = {p.name for p in split_dir.iterdir()}
+    if actual_top != expected_top:
+        extra = sorted(actual_top - expected_top)
+        missing = sorted(expected_top - actual_top)
+        parts: list[str] = []
+        if extra:
+            parts.append(f"unexpected: {extra}")
+        if missing:
+            parts.append(f"missing: {missing}")
+        tun_core.die(
+            f"unexpected top-level entries in split directory {split_dir.name}/ ({'; '.join(parts)})",
+            code=1,
+        )
+
+    for entry in entries:
+        folder = split_dir / entry["folder"]
+        if not folder.is_dir():
+            tun_core.die(f"split folder missing: {folder}", code=1)
+        expected_files = set(entry["files"])
+        html_name = next((f for f in entry["files"] if f.endswith(".html")), "")
+        if not html_name or not (folder / html_name).is_file():
+            tun_core.die(f"missing HTML artefact in {folder.name}/ (expected {entry['files']})", code=1)
+        html_path = folder / html_name
+
+        if entry["isolated"]:
+            try:
+                tun_split.verify_folder_isolation(
+                    html_path,
+                    shape=parsed["shape"],
+                    mode=parsed["mode"],
+                    by_col=parsed["by_col"],
+                    expected_audience=entry["audience"],
+                    expected_count=entry["rows"],
+                )
+            except tun_split.OmittedSplitColumnError:
+                # Register splits where --columns omitted --by cannot check the dropped column
+                # without the source CSV; verify exact folder file set and mandatory SHA-256 below.
+                actual_files = {p.name for p in folder.iterdir()}
+                if actual_files != expected_files:
+                    tun_core.die(
+                        f"Rule 1 isolation check failed: unexpected files in {folder.name}/: "
+                        f"found {sorted(actual_files)}, expected {sorted(expected_files)}",
+                        code=1,
+                    )
+            except ValueError as exc:
+                tun_core.die(f"Rule 1 isolation check failed: {exc}", code=1)
+        else:
+            actual_files = {p.name for p in folder.iterdir()}
+            if actual_files != expected_files:
+                tun_core.die(
+                    f"unexpected files in {folder.name}/: found {sorted(actual_files)}, expected {sorted(expected_files)}",
+                    code=1,
+                )
+
+        if set(entry["sha256"]) != expected_files:
+            tun_core.die(
+                f"SHA-256 manifest incomplete for {folder.name}/: "
+                f"expected hashes for {sorted(expected_files)}, found {sorted(entry['sha256'])}",
+                code=1,
+            )
+
+        for fname, expected_digest in entry["sha256"].items():
+            fpath = folder / fname
+            if not fpath.is_file():
+                tun_core.die(f"missing file in {folder.name}/: {fname}", code=1)
+            actual_digest = tun_split.sha256_file(fpath)
+            if actual_digest != expected_digest:
+                tun_core.die(
+                    f"SHA-256 mismatch for {folder.name}/{fname}: file was modified after split",
+                    code=1,
+                )
+
+    print(
+        f"✓ Rule 1 isolation: {len(isolated)} isolated audience folder(s) verified "
+        f"({parsed['shape']}/{parsed['mode']})"
+    )
+
+    first_iso = isolated[0]
+    sample_folder = split_dir / first_iso["folder"]
+    sample_name = next(f for f in first_iso["files"] if f.endswith(".html"))
+    sample_html = sample_folder / sample_name
+    paired_js = (sample_folder / "data.js") if parsed["mode"] == "paired" else None
+    sample_rel = f"{first_iso['folder']}/{sample_name}"
+
+    with tempfile.TemporaryDirectory(prefix="tun-verify-split-") as td:
+        tun_artefact.run_verifiers_isolated(
+            sample_html,
+            shape=parsed["shape"],
+            verify_dir=pathlib.Path(td),
+            paired_data_js=paired_js,
+            engines=engines,
+            no_a11y=no_a11y,
+            context_label=f"split sample {sample_rel}",
+            capture_output=False,
+        )
+
+    print(
+        f"✓ PASS — split directory verified ({len(isolated)} isolated folder(s); "
+        f"sample {sample_rel} browser-checked in scratch dir)."
+    )
+    return 0
+
+
 def cmd_verify(argv: list[str]) -> int:
-    verifier = TOOLS_DIR / "verify_dashboard.py"
-    if not verifier.is_file():
-        tun_core.die(f"{verifier}: verifier not found")
-    proc = subprocess.run([sys.executable, str(verifier), *argv])
-    return proc.returncode
+    ap = argparse.ArgumentParser(
+        prog="tun.py verify",
+        description="Verify any built Tún HTML artefact or Rule-1 split directory in a real browser.",
+    )
+    ap.add_argument("target", type=pathlib.Path, help="Built .html file or tun split directory")
+    ap.add_argument(
+        "--engines",
+        default="",
+        help="Comma-separated browser engines (chromium, firefox, webkit) or 'all' (default: chromium)",
+    )
+    ap.add_argument("--no-a11y", action="store_true", help="Skip WCAG accessibility check (verify_a11y.py)")
+    ap.add_argument("--spec", default="", help="Optional .process.txt spec file for full process-diagram verification")
+    args = ap.parse_args(argv)
+
+    if not args.target.exists():
+        tun_core.die(f"{args.target}: file or directory not found")
+
+    if args.target.is_dir():
+        if tun_artefact.detect_artefact_kind(args.target) != "split_dir":
+            tun_core.die(
+                f"{args.target}: directory does not contain SPLIT-MANIFEST.txt. "
+                "Pass a built .html file or a directory created by tun split."
+            )
+        return _verify_split_dir(args.target, engines=args.engines, no_a11y=args.no_a11y)
+
+    spec_path = pathlib.Path(args.spec) if args.spec else None
+    if spec_path is not None and not spec_path.is_file():
+        tun_core.die(f"{spec_path}: spec file not found")
+
+    return _verify_single_file(args.target, engines=args.engines, no_a11y=args.no_a11y, spec=spec_path)
 
 
 def cmd_compose(argv: list[str]) -> int:
@@ -616,30 +918,206 @@ def cmd_compose(argv: list[str]) -> int:
     return proc.returncode
 
 
+def _run_auto_index(
+    folder: pathlib.Path,
+    *,
+    out_arg: str,
+    title: str,
+    requested_by: str,
+    lang: str,
+    theme_path: pathlib.Path | None,
+    verify: bool,
+) -> int:
+    out_path = pathlib.Path(out_arg) if out_arg else (folder / "index.html")
+    builder = TOOLS_DIR / "build_index.py"
+    if not builder.is_file():
+        tun_core.die(f"{builder}: builder not found")
+
+    cmd = [
+        sys.executable, str(builder),
+        "--dir", str(folder),
+        "--lang", lang,
+        "--out", str(out_path),
+    ]
+    if title.strip():
+        cmd.extend(["--title", title.strip()])
+    if requested_by.strip():
+        cmd.extend(["--requested-by", requested_by.strip()])
+
+    proc = subprocess.run(cmd)
+    if proc.returncode != 0:
+        return proc.returncode
+
+    if theme_path is not None and out_path.is_file():
+        tun_split.apply_theme(out_path, theme_path)
+
+    if verify:
+        return _verify_single_file(out_path)
+    return 0
+
+
+def _run_auto_comparison(
+    after_path: pathlib.Path,
+    before_path: pathlib.Path,
+    *,
+    out_arg: str,
+    title: str,
+    source: str,
+    requested_by: str,
+    lang: str,
+    sheet: str,
+    theme_path: pathlib.Path | None,
+    verify: bool,
+) -> int:
+    if not before_path.is_file():
+        tun_core.die(f"--against {before_path}: file not found")
+    if not after_path.is_file():
+        tun_core.die(f"{after_path}: file not found")
+
+    before_rows = _read_rows(before_path, sheet=sheet or None)
+    after_rows = _read_rows(after_path, sheet=sheet or None)
+    if not before_rows:
+        tun_core.die(f"{before_path.name}: earlier extract contained zero rows")
+    if not after_rows:
+        tun_core.die(f"{after_path.name}: later extract contained zero rows")
+
+    before_cols = tun_core.columns(before_rows)
+    after_cols = tun_core.columns(after_rows)
+    before_set = set(before_cols)
+    shared_cols = [c for c in after_cols if c in before_set]
+    if not shared_cols:
+        tun_core.die(f"no shared columns between {before_path.name} and {after_path.name}")
+
+    combined_rows = before_rows + after_rows
+    shared_profiles = [_profile_column(name, combined_rows) for name in shared_cols]
+    shared_cats = [c for c in shared_profiles if c["kind"] == "categorical"]
+    shared_texts = [c for c in shared_profiles if c["kind"] == "text"]
+    shared_nums = [c for c in shared_profiles if c["kind"] == "numeric"]
+    key_pool = shared_cats or shared_texts
+    key_col = _pick_dimension(key_pool, shared_profiles) if key_pool else ""
+    val_col = _pick_measure(shared_nums) if shared_nums else ""
+    if not key_col or not val_col:
+        tun_core.die(
+            "cannot auto-plan comparison: extracts need at least one shared categorical/text key column "
+            f"and one shared numeric column (shared columns: {', '.join(shared_cols)})"
+        )
+
+    before_label = _humanize_stem(before_path)
+    after_label = _humanize_stem(after_path)
+    eff_title = title.strip() or f"{before_label} vs {after_label}"
+    source_desc = source.strip() or f"{before_path.name}, {after_path.name}"
+    out_path = pathlib.Path(out_arg) if out_arg else after_path.with_name(f"{after_path.stem}-vs-{before_path.stem}.html")
+
+    builder = TOOLS_DIR / "build_comparison.py"
+    if not builder.is_file():
+        tun_core.die(f"{builder}: builder not found")
+
+    with tempfile.TemporaryDirectory(prefix="tun-auto-cmp-") as td:
+        before_arg = before_path
+        after_arg = after_path
+        if sheet:
+            tmp_dir = pathlib.Path(td)
+            before_arg = tmp_dir / f"before-{before_path.stem}.csv"
+            after_arg = tmp_dir / f"after-{after_path.stem}.csv"
+            tun_split.write_temp_csv(before_arg, before_cols, before_rows, mtime_from=before_path)
+            tun_split.write_temp_csv(after_arg, after_cols, after_rows, mtime_from=after_path)
+
+        cmd = [
+            sys.executable, str(builder),
+            "--before", str(before_arg),
+            "--after", str(after_arg),
+            "--key", key_col,
+            "--value", val_col,
+            "--title", eff_title,
+            "--source", source_desc,
+            "--lang", lang,
+            "--out", str(out_path),
+        ]
+        if before_label != after_label:
+            cmd.extend(["--before-label", before_label, "--after-label", after_label])
+        if requested_by.strip():
+            cmd.extend(["--requested-by", requested_by.strip()])
+
+        proc = subprocess.run(cmd)
+        if proc.returncode != 0:
+            return proc.returncode
+
+    if theme_path is not None and out_path.is_file():
+        tun_split.apply_theme(out_path, theme_path)
+
+    if verify:
+        return _verify_single_file(out_path)
+    return 0
+
+
 def cmd_auto(argv: list[str]) -> int:
-    """Profile a data file, pick the best shape, and build a self-contained HTML artefact."""
+    """Profile a data file (or folder / before-after pair), pick the best shape, and build HTML."""
     ap = argparse.ArgumentParser(
         prog="tun.py auto",
-        description="Inspect a data file and build the best-fit Tún HTML artefact in one step.",
+        description="Inspect a data file (or folder / comparison pair) and build the best-fit Tún HTML artefact in one step.",
     )
-    ap.add_argument("file", help="Path to .csv, .tsv, .json, or .xlsx file")
-    ap.add_argument("--out", default="", help="Output HTML path (default: <stem>.html beside input)")
-    ap.add_argument("--shape", default="", help="Override recommended shape (dashboard, register, cube, timeline, scorecard, survey)")
+    ap.add_argument("file", help="Path to .csv, .tsv, .json, .xlsx file, or a folder of built HTML artefacts")
+    ap.add_argument("--against", default="", help="Earlier extract to compare against (builds a comparison artefact)")
+    ap.add_argument("--out", default="", help="Output HTML path (default: <stem>.html beside input, or <dir>/index.html)")
+    ap.add_argument("--shape", default="", help="Override recommended shape (dashboard, register, cube, timeline, scorecard, survey, comparison)")
     ap.add_argument("--title", default="", help="Artefact title (default: derived from filename)")
     ap.add_argument("--source", default="", help="Source description for provenance block")
     ap.add_argument("--requested-by", default="", help="Requester role (not a personal name)")
     ap.add_argument("--lang", choices=("nb", "en"), default="nb", help="Page chrome language (default: nb)")
     ap.add_argument("--sheet", default="", help="Sheet name for .xlsx workbooks")
     ap.add_argument("--theme", default="", help="Path to custom brand JSON file")
-    ap.add_argument("--verify", action="store_true", help="Run verifier after building")
+    ap.add_argument("--verify", action="store_true", help="Run shape-appropriate browser + a11y verifier after building")
     args = ap.parse_args(argv)
 
+    data_path = pathlib.Path(args.file)
     explicit_shape = args.shape.strip()
-    if explicit_shape and _canonical_auto_shape(explicit_shape) not in AUTO_SHAPES:
+    canonical_shape = _canonical_auto_shape(explicit_shape) if explicit_shape else ""
+    theme_path = pathlib.Path(args.theme) if args.theme else None
+    if theme_path is not None and not theme_path.is_file():
+        tun_core.die(f"{theme_path}: theme file not found")
+
+    if data_path.is_dir():
+        if (data_path / "SPLIT-MANIFEST.txt").is_file():
+            tun_core.die(
+                f"{data_path}: directory is a Rule-1 split parent folder (contains SPLIT-MANIFEST.txt). "
+                "Do not write a shared index into a split parent folder — share each audience subfolder separately."
+            )
+        if args.against:
+            tun_core.die("--against cannot be combined with a directory input")
+        if canonical_shape and canonical_shape != "index":
+            tun_core.die(f"unsupported --shape {explicit_shape!r} for a directory input (directories build an index)")
+        return _run_auto_index(
+            data_path,
+            out_arg=args.out,
+            title=args.title,
+            requested_by=args.requested_by,
+            lang=args.lang,
+            theme_path=theme_path,
+            verify=args.verify,
+        )
+
+    if args.against:
+        if canonical_shape and canonical_shape != "comparison":
+            tun_core.die(f"--against builds a comparison artefact; cannot combine with --shape {explicit_shape!r}")
+        return _run_auto_comparison(
+            data_path,
+            pathlib.Path(args.against),
+            out_arg=args.out,
+            title=args.title,
+            source=args.source,
+            requested_by=args.requested_by,
+            lang=args.lang,
+            sheet=args.sheet,
+            theme_path=theme_path,
+            verify=args.verify,
+        )
+
+    if canonical_shape == "comparison":
+        tun_core.die("--shape comparison requires --against <earlier_file>")
+    if canonical_shape and canonical_shape not in AUTO_SHAPES:
         allowed = ", ".join(s.replace("_dashboard", "") for s in AUTO_SHAPES)
         tun_core.die(f"unsupported --shape {explicit_shape!r} for tun auto. Supported: {allowed}")
 
-    data_path = pathlib.Path(args.file)
     rows = _read_rows(data_path, sheet=args.sheet or None)
     if not rows:
         tun_core.die(f"{data_path.name}: input contained zero rows")
@@ -653,9 +1131,6 @@ def cmd_auto(argv: list[str]) -> int:
         else data_path.with_name(f"{data_path.stem}-tun.html")
     )
     source_desc = args.source.strip() or (f"{data_path.name} ({args.sheet})" if args.sheet else data_path.name)
-    theme_path = pathlib.Path(args.theme) if args.theme else None
-    if theme_path is not None and not theme_path.is_file():
-        tun_core.die(f"{theme_path}: theme file not found")
 
     script_rel, planned_args = _plan_build(
         str(data_path),
@@ -693,15 +1168,7 @@ def cmd_auto(argv: list[str]) -> int:
         tun_split.apply_theme(out_path, theme_path)
 
     if args.verify:
-        verifiers = (
-            [TOOLS_DIR / "verify_dashboard.py"]
-            if builder.name == "build_dashboard.py"
-            else [TOOLS_DIR / "verify_standalone_core.py", TOOLS_DIR / "verify_a11y.py"]
-        )
-        for v_tool in verifiers:
-            v_proc = subprocess.run([sys.executable, str(v_tool), str(out_path)])
-            if v_proc.returncode != 0:
-                return v_proc.returncode
+        return _verify_single_file(out_path)
 
     return 0
 
@@ -726,10 +1193,20 @@ def cmd_split(argv: list[str]) -> int:
     ap.add_argument("--measure", default="", help="Dashboard measure column (auto-picked if omitted)")
     ap.add_argument("--time", default="", help="Dashboard time column (auto-picked if omitted)")
     ap.add_argument("--filters", default="", help="Comma-separated dashboard filter columns (auto-picked if omitted)")
+    ap.add_argument("--kpis", default="", help="Comma-separated dashboard KPI cards (total,per_period,distinct,mean,rows)")
     ap.add_argument("--columns", default="", help="Register columns to keep (optional)")
     ap.add_argument("--numeric", default="", help="Register numeric columns (optional)")
+    ap.add_argument("--sort", default="", help="Register sort column at open (optional)")
+    ap.add_argument("--desc", action="store_true", help="Sort register descending at open")
+    ap.add_argument("--group-by", default="", help="Register group-by column (optional)")
+    ap.add_argument("--page-size", type=int, default=0, help="Register rows per page at open (25, 50, 100, 250)")
+    ap.add_argument("--favicon", default="", help="Inline favicon path/data-URI or 'none'")
+    ap.add_argument("--feedback-to", default="", help="Feedback mailto address or issue URL")
+    ap.add_argument("--annotate", action="store_true", help="Enable built-in review annotation layer")
+    ap.add_argument("--no-tun-hint", action="store_true", help="Omit visible Tún link; keep Origin Notice")
     ap.add_argument("--include-all", action="store_true", help="Also build a separate leadership folder (_alle / _all) with all rows")
     ap.add_argument("--clean", action="store_true", help="Clear a previous tun split --out directory (with SPLIT-MANIFEST.txt) before splitting")
+    ap.add_argument("--verify", action="store_true", help="Run isolated browser + a11y verifier on a sample audience folder (zero PNG pollution)")
     ap.add_argument("--theme", default="", help="Path to custom brand JSON file")
     ap.add_argument("--json", dest="as_json", action="store_true", help="Emit machine-readable JSON manifest")
     args = ap.parse_args(argv)
@@ -749,10 +1226,20 @@ def cmd_split(argv: list[str]) -> int:
         measure=args.measure,
         time_col=args.time,
         filters=args.filters,
+        kpis=args.kpis,
         columns=args.columns,
         numeric=args.numeric,
+        sort=args.sort,
+        desc=args.desc,
+        group_by=args.group_by,
+        page_size=args.page_size,
+        favicon=args.favicon,
+        feedback_to=args.feedback_to,
+        annotate=args.annotate,
+        no_tun_hint=args.no_tun_hint,
         include_all=args.include_all,
         clean=args.clean,
+        verify=args.verify,
         theme_path=pathlib.Path(args.theme) if args.theme else None,
     )
 
@@ -776,6 +1263,8 @@ def cmd_split(argv: list[str]) -> int:
         print(f"  {entry['folder'] + '/':<24}  {entry['rows']:>5} rows  [{tag}]  {', '.join(entry['files'])}")
     for note in manifest["notes"]:
         print(f"  note: {note}")
+    if manifest.get("verified_sample"):
+        print(f"  verified sample: {manifest['verified_sample']} (browser + a11y passed in scratch dir)")
     print(f"  manifest: {args.out / 'SPLIT-MANIFEST.txt'}")
     print("  Rule 1: share each subfolder ONLY with its own audience — never share the parent folder.")
     return 0
@@ -844,13 +1333,13 @@ def _usage() -> str:
     return (
         "usage: tun.py <command> [args...]\n\n"
         "Commands:\n"
-        "  auto <file> [args...]                   Inspect and build best-fit HTML in one step\n"
+        "  auto <file-or-dir> [args...]            Inspect and build best-fit HTML (or index / --against compare)\n"
         "  split --data F --by COL --out DIR       Split data into isolated audience folders (Rule 1)\n"
         "  refresh <target> --data F [args...]     Refresh an existing artefact or split dir atomically\n"
         "  inspect <file> [--sheet NAME] [--json]  Profile data and recommend Tún shapes\n"
         "  shapes                                  List all available artefact shapes\n"
         "  build <shape> [args...]                 Build an artefact (supports --theme)\n"
-        "  verify <file> [args...]                 Verify a built artefact\n"
+        "  verify <file-or-split-dir> [args...]    Shape-aware browser + a11y + Rule-1 isolation verifier\n"
         "  compose [args...]                       Compose a multi-tab workbook\n"
     )
 

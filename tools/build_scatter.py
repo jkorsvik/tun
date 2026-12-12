@@ -48,8 +48,9 @@ SHAPE_CSS = """.sc-box{fill:none;stroke:var(--line);stroke-width:1}
 
 
 def coefficient(value: float, lang: str, t: dict) -> str:
-    txt = f"{abs(value):.2f}".replace(".", "," if lang == "nb" else ".")
-    return i18n.fill(t["minus"], value=txt) if value < 0 else (t["plus"][1:] if value == 0 else txt)
+    raw = f"{abs(value):.2f}"
+    txt = raw.replace(".", ",") if lang == "nb" else raw
+    return i18n.fill(t["minus"], value=txt) if value < 0 and raw != "0.00" else txt
 
 
 def span(values: list[float]) -> tuple[float, float]:

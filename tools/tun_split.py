@@ -13,10 +13,10 @@ Stdlib only. Cross-platform (Linux, macOS, Windows).
 """
 from __future__ import annotations
 
+import ast
 import csv
 import hashlib
 import importlib
-import json
 import math
 import os
 import pathlib
@@ -35,7 +35,9 @@ TOOLS_DIR = pathlib.Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import tun_artefact  # noqa: E402
 import tun_core  # noqa: E402
+from tun_artefact import SCRIPT_RE, decode_assignment, extract_from_html_scripts  # noqa: E402
 
 _TRANSLIT = str.maketrans({
     "æ": "ae", "ø": "o", "å": "a",
@@ -53,7 +55,18 @@ _WIN_RESERVED = frozenset(
     | {f"lpt{i}" for i in range(1, 10)}
 )
 
-SCRIPT_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
+_MANIFEST_ENTRY_RE = re.compile(
+    r"^\s{2}([^/\s]+)/\s+audience=(.+?)\s+rows=(\d+)\s+"
+    r"\[(isolated|ALL-AUDIENCES \(leadership only\))\]\s+"
+    r"files=([^\s,]+(?:,\s*[^\s,]+)*)\s*$"
+)
+_MANIFEST_FOLDER_LINE_RE = re.compile(r"^\s{2}\S+/\s+audience=")
+_MANIFEST_TOTAL_RE = re.compile(r"^Total rows\s*:\s*(\d+)\s+across\s+(\d+)\s+audience folder\(s\)\s*$", re.MULTILINE)
+_MANIFEST_SHA_RE = re.compile(r"^\s{6}sha256\s+([^:\s]+)\s*:\s*([0-9a-f]{64})\s*$")
+
+
+class OmittedSplitColumnError(ValueError):
+    """Raised when a register split omitted `by_col` from `--columns` without `expected_rows`."""
 
 
 @dataclass(frozen=True)
@@ -74,10 +87,20 @@ class SplitConfig:
     measure: str = ""
     time_col: str = ""
     filters: str = ""
+    kpis: str = ""
     columns: str = ""
     numeric: str = ""
+    sort: str = ""
+    desc: bool = False
+    group_by: str = ""
+    page_size: int = 0
+    favicon: str = ""
+    feedback_to: str = ""
+    annotate: bool = False
+    no_tun_hint: bool = False
     include_all: bool = False
     clean: bool = False
+    verify: bool = False
     theme_path: pathlib.Path | None = None
 
 
@@ -161,26 +184,6 @@ def write_temp_csv(
         os.utime(dest, ns=(st.st_atime_ns, st.st_mtime_ns))
 
 
-def decode_assignment(script_text: str, line_pattern: str) -> Any:
-    """Find a line-anchored JS assignment inside a script block and decode its JSON value."""
-    m = re.search(line_pattern, script_text, re.MULTILINE)
-    if m is None:
-        raise ValueError(f"missing anchored payload matching {line_pattern!r}")
-    start = m.end()
-    while start < len(script_text) and script_text[start] in " \t\r\n":
-        start += 1
-    obj, _ = json.JSONDecoder().raw_decode(script_text, start)
-    return obj
-
-
-def extract_from_html_scripts(html_text: str, line_pattern: str) -> Any:
-    """Extract a line-anchored JS JSON assignment exclusively from <script> elements."""
-    for block in SCRIPT_RE.findall(html_text):
-        if re.search(line_pattern, block, re.MULTILINE):
-            return decode_assignment(block, line_pattern)
-    raise ValueError(f"no <script> element holds {line_pattern!r}")
-
-
 def _cell_matches_audience(val: Any, expected_audience: str, expected_num: int | float | None) -> bool:
     """Compare a built cell against `expected_audience`, accounting for builder numeric coercion."""
     if isinstance(val, (int, float)) and not isinstance(val, bool):
@@ -217,7 +220,9 @@ def verify_folder_isolation(
 ) -> None:
     """Prove the audience folder holds ONLY expected files and ONLY `expected_audience` rows.
 
-    Raises ValueError on any stray file, count mismatch, missing payload, or cross-audience row.
+    Raises ValueError (or OmittedSplitColumnError when a register omitted `by_col` from
+    `--columns` and no `expected_rows` were provided) on any stray file, count mismatch,
+    missing payload, or cross-audience row.
     """
     folder = html_file.parent
     expected_files = {html_file.name} | ({"data.js"} if shape == "dashboard" and mode == "paired" else set())
@@ -240,8 +245,8 @@ def verify_folder_isolation(
                     raise ValueError(f"{html_file.name} unexpectedly inlines DASHBOARD_DATA in paired mode")
             rows = decode_assignment(data_js.read_text(encoding="utf-8"), r"^\s*window\.DASHBOARD_DATA\s*=")
             # Verify the paired shell's provenance row count agrees with the isolated dataset.
-            m_rc = re.search(r"^\s*Rows inlined:\s*([0-9 \u00a0,]+)\s*$", html_text, re.MULTILINE)
-            if not m_rc or int(re.sub(r"[^0-9]", "", m_rc.group(1))) != expected_count:
+            rc_raw = tun_artefact.extract_provenance(html_text).get("rows_inlined", "")
+            if not re.fullmatch(r"[0-9 \u00a0,]+", rc_raw) or int(re.sub(r"[^0-9]", "", rc_raw)) != expected_count:
                 raise ValueError(f"{html_file.name} provenance row count does not match {expected_count}")
             # Verify pre-rendered no-JS rows cannot exceed expected_count (capped at 8 in build_dashboard.py).
             nojs_m = re.search(r'<section class="nojs"[^>]*>.*?<tbody>(.*?)</tbody>', html_text, re.DOTALL)
@@ -289,7 +294,7 @@ def verify_folder_isolation(
                 )
         else:
             if expected_rows is None:
-                raise ValueError(
+                raise OmittedSplitColumnError(
                     f"register omitted {by_col!r} from --columns and no expected_rows were supplied to verify isolation"
                 )
             want = Counter(
@@ -315,6 +320,83 @@ def sha256_file(path: pathlib.Path) -> str:
         for chunk in iter(lambda: fh.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def parse_split_manifest(split_dir: pathlib.Path) -> dict[str, Any]:
+    """Parse `SPLIT-MANIFEST.txt` inside a `tun split` directory into structured metadata."""
+    manifest_path = split_dir / "SPLIT-MANIFEST.txt"
+    if not manifest_path.is_file():
+        tun_core.die(
+            f"{split_dir}: directory does not contain SPLIT-MANIFEST.txt. "
+            "Pass a dashboard/register HTML file or a directory created by tun split."
+        )
+    text = manifest_path.read_text(encoding="utf-8")
+    source_m = re.search(r"^Source\s*:\s*(.+?)\s*$", text, re.MULTILINE)
+    by_m = re.search(r"^Split by\s*:\s*(.+?)\s*$", text, re.MULTILINE)
+    sm_m = re.search(r"^Shape/Mode\s*:\s*(\w+)\s*\((\w+)", text, re.MULTILINE)
+    total_m = _MANIFEST_TOTAL_RE.search(text)
+    if not (by_m and sm_m and total_m):
+        tun_core.die(f"{manifest_path}: could not parse Split by / Shape/Mode / Total rows fields")
+    declared_total_rows = int(total_m.group(1))
+    declared_audiences = int(total_m.group(2))
+
+    entries: list[dict[str, Any]] = []
+    include_all = False
+    current_entry: dict[str, Any] | None = None
+
+    for lineno, line in enumerate(text.splitlines(), 1):
+        m = _MANIFEST_ENTRY_RE.match(line)
+        if m:
+            folder_slug, raw_label, row_str, tag, files_str = m.groups()
+            try:
+                parsed_label = ast.literal_eval(raw_label.strip())
+            except (ValueError, SyntaxError) as exc:
+                tun_core.die(f"{manifest_path}:{lineno}: malformed audience label ({exc})")
+            if not isinstance(parsed_label, str):
+                tun_core.die(f"{manifest_path}:{lineno}: audience label must be a string")
+            is_isolated = not tag.startswith("ALL-AUDIENCES")
+            if not is_isolated:
+                include_all = True
+            current_entry = {
+                "folder": folder_slug,
+                "audience": parsed_label,
+                "rows": int(row_str),
+                "isolated": is_isolated,
+                "files": [f.strip() for f in files_str.split(",") if f.strip()],
+                "sha256": {},
+            }
+            entries.append(current_entry)
+            continue
+        if _MANIFEST_FOLDER_LINE_RE.match(line):
+            tun_core.die(f"{manifest_path}:{lineno}: malformed audience entry line: {line.strip()!r}")
+        sm = _MANIFEST_SHA_RE.match(line)
+        if sm and current_entry is not None:
+            current_entry["sha256"][sm.group(1)] = sm.group(2)
+
+    isolated_entries = [e for e in entries if e["isolated"]]
+    if len(isolated_entries) != declared_audiences:
+        tun_core.die(
+            f"{manifest_path}: header declares {declared_audiences} audience folder(s), "
+            f"but parsed {len(isolated_entries)} isolated entry/entries"
+        )
+    parsed_total_rows = sum(e["rows"] for e in isolated_entries)
+    if parsed_total_rows != declared_total_rows:
+        tun_core.die(
+            f"{manifest_path}: header declares {declared_total_rows} total row(s), "
+            f"but isolated entries sum to {parsed_total_rows}"
+        )
+    if len({e["folder"] for e in entries}) != len(entries):
+        tun_core.die(f"{manifest_path}: duplicate folder slug in manifest")
+
+    return {
+        "manifest_path": manifest_path,
+        "source": source_m.group(1).strip() if source_m else "",
+        "by_col": by_m.group(1).strip(),
+        "shape": sm_m.group(1).strip(),
+        "mode": sm_m.group(2).strip(),
+        "include_all": include_all,
+        "entries": entries,
+    }
 
 
 def apply_theme(out_file: pathlib.Path, theme_file: pathlib.Path) -> None:
@@ -354,13 +436,13 @@ def validate_clean_target(
         )
 
 
-def _prepare_output_dir(
+def _validate_output_dir(
     out_dir: pathlib.Path,
     *,
     clean: bool,
     protected_paths: Sequence[pathlib.Path] = (),
 ) -> None:
-    """Ensure `out_dir` is an empty directory so stale files cannot leak across audiences."""
+    """Validate that `out_dir` is safe to populate without modifying it yet."""
     if out_dir.exists():
         if not out_dir.is_dir():
             tun_core.die(f"--out {out_dir} exists and is not a directory")
@@ -371,13 +453,31 @@ def _prepare_output_dir(
                     "if it is a previous tun split output directory (Rule 1)."
                 )
             validate_clean_target(out_dir, protected_paths=protected_paths, action="--clean")
+
+
+def _commit_staged_dir(
+    staged_dir: pathlib.Path,
+    out_dir: pathlib.Path,
+    *,
+    clean: bool,
+) -> None:
+    """Commit verified staged folders and SPLIT-MANIFEST.txt into `out_dir`."""
+    if out_dir.exists():
+        if clean:
             for child in list(out_dir.iterdir()):
                 if child.is_dir() and not child.is_symlink():
                     shutil.rmtree(child)
                 else:
                     child.unlink()
+        elif any(out_dir.iterdir()):
+            tun_core.die(
+                f"--out {out_dir} became non-empty during split; refusing to overwrite (Rule 1)."
+            )
     else:
         out_dir.mkdir(parents=True, exist_ok=True)
+
+    for child in list(staged_dir.iterdir()):
+        shutil.move(str(child), str(out_dir / child.name))
 
 
 def run_split(
@@ -391,8 +491,39 @@ def run_split(
         tun_core.die(f"--shape must be 'dashboard' or 'register' (got {cfg.shape!r})")
     if cfg.mode not in ("bundled", "paired"):
         tun_core.die(f"--mode must be 'bundled' or 'paired' (got {cfg.mode!r})")
-    if cfg.shape == "register" and cfg.mode == "paired":
-        tun_core.die("--mode paired is only supported with --shape dashboard")
+    if cfg.page_size < 0:
+        tun_core.die(f"--page-size must be non-negative (got {cfg.page_size})")
+    if cfg.shape == "register":
+        if cfg.mode == "paired":
+            tun_core.die("--mode paired is only supported with --shape dashboard")
+        bad_dash_opts = [
+            flag
+            for flag, val in (
+                ("--dimension", cfg.dimension),
+                ("--measure", cfg.measure),
+                ("--time", cfg.time_col),
+                ("--filters", cfg.filters),
+                ("--kpis", cfg.kpis),
+            )
+            if val
+        ]
+        if bad_dash_opts:
+            tun_core.die(f"{', '.join(bad_dash_opts)} is only supported with --shape dashboard")
+    else:
+        bad_reg_opts = [
+            flag
+            for flag, val in (
+                ("--columns", cfg.columns),
+                ("--numeric", cfg.numeric),
+                ("--sort", cfg.sort),
+                ("--desc", cfg.desc),
+                ("--group-by", cfg.group_by),
+                ("--page-size", cfg.page_size),
+            )
+            if val
+        ]
+        if bad_reg_opts:
+            tun_core.die(f"{', '.join(bad_reg_opts)} is only supported with --shape register")
     if cfg.theme_path is not None and not cfg.theme_path.is_file():
         tun_core.die(f"{cfg.theme_path}: theme file not found")
 
@@ -419,7 +550,7 @@ def run_split(
 
     builder = TOOLS_DIR / ("build_dashboard.py" if cfg.shape == "dashboard" else "build_register.py")
     protected = [cfg.data_path] + ([cfg.theme_path] if cfg.theme_path is not None else [])
-    _prepare_output_dir(cfg.out_dir, clean=cfg.clean, protected_paths=protected)
+    _validate_output_dir(cfg.out_dir, clean=cfg.clean, protected_paths=protected)
 
     # _alle / _all begins with '_', which slugify_audience never emits, so it cannot collide with any audience.
     all_slug = "_alle" if cfg.lang == "nb" else "_all"
@@ -431,13 +562,17 @@ def run_split(
         build_jobs.append((all_label, all_slug, rows, False))
 
     manifest_entries: list[dict[str, Any]] = []
+    verified_sample = ""
     with tempfile.TemporaryDirectory(prefix="tun-split-") as td:
         tmp_dir = pathlib.Path(td)
+        staged_dir = tmp_dir / "staged"
+        staged_dir.mkdir()
+
         for label, slug, grp_rows, verify_isolated in build_jobs:
             csv_path = tmp_dir / f"{slug}.csv"
             write_temp_csv(csv_path, col_names, grp_rows, mtime_from=cfg.data_path)
 
-            folder = cfg.out_dir / slug
+            folder = staged_dir / slug
             folder.mkdir(parents=True, exist_ok=True)
             out_html = folder / html_name
             aud_title = f"{base_title} — {label}"
@@ -459,16 +594,33 @@ def run_split(
                     cmd.extend(["--time", eff_time])
                 if eff_filters:
                     cmd.extend(["--filters", eff_filters])
+                if cfg.kpis:
+                    cmd.extend(["--kpis", cfg.kpis])
             else:
                 if cfg.columns:
                     cmd.extend(["--columns", cfg.columns])
                 if cfg.numeric:
                     cmd.extend(["--numeric", cfg.numeric])
+                if cfg.sort:
+                    cmd.extend(["--sort", cfg.sort])
+                if cfg.desc:
+                    cmd.append("--desc")
+                if cfg.group_by:
+                    cmd.extend(["--group-by", cfg.group_by])
+                if cfg.page_size > 0:
+                    cmd.extend(["--page-size", str(cfg.page_size)])
 
-            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if cfg.favicon:
+                cmd.extend(["--favicon", cfg.favicon])
+            if cfg.feedback_to:
+                cmd.extend(["--feedback-to", cfg.feedback_to])
+            if cfg.annotate:
+                cmd.append("--annotate")
+            if cfg.no_tun_hint:
+                cmd.append("--no-tun-hint")
+
+            proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             if proc.returncode != 0:
-                out_html.unlink(missing_ok=True)
-                (folder / "data.js").unlink(missing_ok=True)
                 tun_core.die(f"build failed for audience {label!r}: {(proc.stderr or proc.stdout).strip()}")
 
             if cfg.theme_path is not None:
@@ -486,8 +638,6 @@ def run_split(
                         expected_rows=grp_rows,
                     )
                 except ValueError as exc:
-                    out_html.unlink(missing_ok=True)
-                    (folder / "data.js").unlink(missing_ok=True)
                     tun_core.die(f"Rule 1 isolation check failed: {exc}")
 
             files = [out_html.name]
@@ -506,39 +656,58 @@ def run_split(
                 "sha256": digests,
             })
 
-    manifest = {
+        manifest_lines = [
+            "Tún Audience Split Manifest (sender-only — DO NOT share this parent folder)",
+            "=" * 74,
+            f"Source     : {base_source}",
+            f"Split by   : {cfg.by_col}",
+            f"Shape/Mode : {cfg.shape} ({cfg.mode})",
+            f"Total rows : {len(rows)} across {len(groups)} audience folder(s)",
+            "",
+            "Rule 1: Share each subfolder ONLY with its own audience. Never share the parent folder.",
+            "",
+        ]
+        for entry in manifest_entries:
+            tag = "isolated" if entry["isolated"] else "ALL-AUDIENCES (leadership only)"
+            manifest_lines.append(
+                f"  {entry['folder'] + '/':<24}  audience={entry['audience']!r:<20}  "
+                f"rows={entry['rows']:<6}  [{tag}]  files={', '.join(entry['files'])}"
+            )
+            for fname, digest in entry["sha256"].items():
+                manifest_lines.append(f"      sha256 {fname}: {digest}")
+        if notes:
+            manifest_lines.append("")
+            manifest_lines.extend(f"Note: {n}" for n in notes)
+
+        (staged_dir / "SPLIT-MANIFEST.txt").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
+
+        if cfg.verify:
+            first_isolated = next((e for e in manifest_entries if e["isolated"]), None)
+            if first_isolated is not None:
+                sample_folder = staged_dir / first_isolated["folder"]
+                sample_html = sample_folder / first_isolated["files"][0]
+                paired_js = (sample_folder / "data.js") if cfg.mode == "paired" else None
+                # Verify in a private scratch dir so .verify*.png never pollutes any audience folder.
+                tun_artefact.run_verifiers_isolated(
+                    sample_html,
+                    shape=cfg.shape,
+                    verify_dir=tmp_dir / "verify-sample",
+                    paired_data_js=paired_js,
+                    context_label=f"split sample {first_isolated['folder']}/{first_isolated['files'][0]}",
+                )
+                verified_sample = f"{first_isolated['folder']}/{first_isolated['files'][0]}"
+
+        _commit_staged_dir(staged_dir, cfg.out_dir, clean=cfg.clean)
+
+    return {
         "source": base_source,
         "split_by": cfg.by_col,
         "shape": cfg.shape,
         "mode": cfg.mode,
         "total_rows": len(rows),
         "audiences": len(groups),
+        "verified": cfg.verify,
+        "verified_sample": verified_sample,
         "notes": notes,
         "folders": manifest_entries,
     }
-
-    manifest_lines = [
-        "Tún Audience Split Manifest (sender-only — DO NOT share this parent folder)",
-        "=" * 74,
-        f"Source     : {base_source}",
-        f"Split by   : {cfg.by_col}",
-        f"Shape/Mode : {cfg.shape} ({cfg.mode})",
-        f"Total rows : {len(rows)} across {len(groups)} audience folder(s)",
-        "",
-        "Rule 1: Share each subfolder ONLY with its own audience. Never share the parent folder.",
-        "",
-    ]
-    for entry in manifest_entries:
-        tag = "isolated" if entry["isolated"] else "ALL-AUDIENCES (leadership only)"
-        manifest_lines.append(
-            f"  {entry['folder'] + '/':<24}  audience={entry['audience']!r:<20}  "
-            f"rows={entry['rows']:<6}  [{tag}]  files={', '.join(entry['files'])}"
-        )
-        for fname, digest in entry["sha256"].items():
-            manifest_lines.append(f"      sha256 {fname}: {digest}")
-    if notes:
-        manifest_lines.append("")
-        manifest_lines.extend(f"Note: {n}" for n in notes)
-
-    (cfg.out_dir / "SPLIT-MANIFEST.txt").write_text("\n".join(manifest_lines) + "\n", encoding="utf-8")
-    return manifest

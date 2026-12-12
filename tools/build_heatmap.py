@@ -133,6 +133,12 @@ def ramp_css(bins: list[dict]) -> str:
     return f"{light}\n@media screen and (prefers-color-scheme: dark){{\n{dark}\n}}"
 
 
+def summary_of(values: list[float], agg: str) -> float:
+    if not values:
+        return 0.0
+    return sum(values) / len(values) if agg == "mean" else sum(values)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = static_page.parser(__doc__)
     ap.add_argument("--row", required=True)
@@ -168,10 +174,11 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     for name in row_names:
         values = {c: cells[(name, c)] for c in col_names if (name, c) in cells}
-        rows.append({"name": name, "values": values, "total": sum(values.values())})
+        rows.append({"name": name, "values": values, "total": summary_of(list(values.values()), args.agg)})
     if not args.row_order:
         rows.sort(key=lambda r: (-r["total"], r["name"]))
-    grand = sum(r["total"] for r in rows)
+    all_vals = [v for r in rows for v in r["values"].values()]
+    grand = summary_of(all_vals, args.agg)
     missing = len(rows) * len(col_names) - sum(len(r["values"]) for r in rows)
 
     bins = scale_of(cells, args.clamp, args.decimals)
@@ -226,12 +233,17 @@ def main(argv: list[str] | None = None) -> int:
 
     highest = max(cells.values())
     winners = [(r, c) for (r, c), v in cells.items() if v == highest]
-    lead = (i18n.fill(t["extreme_tie"], n=len(winners), value=fmt(highest, lang, args.decimals),
-                      names=", ".join(f"{r} / {c}" for r, c in winners[:3]))
-            if len(winners) > 1
-            else i18n.fill(t["extreme_line"], row=winners[0][0], col=winners[0][1],
-                           value=fmt(highest, lang, args.decimals),
-                           share=fmt((highest / grand * 100) if grand else 0.0, lang, 1) + "\u00a0%"))
+    if len(winners) > 1:
+        lead = i18n.fill(t["extreme_tie"], n=len(winners), value=fmt(highest, lang, args.decimals),
+                         names=", ".join(f"{r} / {c}" for r, c in winners[:3]))
+    elif args.agg == "mean":
+        lead = i18n.fill(t["extreme_line_mean"], row=winners[0][0], col=winners[0][1],
+                         val=fmt(highest, lang, args.decimals),
+                         grand=fmt(grand, lang, args.decimals))
+    else:
+        lead = i18n.fill(t["extreme_line"], row=winners[0][0], col=winners[0][1],
+                         value=fmt(highest, lang, args.decimals),
+                         share=fmt((highest / grand * 100) if grand else 0.0, lang, 1) + "\u00a0%")
 
     notes = [*([t["note_mean"]] if args.agg == "mean" else []),
              t["note_order_rows"] if args.row_order else t["note_sorted_rows"],
@@ -249,7 +261,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in rows
     ]
     foot_row = (f'<tr><th scope="row">{html.escape(tot_lbl)}</th>'
-                + "".join(f'<td class="num">{html.escape(fmt(sum(r["values"].get(c) or 0.0 for r in rows), lang, args.decimals))}</td>' for c in col_names)
+                + "".join(f'<td class="num">{html.escape(fmt(summary_of([r["values"][c] for r in rows if c in r["values"]], args.agg), lang, args.decimals))}</td>' for c in col_names)
                 + f'<td class="num">{html.escape(fmt(grand, lang, args.decimals))}</td></tr>')
     tbl = static_page.table_section(
         t["head_table"],

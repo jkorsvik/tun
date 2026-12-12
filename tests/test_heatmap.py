@@ -154,7 +154,35 @@ def main() -> int:
             ao = work / f"{agg}.html"; call_builder("build_heatmap", build_args(DATA, ao, "--agg", agg))
             atxt = ao.read_text("utf-8"); _, _, agrid = grid_of(atxt); wanted, _, _ = own_cells(DATA, agg)
             s.chk(all(abs(num_hm(agrid[k]["text"]) - wanted[k]) <= 0.01 for k in wanted) and expect in atxt, f"--agg {agg} computes and labels total col")
-        s.chk("ikke det samme som gjennomsnittet" in (work / "mean.html").read_text("utf-8"), "--agg mean warns row average differs from overall")
+        mean_txt = (work / "mean.html").read_text("utf-8")
+        s.chk("ikke det samme som gjennomsnittet" in mean_txt, "--agg mean warns row average differs from overall")
+        m_rows, m_cols, _ = grid_of(mean_txt)
+        m_body, m_foot = table_of(mean_txt)
+        m_wanted, _, _ = own_cells(DATA, "mean")
+        s.chk(all(abs(num_hm(r[-1]) - round(sum(v for (rn, _), v in m_wanted.items() if rn == r[0]) / sum(1 for (rn, _) in m_wanted if rn == r[0]))) <= 0.01 for r in m_body),
+              "--agg mean row summaries equal arithmetic mean of present cells")
+        s.chk(all(abs(num_hm(m_foot[0][j + 1]) - round(sum(v for (_, cn), v in m_wanted.items() if cn == name) / sum(1 for (_, cn) in m_wanted if cn == name))) <= 0.01 for j, name in enumerate(m_cols))
+              and abs(num_hm(m_foot[0][-1]) - round(sum(m_wanted.values()) / len(m_wanted))) <= 0.01,
+              "--agg mean col and grand summaries equal arithmetic mean of present cells")
+        asym_csv = write_csv(work / "asym.csv", [["A", "W1", 8], ["A", "W1", 12], ["B", "W1", 20], ["B", "W2", 30], ["B", "W3", 40]])
+        asym_out = work / "asym.html"
+        call_builder("build_heatmap", build_args(asym_csv, asym_out, "--agg", "mean", "--decimals", "1"))
+        asym_txt = asym_out.read_text("utf-8")
+        ab, af = table_of(asym_txt)
+        s.eq("--agg mean asymmetric row summaries", {r[0]: num_hm(r[-1]) for r in ab}, {"B": 30.0, "A": 10.0})
+        s.eq("--agg mean asymmetric col and grand summaries", [num_hm(c) for c in af[0][1:]], [15.0, 30.0, 40.0, 25.0])
+        asym_lead = re.search(r'<p class="summary">(.*?)</p>', asym_txt, re.S).group(1)
+        s.chk("av summen" not in asym_txt and "B / W3" in asym_lead and "40,0" in asym_lead and "25,0" in asym_lead,
+              "--agg mean nb lead reports highest cell against cell average without sum")
+        asym_en_out = work / "asym-en.html"
+        call_builder("build_heatmap", build_args(asym_csv, asym_en_out, "--agg", "mean", "--decimals", "1", lang="en"))
+        asym_en_txt = asym_en_out.read_text("utf-8")
+        asym_en_lead = re.search(r'<p class="summary">(.*?)</p>', asym_en_txt, re.S).group(1)
+        s.chk("of the sum" not in asym_en_txt and "of the total" not in asym_en_txt
+              and "B / W3" in asym_en_lead and "40.0" in asym_en_lead and "25.0" in asym_en_lead,
+              "--agg mean en lead reports highest cell against cell average without sum")
+        check_en_clean(s, asym_en_txt, ("Rader", "Skalaen", "Selvstendig", "Ingen data", "høyeste", "gjennomsnitt"))
+        s.eq("summary_of empty list avoids zero division", B.summary_of([], "mean"), 0.0)
 
         for label, src, extra, measure, needle in (
             ("negative cell", write_csv(work / "neg.csv", [["Oslo", "2026-W01", 5], ["Oslo", "2026-W02", -3]]), (), True, "holds a negative value"),
@@ -185,7 +213,7 @@ def main() -> int:
         call_mutated("build_heatmap", [("edges = [_round(low + i * width, decimals) for i in range(BINS + 1)]", "edges = [low + i * width for i in range(BINS + 1)]")], build_args(edge_csv, m3))
         m3t = m3.read_text("utf-8")
         s.chk(grid_of(m3t)[2][("Oslo", "2026-W02")]["fill"].lower() != band_for(28, legend_of(m3t))["fill"].lower(), "mutation 3: unrounded legend edge mismatch caught")
-        call_mutated("build_heatmap", [('rows.append({"name": name, "values": values, "total": sum(values.values())})', 'rows.append({"name": name, "values": values, "total": (list(values.values()) or [0])[0]})')], build_args(DATA, m4))
+        call_mutated("build_heatmap", [('rows.append({"name": name, "values": values, "total": summary_of(list(values.values()), args.agg)})', 'rows.append({"name": name, "values": values, "total": (list(values.values()) or [0])[0]})')], build_args(DATA, m4))
         b4, _ = table_of(m4.read_text("utf-8"))
         s.chk(abs(num_hm(b4[0][-1]) - round(sum(v for (rn, _), v in values.items() if rn == b4[0][0]))) > 0.01, "mutation 4: wrong row total caught")
         call_mutated("build_heatmap", [('"fill": RAMP[i], "dark": RAMP_DARK[i],', '"fill": RAMP[BINS - 1 - i], "dark": RAMP_DARK[BINS - 1 - i],'), ('"ink": ink_for(RAMP[i]),', '"ink": ink_for(RAMP[BINS - 1 - i]),')], build_args(DATA, m5))

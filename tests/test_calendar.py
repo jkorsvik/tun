@@ -136,6 +136,15 @@ def main() -> int:
             r = call_builder("build_calendar", build_args(src, work / f"{tag}.html"))
             s.chk(r.returncode != 0 and msg in r.stderr, f"refuses {tag}")
 
+        r_empty = call_builder("build_calendar", build_args(DATA, work / "empty.html", "--from", "2025-01-01", "--to", "2025-03-31"))
+        s.chk(r_empty.returncode != 0 and "no rows fall between" in r_empty.stderr and "Traceback" not in r_empty.stderr,
+              "refuses --from/--to range with zero data rows cleanly")
+        gap_csv = work / "gap.csv"
+        gap_csv.write_text("Dato;Antall\n2026-01-10;5\n2026-05-10;8\n", encoding="utf-8")
+        r_gap = call_builder("build_calendar", build_args(gap_csv, work / "gap.html", "--from", "2026-03-01", "--to", "2026-03-31"))
+        s.chk(r_gap.returncode != 0 and "no rows fall between" in r_gap.stderr and "Traceback" not in r_gap.stderr,
+              "refuses --from/--to interior gap with zero data rows cleanly")
+
         s.chk(out.read_bytes() == PAGE.read_bytes(), "pinned rebuild matches committed example byte for byte")
         s.chk("<script" not in page, "page carries no script")
         out_en = work / "en.html"
