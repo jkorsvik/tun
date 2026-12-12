@@ -9,8 +9,10 @@ Pure stdlib primitives used by `tun.py`, `tun_split.py`, and `tun_refresh.py`
 """
 from __future__ import annotations
 
+import csv
 import glob
 import html
+import io
 import json
 import pathlib
 import re
@@ -27,6 +29,22 @@ import tun_core  # noqa: E402
 
 SCRIPT_RE = re.compile(r"<script\b[^>]*>(.*?)</script>", re.IGNORECASE | re.DOTALL)
 _COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL)
+_TITLE_RE = re.compile(r"<title>(.*?)</title>", re.IGNORECASE | re.DOTALL)
+_H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.IGNORECASE | re.DOTALL)
+_TAG_RE = re.compile(r"<[^>]+>")
+_HTML_LANG_RE = re.compile(
+    r"""<html\b[^>]*\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))""",
+    re.IGNORECASE,
+)
+_PAIRED_DATA_SCRIPT_RE = re.compile(
+    r"""<script\b[^>]*\bsrc\s*=\s*(?:"\./data\.js"|'\./data\.js')[^>]*>""",
+    re.IGNORECASE,
+)
+_CSV_BACKTICK_RE = re.compile(
+    r"^\s*window\.DASHBOARD_CSV\s*=\s*`((?:\\.|[^`\\])*)`\s*;?",
+    re.MULTILINE | re.DOTALL,
+)
+_CSV_JSON_ASSIGN_RE = r"^\s*window\.DASHBOARD_CSV\s*="
 _CUBE_SCRIPT_RE = re.compile(r"""<script\b[^>]*\bid\s*=\s*["']cube["'][^>]*>""", re.IGNORECASE)
 _PAGE_A4_RE = re.compile(r"@page\s*\{[^}]*size\s*:\s*A4", re.IGNORECASE)
 _SLIDE_CLASS_RE = re.compile(r"""class\s*=\s*["'][^"']*\bslide\b""", re.IGNORECASE)
@@ -60,6 +78,11 @@ def _provenance_comment(html_text: str) -> str:
     return ""
 
 
+def has_provenance(html_text: str) -> bool:
+    """Return True when the HTML document contains a PROVENANCE comment block."""
+    return bool(_provenance_comment(html_text))
+
+
 def _parse_provenance_comment(comment: str) -> dict[str, str]:
     """Parse anchored key: value metadata fields from a PROVENANCE comment block."""
     if not comment:
@@ -67,11 +90,18 @@ def _parse_provenance_comment(comment: str) -> dict[str, str]:
     out: dict[str, str] = {}
     for key, label in (
         ("source", "Source data"),
+        ("extracted", "Extracted"),
+        ("built", "Built"),
         ("requested_by", "Requested by"),
         ("rows_inlined", "Rows inlined"),
+        ("rows", "Rows"),
         ("artefact", "Artefact"),
         ("records", "Records"),
+        ("answers", "Answers"),
+        ("lists", "Lists"),
+        ("model", "Model"),
         ("folder", "Folder"),
+        ("made_with", "Made with"),
     ):
         m = re.search(rf"^\s*{re.escape(label)}\s*:\s*(.+?)\s*$", comment, re.MULTILINE)
         if m:
@@ -87,8 +117,113 @@ def _parse_provenance_comment(comment: str) -> dict[str, str]:
 
 
 def extract_provenance(html_text: str) -> dict[str, str]:
-    """Read anchored fields (source, requested_by, rows_inlined, generator, ...) from PROVENANCE."""
+    """Read anchored fields (source, extracted, built, requested_by, rows_inlined, generator, ...) from PROVENANCE."""
     return _parse_provenance_comment(_provenance_comment(html_text))
+
+
+def extract_title(html_text: str, fallback: str = "") -> str:
+    """Extract document title from `<title>` or fallback `<h1>`, unescaped and tag-stripped."""
+    m = _TITLE_RE.search(html_text) or _H1_RE.search(html_text)
+    if m:
+        title = html.unescape(_TAG_RE.sub("", m.group(1))).strip()
+        if title:
+            return title
+    return fallback
+
+
+def extract_html_lang(html_text: str, default: str = "") -> str:
+    """Extract `lang` attribute from the opening `<html>` tag (quoted or unquoted)."""
+    m = _HTML_LANG_RE.search(html_text)
+    if not m:
+        return default
+    for grp in m.groups():
+        if grp:
+            return grp.strip()
+    return default
+
+
+def has_paired_data_script(html_text: str) -> bool:
+    """Return True when the HTML loads a sibling `./data.js` script outside comments."""
+    no_comments = _COMMENT_RE.sub("", html_text)
+    return bool(_PAIRED_DATA_SCRIPT_RE.search(no_comments))
+
+
+def parse_csv_text(text: str) -> list[dict[str, str]]:
+    """Parse inline/sidecar CSV or TSV text into a list of row dicts."""
+    clean = text.lstrip("\ufeff").strip()
+    if not clean:
+        return []
+    first_line = clean.splitlines()[0]
+    counts = {sep: first_line.count(sep) for sep in (";", "\t", ",")}
+    delim = max(counts, key=lambda s: counts[s]) if max(counts.values()) > 0 else ","
+    reader = csv.DictReader(io.StringIO(clean), delimiter=delim)
+    rows: list[dict[str, str]] = []
+    for row in reader:
+        cleaned = {str(k).strip(): ("" if v is None else v) for k, v in row.items() if k is not None}
+        if any(str(v).strip() for v in cleaned.values()):
+            rows.append(cleaned)
+    return rows
+
+
+def _decode_csv_assignment(script_text: str) -> list[dict[str, str]] | None:
+    m_bt = _CSV_BACKTICK_RE.search(script_text)
+    if m_bt:
+        raw = m_bt.group(1).replace("\\`", "`").replace("\\$", "$").replace("\\\\", "\\")
+        return parse_csv_text(raw)
+    if re.search(_CSV_JSON_ASSIGN_RE, script_text, re.MULTILINE):
+        val = decode_assignment(script_text, _CSV_JSON_ASSIGN_RE)
+        if isinstance(val, str):
+            return parse_csv_text(val)
+    return None
+
+
+def load_dashboard_rows(html_path: pathlib.Path, html_text: str) -> tuple[list[dict[str, Any]], str]:
+    """Load dashboard rows from bundled HTML or paired sibling `./data.js` (JSON or Route-B CSV).
+
+    Returns `(rows, mode)` where `mode` is `"bundled"` or `"paired"`.
+    Calls `tun_core.die` on missing/unreadable/non-UTF-8 `data.js`.
+    """
+    # 1. Bundled JSON rows inside <script>
+    try:
+        rows = extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
+        if isinstance(rows, list):
+            return [r for r in rows if isinstance(r, dict)], "bundled"
+    except (ValueError, json.JSONDecodeError):
+        pass
+
+    # 2. Bundled Route-B CSV inside <script>
+    for block in SCRIPT_RE.findall(html_text):
+        try:
+            csv_rows = _decode_csv_assignment(block)
+        except (ValueError, json.JSONDecodeError):
+            csv_rows = None
+        if csv_rows is not None:
+            return csv_rows, "bundled"
+
+    # 3. Paired sibling ./data.js (hardcoded to html_path.parent — never trust script src path)
+    if has_paired_data_script(html_text):
+        data_js = html_path.parent / "data.js"
+        if not data_js.is_file():
+            tun_core.die(f"{html_path}: paired dashboard is missing sibling {data_js.name}")
+        try:
+            js_text = data_js.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError) as exc:
+            tun_core.die(f"{data_js}: cannot read paired data file as UTF-8: {exc}")
+        try:
+            rows = decode_assignment(js_text, r"^\s*window\.DASHBOARD_DATA\s*=")
+            if isinstance(rows, list):
+                return [r for r in rows if isinstance(r, dict)], "paired"
+        except (ValueError, json.JSONDecodeError):
+            pass
+        try:
+            csv_rows = _decode_csv_assignment(js_text)
+        except (ValueError, json.JSONDecodeError):
+            csv_rows = None
+        if csv_rows is not None:
+            return csv_rows, "paired"
+        tun_core.die(f"{data_js}: paired data file holds neither window.DASHBOARD_DATA nor window.DASHBOARD_CSV")
+
+    raise ValueError(f"{html_path}: dashboard holds no readable data payload")
 
 
 def _find_balanced_object(text: str, open_idx: int) -> str | None:

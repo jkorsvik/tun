@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 The Tún authors (see AUTHORS.md)
-# This file is part of Tún. Licence: GNU AGPL v3 or later, see LICENSE.
+# This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+# or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+# COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+# under terms of your choice, provided the Origin Notice is preserved.
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
 build_service_book.py — write the standalone service book from its state file.
@@ -25,6 +28,15 @@ HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = HERE / "service-book.tpl"
 STATE = HERE / "service-book.json"
 OUT = HERE / "service-book.html"
+
+RUNTIME_HEADER = """<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->"""
 
 
 def build_stamp() -> str:
@@ -66,6 +78,9 @@ def main() -> int:
             .replace("__SOURCE__", _escape(args.source))
             .replace("__REQUESTED__", _escape(args.requested_by))
             .replace("__BUILT__", built))
+
+    if "Artefact Exception v1.1" not in "\n".join(html.splitlines()[:15]):
+        html = html.replace("<!DOCTYPE html>\n", f"<!DOCTYPE html>\n{RUNTIME_HEADER}\n", 1)
 
     for token in ("__TITLE__", "__STATE__", "__ROWS__", "__PEOPLE__", "__POSTS__", "__BUILT__",
                   "__SOURCE__", "__REQUESTED__"):

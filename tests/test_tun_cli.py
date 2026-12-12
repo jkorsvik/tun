@@ -1259,6 +1259,66 @@ def main() -> int:
         chk(r_both.returncode == 2 and "cannot combine" in r_both.stderr,
             "tun refresh refuses combining --watch and --emit-schedule with exit 2", r_both.stderr.strip())
 
+        section("15. Wave 8 CLI wiring: tun diff and tun manifest")
+        diff_dir = td / "diff_case"
+        diff_dir.mkdir()
+        v1_csv = diff_dir / "v1.csv"
+        v2_csv = diff_dir / "v2.csv"
+        v1_csv.write_text(
+            "Region,Produkt,Maaned,Belop\n"
+            "Oslo,Bolig,2026-01,100\n"
+            "Bergen,Kort,2026-01,200\n",
+            encoding="utf-8",
+        )
+        v2_csv.write_text(
+            "Region,Produkt,Maaned,Belop\n"
+            "Oslo,Bolig,2026-01,150\n"
+            "Bergen,Kort,2026-01,205\n",
+            encoding="utf-8",
+        )
+        d1 = diff_dir / "d1.html"
+        d2 = diff_dir / "d2.html"
+        chk(run_tun("build", "dashboard", "--data", str(v1_csv), "--title", "Salg V1",
+                    "--dimension", "Produkt", "--measure", "Belop", "--time", "Maaned",
+                    "--out", str(d1)).returncode == 0, "built v1 dashboard for tun diff")
+        chk(run_tun("build", "dashboard", "--data", str(v2_csv), "--title", "Salg V2",
+                    "--dimension", "Produkt", "--measure", "Belop", "--time", "Maaned",
+                    "--out", str(d2)).returncode == 0, "built v2 dashboard for tun diff")
+
+        diff_html = diff_dir / "endringer.html"
+        r_diff = run_tun(
+            "diff", str(d1), str(d2), "--lang", "en", "--json", "--out", str(diff_html),
+        )
+        chk(r_diff.returncode == 0, "tun diff --json --out exits 0", r_diff.stderr.strip())
+        if r_diff.returncode == 0:
+            dj = json.loads(r_diff.stdout)
+            chk(dj.get("kind") == "dashboard" and dj.get("has_major") is True,
+                f"tun diff JSON detects dashboard major move (got kind={dj.get('kind')!r}, has_major={dj.get('has_major')!r})")
+        chk(diff_html.is_file() and "PROVENANCE" in diff_html.read_text(encoding="utf-8"),
+            "tun diff --out writes self-contained HTML report with PROVENANCE")
+
+        r_fail_major = run_tun("diff", str(d1), str(d2), "--threshold", "10", "--fail-on-major")
+        chk(r_fail_major.returncode == 1,
+            f"tun diff --fail-on-major exits 1 on +50% move (got {r_fail_major.returncode})")
+
+        # tun manifest build + --check pass + tamper failure
+        r_man = run_tun("manifest", str(diff_dir), "--json")
+        chk(r_man.returncode == 0 and (diff_dir / "tun.json").is_file(),
+            "tun manifest writes tun.json and exits 0", r_man.stderr.strip())
+        if r_man.returncode == 0:
+            mj = json.loads(r_man.stdout)
+            chk(mj.get("schema") == "tun.manifest.v1" and len(mj.get("artefacts", [])) >= 2,
+                f"tun manifest JSON carries tun.manifest.v1 with >=2 artefacts (got {len(mj.get('artefacts', []))})")
+
+        r_chk_ok = run_tun("manifest", str(diff_dir), "--check")
+        chk(r_chk_ok.returncode == 0 and "PASS:" in r_chk_ok.stdout,
+            "tun manifest --check passes on untouched folder", r_chk_ok.stderr.strip())
+
+        d2.write_text(d2.read_text(encoding="utf-8") + "\n<!-- tampered -->\n", encoding="utf-8")
+        r_chk_bad = run_tun("manifest", str(diff_dir), "--check")
+        chk(r_chk_bad.returncode == 1 and "FAIL:" in r_chk_bad.stdout,
+            f"tun manifest --check exits 1 after file edit (got {r_chk_bad.returncode})")
+
     print(f"\n{CHECKS - len(FAILED)}/{CHECKS} checks passed.")
     if FAILED:
         print("FAILED:", ", ".join(FAILED), file=sys.stderr)

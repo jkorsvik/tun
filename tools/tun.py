@@ -26,6 +26,8 @@ if str(TOOLS_DIR) not in sys.path:
 import export_pptx  # noqa: E402
 import tun_artefact  # noqa: E402
 import tun_core  # noqa: E402
+import tun_diff  # noqa: E402
+import tun_manifest  # noqa: E402
 import tun_refresh  # noqa: E402
 import tun_schedule  # noqa: E402
 import tun_split  # noqa: E402
@@ -1348,6 +1350,16 @@ def cmd_refresh(argv: list[str]) -> int:
     return 0
 
 
+def cmd_diff(argv: list[str]) -> int:
+    """Compare two builds of a Tún HTML artefact and report what changed."""
+    return tun_diff.main(argv)
+
+
+def cmd_manifest(argv: list[str]) -> int:
+    """Write or verify a SHA-256 sidecar manifest (tun.json) beside built artefacts."""
+    return tun_manifest.main(argv)
+
+
 def _usage() -> str:
     return (
         "usage: tun.py <command> [args...]\n\n"
@@ -1355,6 +1367,8 @@ def _usage() -> str:
         "  auto <file-or-dir> [args...]            Inspect and build best-fit HTML (or index / --against compare)\n"
         "  split --data F --by COL --out DIR       Split data into isolated audience folders (Rule 1)\n"
         "  refresh <target> --data F [args...]     Refresh atomically (supports --watch and --emit-schedule)\n"
+        "  diff <old.html> <new.html> [args...]    Compare two builds of an artefact and explain what changed\n"
+        "  manifest <file-or-dir> [args...]        Write or --check a SHA-256 sidecar manifest (tun.json)\n"
         "  export-pptx <deck.html> --out F.pptx    Export a Tún HTML slide deck to editable 16:9 PowerPoint\n"
         "  inspect <file> [--sheet NAME] [--json]  Profile data and recommend Tún shapes\n"
         "  shapes                                  List all available artefact shapes\n"
@@ -1375,6 +1389,8 @@ def main(argv: list[str] | None = None) -> int:
         "auto": cmd_auto,
         "split": cmd_split,
         "refresh": cmd_refresh,
+        "diff": cmd_diff,
+        "manifest": cmd_manifest,
         "export-pptx": cmd_export_pptx,
         "inspect": cmd_inspect,
         "shapes": cmd_shapes,

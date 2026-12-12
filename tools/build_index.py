@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 import html
 import pathlib
-import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -45,28 +44,17 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import build_stamp  # noqa: E402
+import tun_artefact  # noqa: E402
 import tun_brand  # noqa: E402
 import i18n  # noqa: E402
 import tun_core  # noqa: E402
+import tun_manifest  # noqa: E402
 import tun_page  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "index.html"
 STRINGS = "index"
 MAX_BYTES = 40 * 1024 * 1024
-
-# The provenance block is a comment the builders write, with one field per line, aligned by
-# the builders that write it. Read by label rather than by position: a builder that adds a
-# line must not shift every field on this page.
-FIELDS = {
-    "source": re.compile(r"^\s*Source data\s*:\s*(.+?)\s*$", re.M),
-    "built": re.compile(r"^\s*Built\s*:\s*(.+?)\s*$", re.M),
-    "requested": re.compile(r"^\s*Requested by\s*:\s*(.+?)\s*$", re.M),
-}
-PROVENANCE_MARK = "PROVENANCE"
-TITLE = re.compile(r"<title>(.*?)</title>", re.S | re.I)
-H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S | re.I)
-TAG = re.compile(r"<[^>]+>")
 
 
 def read_card(path: pathlib.Path, t: dict) -> dict | None:
@@ -77,27 +65,45 @@ def read_card(path: pathlib.Path, t: dict) -> dict | None:
     """
     with path.open("rb") as fh:
         head = fh.read(8192).decode("utf-8", "replace")
-    if PROVENANCE_MARK not in head:
+    if not tun_artefact.has_provenance(head):
         return None
-    fields = {}
-    for name, pattern in FIELDS.items():
-        m = pattern.search(head)
-        fields[name] = m.group(1).strip() if m else ""
-    title_match = TITLE.search(head) or H1.search(head)
-    title = ""
-    if title_match:
-        title = html.unescape(TAG.sub("", title_match.group(1))).strip()
-    if not title:
-        title = path.stem
+    prov = tun_artefact.extract_provenance(head)
+    title = tun_artefact.extract_title(head, fallback=path.stem)
     # "Nothing to say" is not the same as "says nothing about the source": a block that is
     # present but carries no source is still a card, with the gap visible.
     return {
         "file": path.name,
         "title": title,
-        "source": fields["source"] or t["unknown"],
-        "built": fields["built"] or t["unknown"],
-        "requested": fields["requested"] or t["unknown"],
+        "source": prov.get("source", "").strip() or t["unknown"],
+        "built": prov.get("built", "").strip() or t["unknown"],
+        "requested": prov.get("requested_by", "").strip() or t["unknown"],
         "size": path.stat().st_size,
+        "state": "built",
+    }
+
+
+def card_from_manifest(entry: dict, path: pathlib.Path, t: dict) -> dict | None:
+    """Build a card directly from a SHA-256-verified tun.json entry, falling back on ambiguity."""
+    if not isinstance(entry, dict):
+        return read_card(path, t)
+    for key in ("title", "source", "built", "requested_by", "kind"):
+        if not isinstance(entry.get(key), str):
+            return read_card(path, t)
+    size = entry.get("bytes")
+    if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+        return read_card(path, t)
+    has_prov = entry.get("has_provenance")
+    if has_prov is False:
+        return None
+    if has_prov is not True:
+        return read_card(path, t)
+    return {
+        "file": path.name,
+        "title": entry["title"].strip() or path.stem,
+        "source": entry["source"].strip() or t["unknown"],
+        "built": entry["built"].strip() or t["unknown"],
+        "requested": entry["requested_by"].strip() or t["unknown"],
+        "size": size,
         "state": "built",
     }
 
@@ -158,9 +164,11 @@ def main(argv: list[str] | None = None) -> int:
                 files.append(p)
     files.sort(key=lambda p: p.name.lower())
 
+    verified = tun_manifest.load_verified_entries(folder)
     cards, bare = [], []
     for p in files:
-        card = read_card(p, t)
+        entry = verified.get(p.name)
+        card = card_from_manifest(entry, p, t) if entry is not None else read_card(p, t)
         (cards if card else bare).append(card or {"file": p.name, "state": "bare",
                                                   "size": p.stat().st_size})
 

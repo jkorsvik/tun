@@ -48,12 +48,21 @@ RULE_MAP = {"heading-levels": "heading", "label-gone": "control-name",
             "contrast-brand": "contrast", "contrast-select": "contrast"}
 
 
-def run_check(html: str, tmp: pathlib.Path, name: str) -> tuple[int, str]:
+CVD_EXAMPLES = (
+    ROOT / "examples" / "01-hello-dashboard" / "salg-dashboard.html",
+    ROOT / "examples" / "06-chart-palette-demo" / "chart-palette-demo.html",
+    ROOT / "examples" / "27-survey-board" / "survey.html",
+    ROOT / "examples" / "31-survey-crosstab" / "survey-crosstab.html",
+    ROOT / "examples" / "43-heatmap" / "varmekart.html",
+)
+
+
+def run_check(html: str, tmp: pathlib.Path, name: str, *, cvd: bool = False) -> tuple[int, str]:
     path = tmp / name
     path.write_text(html, encoding="utf-8")
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
-        code = verify_a11y.check(path, ("chromium",), quiet=True)
+        code = verify_a11y.check(path, ("chromium",), quiet=True, cvd=cvd)
     return code, buf.getvalue()
 
 
@@ -118,6 +127,115 @@ def main() -> int:
         done = subprocess.run([sys.executable, str(TOOL), str(tmp / "gone.html"), "--quiet"], capture_output=True, text=True)
         s.eq("a missing file exits 2", done.returncode, 2)
 
+        # --cvd: colour-vision deficiency simulation (Vienot 1999 deuteranopia & protanopia)
+        s.eq("clean page passes under --cvd", run_check(CLEAN, tmp, "clean-cvd.html", cvd=True)[0], 0)
+
+        safe_pair = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect x="0" width="55" height="40" fill="#2b4c7e"></rect>'
+            '<rect x="65" width="55" height="40" fill="#b8860b"></rect>',
+        )
+        s.eq("blue vs amber SVG series passes --cvd", run_check(safe_pair, tmp, "cvd-safe.html", cvd=True)[0], 0)
+
+        deutan_clash = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect x="0" width="55" height="40" fill="#d62728"></rect>'
+            '<rect x="65" width="55" height="40" fill="#2ca02c"></rect>',
+        )
+        s.eq("red vs green SVG clash is ignored when --cvd is off (strictly opt-in)",
+             run_check(deutan_clash, tmp, "cvd-deut-off.html", cvd=False)[0], 0)
+        d_code, d_out = run_check(deutan_clash, tmp, "cvd-deut.html", cvd=True)
+        s.eq("red vs green SVG clash exits 1 under --cvd", d_code, 1)
+        s.eq("reports cvd-deuteranopia rule", "cvd-deuteranopia" in d_out, True)
+        s.eq("names both colliding hex colours", "#2ca02c" in d_out and "#d62728" in d_out, True)
+
+        protan_clash = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect x="0" width="55" height="40" fill="#d62728"></rect>'
+            '<rect x="65" width="55" height="40" fill="#2d5a28"></rect>',
+        )
+        p_code, p_out = run_check(protan_clash, tmp, "cvd-prot.html", cvd=True)
+        s.eq("red vs dark-green SVG clash exits 1 under --cvd", p_code, 1)
+        s.eq("reports cvd-protanopia rule", "cvd-protanopia" in p_out, True)
+
+        legend_clash = CLEAN.replace(
+            '<h2 id="detaljer">Detaljer</h2>',
+            '<ul class="legend"><li><span class="sw" style="display:inline-block;width:12px;height:12px;background:#d62728"></span>A</li>'
+            '<li><span class="sw" style="display:inline-block;width:12px;height:12px;background:#2ca02c"></span>B</li></ul>'
+            '<h2 id="detaljer">Detaljer</h2>',
+        )
+        lg_code, lg_out = run_check(legend_clash, tmp, "cvd-legend.html", cvd=True)
+        s.eq("red vs green legend swatches exit 1 under --cvd", lg_code, 1)
+        s.eq("legend clash reported under cvd-deuteranopia", "cvd-deuteranopia" in lg_out, True)
+
+        # Translucent alpha compositing: #d62728 vs #1e782d passes opaque (uncomposited dE ~23.3),
+        # but collapses under deuteranopia at fill-opacity=0.45 on BOTH white and dark #0f1a2e.
+        opaque_rg = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect x="0" width="55" height="40" fill="#d62728"></rect>'
+            '<rect x="65" width="55" height="40" fill="#1e782d"></rect>',
+        )
+        s.eq("opaque #d62728 vs #1e782d passes --cvd (control: uncomposited passes)",
+             run_check(opaque_rg, tmp, "cvd-opaque-rg.html", cvd=True)[0], 0)
+
+        trans_white = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect x="0" width="55" height="40" fill="#d62728" fill-opacity="0.45"></rect>'
+            '<rect x="65" width="55" height="40" fill="#1e782d" fill-opacity="0.45"></rect>',
+        )
+        s.eq("translucent #d62728 vs #1e782d on white ignored when --cvd is off",
+             run_check(trans_white, tmp, "cvd-trans-white-off.html", cvd=False)[0], 0)
+        tw_code, tw_out = run_check(trans_white, tmp, "cvd-trans-white.html", cvd=True)
+        s.eq("translucent #d62728 vs #1e782d (0.45) on white exits 1 under --cvd", tw_code, 1)
+        s.eq("translucent on white reports cvd-deuteranopia", "cvd-deuteranopia" in tw_out, True)
+
+        trans_dark = (
+            CLEAN.replace("body { background:#ffffff; color:#10161a; font:16px/1.5 system-ui, sans-serif; }",
+                          "body { background:#0f1a2e; color:#f7f5ef; font:16px/1.5 system-ui, sans-serif; }\n"
+                          "  a { color:#9cc0e8; }\n"
+                          "  select { background:#1b3559; color:#f7f5ef; }")
+                 .replace('<rect width="120" height="40" fill="#2F5D9E"></rect>',
+                          '<rect x="0" width="55" height="40" fill="#d62728" fill-opacity="0.45"></rect>'
+                          '<rect x="65" width="55" height="40" fill="#1e782d" fill-opacity="0.45"></rect>')
+        )
+        s.eq("translucent #d62728 vs #1e782d on dark #0f1a2e passes when --cvd is off",
+             run_check(trans_dark, tmp, "cvd-trans-dark-off.html", cvd=False)[0], 0)
+        td_code, td_out = run_check(trans_dark, tmp, "cvd-trans-dark.html", cvd=True)
+        s.eq("translucent #d62728 vs #1e782d (0.45) on dark #0f1a2e exits 1 under --cvd", td_code, 1)
+        s.eq("translucent on dark #0f1a2e reports cvd-deuteranopia", "cvd-deuteranopia" in td_out, True)
+
+        # SVG <polyline> and <line> series marks vs hairline grid <line>
+        polyline_clash = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<polyline fill="none" stroke="#d62728" stroke-width="2.5" points="0,32 60,8 120,24"></polyline>'
+            '<polyline fill="none" stroke="#2ca02c" stroke-width="2.5" points="0,16 60,30 120,10"></polyline>',
+        )
+        s.eq("red vs green <polyline> ignored when --cvd is off",
+             run_check(polyline_clash, tmp, "cvd-poly-off.html", cvd=False)[0], 0)
+        pl_code, pl_out = run_check(polyline_clash, tmp, "cvd-poly.html", cvd=True)
+        s.eq("red vs green <polyline> (stroke-width 2.5) exits 1 under --cvd", pl_code, 1)
+        s.eq("<polyline> clash reported under cvd-deuteranopia", "cvd-deuteranopia" in pl_out, True)
+
+        line_clash = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<line x1="0" y1="12" x2="120" y2="12" stroke="#d62728" stroke-width="2.5"></line>'
+            '<line x1="0" y1="28" x2="120" y2="28" stroke="#2ca02c" stroke-width="2.5"></line>',
+        )
+        ln_code, ln_out = run_check(line_clash, tmp, "cvd-line.html", cvd=True)
+        s.eq("red vs green <line> (stroke-width 2.5) exits 1 under --cvd", ln_code, 1)
+        s.eq("<line> clash reported under cvd-deuteranopia", "cvd-deuteranopia" in ln_out, True)
+
+        grid_hairline = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<line class="grid" x1="0" y1="10" x2="120" y2="10" stroke="#d62728" stroke-width="1"></line>'
+            '<line class="grid" x1="0" y1="20" x2="120" y2="20" stroke="#2ca02c" stroke-width="1"></line>'
+            '<line class="gl" x1="0" y1="30" x2="120" y2="30" stroke="#d62728" stroke-width="2"></line>'
+            '<line class="gl" x1="0" y1="36" x2="120" y2="36" stroke="#2ca02c" stroke-width="2"></line>'
+            '<rect x="0" width="55" height="40" fill="#2b4c7e"></rect>',
+        )
+        s.eq("hairline grid <line> and class=gl chrome do not trigger false CVD positives",
+             run_check(grid_hairline, tmp, "cvd-grid-hairline.html", cvd=True)[0], 0)
+
     s.eq("the hello dashboard exists", EXAMPLE.is_file(), True)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
@@ -126,6 +244,17 @@ def main() -> int:
     s.eq("verify_a11y on the hello dashboard exits 0", rc, 0)
     s.eq("and measured text rather than nothing", "text runs measured" in out, True)
     s.eq("and says what it did not check", "not checked here" in out, True)
+    s.eq("default run emits no CVD output", "(cvd)" not in out and "series colour" not in out, True)
+
+    for ex in CVD_EXAMPLES:
+        s.eq(f"shipped example exists: {ex.parent.name}/{ex.name}", ex.is_file(), True)
+        cbuf = io.StringIO()
+        with contextlib.redirect_stdout(cbuf):
+            crc = verify_a11y.main([str(ex), "--cvd"])
+        cout = cbuf.getvalue()
+        s.eq(f"verify_a11y --cvd passes on {ex.parent.name}/{ex.name}", crc, 0)
+        s.eq(f"--cvd prints series colour count for {ex.name}", "series colour(s) checked" in cout, True)
+        s.eq(f"--cvd updates not-checked footer for {ex.name}", "tritanopia" in cout, True)
     return s.finish()
 
 
