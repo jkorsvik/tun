@@ -751,6 +751,7 @@ def main() -> int:
             (ROOT / "examples/37-printable-onepager/ett-ark.html", "onepager"),
             (ROOT / "examples/23-process-diagram/tun-workflow.html", "process_diagram"),
             (ROOT / "examples/18-portable-slide-deck/maalebandet.html", "slide_deck"),
+            (ROOT / "examples/60-folder-workspace/mappe-arbeidsrom.html", "folder_workspace"),
         ]
         for target_p, expected_kind in kind_cases:
             got_kind = tun_artefact.detect_artefact_kind(target_p)
@@ -1179,6 +1180,84 @@ def main() -> int:
             chk(r_ac.returncode == 0 and auto_cube_out.with_suffix(".verify.png").is_file() and "verify_a11y: PASS" in r_ac.stdout,
                 "tun auto --shape cube --verify runs verify_dashboard.py + verify_a11y.py",
                 (r_ac.stderr or r_ac.stdout).strip())
+
+            # folder_workspace verified on a temp copy so examples/ stays clean
+            ws_copy = td / "mappe-arbeidsrom-copy.html"
+            shutil.copy2(ROOT / "examples/60-folder-workspace/mappe-arbeidsrom.html", ws_copy)
+            rv_ws = run_tun("verify", str(ws_copy), "--engines", "chromium")
+            chk(rv_ws.returncode == 0 and "(detected: folder_workspace)" in rv_ws.stdout,
+                "tun verify detects folder_workspace and passes core + a11y",
+                (rv_ws.stderr or rv_ws.stdout).strip())
+
+        section("14. Wave 6 CLI wiring: workspace aliases, export-pptx, refresh --watch & --emit-schedule")
+        for alias in ("workspace", "folder-workspace"):
+            r_ws_alias = run_tun("build", alias, "--help")
+            chk(r_ws_alias.returncode == 0, f"tun build {alias!r} resolves to build_folder_workspace.py",
+                r_ws_alias.stderr.strip())
+
+        # export-pptx end-to-end
+        pptx_out = td / "maalebandet.pptx"
+        r_pptx = run_tun(
+            "export-pptx",
+            "examples/18-portable-slide-deck/maalebandet.html",
+            "--out", str(pptx_out),
+            "--title", "CLI PPTX Test",
+            "--no-provenance-notes",
+        )
+        chk(r_pptx.returncode == 0 and pptx_out.is_file(),
+            "tun export-pptx exports valid .pptx from HTML slide deck", r_pptx.stderr.strip())
+        if pptx_out.is_file():
+            with zipfile.ZipFile(pptx_out, "r") as zf:
+                names = set(zf.namelist())
+                chk("ppt/presentation.xml" in names and "ppt/slides/slide1.xml" in names,
+                    "tun export-pptx output contains valid OOXML presentation and slides")
+
+        # refresh --emit-schedule cron & schtasks
+        r_cron = run_tun(
+            "refresh", str(auto_csv_out),
+            "--data", salgs,
+            "--emit-schedule", "cron",
+            "--cadence", "weekdays",
+            "--at", "07:30",
+        )
+        chk(r_cron.returncode == 0 and "30 7 * * 1-5" in r_cron.stdout and "refresh" in r_cron.stdout,
+            "tun refresh --emit-schedule cron prints weekday crontab entry", r_cron.stderr.strip())
+
+        r_sch = run_tun(
+            "refresh", str(auto_csv_out),
+            "--data", salgs,
+            "--emit-schedule", "schtasks",
+            "--job-name", "Salg Daglig",
+        )
+        chk(r_sch.returncode == 0 and 'schtasks /Create /TN "TunRefresh-salg-daglig"' in r_sch.stdout,
+            "tun refresh --emit-schedule schtasks prints Windows schtasks command", r_sch.stderr.strip())
+
+        # refresh --watch --max-cycles 1 --json
+        watch_csv = td / "watch-sales.csv"
+        shutil.copy2(ROOT / salgs, watch_csv)
+        r_watch = run_tun(
+            "refresh", str(auto_csv_out),
+            "--data", str(watch_csv),
+            "--watch",
+            "--interval", "0.05",
+            "--max-cycles", "1",
+            "--json",
+        )
+        chk(r_watch.returncode == 0, "tun refresh --watch --max-cycles 1 --json exits 0", r_watch.stderr.strip())
+        if r_watch.returncode == 0:
+            w_summary = json.loads(r_watch.stdout)
+            chk(w_summary.get("cycles") == 1 and w_summary.get("refreshes") == 1 and w_summary.get("failures") == 0,
+                f"tun refresh --watch JSON summary reports 1 cycle, 1 refresh, 0 failures (got {w_summary})")
+
+        # Refusal: combining --watch and --emit-schedule
+        r_both = run_tun(
+            "refresh", str(auto_csv_out),
+            "--data", str(watch_csv),
+            "--watch",
+            "--emit-schedule", "cron",
+        )
+        chk(r_both.returncode == 2 and "cannot combine" in r_both.stderr,
+            "tun refresh refuses combining --watch and --emit-schedule with exit 2", r_both.stderr.strip())
 
     print(f"\n{CHECKS - len(FAILED)}/{CHECKS} checks passed.")
     if FAILED:

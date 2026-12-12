@@ -57,6 +57,7 @@ REQUIRED_FOLLOWERS = (
     "examples/41-composition/sammensetning.html", "examples/44-cohort/kohort.html",
     "examples/32-rows-register/register.html",
     "examples/58-scenario-calculator/kalkulator.html", "examples/59-project-room/prosjektrom.html",
+    "examples/60-folder-workspace/mappe-arbeidsrom.html",
 )
 
 

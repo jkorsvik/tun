@@ -26,6 +26,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import export_pptx  # noqa: E402
 import i18n  # noqa: E402
 import tun_brand  # noqa: E402
 import tun_page  # noqa: E402
@@ -38,6 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=pathlib.Path, help="the .html file to write")
+    ap.add_argument("--pptx", type=pathlib.Path, default=None,
+                    help="also export an editable PowerPoint (.pptx) deck to this path")
     i18n.add_lang_argument(ap)
     tun_brand.add_arguments(ap)
     args = ap.parse_args(argv)
@@ -46,6 +49,9 @@ def main(argv: list[str] | None = None) -> int:
     # No builder ships an artefact past the Tier 1 ceiling (tools/build_size.py).
     tun_page.write_page(args.out, html)
     print(f"built {args.out}  ({args.out.stat().st_size / 1024:.1f} KB, {args.lang})")
+    if args.pptx is not None:
+        export_pptx.export_html_to_pptx(args.out, args.pptx)
+        print(f"exported {args.pptx}  ({args.pptx.stat().st_size / 1024:.1f} KB)")
     print("  next: replace the three sample slides and fill in the provenance comment, then\n"
           f"        uv run --extra verify python tools/verify_slide_deck.py {args.out} --out <dir>")
     return 0

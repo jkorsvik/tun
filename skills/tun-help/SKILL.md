@@ -22,8 +22,8 @@ Give a short, warm introduction in their language:
    who can open the folder opens it in their browser, offline too, with no Power BI licence,
    no workspace and nothing to install.
 2. **The verbs you can invoke from any folder** (as `/tun-...` or in plain words):
-   - **`tun-new`** — *build* a dashboard, scorecard, register, survey board, timeline, slide deck or any of the 29 shapes from a file
-   - **`tun-data`** — *refresh* the numbers in an existing artefact (or show the no-tooling drag-and-drop refresh)
+   - **`tun-new`** — *build* a dashboard, scorecard, register, survey board, timeline, slide deck (with editable `.pptx` via `tun export-pptx`), connected folder workspace, or any of the 30 shapes from a file
+   - **`tun-data`** — *refresh* an existing artefact in place (one-off, live `--watch`, OS `--emit-schedule`, or zero-tooling drag-and-drop)
    - **`tun-verify`** — *prove* a file in a real browser and inspect its screenshot before sharing
    - **`tun-publish`** — *share* via SharePoint, OneDrive or Atlassian Artifacts and draft the message
    - **`tun-process`** — *map* how work flows across people or teams as a swimlane HTML file
@@ -73,6 +73,8 @@ Give a short, warm introduction in their language:
 | "the monthly report with targets and status" | **`tun-new`** (scorecard) | nothing, once the direction and the bands are declared |
 | "do people stay / who comes back / where do they drop off" | **`tun-new`** (cohort grid) | nothing — one row per cohort, and a period that has not happened yet is hatched, not zero |
 | "which unit is the odd one out / do they all behave the same" | **`tun-new`** (small multiple) | nothing — one panel per group, all on one printed scale |
+| "a local workspace connected to a folder of notes and extracts" | **`tun-new`** (connected folder workspace) | nothing — offline snapshot + Chromium/Edge folder picker (with conflict guard) and Firefox/Safari fallback |
+| "a slide deck I can also export to PowerPoint (.pptx)" | **`tun-new`** (`--pptx` / `tun export-pptx`) | nothing — stdlib OOXML export, provenance kept in Slide 1 notes |
 | "the dataset is millions of rows, I just need the totals" | **`tun-new`** (cube mode) | nothing — 4 M rows fit in 0.81 MB |
 | "millions of rows **and** I must see individual records" | **`dashboard-bigdata`** | ⚠️ needs `dashboard-embed` first |
 

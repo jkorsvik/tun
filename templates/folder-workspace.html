@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="{{T:html_lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+{{TUN_FAVICON}}
+<!--
+  {{TITLE}}
+  PROVENANCE  (do not delete - this is how output gets traced back)
+    Source data : {{SOURCE_DESCRIPTION}}
+    Extracted   : {{EXTRACT_TIMESTAMP}}
+    Built       : {{BUILD_TIMESTAMP}}
+    Requested by: {{REQUESTED_BY}}
+    Made with   : Tún - tun.community
+    Records     : {{RECORDS_SUMMARY}}
+
+  This is a self-contained artefact: no server, no CDN dependency, no licence
+  required to view. It works offline, from a OneDrive/SharePoint-synced folder.
+
+  What this file is: a Connected Folder Workspace. On load it shows the embedded
+  seed snapshot (also rendered in full static HTML for no-JS previews). In
+  Chromium/Edge you can connect a local folder via the File System Access API
+  with explicit Read-only or Read/Write status and pre-write conflict protection.
+  In Firefox/Safari it switches to a safe fallback folder picker with download copy.
+-->
+<style>
+{{TOKEN_CSS}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.5rem}
+header .in,main,footer{max-width:78rem;margin:0 auto}
+h1{margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;font-weight:700;letter-spacing:-.02em}
+header .sub{margin:.5rem 0 0;font-size:.9375rem;line-height:1.5;opacity:.92}
+header .purpose{margin:.5rem 0 0;font-size:.9375rem;line-height:1.5;max-width:60rem;opacity:.95}
+main{padding:1.5rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.status-bar{background:var(--panel);border:1px solid var(--line);border-left:.3125rem solid var(--brand);
+  border-radius:.5rem;padding:1rem 1.25rem;margin:0 0 1.25rem;display:grid;gap:.875rem}
+.status-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1rem}
+.status-badges{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.status-pair{display:inline-flex;align-items:center;gap:.375rem;font-size:.875rem}
+.status-key{color:var(--muted);font-weight:700}
+.status-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .625rem;
+  border-radius:999px;font-size:.875rem;line-height:1.25rem;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.b-bad{background:var(--bad-bg);color:var(--bad-ink);border:1px solid var(--bad)}
+.b-active{background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--brand)}
+.b-muted{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.btn{font:inherit;font-size:.875rem;line-height:1.25rem;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:.375rem;
+  min-height:2.75rem;min-width:2.75rem;padding:.5rem 1rem;border-radius:.375rem;
+  border:1px solid var(--brand);background:var(--bg);color:var(--brand);cursor:pointer;
+  text-decoration:none}
+.btn:hover{background:var(--brand-soft);color:var(--on-brand-soft)}
+.btn-primary{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.btn-primary:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.btn-subtle{border-color:var(--line);background:var(--bg);color:var(--ink)}
+.btn-subtle:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.btn-danger{border-color:var(--bad);background:var(--bg);color:var(--bad-ink)}
+.btn-danger:hover{background:var(--bad-soft);color:var(--bad-ink);border-color:var(--bad)}
+.btn[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.btn:disabled{background:var(--panel);color:var(--muted);border-color:var(--line);cursor:not-allowed}
+.compat-notice{margin:0;padding:.75rem 1rem;border-radius:.375rem;
+  background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--brand);
+  font-size:.875rem;line-height:1.5}
+.nojs-note{margin:0 0 1.25rem;padding:.875rem 1rem;border-radius:.5rem;
+  background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--brand);
+  font-size:.875rem;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));
+  gap:.75rem;margin:0 0 1.25rem;padding:0;list-style:none}
+.kpis li{background:var(--panel);border:1px solid var(--line);border-left:.25rem solid var(--brand);
+  border-radius:.5rem;padding:.875rem 1rem;min-width:0}
+.kpis li.kpi-ok{border-left-color:var(--ok)}
+.kpis .k-label{display:block;font-size:.875rem;line-height:1.25rem;color:var(--muted);font-weight:600}
+.kpis .k-val{display:block;margin:.25rem 0;font-size:1.5rem;line-height:1.875rem;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.kpis .k-sub{display:block;font-size:.875rem;line-height:1.25rem;color:var(--muted)}
+.ws-grid{display:grid;grid-template-columns:minmax(18rem,22rem) minmax(0,1fr);
+  gap:1.25rem;align-items:start;margin:0 0 2rem}
+.ws-panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
+  padding:1.125rem 1.25rem;min-width:0}
+.panel-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:.5rem .75rem;margin:0 0 .875rem;padding-bottom:.5rem;border-bottom:2px solid var(--line)}
+.panel-head h2{margin:0;font-size:1.1875rem;line-height:1.5rem;font-weight:700}
+.panel-count{font-size:.875rem;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:.25rem;margin:0 0 .75rem}
+.field label{font-size:.875rem;line-height:1.25rem;font-weight:600;color:var(--muted)}
+.field input[type=search],.field input[type=text]{font:inherit;font-size:.875rem;line-height:1.25rem;
+  min-height:2.75rem;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;
+  background:var(--bg);color:var(--ink);width:100%}
+.pill-row{display:flex;flex-wrap:wrap;gap:.375rem;margin:0 0 .875rem}
+.pill{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;min-width:2.75rem;
+  padding:.375rem .75rem;border-radius:999px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+.pill:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.pill[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.sidebar-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .875rem}
+.new-note-form{background:var(--bg);border:1px solid var(--line);border-radius:.375rem;
+  padding:.875rem;margin:0 0 .875rem;display:grid;gap:.625rem}
+.new-note-form[hidden]{display:none}
+.new-note-btns{display:flex;flex-wrap:wrap;gap:.5rem}
+.form-err{margin:0;font-size:.875rem;line-height:1.4;color:var(--bad-ink);font-weight:600}
+.file-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.file-btn{width:100%;text-align:left;font:inherit;min-height:2.75rem;min-width:2.75rem;
+  padding:.75rem .875rem;border-radius:.375rem;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);cursor:pointer;display:grid;gap:.25rem}
+.file-btn:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--on-brand-soft)}
+.file-btn[aria-current="true"]{border-color:var(--brand);border-left:.25rem solid var(--brand);
+  background:var(--brand-soft);color:var(--on-brand-soft)}
+.file-btn-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.375rem}
+.file-name{font:700 .9375rem/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  overflow-wrap:anywhere}
+.file-meta-line{font-size:.875rem;line-height:1.3;color:var(--muted)}
+.file-btn[aria-current="true"] .file-meta-line,.file-btn:hover .file-meta-line{color:var(--on-brand-soft)}
+.empty-msg{margin:.5rem 0 0;padding:.875rem 1rem;border-radius:.375rem;
+  background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-size:.875rem}
+.skipped-box{margin:.875rem 0 0;border-top:1px solid var(--rule);padding-top:.5rem}
+.skipped-box summary{display:flex;align-items:center;min-height:2.75rem;cursor:pointer;
+  font-size:.875rem;font-weight:600;color:var(--muted);list-style:none}
+.skipped-box summary::-webkit-details-marker{display:none}
+.skipped-box summary::before{content:"▸";display:inline-block;width:1.125rem;flex-shrink:0}
+.skipped-box[open] summary::before{content:"▾"}
+.skipped-list{margin:.375rem 0 0;padding:0 0 0 1.25rem;font-size:.875rem;color:var(--muted);display:grid;gap:.25rem}
+.doc-head{display:grid;gap:.5rem;margin:0 0 1rem;padding-bottom:.875rem;border-bottom:1px solid var(--line)}
+.doc-title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem}
+.doc-filename{margin:0;font:700 1.125rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  overflow-wrap:anywhere}
+.doc-badges{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem}
+.doc-meta{display:flex;flex-wrap:wrap;gap:.375rem 1.25rem;margin:0;font-size:.875rem;color:var(--muted)}
+.doc-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:.5rem .75rem;margin:0 0 .875rem}
+.toolbar-group{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.conflict-banner{background:var(--bad-bg);color:var(--ink);border:2px solid var(--bad);
+  border-left:.375rem solid var(--bad);border-radius:.5rem;padding:1rem 1.125rem;
+  margin:0 0 1rem;display:grid;gap:.625rem}
+.conflict-banner[hidden]{display:none}
+.conflict-banner h3{margin:0;font-size:1.0625rem;line-height:1.4;color:var(--bad-ink)}
+.conflict-banner p{margin:0;font-size:.9375rem;line-height:1.5;color:var(--ink)}
+.conflict-times{font:600 .875rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+.conflict-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.25rem}
+.safety-banner{background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--brand);
+  border-left:.3125rem solid var(--brand);border-radius:.375rem;padding:.875rem 1rem;
+  margin:0 0 .875rem;display:grid;gap:.375rem}
+.safety-banner h3{margin:0;font-size:1rem;line-height:1.4}
+.safety-banner p{margin:0;font-size:.875rem;line-height:1.5}
+.editor-wrap{display:grid;gap:.5rem}
+.editor-wrap[hidden]{display:none}
+.editor-label{font-size:.875rem;font-weight:600;color:var(--muted)}
+.editor-area{width:100%;min-height:20rem;padding:.875rem;border:1px solid var(--line);
+  border-radius:.375rem;background:var(--bg);color:var(--ink);
+  font:400 .9375rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  resize:vertical;tab-size:2}
+.json-hint{margin:0;font-size:.875rem;font-weight:600}
+.json-hint.ok{color:var(--ok)}
+.json-hint.bad{color:var(--bad-ink)}
+.md-preview{background:var(--bg);border:1px solid var(--line);border-radius:.375rem;
+  padding:1rem 1.25rem;min-height:16rem}
+.md-preview[hidden]{display:none}
+.md-preview h3{margin:0 0 .625rem;font-size:1.1875rem;line-height:1.4}
+.md-preview h4{margin:1rem 0 .375rem;font-size:1rem;line-height:1.4;color:var(--brand)}
+.md-preview p{margin:0 0 .75rem;font-size:.9375rem;line-height:1.6}
+.md-preview ul{margin:0 0 .75rem;padding-left:1.375rem;display:grid;gap:.375rem;font-size:.9375rem}
+.md-preview pre,.code-block{margin:0;padding:.875rem 1rem;border-radius:.375rem;
+  background:var(--bg);border:1px solid var(--line);color:var(--ink);
+  font:400 .875rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.table-wrap{background:var(--bg);border:1px solid var(--line);border-radius:.375rem;
+  overflow-x:auto;max-width:100%}
+.table-wrap[hidden]{display:none}
+table{border-collapse:collapse;width:100%;font-size:.875rem;line-height:1.5}
+caption{text-align:left;padding:.625rem .75rem;font-size:.875rem;font-weight:600;color:var(--muted);
+  border-bottom:1px solid var(--line)}
+th,td{padding:.625rem .75rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+.num-cell{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.save-status{margin:.875rem 0 0;padding:.625rem .875rem;border-radius:.375rem;
+  background:var(--bg);border:1px solid var(--rule);font-size:.875rem;line-height:1.5;color:var(--muted)}
+.static-sec{margin:0 0 2rem}
+.static-sec h2{margin:0 0 .875rem;font-size:1.25rem;line-height:1.75rem;font-weight:700;
+  padding-bottom:.5rem;border-bottom:2px solid var(--line)}
+.static-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.file-link{display:inline-flex;align-items:center;gap:.375rem;min-height:2.75rem;min-width:2.75rem;
+  padding:.5rem .875rem;border-radius:.375rem;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:.875rem;font-weight:600;text-decoration:none}
+.file-link:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.static-cards{display:grid;gap:1.25rem}
+.static-card{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
+  padding:1.125rem 1.25rem;scroll-margin-top:1rem;min-width:0}
+.static-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:.5rem;margin:0 0 .5rem}
+.static-card h3{margin:0;font-size:1.0625rem;line-height:1.4;font-weight:700}
+.static-card h4{margin:.75rem 0 .25rem;font-size:.9375rem;line-height:1.4;color:var(--brand)}
+.static-card p{margin:0 0 .625rem;font-size:.9375rem;line-height:1.55}
+.static-card ul{margin:0 0 .625rem;padding-left:1.375rem;display:grid;gap:.25rem;font-size:.9375rem}
+.agree-sec{margin:0 0 2rem}
+.agree-sec h2{margin:0 0 .875rem;font-size:1.25rem;line-height:1.75rem;font-weight:700;
+  padding-bottom:.5rem;border-bottom:2px solid var(--line)}
+.agree-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr));gap:1rem}
+.agree-card{background:var(--panel);border:1px solid var(--line);border-left:.25rem solid var(--brand);
+  border-radius:.5rem;padding:1rem 1.125rem;min-width:0}
+.agree-card h3{margin:0 0 .375rem;font-size:1rem;line-height:1.4;font-weight:700}
+.agree-card p{margin:0;font-size:.875rem;line-height:1.55;color:var(--ink)}
+footer{padding:1.25rem 1.5rem 2rem;color:var(--muted);font-size:.875rem;line-height:1.5;
+  border-top:1px solid var(--line)}
+footer p{margin:.25rem 0}
+footer a{color:var(--brand)}
+html.js .nojs-note,html.js .static-only{display:none}
+html:not(.js) .js-only{display:none}
+@media (max-width:56rem){
+  .ws-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:44rem){
+  header{padding:1.25rem 1rem}
+  main{padding:1rem}
+  .status-bar,.ws-panel,.static-card,.agree-card{padding:.875rem 1rem}
+  .static-table-wrap{border:0;background:none;overflow:visible}
+  .static-table,.static-table tbody,.static-table tr,.static-table td{display:block}
+  .static-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .static-table tbody tr{border:1px solid var(--line);border-radius:.375rem;background:var(--bg);
+    margin:0 0 .75rem;padding:.5rem .75rem}
+  .static-table td{border-bottom:1px solid var(--rule);padding:.4rem 0;display:grid;
+    grid-template-columns:minmax(6rem,40%) 1fr;gap:.25rem .75rem;text-align:left}
+  .static-table tbody tr td:last-child{border-bottom:0}
+  .static-table td::before{content:attr(data-label);color:var(--muted);font-weight:600}
+  footer{padding:1rem 1rem 2rem}
+}
+@media print{
+  body{background:white;color:black}
+  header{background:white;color:black;border-bottom:2px solid black}
+  .status-actions,.compat-notice,.nojs-note,.ws-grid{display:none!important}
+  html.js .static-only{display:block!important}
+  .status-bar,.kpis li,.static-card,.agree-card{background:white;border-color:black;break-inside:avoid}
+  tr{break-inside:avoid}
+}
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme]) header{color:var(--ink);border-bottom:1px solid var(--line)}
+}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink);border-bottom:1px solid var(--line)}
+}
+{{TUN_CREDIT_CSS}}
+</style>
+</head>
+<body>
+<script>document.documentElement.className+=" js"</script>
+<header><div class="in">
+  <h1>{{TITLE}}</h1>
+  <p class="sub">{{SUBTITLE}}</p>
+  <p class="purpose">{{PURPOSE}}</p>
+</div></header>
+<main>
+  <section class="status-bar" id="mode-bar" aria-label="{{T:status_region}}">
+    <div class="status-row">
+      <div class="status-badges">
+        <span class="status-pair">
+          <span class="status-key">{{T:mode_label}}:</span>
+          <span class="badge b-active" id="mode-badge">{{T:mode_snapshot}}</span>
+        </span>
+        <span class="status-pair">
+          <span class="status-key">{{T:perm_label}}:</span>
+          <span class="badge b-muted" id="perm-badge">{{T:perm_snapshot}}</span>
+        </span>
+      </div>
+      <div class="status-actions js-only">
+        <button type="button" class="btn btn-primary" id="pick-dir-btn">{{T:btn_connect_folder}}</button>
+        <button type="button" class="btn btn-primary" id="fallback-dir-btn" hidden>{{T:btn_fallback_folder}}</button>
+        <input type="file" id="fallback-dir-input" webkitdirectory multiple hidden aria-label="{{T:btn_fallback_folder}}">
+        <button type="button" class="btn btn-subtle" id="refresh-dir-btn" hidden>{{T:btn_refresh_folder}}</button>
+        <button type="button" class="btn btn-subtle" id="return-snapshot-btn" hidden>{{T:btn_return_snapshot}}</button>
+        <button type="button" class="btn btn-subtle" id="export-bundle-btn">{{T:btn_export_json}}</button>
+        <button type="button" class="btn btn-subtle" id="export-md-btn">{{T:btn_export_md}}</button>
+      </div>
+    </div>
+    <p class="compat-notice js-only" id="compat-notice" hidden>{{T:compat_notice}}</p>
+  </section>
+
+  <p class="nojs-note">{{T:nojs_note}}</p>
+
+  <section aria-label="{{T:kpi_region}}">
+    <ul class="kpis" id="kpis">
+      <li class="kpi-ok">
+        <span class="k-label">{{T:kpi_files}}</span>
+        <span class="k-val" id="kpi-files">{{KPI_FILES_VAL}}</span>
+        <span class="k-sub" id="kpi-files-sub">{{KPI_FILES_SUB}}</span>
+      </li>
+      <li>
+        <span class="k-label">{{T:kpi_mode}}</span>
+        <span class="k-val" id="kpi-mode">{{T:kpi_source_snapshot}}</span>
+        <span class="k-sub" id="kpi-mode-sub">{{T:perm_snapshot}}</span>
+      </li>
+      <li>
+        <span class="k-label">{{T:kpi_csv_rows}}</span>
+        <span class="k-val" id="kpi-csv-rows">{{KPI_CSV_ROWS_VAL}}</span>
+        <span class="k-sub" id="kpi-csv-rows-sub">{{KPI_CSV_ROWS_SUB}}</span>
+      </li>
+      <li>
+        <span class="k-label">{{T:kpi_updated}}</span>
+        <span class="k-val" id="kpi-updated">{{KPI_UPDATED_VAL}}</span>
+        <span class="k-sub">{{T:kpi_updated_sub}}</span>
+      </li>
+    </ul>
+  </section>
+
+  <div class="ws-grid js-only" id="workspace-grid" aria-label="{{T:workspace_region}}">
+    <section class="ws-panel" aria-labelledby="files-h">
+      <div class="panel-head">
+        <h2 id="files-h">{{T:files_heading}}</h2>
+        <span class="panel-count" id="file-count">{{FILE_COUNT_LABEL}}</span>
+      </div>
+      <div class="field">
+        <label for="file-search">{{T:search_label}}</label>
+        <input type="search" id="file-search" placeholder="{{T:search_placeholder}}" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="pill-row" role="group" aria-label="{{T:kind_group_label}}">
+        <button type="button" class="pill" data-kind="all" aria-pressed="true">{{T:pill_all}}</button>
+        <button type="button" class="pill" data-kind="note" aria-pressed="false">{{T:pill_note}}</button>
+        <button type="button" class="pill" data-kind="csv" aria-pressed="false">{{T:pill_csv}}</button>
+        <button type="button" class="pill" data-kind="json" aria-pressed="false">{{T:pill_json}}</button>
+        <button type="button" class="pill" data-kind="html" aria-pressed="false">{{T:pill_html}}</button>
+      </div>
+      <div class="sidebar-actions">
+        <button type="button" class="btn" id="new-note-toggle">{{T:btn_new_note}}</button>
+      </div>
+      <form class="new-note-form" id="new-note-form" hidden novalidate>
+        <div class="field">
+          <label for="new-note-name">{{T:new_note_label}}</label>
+          <input type="text" id="new-note-name" placeholder="{{T:new_note_placeholder}}" autocomplete="off" spellcheck="false">
+        </div>
+        <p class="form-err" id="new-note-err" role="alert" hidden></p>
+        <div class="new-note-btns">
+          <button type="submit" class="btn btn-primary" id="new-note-create-btn">{{T:btn_create_note}}</button>
+          <button type="button" class="btn btn-subtle" id="new-note-cancel-btn">{{T:btn_cancel_note}}</button>
+        </div>
+      </form>
+      <ul class="file-list" id="file-list"></ul>
+      <p class="empty-msg" id="files-empty" hidden>{{T:files_empty}}</p>
+      <details class="skipped-box" id="skipped-box" hidden>
+        <summary id="skipped-summary"></summary>
+        <ul class="skipped-list" id="skipped-list"></ul>
+      </details>
+    </section>
+
+    <section class="ws-panel" id="inspector-pane" aria-labelledby="inspector-h">
+      <div class="panel-head">
+        <h2 id="inspector-h">{{T:inspector_heading}}</h2>
+        <span class="panel-count" id="doc-stats"></span>
+      </div>
+
+      <div class="doc-head" id="doc-head">
+        <div class="doc-title-row">
+          <p class="doc-filename" id="doc-filename"></p>
+          <div class="doc-badges" id="doc-badges"></div>
+        </div>
+        <p class="doc-meta" id="doc-meta"></p>
+      </div>
+
+      <div class="conflict-banner" id="conflict-banner" role="alert" hidden>
+        <h3>{{T:conflict_title}}</h3>
+        <p>{{T:conflict_body}}</p>
+        <p class="conflict-times" id="conflict-times"></p>
+        <div class="conflict-actions">
+          <button type="button" class="btn btn-primary" id="conflict-reload-btn">{{T:btn_conflict_reload}}</button>
+          <button type="button" class="btn btn-danger" id="conflict-force-btn">{{T:btn_conflict_force}}</button>
+        </div>
+      </div>
+
+      <div class="doc-toolbar" id="doc-toolbar">
+        <div class="toolbar-group" id="view-switch-group">
+          <button type="button" class="btn btn-subtle" id="view-table-btn" aria-pressed="true" hidden>{{T:btn_view_table}}</button>
+          <button type="button" class="btn btn-subtle" id="view-raw-btn" aria-pressed="false" hidden>{{T:btn_view_raw}}</button>
+          <button type="button" class="btn btn-subtle" id="view-edit-btn" aria-pressed="true" hidden>{{T:btn_view_edit}}</button>
+          <button type="button" class="btn btn-subtle" id="view-preview-btn" aria-pressed="false" hidden>{{T:btn_view_preview}}</button>
+          <button type="button" class="btn btn-subtle" id="format-json-btn" hidden>{{T:btn_format_json}}</button>
+        </div>
+        <div class="toolbar-group" id="file-action-group">
+          <button type="button" class="btn btn-primary" id="save-file-btn" hidden>{{T:btn_save_folder}}</button>
+          <button type="button" class="btn" id="download-file-btn">{{T:btn_download_copy}}</button>
+          <button type="button" class="btn btn-subtle" id="revert-file-btn" hidden>{{T:btn_revert}}</button>
+        </div>
+      </div>
+
+      <div class="safety-banner" id="html-safety-wrap" hidden>
+        <h3>{{T:html_safety_title}}</h3>
+        <p>{{T:html_safety_body}}</p>
+        <p id="html-trunc-note" hidden></p>
+      </div>
+      <pre class="code-block" id="html-source-preview" hidden></pre>
+
+      <div class="table-wrap" id="csv-table-wrap" hidden></div>
+      <div class="md-preview" id="md-preview" hidden></div>
+
+      <div class="editor-wrap" id="editor-wrap">
+        <label class="editor-label" for="file-editor">{{T:editor_label}}</label>
+        <textarea class="editor-area" id="file-editor" spellcheck="false"></textarea>
+        <p class="json-hint" id="json-hint" hidden></p>
+      </div>
+
+      <p class="save-status" id="save-status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <section class="static-sec static-only" id="static-seed-view" aria-labelledby="static-h">
+    <h2 id="static-h">{{T:static_files_heading}}</h2>
+    <nav class="static-nav" aria-label="{{T:static_jump_label}}">
+{{STATIC_NAV_HTML}}
+    </nav>
+    <div class="static-cards">
+{{STATIC_CARDS_HTML}}
+    </div>
+  </section>
+
+  <section class="agree-sec" id="agreement" aria-labelledby="agree-h">
+    <h2 id="agree-h">{{T:agreement_heading}}</h2>
+    <div class="agree-grid">
+      <article class="agree-card">
+        <h3>{{T:agreement_access_title}}</h3>
+        <p id="agree-access">{{AGREE_ACCESS}}</p>
+      </article>
+      <article class="agree-card">
+        <h3>{{T:agreement_conflict_title}}</h3>
+        <p id="agree-conflict">{{AGREE_CONFLICT}}</p>
+      </article>
+      <article class="agree-card">
+        <h3>{{T:agreement_browser_title}}</h3>
+        <p id="agree-browser">{{AGREE_BROWSER}}</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>{{T:footer_note}}</p>
+  <p>{{SOURCE_LINE}} · {{T:footer_built}} {{BUILD_TIMESTAMP}}{{TUN_CREDIT}}</p>
+  {{FEEDBACK_BLOCK}}
+</footer>
+<script>
+(function(){
+"use strict";
+var CFG={{WS_CONFIG_JSON}};
+var S=CFG.strings;
+var MAX_FILE_BYTES=5*1024*1024;
+var HTML_SNIPPET_LIMIT=12000;
+var EXT_TO_KIND={md:"markdown",txt:"text",csv:"csv",json:"json",html:"html"};
+var KIND_LABELS={markdown:S.kindMarkdown,text:S.kindText,csv:S.kindCsv,json:S.kindJson,html:S.kindHtml};
+var WINDOWS_RESERVED_RE=/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/;
+var HAS_FS_PICKER=(typeof window.showDirectoryPicker==="function");
+
+var state={
+  mode:"snapshot",
+  folderName:"",
+  dirHandle:null,
+  canWrite:false,
+  files:[],
+  skipped:[],
+  activeId:null,
+  filterQuery:"",
+  filterKind:"all",
+  viewMode:"edit",
+  pendingConflict:null,
+  saving:false,
+  creating:false
+};
+
+var elModeBadge=document.getElementById("mode-badge");
+var elPermBadge=document.getElementById("perm-badge");
+var elPickBtn=document.getElementById("pick-dir-btn");
+var elFallbackBtn=document.getElementById("fallback-dir-btn");
+var elFallbackInput=document.getElementById("fallback-dir-input");
+var elRefreshBtn=document.getElementById("refresh-dir-btn");
+var elReturnBtn=document.getElementById("return-snapshot-btn");
+var elExportJsonBtn=document.getElementById("export-bundle-btn");
+var elExportMdBtn=document.getElementById("export-md-btn");
+var elCompatNotice=document.getElementById("compat-notice");
+var elKpiFiles=document.getElementById("kpi-files");
+var elKpiFilesSub=document.getElementById("kpi-files-sub");
+var elKpiMode=document.getElementById("kpi-mode");
+var elKpiModeSub=document.getElementById("kpi-mode-sub");
+var elKpiCsvRows=document.getElementById("kpi-csv-rows");
+var elKpiCsvRowsSub=document.getElementById("kpi-csv-rows-sub");
+var elKpiUpdated=document.getElementById("kpi-updated");
+var elFileCount=document.getElementById("file-count");
+var elFileSearch=document.getElementById("file-search");
+var elPills=document.querySelectorAll(".pill[data-kind]");
+var elNewNoteToggle=document.getElementById("new-note-toggle");
+var elNewNoteForm=document.getElementById("new-note-form");
+var elNewNoteName=document.getElementById("new-note-name");
+var elNewNoteErr=document.getElementById("new-note-err");
+var elNewNoteCreate=document.getElementById("new-note-create-btn");
+var elNewNoteCancel=document.getElementById("new-note-cancel-btn");
+var elFileList=document.getElementById("file-list");
+var elFilesEmpty=document.getElementById("files-empty");
+var elSkippedBox=document.getElementById("skipped-box");
+var elSkippedSummary=document.getElementById("skipped-summary");
+var elSkippedList=document.getElementById("skipped-list");
+var elDocStats=document.getElementById("doc-stats");
+var elDocFilename=document.getElementById("doc-filename");
+var elDocBadges=document.getElementById("doc-badges");
+var elDocMeta=document.getElementById("doc-meta");
+var elConflictBanner=document.getElementById("conflict-banner");
+var elConflictTimes=document.getElementById("conflict-times");
+var elConflictReload=document.getElementById("conflict-reload-btn");
+var elConflictForce=document.getElementById("conflict-force-btn");
+var elViewTableBtn=document.getElementById("view-table-btn");
+var elViewRawBtn=document.getElementById("view-raw-btn");
+var elViewEditBtn=document.getElementById("view-edit-btn");
+var elViewPreviewBtn=document.getElementById("view-preview-btn");
+var elFormatJsonBtn=document.getElementById("format-json-btn");
+var elSaveBtn=document.getElementById("save-file-btn");
+var elDownloadBtn=document.getElementById("download-file-btn");
+var elRevertBtn=document.getElementById("revert-file-btn");
+var elHtmlSafety=document.getElementById("html-safety-wrap");
+var elHtmlTrunc=document.getElementById("html-trunc-note");
+var elHtmlPreview=document.getElementById("html-source-preview");
+var elCsvWrap=document.getElementById("csv-table-wrap");
+var elMdPreview=document.getElementById("md-preview");
+var elEditorWrap=document.getElementById("editor-wrap");
+var elEditor=document.getElementById("file-editor");
+var elJsonHint=document.getElementById("json-hint");
+var elSaveStatus=document.getElementById("save-status");
+
+function fmt(tpl,vars){
+  var out=String(tpl||"");
+  if(!vars){return out;}
+  Object.keys(vars).forEach(function(k){
+    out=out.split("{"+k+"}").join(String(vars[k]));
+  });
+  return out;
+}
+
+function clearNode(node){
+  while(node.firstChild){node.removeChild(node.firstChild);}
+}
+
+function byteLen(str){
+  if(typeof TextEncoder==="function"){
+    return new TextEncoder().encode(str).length;
+  }
+  return str.length;
+}
+
+function hashText(str){
+  var h1=0x811c9dc5;
+  var h2=0x01000193;
+  for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i);
+    h1^=c;
+    h1=Math.imul(h1,0x01000193);
+    h2^=(c+i);
+    h2=Math.imul(h2,0x85ebca6b);
+  }
+  return ((h1>>>0).toString(16).padStart(8,"0"))+((h2>>>0).toString(16).padStart(8,"0"));
+}
+
+function formatBytes(n){
+  if(n<1024){return n+" B";}
+  var kb=n/1024;
+  if(kb<1024){return kb.toFixed(1).replace(".",CFG.dec)+" KB";}
+  return (kb/1024).toFixed(2).replace(".",CFG.dec)+" MB";
+}
+
+function formatIsoDate(ms){
+  if(!ms&&ms!==0){return CFG.dash;}
+  var d=new Date(ms);
+  if(isNaN(d.getTime())){return CFG.dash;}
+  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");
+}
+
+function formatTimestamp(ms){
+  var d=new Date(ms);
+  if(isNaN(d.getTime())){return String(ms);}
+  return formatIsoDate(ms)+" "+String(d.getUTCHours()).padStart(2,"0")+":"+String(d.getUTCMinutes()).padStart(2,"0")+":"+String(d.getUTCSeconds()).padStart(2,"0")+" UTC";
+}
+
+function detectDelimiter(text){
+  var lines=String(text||"").split(/\r?\n/);
+  var firstLine="";
+  for(var i=0;i<lines.length;i++){
+    if(lines[i].trim()){firstLine=lines[i];break;}
+  }
+  var commas=(firstLine.match(/,/g)||[]).length;
+  var semis=(firstLine.match(/;/g)||[]).length;
+  return semis>commas?";":",";
+}
+
+function parseCsv(text){
+  var cleaned=String(text||"").replace(/^\ufeff/,"");
+  if(!cleaned.trim()){return [];}
+  var delim=detectDelimiter(cleaned);
+  var rows=[];
+  var row=[];
+  var field="";
+  var inQuotes=false;
+  for(var i=0;i<cleaned.length;i++){
+    var ch=cleaned[i];
+    if(inQuotes){
+      if(ch==="\""){
+        if(cleaned[i+1]==="\""){field+="\"";i++;}
+        else{inQuotes=false;}
+      }else{
+        field+=ch;
+      }
+    }else{
+      if(ch==="\""&&field.length===0){
+        inQuotes=true;
+      }else if(ch===delim){
+        row.push(field);
+        field="";
+      }else if(ch==="\r"||ch==="\n"){
+        if(ch==="\r"&&cleaned[i+1]==="\n"){i++;}
+        row.push(field);
+        if(row.some(function(cell){return cell.trim()!=="";})){rows.push(row);}
+        row=[];
+        field="";
+      }else{
+        field+=ch;
+      }
+    }
+  }
+  row.push(field);
+  if(row.some(function(cell){return cell.trim()!=="";})){rows.push(row);}
+  return rows;
+}
+
+function looksNumeric(val){
+  var s=String(val||"").trim().replace(/[\s\u00a0]/g,"");
+  if(!s){return false;}
+  return /^-?\d+([.,]\d+)?%?$/.test(s);
+}
+
+function makeBadge(text,cls){
+  var sp=document.createElement("span");
+  sp.className="badge "+cls;
+  sp.textContent=text;
+  return sp;
+}
+
+function kindGroup(kind){
+  if(kind==="markdown"||kind==="text"){return "note";}
+  return kind;
+}
+
+function isDirty(item){
+  return !!item&&item.kind!=="html"&&item.draft!==item.content;
+}
+
+function itemSize(item){
+  if(!item){return 0;}
+  if(item.kind==="html"&&item.loadedSize!==null&&item.loadedSize!==undefined){return item.loadedSize;}
+  return byteLen(item.draft);
+}
+
+function makeFileEntry(opts){
+  var content=String(opts.content||"");
+  var loadedSize=(opts.loadedSize!==undefined&&opts.loadedSize!==null)?opts.loadedSize:byteLen(content);
+  return {
+    id:opts.id,
+    name:opts.name,
+    kind:opts.kind,
+    title:opts.title||opts.name,
+    owner:opts.owner||"",
+    updated:opts.updated||CFG.dash,
+    summary:opts.summary||"",
+    content:content,
+    draft:content,
+    handle:opts.handle||null,
+    loadedLastModified:(opts.loadedLastModified!==undefined)?opts.loadedLastModified:null,
+    loadedSize:loadedSize,
+    loadedDigest:hashText(content),
+    truncated:!!opts.truncated,
+    totalChars:(opts.totalChars!==undefined)?opts.totalChars:content.length
+  };
+}
+
+function activeFile(){
+  for(var i=0;i<state.files.length;i++){
+    if(state.files[i].id===state.activeId){return state.files[i];}
+  }
+  return null;
+}
+
+function setStatus(msg){
+  elSaveStatus.textContent=msg;
+}
+
+function loadSeedSnapshot(){
+  state.mode="snapshot";
+  state.folderName="";
+  state.dirHandle=null;
+  state.canWrite=false;
+  state.skipped=[];
+  state.pendingConflict=null;
+  state.files=CFG.seedFiles.map(function(f,idx){
+    return makeFileEntry({
+      id:"seed-"+idx,
+      name:f.name,
+      kind:f.kind,
+      title:f.title,
+      owner:f.owner,
+      updated:f.updated,
+      summary:f.summary,
+      content:f.content
+    });
+  });
+  state.activeId=state.files.length?state.files[0].id:null;
+  state.viewMode=defaultViewFor(activeFile());
+  hideConflict();
+  renderAll();
+  setStatus(fmt(S.statusSnapshotLoaded,{count:state.files.length}));
+}
+
+function defaultViewFor(item){
+  if(!item){return "edit";}
+  if(item.kind==="csv"){return "table";}
+  if(item.kind==="html"){return "html";}
+  return "edit";
+}
+
+function hideConflict(){
+  state.pendingConflict=null;
+  elConflictBanner.hidden=true;
+}
+
+function renderStatusBar(){
+  if(state.mode==="connected"){
+    elModeBadge.textContent=fmt(S.modeConnected,{folder:state.folderName});
+    elModeBadge.className="badge b-ok";
+    elPermBadge.textContent=state.canWrite?S.permReadWrite:S.permReadOnly;
+    elPermBadge.className=state.canWrite?"badge b-ok":"badge b-muted";
+    elRefreshBtn.hidden=false;
+    elReturnBtn.hidden=false;
+  }else if(state.mode==="fallback"){
+    elModeBadge.textContent=fmt(S.modeFallback,{folder:state.folderName});
+    elModeBadge.className="badge b-active";
+    elPermBadge.textContent=S.permFallback;
+    elPermBadge.className="badge b-muted";
+    elRefreshBtn.hidden=true;
+    elReturnBtn.hidden=false;
+  }else{
+    elModeBadge.textContent=S.modeSnapshot;
+    elModeBadge.className="badge b-active";
+    elPermBadge.textContent=S.permSnapshot;
+    elPermBadge.className="badge b-muted";
+    elRefreshBtn.hidden=true;
+    elReturnBtn.hidden=true;
+  }
+  elPickBtn.hidden=!HAS_FS_PICKER;
+  elFallbackBtn.hidden=HAS_FS_PICKER;
+  elCompatNotice.hidden=HAS_FS_PICKER;
+}
+
+function renderKpis(){
+  var notes=0,csvs=0,jsons=0,htmls=0,csvRows=0,latest="";
+  state.files.forEach(function(f){
+    if(f.kind==="markdown"||f.kind==="text"){notes++;}
+    else if(f.kind==="csv"){
+      csvs++;
+      var parsed=parseCsv(f.draft);
+      if(parsed.length>1){csvRows+=parsed.length-1;}
+    }else if(f.kind==="json"){jsons++;}
+    else if(f.kind==="html"){htmls++;}
+    if(f.updated&&/^\d{4}-\d{2}-\d{2}$/.test(f.updated)&&f.updated>latest){latest=f.updated;}
+  });
+  elKpiFiles.textContent=String(state.files.length);
+  elKpiFilesSub.textContent=fmt(S.kpiFilesSub,{notes:notes,csvs:csvs,jsons:jsons,htmls:htmls});
+  if(state.mode==="connected"){
+    elKpiMode.textContent=state.folderName;
+    elKpiModeSub.textContent=state.canWrite?S.permReadWrite:S.permReadOnly;
+  }else if(state.mode==="fallback"){
+    elKpiMode.textContent=state.folderName;
+    elKpiModeSub.textContent=S.permFallback;
+  }else{
+    elKpiMode.textContent=S.kpiSourceSnapshot;
+    elKpiModeSub.textContent=S.permSnapshot;
+  }
+  elKpiCsvRows.textContent=String(csvRows);
+  elKpiCsvRowsSub.textContent=fmt(S.kpiCsvRowsSub,{csvs:csvs});
+  elKpiUpdated.textContent=latest||CFG.dash;
+}
+
+function filteredFiles(){
+  var q=state.filterQuery.trim().toLowerCase();
+  return state.files.filter(function(f){
+    if(state.filterKind!=="all"&&kindGroup(f.kind)!==state.filterKind){return false;}
+    if(!q){return true;}
+    var hay=(f.name+" "+(f.title||"")+" "+(f.summary||"")+" "+(f.kind==="html"?"":f.draft)).toLowerCase();
+    return hay.indexOf(q)!==-1;
+  });
+}
+
+function renderFileList(){
+  var visible=filteredFiles();
+  elFileCount.textContent=fmt(S.fileCount,{shown:visible.length,total:state.files.length});
+  clearNode(elFileList);
+  var frag=document.createDocumentFragment();
+  visible.forEach(function(f){
+    var li=document.createElement("li");
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="file-btn";
+    btn.setAttribute("data-file-name",f.name);
+    if(f.id===state.activeId){btn.setAttribute("aria-current","true");}
+
+    var top=document.createElement("span");
+    top.className="file-btn-top";
+    var nameSpan=document.createElement("span");
+    nameSpan.className="file-name";
+    nameSpan.textContent=f.name;
+    top.appendChild(nameSpan);
+
+    var badgesWrap=document.createElement("span");
+    badgesWrap.className="doc-badges";
+    badgesWrap.appendChild(makeBadge(KIND_LABELS[f.kind]||f.kind.toUpperCase(),f.kind==="csv"?"b-ok":"b-active"));
+    if(isDirty(f)){badgesWrap.appendChild(makeBadge(S.badgeDirty,"b-bad"));}
+    top.appendChild(badgesWrap);
+    btn.appendChild(top);
+
+    var meta=document.createElement("span");
+    meta.className="file-meta-line";
+    meta.textContent=formatBytes(itemSize(f))+" · "+f.updated;
+    btn.appendChild(meta);
+
+    btn.addEventListener("click",function(){
+      state.activeId=f.id;
+      state.viewMode=defaultViewFor(f);
+      hideConflict();
+      renderFileList();
+      renderInspector();
+    });
+    li.appendChild(btn);
+    frag.appendChild(li);
+  });
+  elFileList.appendChild(frag);
+  elFilesEmpty.hidden=visible.length>0;
+
+  if(state.skipped.length>0){
+    elSkippedBox.hidden=false;
+    elSkippedSummary.textContent=fmt(S.skippedSummary,{count:state.skipped.length});
+    clearNode(elSkippedList);
+    var sFrag=document.createDocumentFragment();
+    state.skipped.forEach(function(sk){
+      var li=document.createElement("li");
+      var reason=S.skippedReasons[sk.reason]||sk.reason;
+      li.textContent=sk.name+" — "+reason;
+      sFrag.appendChild(li);
+    });
+    elSkippedList.appendChild(sFrag);
+  }else{
+    elSkippedBox.hidden=true;
+    clearNode(elSkippedList);
+  }
+}
+
+function renderCsvTable(item){
+  clearNode(elCsvWrap);
+  var rows=parseCsv(item.draft);
+  if(!rows.length){
+    var empty=document.createElement("p");
+    empty.className="empty-msg";
+    empty.textContent=S.csvEmpty;
+    elCsvWrap.appendChild(empty);
+    return;
+  }
+  var headers=rows[0];
+  var bodyRows=rows.slice(1);
+  var table=document.createElement("table");
+  var cap=document.createElement("caption");
+  cap.textContent=fmt(S.csvCaption,{name:item.name})+" ("+fmt(S.csvStats,{rows:bodyRows.length,cols:headers.length})+")";
+  table.appendChild(cap);
+
+  var thead=document.createElement("thead");
+  var htr=document.createElement("tr");
+  headers.forEach(function(h){
+    var th=document.createElement("th");
+    th.scope="col";
+    th.textContent=h;
+    htr.appendChild(th);
+  });
+  thead.appendChild(htr);
+  table.appendChild(thead);
+
+  var tbody=document.createElement("tbody");
+  bodyRows.forEach(function(r){
+    var tr=document.createElement("tr");
+    headers.forEach(function(h,idx){
+      var td=document.createElement("td");
+      var cell=(idx<r.length?r[idx]:"");
+      td.textContent=cell;
+      if(looksNumeric(cell)){td.className="num-cell";}
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  elCsvWrap.appendChild(table);
+}
+
+function renderMarkdownSafe(text,container){
+  clearNode(container);
+  var frag=document.createDocumentFragment();
+  var lines=String(text||"").split(/\r?\n/);
+  var listEl=null;
+  function flushList(){
+    if(listEl){frag.appendChild(listEl);listEl=null;}
+  }
+  lines.forEach(function(rawLine){
+    var line=rawLine.trim();
+    if(!line){flushList();return;}
+    if(line.indexOf("# ")===0){
+      flushList();
+      var h3=document.createElement("h3");
+      h3.textContent=line.slice(2).trim();
+      frag.appendChild(h3);
+    }else if(line.indexOf("## ")===0||line.indexOf("### ")===0){
+      flushList();
+      var h4=document.createElement("h4");
+      h4.textContent=line.replace(/^#+\s+/,"");
+      frag.appendChild(h4);
+    }else if(line.indexOf("- ")===0||line.indexOf("* ")===0){
+      if(!listEl){listEl=document.createElement("ul");}
+      var li=document.createElement("li");
+      li.textContent=line.slice(2).trim();
+      listEl.appendChild(li);
+    }else{
+      flushList();
+      var p=document.createElement("p");
+      p.textContent=line;
+      frag.appendChild(p);
+    }
+  });
+  flushList();
+  container.appendChild(frag);
+}
+
+function updateJsonStatus(item){
+  if(!item||item.kind!=="json"){
+    elJsonHint.hidden=true;
+    return;
+  }
+  elJsonHint.hidden=false;
+  try{
+    JSON.parse(item.draft);
+    elJsonHint.textContent=S.jsonValid;
+    elJsonHint.className="json-hint ok";
+  }catch(err){
+    elJsonHint.textContent=fmt(S.jsonInvalid,{err:err&&err.message?err.message:String(err)});
+    elJsonHint.className="json-hint bad";
+  }
+}
+
+function renderDocHeader(item){
+  var dirty=isDirty(item);
+  var size=itemSize(item);
+  elDocFilename.textContent=item.name;
+  clearNode(elDocBadges);
+  elDocBadges.appendChild(makeBadge(KIND_LABELS[item.kind]||item.kind.toUpperCase(),item.kind==="csv"?"b-ok":"b-active"));
+  if(item.kind==="html"){elDocBadges.appendChild(makeBadge(S.badgeReadOnly,"b-muted"));}
+  if(dirty){elDocBadges.appendChild(makeBadge(S.badgeDirty,"b-bad"));}
+
+  var lines=item.draft?item.draft.split(/\r?\n/).length:0;
+  var metaParts=[];
+  if(item.owner){metaParts.push(S.metaOwner+": "+item.owner);}
+  metaParts.push(S.metaUpdated+": "+item.updated);
+  metaParts.push(S.metaSize+": "+formatBytes(size));
+  metaParts.push(S.metaLines+": "+lines);
+  elDocMeta.textContent=metaParts.join(" · ");
+  elDocStats.textContent=formatBytes(size);
+  elRevertBtn.hidden=(item.kind==="html"||!dirty);
+}
+
+function renderInspector(){
+  var item=activeFile();
+  if(!item){
+    elDocFilename.textContent=CFG.dash;
+    clearNode(elDocBadges);
+    elDocMeta.textContent="";
+    elDocStats.textContent="";
+    elEditorWrap.hidden=true;
+    elCsvWrap.hidden=true;
+    elMdPreview.hidden=true;
+    elHtmlSafety.hidden=true;
+    elHtmlPreview.hidden=true;
+    elSaveBtn.hidden=true;
+    elDownloadBtn.hidden=true;
+    elRevertBtn.hidden=true;
+    return;
+  }
+
+  renderDocHeader(item);
+
+  var isHtml=(item.kind==="html");
+  var isCsv=(item.kind==="csv");
+  var isMd=(item.kind==="markdown");
+  var isJson=(item.kind==="json");
+
+  elViewTableBtn.hidden=!isCsv;
+  elViewRawBtn.hidden=!isCsv;
+  elViewEditBtn.hidden=!isMd;
+  elViewPreviewBtn.hidden=!isMd;
+  elFormatJsonBtn.hidden=!isJson;
+
+  elViewTableBtn.setAttribute("aria-pressed",String(state.viewMode==="table"));
+  elViewRawBtn.setAttribute("aria-pressed",String(state.viewMode==="raw"));
+  elViewEditBtn.setAttribute("aria-pressed",String(state.viewMode==="edit"));
+  elViewPreviewBtn.setAttribute("aria-pressed",String(state.viewMode==="preview"));
+
+  var showDirectSave=(!isHtml&&state.mode==="connected"&&state.canWrite&&!!item.handle);
+  elSaveBtn.hidden=!showDirectSave;
+  elSaveBtn.disabled=state.saving;
+  elConflictForce.disabled=state.saving;
+  elDownloadBtn.hidden=false;
+
+  elHtmlSafety.hidden=!isHtml;
+  elHtmlPreview.hidden=!isHtml;
+  if(isHtml){
+    elCsvWrap.hidden=true;
+    elMdPreview.hidden=true;
+    elEditorWrap.hidden=true;
+    elHtmlPreview.textContent=item.draft;
+    if(item.truncated){
+      elHtmlTrunc.hidden=false;
+      elHtmlTrunc.textContent=fmt(S.htmlTruncated,{shown:item.draft.length,total:item.totalChars});
+    }else{
+      elHtmlTrunc.hidden=true;
+    }
+    return;
+  }
+
+  if(isCsv&&state.viewMode==="table"){
+    renderCsvTable(item);
+    elCsvWrap.hidden=false;
+    elMdPreview.hidden=true;
+    elEditorWrap.hidden=true;
+    return;
+  }
+  if(isMd&&state.viewMode==="preview"){
+    renderMarkdownSafe(item.draft,elMdPreview);
+    elMdPreview.hidden=false;
+    elCsvWrap.hidden=true;
+    elEditorWrap.hidden=true;
+    return;
+  }
+
+  elCsvWrap.hidden=true;
+  elMdPreview.hidden=true;
+  elEditorWrap.hidden=false;
+  if(elEditor.value!==item.draft){elEditor.value=item.draft;}
+  updateJsonStatus(item);
+}
+
+function renderAll(){
+  renderStatusBar();
+  renderKpis();
+  renderFileList();
+  renderInspector();
+}
+
+function triggerDownload(filename,text,mime){
+  var blob=new Blob([text],{type:mime||"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+}
+
+async function inspectDirPermission(dirHandle){
+  if(typeof dirHandle.queryPermission==="function"){
+    try{
+      var st=await dirHandle.queryPermission({mode:"readwrite"});
+      if(st!=="granted"&&typeof dirHandle.requestPermission==="function"){
+        st=await dirHandle.requestPermission({mode:"readwrite"});
+      }
+      return st==="granted";
+    }catch(_err){
+      return false;
+    }
+  }
+  return typeof dirHandle.getFileHandle==="function";
+}
+
+async function readConnectedDirectory(dirHandle){
+  var loaded=[];
+  var skipped=[];
+  var idx=0;
+  var iter=typeof dirHandle.entries==="function"?dirHandle.entries():dirHandle.values();
+  for await (var entry of iter){
+    var name,handle;
+    if(Array.isArray(entry)){name=entry[0];handle=entry[1];}
+    else{name=entry.name;handle=entry;}
+    if(!name||name.charAt(0)==="."){
+      skipped.push({name:name||".",reason:"hidden"});
+      continue;
+    }
+    if(handle.kind==="directory"){
+      skipped.push({name:name+"/",reason:"subfolder"});
+      continue;
+    }
+    var dot=name.lastIndexOf(".");
+    var ext=dot>0?name.slice(dot+1).toLowerCase():"";
+    var kind=EXT_TO_KIND[ext];
+    if(!kind){
+      skipped.push({name:name,reason:"unsupported"});
+      continue;
+    }
+    try{
+      var file=await handle.getFile();
+      if(file.size>MAX_FILE_BYTES){
+        skipped.push({name:name,reason:"too_large"});
+        continue;
+      }
+      var text=await file.text();
+      var truncated=false;
+      var totalChars=text.length;
+      if(kind==="html"&&text.length>HTML_SNIPPET_LIMIT){
+        text=text.slice(0,HTML_SNIPPET_LIMIT);
+        truncated=true;
+      }
+      loaded.push(makeFileEntry({
+        id:"fs-"+(idx++),
+        name:name,
+        kind:kind,
+        updated:formatIsoDate(file.lastModified),
+        content:text,
+        handle:handle,
+        loadedLastModified:file.lastModified,
+        loadedSize:file.size,
+        truncated:truncated,
+        totalChars:totalChars
+      }));
+    }catch(_readErr){
+      skipped.push({name:name,reason:"unreadable"});
+    }
+  }
+  loaded.sort(function(a,b){return a.name.toLowerCase().localeCompare(b.name.toLowerCase());});
+  return {files:loaded,skipped:skipped};
+}
+
+async function connectFolder(){
+  if(!HAS_FS_PICKER){return;}
+  try{
+    var dirHandle;
+    try{
+      dirHandle=await window.showDirectoryPicker({mode:"readwrite"});
+    }catch(err){
+      if(err&&err.name==="TypeError"){
+        dirHandle=await window.showDirectoryPicker();
+      }else{
+        throw err;
+      }
+    }
+    var canWrite=await inspectDirPermission(dirHandle);
+    var res=await readConnectedDirectory(dirHandle);
+    state.mode="connected";
+    state.folderName=dirHandle.name||"folder";
+    state.dirHandle=dirHandle;
+    state.canWrite=canWrite;
+    state.files=res.files;
+    state.skipped=res.skipped;
+    state.activeId=res.files.length?res.files[0].id:null;
+    state.viewMode=defaultViewFor(activeFile());
+    hideConflict();
+    renderAll();
+    setStatus(fmt(S.statusFolderConnected,{folder:state.folderName,count:res.files.length}));
+  }catch(err){
+    if(err&&err.name==="AbortError"){
+      setStatus(S.statusFolderCancelled);
+      return;
+    }
+    setStatus(fmt(S.statusFolderError,{err:err&&err.message?err.message:String(err)}));
+  }
+}
+
+async function refreshConnectedFolder(){
+  if(state.mode!=="connected"||!state.dirHandle){return;}
+  try{
+    var prevName=activeFile()?activeFile().name:null;
+    var canWrite=await inspectDirPermission(state.dirHandle);
+    var res=await readConnectedDirectory(state.dirHandle);
+    state.canWrite=canWrite;
+    state.files=res.files;
+    state.skipped=res.skipped;
+    var keep=res.files.find(function(f){return f.name===prevName;});
+    state.activeId=keep?keep.id:(res.files.length?res.files[0].id:null);
+    state.viewMode=defaultViewFor(activeFile());
+    hideConflict();
+    renderAll();
+    setStatus(fmt(S.statusFolderConnected,{folder:state.folderName,count:res.files.length}));
+  }catch(err){
+    setStatus(fmt(S.statusFolderError,{err:err&&err.message?err.message:String(err)}));
+  }
+}
+
+async function loadFallbackFiles(fileList){
+  var files=Array.prototype.slice.call(fileList||[]);
+  if(!files.length){return;}
+  var loaded=[];
+  var skipped=[];
+  var folderName="";
+  var idx=0;
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    var rel=f.webkitRelativePath||f.name;
+    var parts=rel.split("/");
+    if(!folderName&&parts.length>1){folderName=parts[0];}
+    var segs=parts.length>1?parts.slice(1):parts;
+    if(segs.some(function(p){return p.charAt(0)===".";})){
+      skipped.push({name:rel,reason:"hidden"});
+      continue;
+    }
+    if(segs.length>1){
+      skipped.push({name:segs.join("/"),reason:"subfolder"});
+      continue;
+    }
+    var name=segs[0];
+    var dot=name.lastIndexOf(".");
+    var ext=dot>0?name.slice(dot+1).toLowerCase():"";
+    var kind=EXT_TO_KIND[ext];
+    if(!kind){
+      skipped.push({name:name,reason:"unsupported"});
+      continue;
+    }
+    if(f.size>MAX_FILE_BYTES){
+      skipped.push({name:name,reason:"too_large"});
+      continue;
+    }
+    try{
+      var text=await f.text();
+      var truncated=false;
+      var totalChars=text.length;
+      if(kind==="html"&&text.length>HTML_SNIPPET_LIMIT){
+        text=text.slice(0,HTML_SNIPPET_LIMIT);
+        truncated=true;
+      }
+      loaded.push(makeFileEntry({
+        id:"fb-"+(idx++),
+        name:name,
+        kind:kind,
+        updated:formatIsoDate(f.lastModified),
+        content:text,
+        loadedLastModified:f.lastModified,
+        loadedSize:f.size,
+        truncated:truncated,
+        totalChars:totalChars
+      }));
+    }catch(_fbErr){
+      skipped.push({name:name,reason:"unreadable"});
+    }
+  }
+  loaded.sort(function(a,b){return a.name.toLowerCase().localeCompare(b.name.toLowerCase());});
+  state.mode="fallback";
+  state.folderName=folderName||"folder";
+  state.dirHandle=null;
+  state.canWrite=false;
+  state.files=loaded;
+  state.skipped=skipped;
+  state.activeId=loaded.length?loaded[0].id:null;
+  state.viewMode=defaultViewFor(activeFile());
+  hideConflict();
+  renderAll();
+  setStatus(fmt(S.statusFolderFallback,{folder:state.folderName,count:loaded.length}));
+}
+
+async function saveCurrentFile(forceOverwrite){
+  if(state.saving){return;}
+  var item=activeFile();
+  if(!item||item.kind==="html"){return;}
+  if(state.mode!=="connected"||!item.handle){
+    setStatus(S.statusSaveBlockedMode);
+    return;
+  }
+  if(!state.canWrite){
+    setStatus(S.statusSaveBlockedRo);
+    return;
+  }
+  var written=item.draft;
+  var targetHandle=item.handle;
+  state.saving=true;
+  elSaveBtn.disabled=true;
+  elConflictForce.disabled=true;
+  var writable=null;
+  try{
+    var latestFile=await targetHandle.getFile();
+    var latestText=await latestFile.text();
+    var latestDigest=hashText(latestText);
+    var hasConflict=(latestFile.lastModified!==item.loadedLastModified)||(latestFile.size!==item.loadedSize)||(latestDigest!==item.loadedDigest);
+    if(!forceOverwrite&&hasConflict){
+      state.pendingConflict={
+        fileId:item.id,
+        diskLastModified:latestFile.lastModified,
+        diskSize:latestFile.size,
+        diskText:latestText,
+        diskDigest:latestDigest
+      };
+      elConflictTimes.textContent=fmt(S.conflictTimes,{
+        opened:formatTimestamp(item.loadedLastModified),
+        opened_bytes:item.loadedSize,
+        disk:formatTimestamp(latestFile.lastModified),
+        disk_bytes:latestFile.size
+      });
+      elConflictBanner.hidden=false;
+      setStatus(S.conflictTitle);
+      return;
+    }
+
+    writable=await targetHandle.createWritable();
+    await writable.write(written);
+    await writable.close();
+    writable=null;
+
+    var afterFile=await targetHandle.getFile();
+    item.content=written;
+    item.loadedLastModified=afterFile.lastModified;
+    item.loadedSize=afterFile.size;
+    item.loadedDigest=hashText(written);
+    item.updated=formatIsoDate(afterFile.lastModified);
+    hideConflict();
+    renderAll();
+    setStatus(fmt(forceOverwrite?S.statusForced:S.statusSaved,{
+      name:item.name,
+      time:formatTimestamp(afterFile.lastModified)
+    }));
+  }catch(err){
+    if(writable&&typeof writable.abort==="function"){
+      try{await writable.abort();}catch(_abortErr){}
+    }
+    setStatus(fmt(S.statusSaveError,{err:err&&err.message?err.message:String(err)}));
+  }finally{
+    state.saving=false;
+    elSaveBtn.disabled=false;
+    elConflictForce.disabled=false;
+  }
+}
+
+async function reloadCurrentFromDisk(){
+  var item=activeFile();
+  if(!item||!item.handle){return;}
+  try{
+    var freshFile=await item.handle.getFile();
+    var freshText=await freshFile.text();
+    item.content=freshText;
+    item.draft=freshText;
+    item.loadedLastModified=freshFile.lastModified;
+    item.loadedSize=freshFile.size;
+    item.loadedDigest=hashText(freshText);
+    item.updated=formatIsoDate(freshFile.lastModified);
+    hideConflict();
+    renderAll();
+    setStatus(fmt(S.statusReloaded,{name:item.name}));
+  }catch(err){
+    setStatus(fmt(S.statusFolderError,{err:err&&err.message?err.message:String(err)}));
+  }
+}
+
+function validateNewNoteName(raw){
+  var text=String(raw||"");
+  if(!text.trim()){return S.errNameEmpty;}
+  if(text!==text.trim()){return S.errNameInvalid;}
+  var name=text;
+  if(name.indexOf("/")!==-1||name.indexOf("\\")!==-1||name.indexOf("..")!==-1||name.charAt(0)==="."){
+    return S.errNameInvalid;
+  }
+  if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)){
+    return S.errNameInvalid;
+  }
+  var stem=name.split(".")[0].toUpperCase();
+  if(WINDOWS_RESERVED_RE.test(stem)){
+    return fmt(S.errNameReserved,{name:name});
+  }
+  var low=name.toLowerCase();
+  if(!(low.endsWith(".md")||low.endsWith(".txt"))){
+    return S.errNameExt;
+  }
+  if(state.files.some(function(f){return f.name.toLowerCase()===low;})){
+    return fmt(S.errNameDup,{name:name});
+  }
+  if(state.skipped.some(function(sk){
+    var base=String(sk.name||"").replace(/\/$/,"").split("/").pop().toLowerCase();
+    return base===low;
+  })){
+    return fmt(S.errNameDup,{name:name});
+  }
+  return "";
+}
+
+async function createNewNote(ev){
+  ev.preventDefault();
+  if(state.creating){return;}
+  var rawName=elNewNoteName.value;
+  var err=validateNewNoteName(rawName);
+  if(err){
+    elNewNoteErr.textContent=err;
+    elNewNoteErr.hidden=false;
+    return;
+  }
+  var name=rawName;
+  elNewNoteErr.hidden=true;
+  state.creating=true;
+  if(elNewNoteCreate){elNewNoteCreate.disabled=true;}
+  try{
+    var kind=name.toLowerCase().endsWith(".md")?"markdown":"text";
+    var heading=name.replace(/\.(md|txt)$/i,"");
+    var starter=kind==="markdown"?("# "+heading+"\n\n"):(heading+"\n\n");
+    var today=formatIsoDate(Date.now());
+    var newItem=makeFileEntry({
+      id:"new-"+Date.now()+"-"+Math.random().toString(16).slice(2,6),
+      name:name,
+      kind:kind,
+      updated:today,
+      content:starter
+    });
+    if(state.mode==="connected"&&state.canWrite&&state.dirHandle&&typeof state.dirHandle.getFileHandle==="function"){
+      var exists=false;
+      try{
+        await state.dirHandle.getFileHandle(name,{create:false});
+        exists=true;
+      }catch(probeErr){
+        if(!probeErr||probeErr.name!=="NotFoundError"){
+          throw probeErr;
+        }
+      }
+      if(exists){
+        elNewNoteErr.textContent=fmt(S.errNameDup,{name:name});
+        elNewNoteErr.hidden=false;
+        return;
+      }
+      var fh=await state.dirHandle.getFileHandle(name,{create:true});
+      var writable=null;
+      try{
+        writable=await fh.createWritable();
+        await writable.write(starter);
+        await writable.close();
+        writable=null;
+      }catch(writeErr){
+        if(writable&&typeof writable.abort==="function"){
+          try{await writable.abort();}catch(_abortErr){}
+        }
+        throw writeErr;
+      }
+      var diskFile=await fh.getFile();
+      newItem.handle=fh;
+      newItem.loadedLastModified=diskFile.lastModified;
+      newItem.loadedSize=diskFile.size;
+      newItem.loadedDigest=hashText(starter);
+      newItem.updated=formatIsoDate(diskFile.lastModified);
+    }
+    state.files.push(newItem);
+    state.files.sort(function(a,b){return a.name.toLowerCase().localeCompare(b.name.toLowerCase());});
+    state.activeId=newItem.id;
+    state.viewMode="edit";
+    elNewNoteName.value="";
+    elNewNoteForm.hidden=true;
+    hideConflict();
+    renderAll();
+    setStatus(fmt(S.statusCreated,{name:name}));
+  }catch(fsErr){
+    elNewNoteErr.textContent=fmt(S.statusSaveError,{err:fsErr&&fsErr.message?fsErr.message:String(fsErr)});
+    elNewNoteErr.hidden=false;
+  }finally{
+    state.creating=false;
+    if(elNewNoteCreate){elNewNoteCreate.disabled=false;}
+  }
+}
+
+function exportJsonSnapshot(){
+  var payload={
+    workspace:CFG.workspace,
+    exported_at:new Date().toISOString(),
+    mode:state.mode,
+    folder:state.folderName||null,
+    files:state.files.map(function(f){
+      return {
+        name:f.name,
+        kind:f.kind,
+        updated:f.updated,
+        size_bytes:itemSize(f),
+        content:f.kind==="html"?null:f.draft,
+        readonly_html:f.kind==="html"
+      };
+    })
+  };
+  var fname="arbeidsrom-eksport.json";
+  triggerDownload(fname,JSON.stringify(payload,null,2)+"\n","application/json;charset=utf-8");
+  setStatus(fmt(S.statusExported,{name:fname}));
+}
+
+function exportMarkdownSummary(){
+  var lines=["# "+CFG.workspace,""];
+  lines.push("- "+S.modeLabel+": "+elModeBadge.textContent);
+  lines.push("- "+S.permLabel+": "+elPermBadge.textContent);
+  lines.push("- "+S.kpiFiles+": "+state.files.length);
+  lines.push("");
+  state.files.forEach(function(f){
+    lines.push("## "+f.name+" ("+(KIND_LABELS[f.kind]||f.kind)+")");
+    lines.push(S.metaUpdated+": "+f.updated+" · "+S.metaSize+": "+formatBytes(itemSize(f)));
+    lines.push("");
+    if(f.kind==="html"){
+      lines.push(S.htmlSafetyBody);
+    }else{
+      lines.push(f.draft);
+    }
+    lines.push("");
+  });
+  var fname="arbeidsrom-sammendrag.md";
+  triggerDownload(fname,lines.join("\n"),"text/markdown;charset=utf-8");
+  setStatus(fmt(S.statusExported,{name:fname}));
+}
+
+elPickBtn.addEventListener("click",connectFolder);
+elFallbackBtn.addEventListener("click",function(){elFallbackInput.click();});
+elFallbackInput.addEventListener("change",function(){
+  if(elFallbackInput.files&&elFallbackInput.files.length){
+    loadFallbackFiles(elFallbackInput.files);
+  }
+  elFallbackInput.value="";
+});
+elRefreshBtn.addEventListener("click",refreshConnectedFolder);
+elReturnBtn.addEventListener("click",loadSeedSnapshot);
+elExportJsonBtn.addEventListener("click",exportJsonSnapshot);
+elExportMdBtn.addEventListener("click",exportMarkdownSummary);
+
+elFileSearch.addEventListener("input",function(){
+  state.filterQuery=elFileSearch.value;
+  renderFileList();
+});
+
+Array.prototype.forEach.call(elPills,function(pill){
+  pill.addEventListener("click",function(){
+    state.filterKind=pill.getAttribute("data-kind")||"all";
+    Array.prototype.forEach.call(elPills,function(p){
+      p.setAttribute("aria-pressed",String(p===pill));
+    });
+    renderFileList();
+  });
+});
+
+elNewNoteToggle.addEventListener("click",function(){
+  elNewNoteForm.hidden=!elNewNoteForm.hidden;
+  elNewNoteErr.hidden=true;
+  if(!elNewNoteForm.hidden){elNewNoteName.focus();}
+});
+elNewNoteCancel.addEventListener("click",function(){
+  elNewNoteForm.hidden=true;
+  elNewNoteErr.hidden=true;
+  elNewNoteName.value="";
+});
+elNewNoteForm.addEventListener("submit",createNewNote);
+
+elEditor.addEventListener("input",function(){
+  var item=activeFile();
+  if(!item||item.kind==="html"){return;}
+  item.draft=elEditor.value;
+  renderDocHeader(item);
+  renderFileList();
+  renderKpis();
+  updateJsonStatus(item);
+});
+
+elViewTableBtn.addEventListener("click",function(){
+  state.viewMode="table";
+  renderInspector();
+});
+elViewRawBtn.addEventListener("click",function(){
+  state.viewMode="raw";
+  renderInspector();
+});
+elViewEditBtn.addEventListener("click",function(){
+  state.viewMode="edit";
+  renderInspector();
+});
+elViewPreviewBtn.addEventListener("click",function(){
+  state.viewMode="preview";
+  renderInspector();
+});
+elFormatJsonBtn.addEventListener("click",function(){
+  var item=activeFile();
+  if(!item||item.kind!=="json"){return;}
+  try{
+    var parsed=JSON.parse(item.draft);
+    item.draft=JSON.stringify(parsed,null,2)+"\n";
+    renderFileList();
+    renderInspector();
+  }catch(_err){
+    updateJsonStatus(item);
+  }
+});
+
+elSaveBtn.addEventListener("click",function(){saveCurrentFile(false);});
+elConflictReload.addEventListener("click",reloadCurrentFromDisk);
+elConflictForce.addEventListener("click",function(){saveCurrentFile(true);});
+
+elDownloadBtn.addEventListener("click",function(){
+  var item=activeFile();
+  if(!item){return;}
+  triggerDownload(item.name,item.draft,"text/plain;charset=utf-8");
+  setStatus(fmt(S.statusDownloaded,{name:item.name}));
+});
+
+elRevertBtn.addEventListener("click",function(){
+  var item=activeFile();
+  if(!item){return;}
+  item.draft=item.content;
+  hideConflict();
+  renderAll();
+  setStatus(fmt(S.statusReverted,{name:item.name}));
+});
+
+loadSeedSnapshot();
+})();
+</script>
+</body>
+</html>

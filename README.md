@@ -35,12 +35,12 @@ versioning, audit, sync and offline. Reuse that machinery instead of fighting it
 | Internal sharing (SharePoint link) | ✅ works (`scope: organization`) |
 | **External sharing** | ✅ **as a file** (email/attach), but ❌ *not* via SharePoint links (anonymous sharing blocked tenant-wide) |
 | **Cube mode** (millions of rows, one file) | ✅ **working, verified**. 4 M rows → 0.81 MB, 0.10 ms per filter click |
-| **[Portable slide deck](examples/18-portable-slide-deck/README.md)** (one file, offline) | ✅ **working**. Responsive portrait/landscape controls, Chromium/WebKit matrix, guarded fullscreen |
+| **[Portable slide deck](examples/18-portable-slide-deck/README.md)** (one file, offline) | ✅ **working**. Responsive portrait/landscape controls, Chromium/WebKit matrix, guarded fullscreen, plus editable 16:9 `.pptx` export (`tun export-pptx` / `--pptx`) |
 | In-page embedding (SPFx) | 🔶 designed, **blocked** on proving SPFx is approvable at Eksempel AS |
 | Tier 3 (Parquet + DuckDB-WASM) | 🔶 designed. HTTP Range **measured and confirmed**, but it **cannot run from a portable file** and needs Tier 2 to host it |
 | Skills | ✅ 11 written (`tun-help`, `-new`, `-data`, `-verify`, `-publish`, `-host`, `-process`, `-review`, `-feedback`, `tun-powerbi-escape`, `tun-for-communicators`) |
 | Onboarding | ✅ [zero to published, Windows or macOS](docs/04-onboarding.md) |
-| Shapes | ✅ 33 builders (29 shapes + workbook, Studio, Explorer and microapp), and a chooser: [which shape answers which question](docs/33-artefact-shapes.md) |
+| Shapes | ✅ 34 non-helper builders (30 shapes + workbook, Studio, Explorer and microapp), and a chooser: [which shape answers which question](docs/33-artefact-shapes.md) |
 
 ## Try it
 

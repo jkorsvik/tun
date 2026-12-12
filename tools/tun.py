@@ -23,9 +23,11 @@ TOOLS_DIR = pathlib.Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import export_pptx  # noqa: E402
 import tun_artefact  # noqa: E402
 import tun_core  # noqa: E402
 import tun_refresh  # noqa: E402
+import tun_schedule  # noqa: E402
 import tun_split  # noqa: E402
 
 SHAPE_ALIASES: dict[str, str] = {
@@ -40,6 +42,8 @@ SHAPE_ALIASES: dict[str, str] = {
     "workbook": "workbook",
     "scenario": "calculator",
     "projectroom": "project_room",
+    "workspace": "folder_workspace",
+    "folder-workspace": "folder_workspace",
 }
 
 AUTO_SHAPES: tuple[str, ...] = (
@@ -1272,11 +1276,19 @@ def cmd_split(argv: list[str]) -> int:
     return 0
 
 
+def cmd_export_pptx(argv: list[str]) -> int:
+    """Export a Tún HTML slide deck to an editable 16:9 PowerPoint (.pptx) file."""
+    return export_pptx.main(argv)
+
+
 def cmd_refresh(argv: list[str]) -> int:
     """Refresh an existing dashboard, register, or split folder with fresh data and print deltas."""
     ap = argparse.ArgumentParser(
         prog="tun.py refresh",
-        description="Refresh an existing Tún HTML artefact or tun split directory with fresh data (atomic, with delta summary).",
+        description=(
+            "Refresh an existing Tún HTML artefact or tun split directory with fresh data "
+            "(atomic, with delta summary, optional --watch or --emit-schedule)."
+        ),
     )
     ap.add_argument("target", type=pathlib.Path, help="Existing dashboard/register .html file or tun split directory")
     ap.add_argument("--data", required=True, type=pathlib.Path, help="Fresh .csv, .tsv, .json, or .xlsx data file")
@@ -1286,7 +1298,7 @@ def cmd_refresh(argv: list[str]) -> int:
     ap.add_argument("--sheet", default="", help="Sheet name for .xlsx workbooks")
     ap.add_argument("--theme", default="", help="Override brand JSON theme (default: preserve existing theme)")
     ap.add_argument("--verify", action="store_true", help="Run browser + a11y verifier on staged output before swapping")
-    ap.add_argument("--json", dest="as_json", action="store_true", help="Emit machine-readable JSON delta report")
+    tun_schedule.add_schedule_arguments(ap)
     args = ap.parse_args(argv)
 
     cfg = tun_refresh.RefreshConfig(
@@ -1299,6 +1311,11 @@ def cmd_refresh(argv: list[str]) -> int:
         theme_path=pathlib.Path(args.theme) if args.theme else None,
         verify=args.verify,
     )
+
+    scheduled_rc = tun_schedule.run_schedule_or_watch(args, cfg)
+    if scheduled_rc is not None:
+        return scheduled_rc
+
     report = tun_refresh.run_refresh(cfg)
 
     if args.as_json:
@@ -1337,7 +1354,8 @@ def _usage() -> str:
         "Commands:\n"
         "  auto <file-or-dir> [args...]            Inspect and build best-fit HTML (or index / --against compare)\n"
         "  split --data F --by COL --out DIR       Split data into isolated audience folders (Rule 1)\n"
-        "  refresh <target> --data F [args...]     Refresh an existing artefact or split dir atomically\n"
+        "  refresh <target> --data F [args...]     Refresh atomically (supports --watch and --emit-schedule)\n"
+        "  export-pptx <deck.html> --out F.pptx    Export a Tún HTML slide deck to editable 16:9 PowerPoint\n"
         "  inspect <file> [--sheet NAME] [--json]  Profile data and recommend Tún shapes\n"
         "  shapes                                  List all available artefact shapes\n"
         "  build <shape> [args...]                 Build an artefact (supports --theme)\n"
@@ -1357,6 +1375,7 @@ def main(argv: list[str] | None = None) -> int:
         "auto": cmd_auto,
         "split": cmd_split,
         "refresh": cmd_refresh,
+        "export-pptx": cmd_export_pptx,
         "inspect": cmd_inspect,
         "shapes": cmd_shapes,
         "build": cmd_build,

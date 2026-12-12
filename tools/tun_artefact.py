@@ -285,7 +285,15 @@ def detect_html_kind(html_text: str) -> str:
     ):
         return "project_room"
 
-    # 16. Any other Tún artefact with a PROVENANCE block
+    # 16. Connected folder workspace
+    if (
+        'id="workspace-grid"' in html_text
+        and 'id="pick-dir-btn"' in html_text
+        and 'id="static-seed-view"' in html_text
+    ):
+        return "folder_workspace"
+
+    # 17. Any other Tún artefact with a PROVENANCE block
     if prov_raw:
         return "generic"
 
