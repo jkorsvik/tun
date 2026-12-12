@@ -2,7 +2,7 @@
 
 > Interactive dashboards, scorecards, registers, surveys, process diagrams and slide decks built as single self-contained HTML artefacts. Shared as ordinary files through SharePoint, OneDrive, Teams, Confluence or email — with no Power BI licence, no workspace, no server and nothing for the reader to install.
 
-- Live Explorer (55 runnable examples): https://jkorsvik.github.io/tun/
+- Live Explorer (56 runnable examples): https://jkorsvik.github.io/tun/
 - Public overview: https://tun.community
 - Repository: https://github.com/jkorsvik/tun
 - Licence: GNU AGPL v3 or later for the toolkit, with the Tún Artefact Exception v1.1 (`COPYING.ARTEFACT-EXCEPTION`) so generated HTML artefacts may be shared under terms of your choice when the Origin Notice is kept.
@@ -51,10 +51,10 @@ Users can invoke these as slash commands (`/tun-new`) or in plain conversation (
 | Verb | Job | What it does |
 |---|---|---|
 | `tun-help` | Orient & introduce | Introduces Tún, picks the right artefact shape or path, and states governance/approval cost up front |
-| `tun-new` | Build | Builds a self-contained HTML artefact across 30 shapes (dashboard, cube, scorecard, register, comparison, waterfall, funnel, heatmap, survey, timeline, Gantt, Sankey, scenario calculator, project room, connected folder workspace, slide deck with editable `.pptx` export, one-pager and more) |
-| `tun-data` | Refresh | Updates numbers in an existing artefact (one-off, live `--watch`, OS `--emit-schedule`, or zero-tooling CSV drag-and-drop in paired mode) |
-| `tun-verify` | Prove | Opens the artefact in a real headless browser from `file://`, checks self-containment, size and accessibility, and saves a screenshot |
-| `tun-publish` | Share | Publishes a verified artefact to SharePoint, OneDrive or Atlassian Artifacts, checks folder reach, and drafts the message |
+| `tun-new` | Build | Builds a self-contained HTML artefact across 31 shapes (dashboard, cube, scorecard, register, comparison, waterfall, funnel, heatmap, survey, timeline, Gantt, Sankey, scenario calculator, project room, connected folder workspace, printable briefing pack, slide deck with editable `.pptx` export, one-pager and more) |
+| `tun-data` | Refresh | Updates numbers in an existing artefact (one-off, live `--watch`, OS `--emit-schedule`, or zero-tooling CSV drag-and-drop in paired mode), diffs builds (`tun diff`), and maintains `tun.json` manifests |
+| `tun-verify` | Prove | Opens the artefact in a real headless browser from `file://`, checks self-containment, size and accessibility (incl. `--cvd`), and saves a screenshot |
+| `tun-publish` | Share | Publishes a verified artefact to SharePoint, OneDrive or Atlassian Artifacts, generates a 1200×630 `tun preview-card`, checks folder reach, and drafts the message |
 | `tun-process` | Map | Draws a swimlane process diagram (with roles, steps, improvement points and no-JS fallback) as one HTML file |
 | `tun-review` | Collect comments | Adds row-level `--annotate` review and reads pasted `TUN-REVIEW` blocks back with no server |
 | `tun-host` | Choose hosting | Decides between a Tier 1 portable file, a static web host, or a separate backend application |
@@ -62,7 +62,7 @@ Users can invoke these as slash commands (`/tun-new`) or in plain conversation (
 | `tun-for-communicators` | Translate jargon | Explains technical terms using communications analogies and translates technical messages before answering |
 | `tun-feedback` | Log feedback | Records local feedback or drafts a GitHub issue after user approval |
 
-If your environment is a browser-only chat bot or no-code harness with no terminal or local filesystem (Microsoft 365 Copilot, ChatGPT web, Grok, Claude web), tell the user you cannot run the local Tún verifiers there, read [`templates/CATALOG.md`](templates/CATALOG.md) (published at `https://jkorsvik.github.io/tun/templates/CATALOG.md`), and either edit the 4 `NOCODE:SLOT` blocks in a pre-baked shell (`templates/nocode/dashboard-nb.html`, `dashboard-en.html`, `register-nb.html`) for small drafts (<100 rows) or route the user to the zero-install browser **Tún Studio** (`https://jkorsvik.github.io/tun/studio.html`). When `uv` is available on a terminal without cloning, `uvx --from git+https://github.com/jkorsvik/tun tun auto <file>` (or `tun inspect`, `tun split`, `tun refresh`, `tun diff`, `tun manifest`, `tun export-pptx`) runs the unified CLI directly.
+If your environment is a browser-only chat bot or no-code harness with no terminal or local filesystem (Microsoft 365 Copilot, ChatGPT web, Grok, Claude web), tell the user you cannot run the local Tún verifiers there, read [`templates/CATALOG.md`](templates/CATALOG.md) (published at `https://jkorsvik.github.io/tun/templates/CATALOG.md`), and either edit the 4 `NOCODE:SLOT` blocks in a pre-baked shell (`templates/nocode/dashboard-nb.html`, `dashboard-en.html`, `register-nb.html`) for small drafts (<100 rows) or route the user to the zero-install browser **Tún Studio** (`https://jkorsvik.github.io/tun/studio.html`). When `uv` is available on a terminal without cloning, `uvx --from git+https://github.com/jkorsvik/tun tun auto <file>` (or `tun inspect`, `tun split`, `tun refresh`, `tun diff`, `tun manifest`, `tun preview-card`, `tun export-pptx`) runs the unified CLI directly.
 
 ## Key documentation
 
@@ -71,7 +71,7 @@ If your environment is a browser-only chat bot or no-code harness with no termin
 - [Install Tún for your tool (ZIP, Git, Marketplace, skills-only)](INSTALL.md)
 - [AI assistant recipes (16 platforms, one shared acceptance check)](docs/ai-recipes/README.md)
 - [Onboarding in detail (Windows & macOS)](docs/04-onboarding.md)
-- [Which artefact shape answers which question (30 shapes)](docs/33-artefact-shapes.md)
+- [Which artefact shape answers which question (31 shapes)](docs/33-artefact-shapes.md)
 - [Measured SharePoint & OneDrive constraints](docs/01-tenant-constraints.md)
 - [Architecture & tiers](docs/02-architecture.md)
 - [Repository rules for coding agents](AGENTS.md)

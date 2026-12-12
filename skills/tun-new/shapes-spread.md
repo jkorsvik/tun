@@ -191,3 +191,28 @@ python3 tools/build_bullet.py \
 - **the gap is signed and in the measure's own unit.** Say the number with its sign when you
   hand the page over.
 - **more than 30 rows is a wall.** Show the ones that are off target, or split the list.
+
+### When one A4 sheet is not enough: build a printable briefing pack
+
+A quarterly board update or management pack — a numbered cover with a table of contents and
+shared provenance block, followed by 2–8 exact-fit A4 briefing sheets (CSV-backed or inline
+KPI/bar/highlight sheets), printed as one PDF or paper document. `tools/build_pack.py` builds
+it with zero scripts and `tools/verify_print.py` measures every sheet and proves the exact PDF
+page count (`1 + N`).
+
+```bash
+python3 tools/build_pack.py \
+    --spec examples/61-print-pack/pakke.json \
+    --title "<pack title>" --source "<shared source>" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/<slug>.html
+```
+
+- **verify the exact PDF page count before sharing.** Run `tools/verify_print.py <out.html>`:
+  a 5-sheet pack that quietly spills onto 6 PDF pages fails the gate.
+- **hard caps prevent silent overflow.** The builder refuses fewer than 2 or more than 8
+  briefing sheets, more than 4 KPIs, more than 6 bars, or more than 4 highlights per sheet.
+- **bars are HTML, never scaled SVG text.** Printed type stays at 9 pt (12 px) or larger on
+  paper, and every delta carries an explicit arrow and sign so greyscale copies still read.
+

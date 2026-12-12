@@ -23,6 +23,7 @@ TOOLS_DIR = pathlib.Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import build_preview_card  # noqa: E402
 import export_pptx  # noqa: E402
 import tun_artefact  # noqa: E402
 import tun_core  # noqa: E402
@@ -46,6 +47,9 @@ SHAPE_ALIASES: dict[str, str] = {
     "projectroom": "project_room",
     "workspace": "folder_workspace",
     "folder-workspace": "folder_workspace",
+    "print_pack": "pack",
+    "printpack": "pack",
+    "briefing_pack": "pack",
 }
 
 AUTO_SHAPES: tuple[str, ...] = (
@@ -1360,6 +1364,11 @@ def cmd_manifest(argv: list[str]) -> int:
     return tun_manifest.main(argv)
 
 
+def cmd_preview_card(argv: list[str]) -> int:
+    """Generate a 1200x630 social/link preview card (.svg or .png) from a built Tún artefact."""
+    return build_preview_card.main(argv)
+
+
 def _usage() -> str:
     return (
         "usage: tun.py <command> [args...]\n\n"
@@ -1369,6 +1378,7 @@ def _usage() -> str:
         "  refresh <target> --data F [args...]     Refresh atomically (supports --watch and --emit-schedule)\n"
         "  diff <old.html> <new.html> [args...]    Compare two builds of an artefact and explain what changed\n"
         "  manifest <file-or-dir> [args...]        Write or --check a SHA-256 sidecar manifest (tun.json)\n"
+        "  preview-card <file.html> --out F.svg    Generate a 1200x630 social/link preview card (.svg or .png)\n"
         "  export-pptx <deck.html> --out F.pptx    Export a Tún HTML slide deck to editable 16:9 PowerPoint\n"
         "  inspect <file> [--sheet NAME] [--json]  Profile data and recommend Tún shapes\n"
         "  shapes                                  List all available artefact shapes\n"
@@ -1391,6 +1401,7 @@ def main(argv: list[str] | None = None) -> int:
         "refresh": cmd_refresh,
         "diff": cmd_diff,
         "manifest": cmd_manifest,
+        "preview-card": cmd_preview_card,
         "export-pptx": cmd_export_pptx,
         "inspect": cmd_inspect,
         "shapes": cmd_shapes,

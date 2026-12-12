@@ -17,10 +17,8 @@ Stdlib only. Cross-platform (Linux, macOS, Windows).
 """
 from __future__ import annotations
 
-import csv
 import html
 import importlib
-import io
 import json
 import os
 import pathlib
@@ -49,7 +47,6 @@ _THEME_NOTE_RE = re.compile(r'<p\s+class="tun-theme-note">(.*?)</p>', re.IGNOREC
 _REG_SOURCE_SUFFIX_RE = re.compile(
     r"\s+—\s+[0-9 \u00a0,]+\s+(?:rader|rows),\s+[0-9 \u00a0,]+\s+(?:kolonner|columns)\s*$"
 )
-_CSV_BACKTICK_RE = re.compile(r"^\s*window\.DASHBOARD_CSV\s*=\s*`(.*?)`\s*;?", re.MULTILINE | re.DOTALL)
 
 # Reverse mapping from tools/build_dashboard.py KPI_CARDS value expressions to --kpis card names.
 _KPI_EXPR_TO_KEY: tuple[tuple[str, str], ...] = (
@@ -246,25 +243,11 @@ def _parse_paired_data_js(data_js: pathlib.Path) -> list[dict[str, Any]] | None:
     """Load rows from sibling data.js (both window.DASHBOARD_DATA JSON and Route-B window.DASHBOARD_CSV)."""
     if not data_js.is_file():
         return None
-    raw = data_js.read_text(encoding="utf-8-sig")
     try:
-        decoded = tun_artefact.decode_assignment(raw, r"^\s*window\.DASHBOARD_DATA\s*=")
-        if isinstance(decoded, list):
-            return decoded
-    except (ValueError, json.JSONDecodeError):
-        pass
-    csv_m = _CSV_BACKTICK_RE.search(raw)
-    if csv_m:
-        text = csv_m.group(1).strip()
-        if not text:
-            return []
-        first_line = text.splitlines()[0]
-        delim = max(("\t", ";", ","), key=lambda d: first_line.count(d))
-        if first_line.count(delim) == 0:
-            delim = ","
-        reader = csv.DictReader(io.StringIO(text), delimiter=delim)
-        return [dict(r) for r in reader if any(v is not None and str(v).strip() for v in r.values())]
-    return None
+        raw = data_js.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return tun_artefact.decode_dashboard_js(raw)
 
 
 def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _DashboardSpec | _RegisterSpec:
@@ -289,7 +272,7 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
 
     dash_meta = tun_artefact.extract_dashboard_meta(html_text)
     if dash_meta is not None:
-        is_paired = '<script src="./data.js"></script>' in html_text
+        is_paired = tun_artefact.has_paired_data_script(html_text)
         mode = "paired" if is_paired else "bundled"
         inspect_warnings: list[str] = []
         old_rows: list[dict[str, Any]] | None
@@ -302,8 +285,7 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
                 )
         else:
             try:
-                decoded = tun_artefact.extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
-                old_rows = decoded if isinstance(decoded, list) else None
+                old_rows, _ = tun_artefact.load_dashboard_rows(path, html_text)
             except (ValueError, json.JSONDecodeError):
                 old_rows = None
 

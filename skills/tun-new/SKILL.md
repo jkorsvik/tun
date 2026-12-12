@@ -207,6 +207,7 @@ recipes are split across [`shapes.md`](shapes.md), [`shapes-time.md`](shapes-tim
 | "A local workspace connected to a folder of notes & extracts" | Connected folder workspace | `tools/build_folder_workspace.py` | `shapes.md` |
 | "What did respondents answer?" | Survey board | `tools/build_survey_dashboard.py` | `shapes.md` |
 | "One A4 sheet to hand over on paper / PDF" | One-pager | `tools/build_onepager.py` | `shapes.md` |
+| "Multi-sheet A4 briefing pack with contents page & provenance" | Printable briefing pack | `tools/build_pack.py` | `shapes-spread.md` |
 | "A front page for a folder of artefacts" | Folder index | `tools/build_index.py` | `shapes.md` |
 | "Present in a meeting, not explore" (+ editable `.pptx`) | Slide deck (`--pptx` / `tun export-pptx`) | `tools/build_slide_deck.py` | `shapes.md` |
 | "Millions of rows, aggregates only" | Cube | `tools/build_cube_dashboard.py` | `shapes.md` |

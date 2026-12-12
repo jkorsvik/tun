@@ -180,6 +180,17 @@ Tallene er per <extract date>. Ingen Power BI-lisens nødvendig —
 klikk lenken, filen åpnes i nettleseren.
 ```
 
+**Need a clean 1200×630 link preview card** (for Teams, Slack, Confluence or social posts)
+instead of whatever thumbnail the host guesses? Generate a self-contained SVG (stdlib only)
+or exact 1200×630 PNG (Playwright) carrying the artefact's title, headline metric and provenance:
+
+```bash
+python3 tools/build_preview_card.py dashboards/<slug>.html \
+  --theme dark --lang nb --out dashboards/<slug>-preview.svg
+```
+
+(Or `python3 tools/tun.py preview-card dashboards/<slug>.html --out dashboards/<slug>-preview.png`.)
+
 ## Step 6 — Close the loop
 
 Remind them once:

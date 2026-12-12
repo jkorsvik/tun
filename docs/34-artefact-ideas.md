@@ -8,15 +8,16 @@ This page is the other half. Every candidate below is a question somebody has ac
 meeting, with the trap that makes the shape harder than it looks, and an honest note on whether
 the data to build it is in reach.
 
-Twelve shapes have already graduated from this list into `examples/` and `tools/`: the box plot as
+Thirteen shapes have already graduated from this list into `examples/` and `tools/`: the box plot as
 [48](../examples/48-boxplot/), the Gantt as [49](../examples/49-gantt/), the calendar as
 [50](../examples/50-calendar/), the bullet as [51](../examples/51-bullet/), the Pareto as
 [52](../examples/52-pareto/), the Sankey as [53](../examples/53-sankey/), the task space as
 [55](../examples/55-task-space/), the functional app as [56](../examples/56-functional-app/), the
 editable service book as [57](../examples/57-service-book/), the scenario calculator as
-[58](../examples/58-scenario-calculator/), the project room as [59](../examples/59-project-room/)
-and the connected folder workspace as [60](../examples/60-folder-workspace/). None of the rest is
-a commitment; the last section says what it takes to move one from here into `tools/`.
+[58](../examples/58-scenario-calculator/), the project room as [59](../examples/59-project-room/),
+the connected folder workspace as [60](../examples/60-folder-workspace/) and the printable briefing
+pack as [61](../examples/61-print-pack/). None of the rest is a commitment; the last section says
+what it takes to move one from here into `tools/`.
 
 ## The candidates, ranked by how much they would add
 
@@ -33,7 +34,7 @@ The toolkit is a format, not a chart library, and some of the largest gaps are n
 
 ### Shipped platform tools
 
-Three of the original non-shape ideas have now shipped:
+Four of the original non-shape ideas have now shipped:
 
 - **A manifest beside the build (`tun.json`).** `tools/tun_manifest.py` writes a `tun.json`
   manifest alongside built artefacts naming kind, source, row count and build time, and
@@ -44,18 +45,15 @@ Three of the original non-shape ideas have now shipped:
 - **Colour-vision simulation inside `verify_a11y`.** `tools/verify_a11y.py --cvd` simulates
   colour-vision deficiency on rendered artefacts so categorical series that collapse into one
   colour under deuteranopia or protanopia are caught by the gate.
+- **A 1200×630 link preview card (`tun preview-card`).** `tools/build_preview_card.py`
+  reads any built Tún artefact's title, headline figure and provenance and writes a
+  self-contained 1200×630 SVG (stdlib only) or exact 1200×630 PNG (Playwright) for link sharing.
 
 ### Still unbuilt
 
-- **A preview card.** A shared link shows whatever the host guesses. A generated 1200x630 image
-  with the title, the one number and the provenance line makes a link look like the report it is.
-  The public site already has one; the individual artefacts do not.
 - **A second language proven by a reader, not by a hash.** The i18n suite pins the English
   build; nothing checks that an English page's *sentences* read as English rather than as
   translated Norwegian. That prose-quality check is a judgement, and a lens worth writing down.
-- **A printable briefing pack, not a single file.** Six one-pagers with a contents page and one
-  provenance block, printed as one document. The single one-pager (37) is measured; the pack is
-  not built.
 
 ## What it takes to move one from here into `tools/`
 

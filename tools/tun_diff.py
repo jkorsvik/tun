@@ -74,27 +74,6 @@ _PROVENANCE_FIELDS: tuple[tuple[str, str, str], ...] = (
     ("folder", "Mappe", "Folder"),
 )
 
-_KIND_LABELS: dict[str, tuple[str, str]] = {
-    "dashboard": ("Dashbord", "Dashboard"),
-    "register": ("Register", "Register"),
-    "calculator": ("Scenariokalkulator", "Scenario calculator"),
-    "project_room": ("Prosjektrom", "Project room"),
-    "scorecard": ("Styringskort", "Scorecard"),
-    "waterfall": ("Brodiagram", "Waterfall"),
-    "timeline": ("Tidslinje", "Timeline"),
-    "comparison": ("Sammenligning", "Comparison"),
-    "cube": ("Kube", "Cube"),
-    "survey": ("Undersøkelse", "Survey"),
-    "onepager": ("Ettark", "One-pager"),
-    "process_diagram": ("Prosessdiagram", "Process diagram"),
-    "slide_deck": ("Presentasjon", "Slide deck"),
-    "index": ("Mappeoversikt", "Folder index"),
-    "folder_workspace": ("Mappe-arbeidsrom", "Folder workspace"),
-    "workbook": ("Arbeidsbok", "Workbook"),
-    "studio": ("Studio", "Studio"),
-    "generic": ("Tún-artifakt", "Tún artefact"),
-}
-
 
 # ---------------------------------------------------------------------------
 # Low-level helpers: numbers, provenance, escaping, thresholds
@@ -1573,8 +1552,11 @@ def format_summary(report: dict[str, Any], lang: str = "nb") -> str:
         lang = "nb"
     nb = lang == "nb"
     thr = _fmt_threshold(report["threshold_pct"], lang)
-    kind_pair = _KIND_LABELS.get(report["kind"], (report["kind"], report["kind"]))
-    kind_label = kind_pair[0] if nb else kind_pair[1]
+    kind_label = (
+        tun_artefact.kind_label(report["kind"], lang)
+        if report["kind"] in tun_artefact.KIND_LABELS
+        else report["kind"]
+    )
 
     lines: list[str] = [headline_sentence(report, lang)]
 
@@ -1748,8 +1730,11 @@ def render_diff_html(
     nb = lang == "nb"
     thr = _fmt_threshold(report["threshold_pct"], lang)
     verdict = headline_sentence(report, lang)
-    kind_pair = _KIND_LABELS.get(report["kind"], (report["kind"], report["kind"]))
-    kind_label = kind_pair[0] if nb else kind_pair[1]
+    kind_label = (
+        tun_artefact.kind_label(report["kind"], lang)
+        if report["kind"] in tun_artefact.KIND_LABELS
+        else report["kind"]
+    )
 
     eff_title = title.strip() or (
         f"Endringsrapport: {report['new']['title']}" if nb else f"Diff report: {report['new']['title']}"

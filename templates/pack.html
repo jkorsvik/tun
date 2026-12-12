@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="{{T:html_lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+{{TUN_FAVICON}}
+<!--
+  {{TITLE_COMMENT}}
+  PROVENANCE  (do not delete — this is how output gets traced back)
+    Source data : {{SOURCE_COMMENT}}
+    Extracted   : {{EXTRACT_TIMESTAMP}}
+    Built       : {{BUILD_TIMESTAMP}}
+    Requested by: {{REQUESTED_BY_COMMENT}}
+    Period      : {{PERIOD_COMMENT}}
+    Records     : {{PAGE_COUNT}} A4 pages (cover + {{SHEET_COUNT}} sheets)
+    Artefact    : printable briefing pack ({{PAGE_COUNT}} A4 pages, cover + {{SHEET_COUNT}} briefing sheets)
+    Generator   : tools/build_pack.py
+    Palette     : {{PALETTE_COMMENT}}
+    Made with   : Tún — tun.community
+
+  A printable briefing pack: cover and contents sheet followed by concise A4 one-pager
+  briefing sheets, sharing one provenance block and printed as one document. Pure HTML
+  and CSS — no client code, no network requests, no external files.
+
+  Built by tools/build_pack.py from templates/pack.html. Edit the spec or template, not
+  this file: the next build overwrites it.
+-->
+<style>
+{{TOKEN_CSS}}
+:root{
+  --sheet-w:210mm;
+  --sheet-h:297mm;
+  --sheet-pad:14mm;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--panel);
+  color:var(--ink);
+  font-family:"Eksempel AS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:10.5pt;
+  line-height:1.45;
+}
+/* Each sheet is an A4 box on screen and on paper. On narrow phones .paper scrolls
+   sideways so the page itself has zero horizontal overflow while preserving print metrics. */
+.paper{overflow-x:auto;padding:16px 0}
+.sheet{
+  width:var(--sheet-w);
+  min-height:var(--sheet-h);
+  margin:0 auto 24px;
+  padding:var(--sheet-pad);
+  background:var(--bg);
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+  display:flex;
+  flex-direction:column;
+  break-after:page;
+  page-break-after:always;
+}
+.sheet:last-child{
+  margin-bottom:0;
+  break-after:auto;
+  page-break-after:auto;
+}
+
+/* Cover sheet */
+.cover-head{
+  border-bottom:3px solid var(--brand);
+  padding-bottom:4.5mm;
+  margin-bottom:6mm;
+}
+.eyebrow{
+  margin:0 0 1.5mm;
+  font-size:10.5pt;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--brand);
+}
+h1{
+  margin:0 0 2.5mm;
+  font-size:21pt;
+  line-height:1.2;
+  font-weight:700;
+  letter-spacing:-.015em;
+  color:var(--ink);
+}
+.standfirst{
+  margin:0;
+  font-size:11pt;
+  line-height:1.45;
+  color:var(--muted);
+}
+.period-badge{
+  display:inline-block;
+  margin-top:3mm;
+  padding:1mm 3mm;
+  border-radius:1.2mm;
+  background:var(--brand-soft);
+  color:var(--on-brand-soft);
+  font-size:10.5pt;
+  font-weight:600;
+}
+
+.summary-box{
+  margin:0 0 6mm;
+  padding:3.5mm 4.5mm;
+  background:var(--brand-soft);
+  color:var(--on-brand-soft);
+  border-left:3.5px solid var(--brand);
+  border-radius:1.2mm;
+}
+.summary-box h2{
+  margin:0 0 1.5mm;
+  font-size:11pt;
+  font-weight:700;
+  color:var(--on-brand-soft);
+}
+.summary-box p{
+  margin:0;
+  font-size:10.5pt;
+  line-height:1.45;
+  color:var(--on-brand-soft);
+}
+
+.toc-section{margin:0 0 6mm}
+.toc-section h2,
+.prov-box h2{
+  margin:0 0 2.5mm;
+  font-size:11.5pt;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--ink);
+}
+.toc{
+  list-style:none;
+  margin:0;
+  padding:0;
+  border-top:1px solid var(--line);
+}
+.toc li{
+  border-bottom:1px solid var(--rule);
+}
+.toc-link{
+  display:grid;
+  grid-template-columns:10mm minmax(0,1fr) auto 18mm;
+  gap:2.5mm 3mm;
+  align-items:center;
+  min-height:11.8mm;
+  padding:2.8mm 0;
+  color:inherit;
+  text-decoration:none;
+}
+.toc-link:hover .toc-title,
+.toc-link:focus-visible .toc-title{color:var(--ink)}
+.toc-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.toc-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:8.5mm;
+  padding:.6mm 1.5mm;
+  border-radius:1mm;
+  background:var(--brand);
+  color:var(--on-brand);
+  font-size:10.5pt;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.toc-main{min-width:0}
+.toc-title{
+  display:block;
+  font-size:11pt;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--brand);
+  text-decoration:underline;
+  text-underline-offset:.16em;
+}
+.toc-meta{
+  display:block;
+  margin-top:.5mm;
+  font-size:10.5pt;
+  line-height:1.3;
+  color:var(--muted);
+}
+.toc-metric{
+  font-size:10.5pt;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  text-align:right;
+  white-space:nowrap;
+}
+.toc-page{
+  font-size:10.5pt;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  text-align:right;
+  white-space:nowrap;
+}
+
+.prov-box{
+  margin-top:auto;
+  margin-bottom:4mm;
+  padding:3.5mm 4.5mm;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-top:2.5px solid var(--brand);
+  border-radius:1.2mm;
+}
+.prov-grid{
+  margin:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:2mm 6mm;
+}
+.prov-item{
+  display:grid;
+  grid-template-columns:31mm minmax(0,1fr);
+  gap:2.5mm;
+  align-items:baseline;
+}
+.prov-item.prov-wide{
+  grid-column:1 / -1;
+}
+.prov-grid dt{
+  font-size:10.5pt;
+  font-weight:600;
+  color:var(--muted);
+}
+.prov-grid dd{
+  margin:0;
+  font-size:10.5pt;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Briefing sheets */
+.sheet-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:4mm;
+  padding-bottom:2mm;
+  margin-bottom:4mm;
+  border-bottom:1px solid var(--line);
+  font-size:10.5pt;
+}
+.sheet-top .sheet-eyebrow{
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--brand);
+}
+.sheet-top .sheet-meta-right{
+  display:flex;
+  align-items:baseline;
+  gap:3mm;
+  color:var(--muted);
+  text-align:right;
+}
+.sheet-top .sheet-page-top{
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.sheet.cover .sheet-foot{margin-top:0}
+.brief-head{
+  border-bottom:2px solid var(--brand);
+  padding-bottom:3.5mm;
+  margin-bottom:5.5mm;
+}
+.brief-head h2{
+  margin:0 0 1.5mm;
+  font-size:17.5pt;
+  line-height:1.2;
+  font-weight:700;
+  letter-spacing:-.01em;
+  color:var(--ink);
+}
+.brief-head .standfirst{
+  font-size:10.5pt;
+  color:var(--muted);
+}
+
+.kpis{
+  display:grid;
+  grid-template-columns:repeat(var(--kpi-cols,4),minmax(0,1fr));
+  gap:3mm;
+  margin:0 0 6mm;
+}
+.kpi{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--brand);
+  border-radius:1.2mm;
+  padding:2.5mm 3mm;
+  min-width:0;
+}
+.kpi .label{
+  margin:0;
+  font-size:10.5pt;
+  font-weight:600;
+  color:var(--muted);
+  line-height:1.25;
+}
+.kpi .value{
+  margin:1.2mm 0 0;
+  font-size:15pt;
+  font-weight:700;
+  line-height:1.2;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.kpi .value.up{color:var(--ok)}
+.kpi .value.down{color:var(--bad-ink)}
+.kpi .delta{
+  margin:1mm 0 0;
+  font-size:10.5pt;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.kpi .delta.up{color:var(--ok)}
+.kpi .delta.down{color:var(--bad-ink)}
+
+.brief-section{
+  margin:0 0 6mm;
+  break-inside:avoid;
+}
+.brief-section h3{
+  margin:0 0 2.5mm;
+  font-size:11.5pt;
+  font-weight:700;
+  color:var(--ink);
+}
+
+/* Bars in HTML, not SVG: a viewBox scales labels with the drawing, whereas CSS grid
+   preserves exact point sizes on paper. */
+.bars{margin:0}
+.bar-row{
+  display:grid;
+  grid-template-columns:46mm minmax(0,1fr) minmax(24mm,auto);
+  gap:3mm;
+  align-items:center;
+  margin:0 0 2.4mm;
+}
+.bar-row:last-child{margin-bottom:0}
+.bar-name{
+  font-size:10.5pt;
+  line-height:1.3;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.bar-track{
+  display:block;
+  height:4.2mm;
+  background:var(--rule);
+  border-radius:1mm;
+  overflow:hidden;
+}
+.bar-fill{
+  display:block;
+  height:100%;
+  background:var(--brand);
+  border-radius:1mm;
+}
+.bar-value{
+  font-size:10.5pt;
+  font-weight:600;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  white-space:nowrap;
+}
+
+.highlights{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.highlights li{
+  margin:0 0 2.2mm;
+  padding-left:5.5mm;
+  position:relative;
+  font-size:10.5pt;
+  line-height:1.45;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.highlights li:last-child{margin-bottom:0}
+.highlights li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:2mm;
+  width:2.6mm;
+  height:2.6mm;
+  border-radius:50%;
+  background:var(--brand);
+}
+.highlights li.up::before{background:var(--ok)}
+.highlights li.down::before{background:var(--bad-ink)}
+
+/* Running footer pinned to the bottom of every A4 sheet */
+.sheet-foot{
+  margin-top:auto;
+  padding-top:3mm;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:10.5pt;
+  line-height:1.4;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:4mm;
+}
+.sheet-foot-left{min-width:0}
+.sheet-foot-left p{margin:0}
+.sheet-foot-left p + p{margin-top:.8mm}
+.sheet-foot .tun-credit a{white-space:nowrap}
+.sheet-foot-page{
+  white-space:nowrap;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+
+/* Screen dark mode adjustments — tokens from theme-dark.css handle almost everything;
+   ensure shadow softens on dark desktop surface. */
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme]) .sheet{box-shadow:0 2px 12px rgba(0,0,0,.35)}
+}
+@media screen{
+  :root[data-theme="dark"] .sheet{box-shadow:0 2px 12px rgba(0,0,0,.35)}
+}
+
+/* Print: every sheet is an exact A4 page on crisp white paper with dark ink, regardless
+   of OS dark mode or an explicit data-theme attribute. */
+@page{size:A4;margin:0}
+@media print{
+  :root,
+  :root[data-theme="light"],
+  :root[data-theme="dark"]{
+    --ink:var(--palette-ink);
+    --bg:var(--palette-surface);
+    --panel:var(--palette-surface);
+    --brand:var(--palette-primary);
+    --brand-dark:var(--palette-primary-dark);
+    --on-brand:var(--palette-surface);
+    --brand-soft:var(--status-positive-bg-12);
+    --on-brand-soft:var(--palette-ink);
+    --muted:var(--status-neutral);
+    --line:rgba(0,0,0,.18);
+    --rule:rgba(0,0,0,.10);
+    --ok:var(--status-positive);
+    --bad:var(--status-negative);
+    --bad-ink:var(--status-negative);
+  }
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--palette-surface);
+    color:var(--palette-ink);
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .paper{overflow:visible;padding:0;margin:0}
+  .sheet{
+    margin:0;
+    border:0;
+    box-shadow:none;
+    background:var(--palette-surface);
+    color:var(--palette-ink);
+  }
+  .cover-head{padding-bottom:3.5mm;margin-bottom:4.5mm}
+  .cover-head h1{margin-bottom:2mm}
+  .period-badge{margin-top:2.2mm;padding:.8mm 2.5mm}
+  .summary-box{margin-bottom:4.5mm;padding:3mm 4mm}
+  .toc-section{margin-bottom:4.5mm}
+  .toc-section h2,.prov-box h2{margin-bottom:2mm}
+  .prov-box{margin-bottom:3mm;padding:3mm 4mm}
+  .prov-grid{gap:1.6mm 5mm}
+  a,.toc-title{color:inherit;text-decoration:none}
+  .toc-link{min-height:0;padding:1.8mm 0}
+  /* Dense cover (7–8 briefing sheets): tighter print rhythm so all 8 TOC items,
+     standfirst, period badge, summary, provenance box, and footer stay comfortably
+     inside one 297 mm A4 page while preserving uniform 14 mm sheet margins and
+     keeping all print type >= 9.5 pt (12.7 px). */
+  .sheet.cover.dense .cover-head{padding-bottom:2.8mm;margin-bottom:3.5mm}
+  .sheet.cover.dense .eyebrow{margin-bottom:1mm;font-size:9.5pt}
+  .sheet.cover.dense h1{margin-bottom:1.6mm;font-size:19.5pt;line-height:1.18}
+  .sheet.cover.dense .standfirst{font-size:10pt;line-height:1.35}
+  .sheet.cover.dense .period-badge{margin-top:1.8mm;padding:.6mm 2.5mm;font-size:9.5pt}
+  .sheet.cover.dense .summary-box{margin-bottom:3.5mm;padding:2.5mm 4mm}
+  .sheet.cover.dense .summary-box h2{margin-bottom:.8mm;font-size:10pt}
+  .sheet.cover.dense .summary-box p{font-size:9.5pt;line-height:1.38}
+  .sheet.cover.dense .toc-section{margin-bottom:3.5mm}
+  .sheet.cover.dense .toc-section h2,
+  .sheet.cover.dense .prov-box h2{margin-bottom:1.6mm;font-size:10.5pt}
+  .sheet.cover.dense .toc-link{padding:1.4mm 0;gap:1.5mm 2.5mm}
+  .sheet.cover.dense .toc-num{font-size:9.5pt;padding:.4mm 1.2mm}
+  .sheet.cover.dense .toc-title{font-size:10pt;line-height:1.25}
+  .sheet.cover.dense .toc-meta{margin-top:.2mm;font-size:9.5pt;line-height:1.22}
+  .sheet.cover.dense .toc-metric,
+  .sheet.cover.dense .toc-page{font-size:9.5pt}
+  .sheet.cover.dense .prov-box{margin-bottom:2.5mm;padding:2.6mm 4mm}
+  .sheet.cover.dense .prov-grid{gap:1.3mm 5mm}
+  .sheet.cover.dense .prov-grid dt,
+  .sheet.cover.dense .prov-grid dd{font-size:9.5pt;line-height:1.32}
+  .sheet.cover.dense .sheet-foot{padding-top:2.2mm;font-size:9.5pt;line-height:1.32}
+}
+{{TUN_CREDIT_CSS}}
+</style>
+</head>
+<body>
+<div class="paper">
+
+  <article class="sheet cover{{COVER_DENSE_CLASS}}" id="sheet-1" aria-label="{{T:pack_kind}}">
+    <header class="cover-head">
+      <p class="eyebrow">{{T:cover_eyebrow}}</p>
+      <h1>{{TITLE}}</h1>
+      {{SUBTITLE_HTML}}
+      {{PERIOD_BADGE_HTML}}
+    </header>
+
+    {{SUMMARY_HTML}}
+
+    <section class="toc-section" aria-label="{{T:toc_aria}}">
+      <h2>{{T:toc_heading}}</h2>
+      <ol class="toc">
+{{TOC_ITEMS}}
+      </ol>
+    </section>
+
+    <section class="prov-box" aria-label="{{T:prov_heading}}">
+      <h2>{{T:prov_heading}}</h2>
+      <dl class="prov-grid">
+        <div class="prov-item">
+          <dt>{{T:prov_period}}</dt>
+          <dd>{{PERIOD_HTML}}</dd>
+        </div>
+        <div class="prov-item">
+          <dt>{{T:prov_pages}}</dt>
+          <dd>{{PAGES_VALUE}}</dd>
+        </div>
+        <div class="prov-item prov-wide">
+          <dt>{{T:prov_source}}</dt>
+          <dd>{{SOURCE_HTML}}</dd>
+        </div>
+        <div class="prov-item">
+          <dt>{{T:prov_extracted}}</dt>
+          <dd>{{EXTRACT_TIMESTAMP}}</dd>
+        </div>
+        <div class="prov-item">
+          <dt>{{T:prov_built}}</dt>
+          <dd>{{BUILD_TIMESTAMP}}</dd>
+        </div>
+        <div class="prov-item">
+          <dt>{{T:prov_requested}}</dt>
+          <dd>{{REQUESTED_BY_HTML}}</dd>
+        </div>
+        <div class="prov-item">
+          <dt>{{T:prov_made}}</dt>
+          <dd>Tún — tun.community</dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="sheet-foot">
+      <div class="sheet-foot-left">
+        <p>{{T:cover_note}}{{TUN_CREDIT}}</p>
+      </div>
+      <span class="sheet-foot-page">{{COVER_PAGE_INDICATOR}}</span>
+    </footer>
+  </article>
+
+{{BRIEF_SHEETS}}
+
+</div>
+</body>
+</html>
