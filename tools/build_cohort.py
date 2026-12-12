@@ -84,14 +84,18 @@ def period_of(value: object, row_no: int, column: str, unit: str) -> int:
     if day is None:
         die(f"--period week needs a full date, and row {row_no} holds {text!r}.")
     try:
-        iso = dt.date(year, month, int(day)).isocalendar()
+        monday = dt.date(year, month, int(day))
     except ValueError:
         die(f"{column!r} row {row_no} holds {text!r}, which is not a real date")
-    return iso.year * 100 + iso.week
+    monday -= dt.timedelta(days=monday.weekday())
+    return (monday.toordinal() - 1) // 7
 
 
 def label_of(idx: int, unit: str) -> str:
-    return f"{idx // 12:04d}-{idx % 12 + 1:02d}" if unit == "month" else f"{idx // 100:04d}-W{idx % 100:02d}"
+    if unit == "month":
+        return f"{idx // 12:04d}-{idx % 12 + 1:02d}"
+    iso = dt.date.fromordinal(idx * 7 + 1).isocalendar()
+    return f"{iso.year:04d}-W{iso.week:02d}"
 
 
 def load(path: pathlib.Path, id_col: str, date_col: str, unit: str) -> tuple[dict[str, dict[int, int]], int]:

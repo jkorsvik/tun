@@ -283,8 +283,6 @@ def main(argv: list[str] | None = None) -> int:
         tags = []
         if s["state"] in ("new", "gone"):
             tags.append(f'<span class="tag">{html.escape(t[s["state"]])}</span>')
-        elif s["state"] == "flat" and False:
-            tags.append(t["flat"])
         if s["name"] not in drawn_names and not aggregated:
             tags.append(f'<span class="tag tag-quiet">{html.escape(t["in_other"])}</span>')
         trows.append(

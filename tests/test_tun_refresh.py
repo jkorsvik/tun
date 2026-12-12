@@ -20,6 +20,7 @@ TUN = ROOT / "tools" / "tun.py"
 PY = sys.executable
 
 sys.path.insert(0, str(ROOT / "tools"))
+import tun_artefact  # noqa: E402
 import tun_split  # noqa: E402
 
 CHECKS = 0
@@ -367,6 +368,194 @@ def main() -> int:
         chk(r_inside.returncode == 2 and inside_csv.is_file(),
             "refuses split refresh when --data lives inside target split directory")
         inside_csv.unlink()
+
+        # 7b. Shape-aware refusal guidance on non-refreshable Tún shapes (timeline, scorecard, cube, survey)
+        print("\n7b. Shape-aware diagnostics for non-refreshable Tún shapes")
+        for shape_name, rel_example in (
+            ("timeline", "examples/35-timeline/tidslinje.html"),
+            ("scorecard", "examples/39-scorecard/manedsrapport.html"),
+            ("cube", "examples/28-one-dataset-three-artefacts/kube.html"),
+            ("survey", "examples/27-survey-board/survey.html"),
+        ):
+            r_nr = run_tun("refresh", str(ROOT / rel_example), "--data", str(v2))
+            chk(
+                r_nr.returncode == 2 and shape_name in r_nr.stderr and f"tun build {shape_name}" in r_nr.stderr,
+                f"tun refresh on {shape_name} emits shape-aware refusal naming {shape_name!r} and 'tun build {shape_name}'",
+                r_nr.stderr.strip(),
+            )
+
+        # 7c. Full SplitConfig option parity preserved across tun split -> tun refresh <split-dir>
+        print("\n7c. Split option parity preserved across tun refresh (dashboard & register)")
+        sp_full_dir = work / "split-full-opts"
+        r_spf1 = run_tun(
+            "split", "--data", str(sp_v1), "--by", "Region", "--out", str(sp_full_dir),
+            "--title", "Full Split", "--source", "ERP", "--requested-by", "Ledelsen",
+            "--kpis", "total,per_period,distinct",
+            "--favicon", "none",
+            "--annotate",
+            "--feedback-to", "team@example.com",
+            "--no-tun-hint",
+            "--theme", str(brand),
+        )
+        chk(r_spf1.returncode == 0, "dashboard split with full options builds", r_spf1.stderr.strip())
+        r_spf2 = run_tun("refresh", str(sp_full_dir), "--data", str(sp_v2), "--json")
+        chk(r_spf2.returncode == 0, "refresh of full-option dashboard split exits 0", r_spf2.stderr.strip())
+        oslo_full = (sp_full_dir / "oslo" / "full-split.html").read_text(encoding="utf-8")
+        chk("fmt(avg)" not in oslo_full and "uniq(valued(rows, META.measure), META.timeColumn)" in oslo_full,
+            "split refresh preserves --kpis (total,per_period,distinct without fmt(avg))")
+        chk('<link rel="icon" href="data:,">' in oslo_full, "split refresh preserves --favicon none")
+        chk("TUN-REVIEW 1" in oslo_full, "split refresh preserves --annotate")
+        chk('id="tun-feedback"' in oslo_full and "mailto:team@example.com" in oslo_full,
+            "split refresh preserves --feedback-to")
+        chk('class="tun-credit"' not in oslo_full, "split refresh preserves --no-tun-hint")
+        chk('data-tun-theme="Nordlys"' in oslo_full, "split refresh preserves validated theme")
+
+        sp_reg_v1 = work / "sp-reg-v1.csv"
+        sp_reg_v1.write_text(
+            "Region,Team,Sak,Belop,Extra\n"
+            "Oslo,Nord,S1,100,x\n"
+            "Oslo,Sor,S2,300,y\n"
+            "Bergen,Vest,S3,200,z\n",
+            encoding="utf-8",
+        )
+        sp_reg_v2 = work / "sp-reg-v2.csv"
+        sp_reg_v2.write_text(
+            "Region,Team,Sak,Belop,Extra\n"
+            "Oslo,Nord,S1,150,x\n"
+            "Oslo,Sor,S2,450,y\n"
+            "Oslo,Nord,S4,250,w\n"
+            "Bergen,Vest,S3,220,z\n",
+            encoding="utf-8",
+        )
+        sp_reg_dir = work / "split-reg-opts"
+        r_spr1 = run_tun(
+            "split", "--data", str(sp_reg_v1), "--by", "Region", "--shape", "register",
+            "--out", str(sp_reg_dir), "--title", "Reg Split",
+            "--columns", "Region,Team,Sak,Belop", "--numeric", "Belop",
+            "--sort", "Belop", "--desc", "--group-by", "Team", "--page-size", "25",
+            "--favicon", "none", "--annotate", "--feedback-to", "ops@example.com", "--no-tun-hint",
+        )
+        chk(r_spr1.returncode == 0, "register split with full options builds", r_spr1.stderr.strip())
+        r_spr2 = run_tun("refresh", str(sp_reg_dir), "--data", str(sp_reg_v2), "--json")
+        chk(r_spr2.returncode == 0, "refresh of full-option register split exits 0", r_spr2.stderr.strip())
+        oslo_reg_txt = (sp_reg_dir / "oslo" / "reg-split.html").read_text(encoding="utf-8")
+        oslo_reg_meta = tun_artefact.extract_from_html_scripts(oslo_reg_txt, r"^\s*const\s+META\s*=")
+        chk(
+            oslo_reg_meta.get("columns") == ["Region", "Team", "Sak", "Belop"]
+            and oslo_reg_meta.get("numeric") == [3]
+            and oslo_reg_meta.get("sortCol") == 3
+            and oslo_reg_meta.get("sortDir") == -1
+            and oslo_reg_meta.get("groupCol") == 1
+            and oslo_reg_meta.get("pageSize") == 25,
+            f"register split refresh preserves --columns/--numeric/--sort/--desc/--group-by/--page-size (got {oslo_reg_meta})",
+        )
+        chk(
+            '<link rel="icon" href="data:,">' in oslo_reg_txt
+            and "TUN-REVIEW 1" in oslo_reg_txt
+            and "mailto:ops@example.com" in oslo_reg_txt
+            and 'class="tun-credit"' not in oslo_reg_txt,
+            "register split refresh preserves --favicon, --annotate, --feedback-to, and --no-tun-hint",
+        )
+
+        # 7d. Adversarial refresh & shared tun_artefact module checks
+        print("\n7d. Adversarial register/scatter refresh, engine screenshot lookup, and module DAG")
+        adv_reg_v1 = work / "adv-reg-v1.csv"
+        adv_reg_v1.write_text(
+            'Note,Tag,Belop\n'
+            '"dimension: ""x"" measure: ""y"" filters: []",CUBE_B64,100\n'
+            '"window.CUBE_META = {}",const META = {},200\n',
+            encoding="utf-8",
+        )
+        adv_reg_v2 = work / "adv-reg-v2.csv"
+        adv_reg_v2.write_text(
+            'Note,Tag,Belop\n'
+            '"dimension: ""x"" measure: ""y"" filters: []",CUBE_B64,150\n'
+            '"window.CUBE_META = {}",const META = {},250\n'
+            '"plain",OK,300\n',
+            encoding="utf-8",
+        )
+        adv_reg_html = work / "adv-reg.html"
+        r_adv_b = run_tun(
+            "build", "register",
+            "--data", str(adv_reg_v1),
+            "--title", "Adversarial Register",
+            "--source", "export from build_dashboard.py",
+            "--out", str(adv_reg_html),
+        )
+        chk(r_adv_b.returncode == 0, "adversarial register builds", r_adv_b.stderr.strip())
+        r_adv_ref = run_tun("refresh", str(adv_reg_html), "--data", str(adv_reg_v2), "--json")
+        chk(r_adv_ref.returncode == 0, "refresh of adversarial register succeeds as register", r_adv_ref.stderr.strip())
+        adv_rep = json.loads(r_adv_ref.stdout) if r_adv_ref.returncode == 0 else {}
+        chk(
+            adv_rep.get("kind") == "register" and adv_rep.get("old_rows") == 2 and adv_rep.get("new_rows") == 3,
+            f"adversarial register refreshes as kind='register' with 2->3 rows (got {adv_rep})",
+        )
+
+        scat_csv = work / "scat.csv"
+        scat_csv.write_text("Label,X,Y\nA,1,2\nB,3,4\nC,5,6\n", encoding="utf-8")
+        scat_html = work / "scat.html"
+        r_sc_b = run_tun(
+            "build", "scatter",
+            "--data", str(scat_csv), "--label", "Label", "--x-col", "X", "--y-col", "Y",
+            "--title", "Scatter Refusal", "--source", "export from build_dashboard.py",
+            "--out", str(scat_html),
+        )
+        chk(r_sc_b.returncode == 0, "scatter with build_dashboard.py in --source builds", r_sc_b.stderr.strip())
+        r_sc_ref = run_tun("refresh", str(scat_html), "--data", str(v2))
+        chk(
+            r_sc_ref.returncode == 2 and "static/generic" in r_sc_ref.stderr and "looks like a dashboard" not in r_sc_ref.stderr,
+            "refresh of scatter with build_dashboard.py in --source diagnoses static/generic (not dashboard)",
+            r_sc_ref.stderr.strip(),
+        )
+
+        # Verify run_verifiers_isolated finds non-chromium engine screenshots (<stem>.<engine>.verify*.png)
+        from unittest import mock
+
+        ff_dir = work / "ff-shot-check"
+
+        def _fake_ff_run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+            if pathlib.Path(cmd[1]).name == "verify_dashboard.py":
+                html_arg = pathlib.Path(cmd[2])
+                html_arg.with_name(f"{html_arg.stem}.firefox.verify.png").write_bytes(b"PNG")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with mock.patch.object(tun_artefact.subprocess, "run", side_effect=_fake_ff_run):
+            got_ff_shot = tun_artefact.run_verifiers_isolated(
+                dash_html, shape="dashboard", verify_dir=ff_dir, engines="firefox",
+            )
+        chk(
+            got_ff_shot is not None and got_ff_shot.name == f"{dash_html.stem}.firefox.verify.png",
+            f"run_verifiers_isolated finds <stem>.firefox.verify.png (got {got_ff_shot})",
+        )
+
+        # Verify clean acyclic module DAG: tun -> tun_refresh -> tun_split -> tun_artefact -> tun_core
+        import ast
+
+        def _imported_names(py_path: pathlib.Path) -> set[str]:
+            tree = ast.parse(py_path.read_text(encoding="utf-8"))
+            mods: set[str] = set()
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    mods.update(alias.name.split(".")[0] for alias in node.names)
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    mods.add(node.module.split(".")[0])
+            return mods
+
+        art_imps = _imported_names(ROOT / "tools" / "tun_artefact.py")
+        spl_imps = _imported_names(ROOT / "tools" / "tun_split.py")
+        ref_imps = _imported_names(ROOT / "tools" / "tun_refresh.py")
+        chk(
+            not (art_imps & {"tun_split", "tun_refresh", "tun"}),
+            f"tun_artefact does not import higher layers (got {sorted(art_imps & {'tun_split', 'tun_refresh', 'tun'})})",
+        )
+        chk(
+            not (spl_imps & {"tun_refresh", "tun"}),
+            f"tun_split does not import higher layers (got {sorted(spl_imps & {'tun_refresh', 'tun'})})",
+        )
+        chk(
+            "tun" not in ref_imps,
+            f"tun_refresh does not import tun (got {sorted(ref_imps & {'tun'})})",
+        )
 
         # 8. Live --verify gate (when Playwright is installed in this interpreter)
         if importlib.util.find_spec("playwright") is not None:

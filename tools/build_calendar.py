@@ -131,6 +131,11 @@ def main(argv: list[str] | None = None) -> int:
 
     outside = sum(1 for d in values if not (first <= d <= last))
     present = {d: v for d, v in values.items() if first <= d <= last}
+    if not present:
+        die(
+            f"no rows fall between {first.isoformat()} and {last.isoformat()} "
+            f"(data runs from {min(values).isoformat()} to {max(values).isoformat()})."
+        )
     missing = days - len(present)
     grid_start = first - dt.timedelta(days=first.weekday())
     width = GUTTER + ((last - grid_start).days // 7 + 1) * (CELL + GAP) + 8

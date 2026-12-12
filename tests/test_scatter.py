@@ -12,6 +12,7 @@ import tempfile
 
 from _harness import ROOT, Suite, call_builder, call_mutated, check_en_clean, check_svg_layout, num, table_rows
 import build_scatter as B
+import i18n
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
 EXAMPLE = ROOT / "examples" / "47-scatter"
@@ -107,6 +108,19 @@ def main() -> int:
         s.chk(top - 0.5 <= y1 <= bottom + 0.5 and top - 0.5 <= y2 <= bottom + 0.5
               and (abs(y1 - w1) < 0.5 or abs(y1 - top) < 0.5 or abs(y1 - bottom) < 0.5)
               and abs(x1 - left) < 0.5 and abs(x2 - right) < 0.5, "fit line spans plot and stays inside box")
+
+        flat = write_csv(work / "flat.csv", [("Alfa", 1, 50), ("Beta", 2, 50), ("Gamma", 3, 50)])
+        for flang, want_r in (("nb", "0,00"), ("en", "0.00")):
+            fout = work / f"flat-{flang}.html"
+            fr = call_builder("build_scatter", build_args(flat, fout, "--trend", lang=flang))
+            ftxt = fout.read_text(encoding="utf-8") if fr.returncode == 0 else ""
+            s.chk(fr.returncode == 0 and "{value}" not in ftxt and f"r = {want_r}" in ftxt and f"+{want_r}" not in ftxt,
+                  f"flat dataset renders r = {want_r} without literal placeholder ({flang})")
+        t_nb, t_en = i18n.load(B.STRINGS, "nb"), i18n.load(B.STRINGS, "en")
+        s.eq("negative near-zero r renders unsigned 0,00 (nb)", B.coefficient(-0.001, "nb", t_nb), "0,00")
+        s.eq("negative near-zero r renders unsigned 0.00 (en)", B.coefficient(-0.001, "en", t_en), "0.00")
+        s.eq("negative non-zero r keeps minus sign (nb)", B.coefficient(-0.01, "nb", t_nb), "\u22120,01")
+        s.eq("negative non-zero r keeps minus sign (en)", B.coefficient(-0.01, "en", t_en), "\u22120.01")
 
         for label, src, extra, needle in (
             ("two points", write_csv(work / "two.csv", [("Alfa", 5, 70), ("Beta", 9, 60)]), (), "at least three"),

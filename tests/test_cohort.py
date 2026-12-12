@@ -87,6 +87,39 @@ def main() -> int:
         call_builder("build_cohort", build_args(flipped, flip_out))
         s.eq("reversed extract produces identical grid", grid_of(flip_out.read_text("utf-8")), rows)
 
+        wk_csv, wk_out = work / "week_year.csv", work / "week_year.html"
+        wk_csv.write_text("Kunde;Dato\n" + "\n".join([
+            "A;2025-12-22", "A;2025-12-29", "A;2026-01-06",
+            "B;2025-12-28", "B;2026-01-01",
+        ]) + "\n", "utf-8")
+        wk_r = call_builder("build_cohort", build_args(wk_csv, wk_out, "--period", "week", "--min-cohort", "1"))
+        s.chk(wk_r.returncode == 0, "--period week across year boundary exits 0", wk_r.stderr[-200:])
+        wk_row = grid_of(wk_out.read_text("utf-8"))[0]
+        s.eq("2025-W52 -> 2026-W01 lands at offset +1 (100% retained)",
+             (wk_row["label"], wk_row["size"],
+              wk_row["cells"][0]["count"], wk_row["cells"][0]["pct"],
+              wk_row["cells"][1]["count"], wk_row["cells"][1]["pct"],
+              wk_row["cells"][2]["count"], wk_row["cells"][2]["pct"]),
+             ("2025-W52", 2, 2, 100, 2, 100, 1, 50))
+        wk53_csv, wk53_out = work / "week53.csv", work / "week53.html"
+        wk53_csv.write_text("Kunde;Dato\n" + "\n".join([
+            "C;2020-12-31", "C;2021-01-04",
+            "D;2021-01-03", "D;2021-01-05",
+        ]) + "\n", "utf-8")
+        wk53_r = call_builder("build_cohort", build_args(wk53_csv, wk53_out, "--period", "week", "--min-cohort", "1"))
+        s.chk(wk53_r.returncode == 0, "--period week across 53-week year boundary exits 0", wk53_r.stderr[-200:])
+        wk53_row = grid_of(wk53_out.read_text("utf-8"))[0]
+        s.eq("2020-W53 -> 2021-W01 lands at offset +1 (100% retained)",
+             (wk53_row["label"], wk53_row["size"],
+              wk53_row["cells"][0]["count"], wk53_row["cells"][1]["count"], wk53_row["cells"][1]["pct"]),
+             ("2020-W53", 2, 2, 2, 100))
+        p_w53, p_w01 = B.period_of("2020-12-31", 2, "Dato", "week"), B.period_of("2021-01-04", 3, "Dato", "week")
+        p_w52, p_26w01 = B.period_of("2025-12-28", 2, "Dato", "week"), B.period_of("2025-12-29", 3, "Dato", "week")
+        s.eq("ISO week period/label round-trips across year boundaries",
+             (p_w01 - p_w53, B.label_of(p_w53, "week"), B.label_of(p_w01, "week"),
+              p_26w01 - p_w52, B.label_of(p_w52, "week"), B.label_of(p_26w01, "week")),
+             (1, "2020-W53", "2021-W01", 1, "2025-W52", "2026-W01"))
+
         lums = [luminance(c) for c in B.RAMP]
         s.chk(all(a > b for a, b in zip(lums, lums[1:])) and len({B.band_of(sh) for sh in range(101)}) == 5, "ramp strictly darkens across 5 bands")
         s.chk(all(c["fill"] == B.RAMP[B.band_of(c["pct"])] and contrast(c["ink"], c["fill"]) >= 4.5 for r in rows for c in r["cells"] if c), "every cell fill matches band and ink >= 4.5:1")

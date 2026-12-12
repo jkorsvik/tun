@@ -17,7 +17,6 @@ Stdlib only. Cross-platform (Linux, macOS, Windows).
 """
 from __future__ import annotations
 
-import ast
 import csv
 import html
 import importlib
@@ -38,22 +37,17 @@ TOOLS_DIR = pathlib.Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+import tun_artefact  # noqa: E402
 import tun_core  # noqa: E402
 import tun_split  # noqa: E402
 
 _HTML_LANG_RE = re.compile(r'<html\b[^>]*\blang="([a-z]{2})"', re.IGNORECASE)
 _TITLE_RE = re.compile(r"<title>(.*?)</title>", re.IGNORECASE | re.DOTALL)
-_COMMENT_RE = re.compile(r"<!--(.*?)-->", re.DOTALL)
 _FAVICON_RE = re.compile(r'<link\b[^>]*\brel="icon"[^>]*\bhref="([^"]+)"', re.IGNORECASE)
 _THEME_STYLE_RE = re.compile(r'<style\s+data-tun-theme="([^"]*)">(.*?)</style>', re.IGNORECASE | re.DOTALL)
 _THEME_NOTE_RE = re.compile(r'<p\s+class="tun-theme-note">(.*?)</p>', re.IGNORECASE | re.DOTALL)
 _REG_SOURCE_SUFFIX_RE = re.compile(
     r"\s+—\s+[0-9 \u00a0,]+\s+(?:rader|rows),\s+[0-9 \u00a0,]+\s+(?:kolonner|columns)\s*$"
-)
-_MANIFEST_ENTRY_RE = re.compile(
-    r"^\s{2}([^/\s]+)/\s+audience=(.+?)\s+rows=(\d+)\s+"
-    r"\[(isolated|ALL-AUDIENCES \(leadership only\))\]\s+"
-    r"files=([^\s,]+(?:,\s*[^\s,]+)*)\s*$"
 )
 _CSV_BACKTICK_RE = re.compile(r"^\s*window\.DASHBOARD_CSV\s*=\s*`(.*?)`\s*;?", re.MULTILINE | re.DOTALL)
 
@@ -72,6 +66,21 @@ _CSS_VAR_TO_THEME_KEY: dict[str, str] = {
     "--accent-dark": "accent_dark",
     "--bg": "surface",
     "--ink": "text",
+}
+
+# Shape-aware rebuild guidance for known Tún artefacts that do not support in-place `tun refresh`.
+_NON_REFRESHABLE_HINTS: dict[str, str] = {
+    "cube": "tun build cube (or tun auto <data> --shape cube)",
+    "survey": "tun build survey (or tun auto <data> --shape survey)",
+    "timeline": "tun build timeline (or tun auto <data> --shape timeline)",
+    "scorecard": "tun build scorecard (or tun auto <data> --shape scorecard)",
+    "comparison": "tun build comparison (or tun auto <after> --against <before>)",
+    "process_diagram": "tun build process_diagram",
+    "slide_deck": "tun build slide_deck",
+    "onepager": "tun build onepager",
+    "studio": "tun build studio",
+    "workbook": "tun build workbook (or tun compose)",
+    "index": "tun build index (or tun auto <dir>)",
 }
 
 
@@ -142,24 +151,6 @@ class _SplitDirSpec:
     old_audiences: dict[str, int]
 
 
-def _extract_provenance(html_text: str) -> dict[str, str]:
-    """Read Source data / Requested by / Rows inlined from the first PROVENANCE comment."""
-    out: dict[str, str] = {}
-    for comment in _COMMENT_RE.findall(html_text):
-        if "PROVENANCE" not in comment:
-            continue
-        for key, label in (
-            ("source", "Source data"),
-            ("requested_by", "Requested by"),
-            ("rows_inlined", "Rows inlined"),
-        ):
-            m = re.search(rf"^\s*{re.escape(label)}\s*:\s*(.+?)\s*$", comment, re.MULTILINE)
-            if m:
-                out[key] = html.unescape(m.group(1).strip())
-        break
-    return out
-
-
 def _extract_favicon(html_text: str) -> str:
     """Return 'none' for empty data:, icon, or the data URI if a custom icon link is present."""
     m = _FAVICON_RE.search(html_text)
@@ -177,11 +168,11 @@ def _extract_feedback_to(html_text: str) -> str:
     """Extract the feedback target URL / mailto from tools/feedback_link.py's embedded script."""
     if 'id="tun-feedback"' not in html_text:
         return ""
-    for block in tun_split.SCRIPT_RE.findall(html_text):
+    for block in tun_artefact.SCRIPT_RE.findall(html_text):
         if "tun-feedback" not in block:
             continue
         try:
-            cfg = tun_split.decode_assignment(block, r"^\s*var\s+C\s*=")
+            cfg = tun_artefact.decode_assignment(block, r"^\s*var\s+C\s*=")
         except (ValueError, json.JSONDecodeError):
             continue
         if isinstance(cfg, dict) and isinstance(cfg.get("base"), str):
@@ -216,7 +207,7 @@ def _extract_validated_theme(html_text: str) -> dict[str, str] | None:
 
 def _extract_dashboard_kpis(html_text: str) -> tuple[str, ...]:
     """Reconstruct explicit --kpis card list when non-default KPI cards were built."""
-    for block in tun_split.SCRIPT_RE.findall(html_text):
+    for block in tun_artefact.SCRIPT_RE.findall(html_text):
         m = re.search(r"function\s+renderKpis\s*\([^)]*\)\s*\{(.*?)^\s*\}", block, re.MULTILINE | re.DOTALL)
         if not m:
             continue
@@ -248,46 +239,13 @@ def _extract_dashboard_kpis(html_text: str) -> tuple[str, ...]:
     return ()
 
 
-def _extract_dashboard_meta(html_text: str) -> dict[str, Any] | None:
-    """Extract {dimension, time, measure, filters} from single-file-dashboard.html's bounded const META."""
-    for block in tun_split.SCRIPT_RE.findall(html_text):
-        m_meta = re.search(r"^\s*const\s+META\s*=\s*\{(.*?)^\s*\}\s*;", block, re.MULTILINE | re.DOTALL)
-        if not m_meta:
-            continue
-        meta_body = m_meta.group(1)
-        dim_m = re.search(r"^\s*dimension\s*:\s*", meta_body, re.MULTILINE)
-        meas_m = re.search(r"^\s*measure\s*:\s*", meta_body, re.MULTILINE)
-        filt_m = re.search(r"^\s*filters\s*:\s*", meta_body, re.MULTILINE)
-        if not (dim_m and meas_m and filt_m):
-            continue
-        dec = json.JSONDecoder()
-        try:
-            dim, _ = dec.raw_decode(meta_body, dim_m.end())
-            meas, _ = dec.raw_decode(meta_body, meas_m.end())
-            filters, _ = dec.raw_decode(meta_body, filt_m.end())
-            time_col = ""
-            time_m = re.search(r"^\s*timeColumn\s*:\s*", meta_body, re.MULTILINE)
-            if time_m:
-                time_col, _ = dec.raw_decode(meta_body, time_m.end())
-        except (ValueError, json.JSONDecodeError):
-            continue
-        if isinstance(dim, str) and isinstance(meas, str) and isinstance(filters, list):
-            return {
-                "dimension": dim,
-                "time": time_col if isinstance(time_col, str) else "",
-                "measure": meas,
-                "filters": [str(f) for f in filters],
-            }
-    return None
-
-
 def _parse_paired_data_js(data_js: pathlib.Path) -> list[dict[str, Any]] | None:
     """Load rows from sibling data.js (both window.DASHBOARD_DATA JSON and Route-B window.DASHBOARD_CSV)."""
     if not data_js.is_file():
         return None
     raw = data_js.read_text(encoding="utf-8-sig")
     try:
-        decoded = tun_split.decode_assignment(raw, r"^\s*window\.DASHBOARD_DATA\s*=")
+        decoded = tun_artefact.decode_assignment(raw, r"^\s*window\.DASHBOARD_DATA\s*=")
         if isinstance(decoded, list):
             return decoded
     except (ValueError, json.JSONDecodeError):
@@ -313,7 +271,7 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
     lang = lang_m.group(1).lower() if lang_m and lang_m.group(1).lower() in ("nb", "en") else "nb"
     title_m = _TITLE_RE.search(html_text)
     title = html.unescape(title_m.group(1).strip()) if title_m else path.stem
-    prov = _extract_provenance(html_text)
+    prov = tun_artefact.extract_provenance(html_text)
     common = _CommonMeta(
         lang=lang,
         title=title,
@@ -321,12 +279,12 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
         requested_by=prov.get("requested_by", ""),
         favicon=_extract_favicon(html_text),
         feedback_to=_extract_feedback_to(html_text),
-        annotate=any("TUN-REVIEW 1" in b for b in tun_split.SCRIPT_RE.findall(html_text)),
+        annotate=any("TUN-REVIEW 1" in b for b in tun_artefact.SCRIPT_RE.findall(html_text)),
         no_tun_hint='class="tun-credit"' not in html_text,
         theme=None if skip_theme else _extract_validated_theme(html_text),
     )
 
-    dash_meta = _extract_dashboard_meta(html_text)
+    dash_meta = tun_artefact.extract_dashboard_meta(html_text)
     if dash_meta is not None:
         is_paired = '<script src="./data.js"></script>' in html_text
         mode = "paired" if is_paired else "bundled"
@@ -341,7 +299,7 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
                 )
         else:
             try:
-                decoded = tun_split.extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
+                decoded = tun_artefact.extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
                 old_rows = decoded if isinstance(decoded, list) else None
             except (ValueError, json.JSONDecodeError):
                 old_rows = None
@@ -373,8 +331,8 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
         )
 
     try:
-        reg_meta = tun_split.extract_from_html_scripts(html_text, r"^\s*const\s+META\s*=")
-        reg_rows = tun_split.extract_from_html_scripts(html_text, r"^\s*const\s+ROWS\s*=")
+        reg_meta = tun_artefact.extract_from_html_scripts(html_text, r"^\s*const\s+META\s*=")
+        reg_rows = tun_artefact.extract_from_html_scripts(html_text, r"^\s*const\s+ROWS\s*=")
     except (ValueError, json.JSONDecodeError):
         reg_meta, reg_rows = None, None
 
@@ -411,6 +369,25 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
             old_rows=len(reg_rows),
         )
 
+    detected = tun_artefact.detect_html_kind(html_text)
+    if detected in _NON_REFRESHABLE_HINTS:
+        tun_core.die(
+            f"{path}: detected Tún {detected} artefact, which cannot be refreshed in place. "
+            f"Rebuild it with `{_NON_REFRESHABLE_HINTS[detected]}`. "
+            "(In-place `tun refresh` supports dashboard HTML, register HTML, and `tun split` directories.)"
+        )
+    if detected == "generic":
+        tun_core.die(
+            f"{path}: detected a static/generic Tún artefact, which cannot be refreshed in place. "
+            "Rebuild it with `tun build <shape>` or `tun auto <data>`. "
+            "(In-place `tun refresh` supports dashboard HTML, register HTML, and `tun split` directories.)"
+        )
+    if detected in ("dashboard", "register"):
+        tun_core.die(
+            f"{path}: looks like a {detected} artefact, but its embedded metadata could not be parsed cleanly. "
+            f"Rebuild it with `tun build {detected}`."
+        )
+
     tun_core.die(
         f"{path}: unsupported artefact for tun refresh. "
         "Supported targets: Tún dashboard HTML, register HTML, or a tun split directory containing SPLIT-MANIFEST.txt."
@@ -419,52 +396,24 @@ def _inspect_single_html(path: pathlib.Path, *, skip_theme: bool = False) -> _Da
 
 def _inspect_split_dir(split_dir: pathlib.Path, *, skip_theme: bool = False) -> _SplitDirSpec:
     """Read SPLIT-MANIFEST.txt and one existing audience HTML to reconstruct the split config."""
-    manifest_path = split_dir / "SPLIT-MANIFEST.txt"
-    if not manifest_path.is_file():
-        tun_core.die(
-            f"{split_dir}: directory does not contain SPLIT-MANIFEST.txt. "
-            "Pass a dashboard/register HTML file or a directory created by tun split."
-        )
-    text = manifest_path.read_text(encoding="utf-8")
-    source_m = re.search(r"^Source\s*:\s*(.+?)\s*$", text, re.MULTILINE)
-    by_m = re.search(r"^Split by\s*:\s*(.+?)\s*$", text, re.MULTILINE)
-    sm_m = re.search(r"^Shape/Mode\s*:\s*(\w+)\s*\((\w+)", text, re.MULTILINE)
-    if not (by_m and sm_m):
-        tun_core.die(f"{manifest_path}: could not parse Split by / Shape/Mode fields")
-
-    by_col = by_m.group(1).strip()
-    shape = sm_m.group(1).strip()
-    mode = sm_m.group(2).strip()
-    base_source = source_m.group(1).strip() if source_m else ""
+    parsed = tun_split.parse_split_manifest(split_dir)
 
     old_audiences: dict[str, int] = {}
-    include_all = False
     sample_html: pathlib.Path | None = None
     sample_label = ""
     old_total_rows = 0
 
-    for line in text.splitlines():
-        m = _MANIFEST_ENTRY_RE.match(line)
-        if not m:
+    for entry in parsed["entries"]:
+        if not entry["isolated"]:
             continue
-        folder_slug, raw_label, row_str, tag, files_str = m.groups()
-        try:
-            parsed_label = ast.literal_eval(raw_label.strip())
-        except (ValueError, SyntaxError):
-            continue
-        if not isinstance(parsed_label, str):
-            continue
-        label = parsed_label
-        row_cnt = int(row_str)
-        if tag.startswith("ALL-AUDIENCES"):
-            include_all = True
-            continue
+        label = entry["audience"]
+        row_cnt = entry["rows"]
         old_audiences[label] = row_cnt
         old_total_rows += row_cnt
         if sample_html is None:
-            first_html = next((f.strip() for f in files_str.split(",") if f.strip().endswith(".html")), "")
+            first_html = next((f for f in entry["files"] if f.endswith(".html")), "")
             if first_html:
-                cand = split_dir / folder_slug / first_html
+                cand = split_dir / entry["folder"] / first_html
                 if cand.is_file():
                     sample_html = cand
                     sample_label = label
@@ -477,12 +426,12 @@ def _inspect_split_dir(split_dir: pathlib.Path, *, skip_theme: bool = False) -> 
     sample_title = sample.common.title
     base_title = sample_title[:-len(title_suffix)] if sample_title.endswith(title_suffix) else sample_title
     return _SplitDirSpec(
-        shape=shape,
-        mode=mode,
-        by_col=by_col,
-        include_all=include_all,
+        shape=parsed["shape"],
+        mode=parsed["mode"],
+        by_col=parsed["by_col"],
+        include_all=parsed["include_all"],
         base_title=base_title,
-        base_source=base_source,
+        base_source=parsed["source"],
         sample=sample,
         old_rows=old_total_rows,
         old_audiences=old_audiences,
@@ -529,40 +478,6 @@ def _atomic_write_file(src: pathlib.Path, dest: pathlib.Path) -> None:
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
-
-
-def _run_verifiers_isolated(
-    html_file: pathlib.Path,
-    *,
-    shape: str,
-    verify_dir: pathlib.Path,
-    paired_data_js: pathlib.Path | None = None,
-) -> pathlib.Path | None:
-    """Run browser + a11y verifiers in an isolated scratch dir so screenshots never pollute staging.
-
-    Returns the generated screenshot path inside `verify_dir`, if one was produced.
-    """
-    verify_dir.mkdir(parents=True, exist_ok=True)
-    copy_html = verify_dir / html_file.name
-    shutil.copy2(html_file, copy_html)
-    if paired_data_js is not None and paired_data_js.is_file():
-        shutil.copy2(paired_data_js, verify_dir / "data.js")
-
-    verifiers = (
-        [TOOLS_DIR / "verify_dashboard.py", TOOLS_DIR / "verify_a11y.py"]
-        if shape == "dashboard"
-        else [TOOLS_DIR / "verify_standalone_core.py", TOOLS_DIR / "verify_a11y.py"]
-    )
-    for v_tool in verifiers:
-        proc = subprocess.run([sys.executable, str(v_tool), str(copy_html)], capture_output=True, text=True)
-        if proc.returncode != 0:
-            tun_core.die(f"{v_tool.name} failed on refreshed artefact:\n{(proc.stderr or proc.stdout).strip()}")
-
-    for suffix in (".verify.png", ".verify-core.png"):
-        cand = copy_html.with_suffix(suffix)
-        if cand.is_file():
-            return cand
-    return None
 
 
 def _stage_theme_json(
@@ -660,7 +575,7 @@ def _refresh_single(cfg: RefreshConfig, spec: _DashboardSpec | _RegisterSpec) ->
         if common.no_tun_hint:
             cmd.append("--no-tun-hint")
 
-        proc = subprocess.run(cmd, capture_output=True, text=True)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if proc.returncode != 0:
             tun_core.die(f"refresh build failed (existing file left untouched): {(proc.stderr or proc.stdout).strip()}")
 
@@ -674,11 +589,12 @@ def _refresh_single(cfg: RefreshConfig, spec: _DashboardSpec | _RegisterSpec) ->
 
         shot_path: pathlib.Path | None = None
         if cfg.verify:
-            shot_path = _run_verifiers_isolated(
+            shot_path = tun_artefact.run_verifiers_isolated(
                 staged_html,
                 shape=kind,
                 verify_dir=tmp_dir / "verify-check",
                 paired_data_js=staged_data_js,
+                context_label="refreshed artefact",
             )
 
         # Atomic swap ONLY after build + theme + optional verification passed.
@@ -769,30 +685,26 @@ def _refresh_split_dir(cfg: RefreshConfig, spec: _SplitDirSpec) -> dict[str, Any
             measure=sample.measure if is_dash else "",
             time_col=sample.time_col if is_dash else "",
             filters=",".join(sample.filters) if is_dash else "",
+            kpis=",".join(sample.kpis) if is_dash else "",
             columns=",".join(sample.columns) if not is_dash else "",
             numeric=",".join(sample.numeric) if not is_dash else "",
+            sort=sample.sort if not is_dash else "",
+            desc=sample.desc if not is_dash else False,
+            group_by=sample.group_by if not is_dash else "",
+            page_size=sample.page_size if not is_dash else 0,
+            favicon=common.favicon,
+            feedback_to=common.feedback_to,
+            annotate=common.annotate,
+            no_tun_hint=common.no_tun_hint,
             include_all=spec.include_all,
             clean=False,
+            verify=cfg.verify,
             theme_path=theme_file,
         )
-        # run_split applies validated theme_file BEFORE verify_folder_isolation and SHA-256 hashing.
+        # run_split applies validated theme_file BEFORE verify_folder_isolation, SHA-256 hashing,
+        # and isolated scratch-dir --verify (so .verify*.png never enters staged_dir or dest_dir).
         manifest = tun_split.run_split(split_cfg)
-
-        verified_sample = ""
-        if cfg.verify:
-            first_isolated = next((e for e in manifest["folders"] if e["isolated"]), None)
-            if first_isolated is not None:
-                sample_folder = staged_dir / first_isolated["folder"]
-                sample_html = sample_folder / first_isolated["files"][0]
-                paired_js = (sample_folder / "data.js") if spec.mode == "paired" else None
-                # Verify in a separate scratch dir so .verify*.png never enters staged_dir or dest_dir.
-                _run_verifiers_isolated(
-                    sample_html,
-                    shape=spec.shape,
-                    verify_dir=tmp_dir / "verify-sample",
-                    paired_data_js=paired_js,
-                )
-                verified_sample = f"{first_isolated['folder']}/{first_isolated['files'][0]}"
+        verified_sample = manifest.get("verified_sample", "")
 
         # In-place atomic update: preserve existing audience folder identity (SharePoint permissions),
         # write SPLIT-MANIFEST.txt atomically, and remove retired folders LAST.
