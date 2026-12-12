@@ -56,6 +56,7 @@ REQUIRED_FOLLOWERS = (
     "examples/42-funnel/tratt.html", "examples/38-distribution/behandlingstid.html",
     "examples/41-composition/sammensetning.html", "examples/44-cohort/kohort.html",
     "examples/32-rows-register/register.html",
+    "examples/58-scenario-calculator/kalkulator.html", "examples/59-project-room/prosjektrom.html",
 )
 
 

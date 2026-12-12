@@ -38,6 +38,8 @@ SHAPE_ALIASES: dict[str, str] = {
     "onepager": "one_pager",
     "one_pager": "onepager",
     "workbook": "workbook",
+    "scenario": "calculator",
+    "projectroom": "project_room",
 }
 
 AUTO_SHAPES: tuple[str, ...] = (

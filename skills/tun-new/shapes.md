@@ -268,6 +268,55 @@ python3 tools/build_microapp.py \
 
 - **never put secrets in `index.html`:** set `TUN_API_KEY` as a server environment variable.
 
+### When the question is "what if?": build a scenario calculator
+
+A dashboard shows what happened; a spreadsheet hides formulas behind cell clicks.
+`tools/build_calculator.py` turns a declared JSON model (inputs with bounds, outputs with
+arithmetic formulas, optional presets and sensitivity sweep) into one self-contained HTML
+calculator where **every output prints both its exact symbolic formula and its live
+substituted calculation beside the computed number**:
+
+```bash
+python3 tools/build_calculator.py \
+    --data <model>.json \
+    --title "<title>" \
+    --source "<where the model assumptions came from>" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/<slug>-kalkulator.html
+```
+
+- **zero `eval()` or `new Function()`:** only arithmetic (`+`, `-`, `*`, `/`, parentheses)
+  and five pure functions (`min`, `max`, `round`, `abs`, `clamp`). Cycles, unknown
+  variables, out-of-range defaults and division by zero are refused at build time.
+- **readable without JavaScript:** baseline inputs, outputs, formulas and the sensitivity
+  table are pre-rendered in static HTML.
+
+### When stakeholders ask "where does the project stand, what was decided, and why?": build a project room
+
+A timeline shows dates and a scorecard shows numbers; neither links milestones to the
+decisions and reasoning behind them. `tools/build_project_room.py` turns structured project
+JSON (`summary`, `milestones`, `decisions`, optional `risks` and `artefacts`) into one
+self-contained HTML project room with executive status, chronological milestones, a decision
+log with visible reasoning, open risks and validated artefact links:
+
+```bash
+python3 tools/build_project_room.py \
+    --data <project>.json \
+    --title "<title>" \
+    --source "<where the programme data came from>" \
+    --requested-by "<the role or team that asked>" \
+    --lang nb \
+    --out dashboards/<slug>-prosjektrom.html
+```
+
+- **cross-links are verified before writing:** every decision's `milestone_id` must match a
+  declared milestone, dates must be valid ISO (`YYYY-MM-DD`), and unsafe URL schemes or
+  `..` path traversal are refused.
+- **full static parity without JavaScript:** every milestone, decision, reasoning block,
+  risk and `#dec-...` / `#ms-...` fragment link is rendered at build time. The folder
+  remains the access boundary — split data before building if audiences differ.
+
 ### When the question is "what have we actually got": build the index
 
 Somebody new to the team, or a reader deciding whether this is worth their time, does not

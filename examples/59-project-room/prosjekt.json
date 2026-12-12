@@ -1,0 +1,194 @@
+{
+  "project": "Plattformskifte 2026",
+  "summary": {
+    "status": "at_risk",
+    "phase": "Fase 2: Migrering og parallellkjøring",
+    "lead": "Programleder",
+    "period": "Q2 2026 (uke 19)",
+    "text": "Programmet har fullført målarkitektur og lesetrafikk i ny plattform etter plan. Parallellkjøring av kjerneintegrasjoner ligger to uker etter opprinnelig mål på grunn av ventetid på eksternt testmiljø. Beslutning B-04 flytter endelig overgang til 18. juni slik at to ukers parallellkjøring holdes intakt."
+  },
+  "milestones": [
+    {
+      "id": "M-01",
+      "title": "Målarkitektur og grensesnitt godkjent",
+      "date": "2026-02-12",
+      "owner": "Løsningsarkitekt",
+      "status": "done",
+      "note": "Referansearkitektur og API-kontrakter låst etter gjennomgang med drift og sikkerhet."
+    },
+    {
+      "id": "M-02",
+      "title": "Ny dataplattform i produksjon for lesetrafikk",
+      "date": "2026-03-20",
+      "owner": "Plattformteam",
+      "status": "done",
+      "note": "Skuggelesing aktivert med p95-responstid under 15 ms og null datatap."
+    },
+    {
+      "id": "M-03",
+      "title": "Sikkerhetsrevisjon og tilgangsmodell",
+      "date": "2026-05-08",
+      "owner": "Sikkerhetsansvarlig",
+      "status": "active",
+      "note": "Teknisk gjennomgang fullført; gjenstår signering av tidsavgrenset unntak for to eldre batch-grensesnitt."
+    },
+    {
+      "id": "M-04",
+      "title": "Parallellkjøring av kjerneintegrasjoner",
+      "date": "2026-05-22",
+      "owner": "Plattformteam",
+      "status": "at_risk",
+      "note": "Avhenger av testmiljø fra ekstern kortleverandør; to ukers forsinkelse varslet og håndtert i plan."
+    },
+    {
+      "id": "M-05",
+      "title": "Endelig overgang til ny plattform",
+      "date": "2026-06-18",
+      "owner": "Programleder",
+      "status": "planned",
+      "note": "Justert fra 4. juni gjennom beslutning B-04 for å sikre full to-ukers parallellkjøring."
+    },
+    {
+      "id": "M-06",
+      "title": "Avvikling av gammel løsning og overlevering til drift",
+      "date": "2026-07-03",
+      "owner": "Driftsansvarlig",
+      "status": "planned",
+      "note": "Arkivering av historiske logger og formell overtakelse i ukentlig driftsmøte."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "B-01",
+      "date": "2026-02-05",
+      "title": "Hendelsesstrøm mellom ny og gammel plattform",
+      "owner": "Løsningsarkitekt",
+      "status": "decided",
+      "milestone_id": "M-01",
+      "reasoning": "Asynkron synkronisering gjør at kjerneområdene kan flyttes ett og ett uten nattlig nedetid og uten felles låsing på tvers av databasene.",
+      "alternatives": "Direkte dobbeltskriving fra applikasjonslaget ble forkastet fordi feilhåndtering ved delvise feil ga for høy operasjonell risiko.",
+      "impact": "Øker utviklingsarbeidet i fase 1 med tre uker, men fjerner behovet for helgestans ved overgang."
+    },
+    {
+      "id": "B-02",
+      "date": "2026-03-11",
+      "title": "Skuggelesing i to uker før skrivetrafikk flyttes",
+      "owner": "Dataansvarlig",
+      "status": "decided",
+      "milestone_id": "M-02",
+      "reasoning": "Automatisk sammenligning av svar fra gammel og ny motor i reell trafikk avdekker avvik i avrunding og tidssoner før sluttbrukere berøres.",
+      "alternatives": "Kun syntetiske regresjonstester i testmiljø ble vurdert, men fanget ikke historiske spesialtilfeller i eldre datarekker.",
+      "impact": "Avdekket fire skjulte datakvalitetsfeil før overgang uten brukereffekt."
+    },
+    {
+      "id": "B-03",
+      "date": "2026-04-14",
+      "title": "Samlet overgangs-helg 4. juni",
+      "owner": "Programleder",
+      "status": "superseded",
+      "milestone_id": "M-05",
+      "reasoning": "Opprinnelig valgt som raskeste vei til avvikling for å unngå doble driftskostnader gjennom sommersesongen.",
+      "alternatives": "Trinnvis overgang over fire uker ble først avvist på grunn av ekstra koordinering i drift.",
+      "impact": "Erstattet av B-04 etter at eksternt testmiljø ble forsinket med to uker."
+    },
+    {
+      "id": "B-04",
+      "date": "2026-05-04",
+      "title": "Flytte endelig overgang til 18. juni for å beholde to ukers parallellkjøring",
+      "owner": "Programleder",
+      "status": "decided",
+      "milestone_id": "M-05",
+      "reasoning": "To ukers full parallellkjøring er et ufravikelig kvalitetskrav. Å flytte kuttdatoen to uker frem er vesentlig tryggere enn å komprimere testperioden.",
+      "alternatives": "Beholde 4. juni med redusert verifisering ble avvist av både driftsansvarlig og sikkerhetsansvarlig.",
+      "impact": "Forlenger parallell drift med to uker (+140 000 kr innenfor reserve), men reduserer risiko for tilbakerulling kraftig."
+    },
+    {
+      "id": "B-05",
+      "date": "2026-05-11",
+      "title": "Tidsavgrenset unntak på 60 dager for to eldre batch-grensesnitt",
+      "owner": "Sikkerhetsansvarlig",
+      "status": "pending",
+      "milestone_id": "M-03",
+      "reasoning": "To regnskapsrapporter benytter eldre nøkkelrotasjon. Et 60-dagers unntak med utvidet logging hindrer stopp i månedsavslutningen mens ny klient ferdigstilles.",
+      "alternatives": "Omskriving før 18. juni krever nøkkelressurser fra hovedmigreringen og ville forsinket M-04 ytterligere.",
+      "impact": "Krever formell signering før 15. mai og planlagt utfasing i Q3 2026."
+    }
+  ],
+  "risks": [
+    {
+      "id": "R-01",
+      "title": "Forsinket testmiljø fra ekstern kortleverandør",
+      "severity": "high",
+      "owner": "Plattformteam",
+      "mitigation": "Daglig oppfølging med leverandør og lokal kontraktsimulator klargjort for forhåndstest.",
+      "status": "open",
+      "decision_id": "B-04"
+    },
+    {
+      "id": "R-02",
+      "title": "Uavklart godkjenning av midlertidig sikkerhetsunntak",
+      "severity": "high",
+      "owner": "Sikkerhetsansvarlig",
+      "mitigation": "Utvidet revisjonslogging og hard 60-dagers utløpsdato lagt inn i beslutningsgrunnlaget.",
+      "status": "open",
+      "decision_id": "B-05"
+    },
+    {
+      "id": "R-03",
+      "title": "Ferieavvikling overlapper med overlevering til drift",
+      "severity": "medium",
+      "owner": "Driftsansvarlig",
+      "mitigation": "Vaktplan og opplæring for reservepersonell låses før 1. juni.",
+      "status": "open",
+      "decision_id": ""
+    },
+    {
+      "id": "R-04",
+      "title": "Skjulte spesialtilfeller i historiske data ved migrering",
+      "severity": "medium",
+      "owner": "Dataansvarlig",
+      "mitigation": "To ukers automatisk skuggelesing fanget og korrigerte fire avvik før skrivetrafikk.",
+      "status": "mitigated",
+      "decision_id": "B-02"
+    },
+    {
+      "id": "R-05",
+      "title": "Ekstra driftskostnad ved forlenget parallellkjøring",
+      "severity": "low",
+      "owner": "Programleder",
+      "mitigation": "Dekkes innenfor godkjent programreserve på 400 000 kr.",
+      "status": "open",
+      "decision_id": "B-04"
+    }
+  ],
+  "artefacts": [
+    {
+      "title": "Månedlig styringskort (Q2 2026)",
+      "kind": "Styringskort",
+      "href": "vedlegg/styringskort-q2.html",
+      "updated": "2026-05-08",
+      "note": "Nøkkeltall for oppetid, responstid og programkostnad mot mål."
+    },
+    {
+      "title": "Detaljert migreringsplan og testprotokoll",
+      "kind": "Tidslinje",
+      "href": "vedlegg/migreringsplan.html",
+      "updated": "2026-05-05",
+      "note": "Oppdatert med ny overgangsdato 18. juni etter beslutning B-04."
+    },
+    {
+      "title": "Teknisk referansearkitektur v2.1",
+      "kind": "Arkitektur",
+      "href": "https://example.org/plattformskifte-2026/arkitektur-v2",
+      "updated": "2026-02-12",
+      "note": "Låste API-kontrakter, hendelsesformat og tilgangsmodell."
+    },
+    {
+      "title": "Kildedata for prosjektrommet (JSON)",
+      "kind": "Datagrunnlag",
+      "href": "prosjekt.json",
+      "updated": "2026-05-11",
+      "note": "Strukturert og sporbar kildedata for milepæler, beslutninger og risikoer."
+    }
+  ]
+}

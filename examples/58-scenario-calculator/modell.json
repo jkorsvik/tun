@@ -1,0 +1,128 @@
+{
+  "description": "Pris- og volumberegning for produktsalg (syntetisk eksempelmodell).",
+  "inputs": [
+    {
+      "id": "antall",
+      "label": "Antall enheter",
+      "default": 120,
+      "min": 10,
+      "max": 500,
+      "step": 10,
+      "unit": "stk"
+    },
+    {
+      "id": "enhetspris",
+      "label": "Enhetspris",
+      "default": 250,
+      "min": 50,
+      "max": 600,
+      "step": 10,
+      "unit": "kr"
+    },
+    {
+      "id": "rabatt",
+      "label": "Volumrabatt",
+      "default": 0,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "%"
+    },
+    {
+      "id": "faste_kostnader",
+      "label": "Faste kostnader",
+      "default": 8000,
+      "min": 0,
+      "max": 30000,
+      "step": 500,
+      "unit": "kr"
+    },
+    {
+      "id": "enhetskost",
+      "label": "Kostnad per enhet",
+      "default": 110,
+      "min": 20,
+      "max": 300,
+      "step": 5,
+      "unit": "kr"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "brutto_omsetning",
+      "label": "Brutto omsetning",
+      "formula": "antall * enhetspris",
+      "unit": "kr",
+      "decimals": 0
+    },
+    {
+      "id": "netto_omsetning",
+      "label": "Netto omsetning",
+      "formula": "brutto_omsetning * (1 - rabatt / 100)",
+      "unit": "kr",
+      "decimals": 0
+    },
+    {
+      "id": "totalkostnad",
+      "label": "Totalkostnad",
+      "formula": "faste_kostnader + antall * enhetskost",
+      "unit": "kr",
+      "decimals": 0
+    },
+    {
+      "id": "resultat",
+      "label": "Resultat",
+      "formula": "netto_omsetning - totalkostnad",
+      "unit": "kr",
+      "decimals": 0,
+      "highlight": true
+    },
+    {
+      "id": "margin_pct",
+      "label": "Resultatmargin",
+      "formula": "resultat / max(netto_omsetning, 1) * 100",
+      "unit": "%",
+      "decimals": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "basis",
+      "label": "Basis (120 stk)",
+      "values": {
+        "antall": 120,
+        "enhetspris": 250,
+        "rabatt": 0,
+        "faste_kostnader": 8000,
+        "enhetskost": 110
+      }
+    },
+    {
+      "id": "forsiktig",
+      "label": "Forsiktig",
+      "values": {
+        "antall": 80,
+        "enhetspris": 230,
+        "rabatt": 5,
+        "faste_kostnader": 8000,
+        "enhetskost": 115
+      }
+    },
+    {
+      "id": "vekst",
+      "label": "Vekst",
+      "values": {
+        "antall": 260,
+        "enhetspris": 260,
+        "rabatt": 10,
+        "faste_kostnader": 10000,
+        "enhetskost": 100
+      }
+    }
+  ],
+  "sensitivity": {
+    "driver": "antall",
+    "steps": [40, 80, 120, 180, 240, 320, 420],
+    "outputs": ["netto_omsetning", "resultat", "margin_pct"]
+  }
+}

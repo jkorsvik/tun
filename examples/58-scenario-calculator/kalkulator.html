@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hva hvis? Pris- og volumkalkulator</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
+<!--
+  Hva hvis? Pris- og volumkalkulator
+  PROVENANCE  (do not delete — this is how output gets traced back)
+    Source data : Syntetisk eksempelmodell (modell.json)
+    Extracted   : 2026-10-24 10:00
+    Built       : 2026-10-24 10:00
+    Requested by: Prosjekteier
+    Made with   : Tún — tun.community
+    Model       : 5 inputs, 5 outputs, 3 presets
+
+  This is a self-contained artefact: no server, no CDN, no framework, no licence
+  required to view. Every assumption is an explicit input and every output shows
+  its exact formula right beside the computed number. Baseline outputs and the
+  sensitivity table are pre-rendered in static markup so the file stays readable
+  without JavaScript.
+-->
+<style>
+:root{
+  --palette-ink:             #111418;
+  --palette-surface:         #FFFFFF;
+  --palette-primary:         #2B4C7E;
+  --palette-primary-dark:    #1B3559;
+  --palette-primary-darkest: #0E1C2E;
+  --palette-primary-on-dark: #9CC0E8;
+  --palette-accent:          #B8860B;
+  --palette-accent-light:    #E8D48B;
+  --palette-on-dark:         #F7F5EF;
+}
+:root{
+  --status-negative:          #dc2a2a;
+  --status-negative-bg:       #fdeeee;
+  --status-positive:          #007b5e;
+  --status-positive-bg-25:    #e9f8f4;
+  --status-positive-bg-12:    #f4fbf9;
+  --status-neutral:           #737373;
+}
+:root,
+:root[data-theme="light"]{
+  --ink:        var(--palette-ink);
+  --muted:      #666666;
+  --line:       #ebebeb;
+  --bg:         var(--palette-surface);
+  --panel:      #f8f8f8;
+  --brand:      var(--palette-primary);
+  --on-brand:   var(--palette-surface);
+  --brand-dark: var(--palette-primary-dark);
+  --brand-soft: #e3f0ef;
+  --on-brand-soft: var(--brand-dark);
+  --rule:       #ececec;
+  --series-2:   var(--palette-accent);
+  --cat-1: #2F5D9E;
+  --cat-2: #1a8f66;
+  --cat-3: #1B2A4A;
+  --cat-4: #5f8f89;
+  --cat-5: #dc2a2a;
+  --ok:    var(--status-positive);
+  --ok-bg: var(--status-positive-bg-12);
+  --bad:   var(--status-negative);
+  --bad-ink: #d42626;
+  --bad-soft:  #fdeeee;
+  --bad-bg:var(--palette-surface);
+}
+:root[data-theme="dark"]{
+  --ink:        var(--palette-on-dark);
+  --muted:      #DCE6F5;
+  --line:       #1B2A4A;
+  --bg:         var(--palette-primary-dark);
+  --panel:      var(--palette-primary-darkest);
+  --brand:      var(--palette-primary-on-dark);
+  --on-brand:   var(--bg);
+  --brand-dark: var(--palette-primary-darkest);
+  --brand-soft: #123a44;
+  --on-brand-soft: var(--palette-on-dark);
+  --rule:       #1d4a52;
+  --series-2:   var(--palette-accent-light);
+  --cat-1: #7FD4C8;
+  --cat-2: #8FD98A;
+  --cat-3: #E8D48B;
+  --cat-4: #B9C7E8;
+  --cat-5: #FF8A8A;
+  --ok:    #66ccb0;
+  --ok-bg: #12332c;
+  --bad:   #ff7a7a;
+  --bad-ink: var(--bad);
+  --bad-soft: #4a2026;
+  --bad-bg:#4a2026;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --ink: var(--palette-on-dark);
+    --muted: #DCE6F5;
+    --line: #1B2A4A;
+    --bg: var(--palette-primary-dark);
+    --panel: var(--palette-primary-darkest);
+    --brand: var(--palette-primary-on-dark);
+    --on-brand: var(--bg);
+    --brand-dark: var(--palette-primary-darkest);
+    --brand-soft: #123a44;
+    --on-brand-soft: var(--palette-on-dark);
+    --rule: #1d4a52;
+    --series-2: var(--palette-accent-light);
+    --cat-1: #7FD4C8;
+    --cat-2: #8FD98A;
+    --cat-3: #E8D48B;
+    --cat-4: #B9C7E8;
+    --cat-5: #FF8A8A;
+    --ok: #66ccb0;
+    --ok-bg: #12332c;
+    --bad: #ff7a7a;
+    --bad-ink: var(--bad);
+    --bad-soft: #4a2026;
+    --bad-bg: #4a2026;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.5rem}
+header .in,main,footer{max-width:78rem;margin:0 auto}
+h1{margin:0;font-size:clamp(1.375rem,3vw,1.875rem);line-height:1.25;font-weight:700;letter-spacing:-.015em}
+header .sub{margin:.375rem 0 0;max-width:56rem;font-size:.9375rem;line-height:1.5;opacity:.92}
+main{padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+h2{margin:0;font-size:1.125rem;line-height:1.5;font-weight:600;color:var(--ink)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875rem;line-height:1.5}
+.nojs-note{margin:0;padding:.875rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);border-left:.25rem solid var(--brand);border-radius:.375rem;font-size:.9375rem;line-height:1.5}
+html.js .nojs-note{display:none}
+.presets-bar{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.presets-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.preset-btn,.reset-btn{font:inherit;font-size:.9375rem;line-height:1.25;font-weight:600;min-height:2.75rem;min-width:2.75rem;padding:.5rem 1rem;border-radius:.375rem;cursor:pointer}
+.preset-btn{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.preset-btn:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.preset-btn.active{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.reset-btn{background:var(--bg);color:var(--brand);border:1px solid var(--brand);margin-left:auto}
+.reset-btn:hover{background:var(--brand-soft);color:var(--on-brand-soft)}
+.preset-btn:focus-visible,.reset-btn:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.5rem;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem}
+.panel-hint{margin:.25rem 0 1rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.inputs-list{display:flex;flex-direction:column;gap:.875rem}
+.input-row{background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.875rem 1rem;display:flex;flex-direction:column;gap:.375rem}
+.input-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.375rem .75rem}
+.input-head label{font-size:1rem;line-height:1.5;font-weight:600;color:var(--ink)}
+.var-id{display:inline-block;padding:.125rem .4375rem;border-radius:.25rem;background:var(--brand-soft);color:var(--on-brand-soft);font-size:.875rem;line-height:1.35}
+.input-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem .75rem}
+.input-controls input[type=range]{flex:1 1 8rem;min-width:6rem;height:2.75rem;min-height:2.75rem;margin:0;accent-color:var(--brand);cursor:pointer;background:transparent}
+.num-wrap{display:inline-flex;align-items:center;gap:.375rem}
+.input-controls input[type=number]{font:inherit;font-size:1rem;line-height:1.5;font-variant-numeric:tabular-nums;text-align:right;min-height:2.75rem;min-width:5.5rem;width:6.5rem;padding:.375rem .625rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:.375rem}
+.unit{font-size:.875rem;line-height:1.5;color:var(--muted);min-width:1.75rem}
+.bounds{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .5rem;font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.875rem}
+.kpi-card{background:var(--bg);border:1px solid var(--line);border-left:.25rem solid var(--brand);border-radius:.5rem;padding:.875rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.kpi-card.kpi-highlight{border-color:var(--brand);border-left-width:.375rem}
+.kpi-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.375rem 1rem}
+.kpi-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem .5rem}
+.kpi-label{font-size:1rem;line-height:1.5;font-weight:600;color:var(--ink)}
+.kpi-val{font-size:1.5rem;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.kpi-val.is-pos,.delta-badge.is-pos,td.is-pos{color:var(--ok)}
+.kpi-val.is-neg,.delta-badge.is-neg,td.is-neg{color:var(--bad-ink)}
+.kpi-formula-row{display:flex;flex-direction:column;gap:.25rem;padding:.5rem .75rem;background:var(--panel);border:1px solid var(--rule);border-radius:.375rem}
+.formula-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;font-size:.875rem;line-height:1.5}
+.formula-tag{color:var(--muted);font-weight:600;font-size:.875rem}
+.formula-expr{background:var(--brand-soft);color:var(--on-brand-soft);padding:.0625rem .375rem;border-radius:.25rem;overflow-wrap:anywhere;word-break:break-word}
+.formula-calc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875rem;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-word}
+.delta-badge{font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.375rem;background:var(--bg)}
+table{width:100%;border-collapse:collapse;background:var(--bg);font-size:.9375rem;line-height:1.5}
+caption{text-align:left;padding:.5rem .75rem;font-size:.875rem;line-height:1.5;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+th,td{padding:.625rem .75rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink)}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);font-weight:600;border-bottom:1px solid var(--line)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.is-current{background:var(--brand-soft);font-weight:600}
+tbody tr.is-current td,tbody tr.is-current td.is-pos,tbody tr.is-current td.is-neg{color:var(--on-brand-soft)}
+.row-tag{font-size:.875rem;font-weight:600}
+footer{padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem;line-height:1.5;border-top:1px solid var(--line)}
+footer p{margin:.25rem 0}
+footer a{color:inherit}
+@media (max-width:56rem){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:40rem){
+  header{padding:1.25rem 1rem}
+  main{padding:1rem;gap:1rem}
+  .presets-bar,.panel{padding:1rem}
+  .reset-btn{margin-left:0}
+  .table-wrap{border:0;background:transparent;overflow:visible}
+  table,tbody,tr,td{display:block;background:transparent}
+  caption{display:block;width:100%;border:1px solid var(--line);border-radius:.375rem;margin-bottom:.75rem}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{background:var(--bg);border:1px solid var(--line);border-radius:.5rem;margin:0 0 .75rem;padding:.375rem .875rem}
+  tbody tr.is-current{background:var(--brand-soft);border-color:var(--brand)}
+  td{display:grid;grid-template-columns:minmax(7.5rem,45%) 1fr;gap:.25rem .75rem;padding:.5rem 0;border-bottom:1px solid var(--rule)}
+  tbody tr td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:600;font-size:.875rem}
+  tbody tr.is-current td::before{color:var(--on-brand-soft)}
+  td.num{text-align:left;white-space:normal}
+}
+@media print{
+  body{background:var(--bg);color:var(--ink)}
+  header{background:var(--bg);color:var(--ink);border-bottom:2px solid var(--ink)}
+  .presets-bar,.nojs-note,input[type=range]{display:none}
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .kpi-card,.input-row,tr{break-inside:avoid}
+}
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme]) header{color:var(--ink)}
+}
+:root[data-theme="dark"] header{color:var(--ink)}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
+</style>
+</head>
+<body>
+<script>document.documentElement.className += " js";</script>
+<header>
+  <div class="in">
+    <h1>Hva hvis? Pris- og volumkalkulator</h1>
+    <p class="sub">Pris- og volumberegning for produktsalg (syntetisk eksempelmodell).</p>
+  </div>
+</header>
+<main>
+  <p class="nojs-note" role="note">Live-glidebrytere krever JavaScript. Alle grunnverdier, formler og sensitivitetstabellen under er ferdig beregnet og kan leses uten skript.</p>
+  <section class="presets-bar" aria-labelledby="presets-h">
+    <h2 id="presets-h">Scenarioer</h2>
+    <div class="presets-row" id="presets-row">
+      <button type="button" class="preset-btn active" data-preset="basis" aria-pressed="true">Basis (120 stk)</button>
+      <button type="button" class="preset-btn" data-preset="forsiktig" aria-pressed="false">Forsiktig</button>
+      <button type="button" class="preset-btn" data-preset="vekst" aria-pressed="false">Vekst</button>
+      <button type="button" id="reset-btn" class="reset-btn">Nullstill til basis</button>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="panel inputs-panel" aria-labelledby="inputs-h">
+      <h2 id="inputs-h">Forutsetninger</h2>
+      <p class="panel-hint">Juster glidebryter eller skriv inn tall. Alle beregninger oppdateres med en gang.</p>
+      <div class="inputs-list" id="inputs-list">
+        <div class="input-row" data-row="antall"><div class="input-head"><label for="num-antall">Antall enheter</label><code class="var-id">antall</code></div><div class="input-controls"><input type="range" id="rng-antall" data-input="antall" min="10" max="500" step="10" value="120" aria-label="Antall enheter (glidebryter)"><span class="num-wrap"><input type="number" id="num-antall" data-input="antall" min="10" max="500" step="10" value="120" aria-label="Antall enheter (tallfelt)"><span class="unit">stk</span></span></div><div class="bounds"><span>10 stk</span><span>Basis: 120 stk</span><span>500 stk</span></div></div>
+        <div class="input-row" data-row="enhetspris"><div class="input-head"><label for="num-enhetspris">Enhetspris</label><code class="var-id">enhetspris</code></div><div class="input-controls"><input type="range" id="rng-enhetspris" data-input="enhetspris" min="50" max="600" step="10" value="250" aria-label="Enhetspris (glidebryter)"><span class="num-wrap"><input type="number" id="num-enhetspris" data-input="enhetspris" min="50" max="600" step="10" value="250" aria-label="Enhetspris (tallfelt)"><span class="unit">kr</span></span></div><div class="bounds"><span>50 kr</span><span>Basis: 250 kr</span><span>600 kr</span></div></div>
+        <div class="input-row" data-row="rabatt"><div class="input-head"><label for="num-rabatt">Volumrabatt</label><code class="var-id">rabatt</code></div><div class="input-controls"><input type="range" id="rng-rabatt" data-input="rabatt" min="0" max="30" step="1" value="0" aria-label="Volumrabatt (glidebryter)"><span class="num-wrap"><input type="number" id="num-rabatt" data-input="rabatt" min="0" max="30" step="1" value="0" aria-label="Volumrabatt (tallfelt)"><span class="unit">%</span></span></div><div class="bounds"><span>0 %</span><span>Basis: 0 %</span><span>30 %</span></div></div>
+        <div class="input-row" data-row="faste_kostnader"><div class="input-head"><label for="num-faste_kostnader">Faste kostnader</label><code class="var-id">faste_kostnader</code></div><div class="input-controls"><input type="range" id="rng-faste_kostnader" data-input="faste_kostnader" min="0" max="30000" step="500" value="8000" aria-label="Faste kostnader (glidebryter)"><span class="num-wrap"><input type="number" id="num-faste_kostnader" data-input="faste_kostnader" min="0" max="30000" step="500" value="8000" aria-label="Faste kostnader (tallfelt)"><span class="unit">kr</span></span></div><div class="bounds"><span>0 kr</span><span>Basis: 8 000 kr</span><span>30 000 kr</span></div></div>
+        <div class="input-row" data-row="enhetskost"><div class="input-head"><label for="num-enhetskost">Kostnad per enhet</label><code class="var-id">enhetskost</code></div><div class="input-controls"><input type="range" id="rng-enhetskost" data-input="enhetskost" min="20" max="300" step="5" value="110" aria-label="Kostnad per enhet (glidebryter)"><span class="num-wrap"><input type="number" id="num-enhetskost" data-input="enhetskost" min="20" max="300" step="5" value="110" aria-label="Kostnad per enhet (tallfelt)"><span class="unit">kr</span></span></div><div class="bounds"><span>20 kr</span><span>Basis: 110 kr</span><span>300 kr</span></div></div>
+      </div>
+    </section>
+    <section class="panel outputs-panel" aria-labelledby="outputs-h">
+      <h2 id="outputs-h">Beregnede resultater</h2>
+      <p class="panel-hint">Hvert resultat viser sin eksakte formel og utregning rett ved siden av tallet.</p>
+      <ul class="kpi-list" id="kpis">
+        <li class="kpi-card" data-output="brutto_omsetning"><div class="kpi-top"><div class="kpi-title"><span class="kpi-label">Brutto omsetning</span><code class="var-id">brutto_omsetning</code></div><span class="kpi-val" data-val="brutto_omsetning">30 000 kr</span></div><div class="kpi-formula-row"><div class="formula-line"><span class="formula-tag">Formel:</span><code class="formula-expr" data-formula="brutto_omsetning">antall * enhetspris</code></div><div class="formula-line"><span class="formula-tag">Utregning:</span><span class="formula-calc" data-calc="brutto_omsetning">120 * 250 = 30 000 kr</span></div></div><span class="delta-badge" data-delta="brutto_omsetning">Basisverdi</span></li>
+        <li class="kpi-card" data-output="netto_omsetning"><div class="kpi-top"><div class="kpi-title"><span class="kpi-label">Netto omsetning</span><code class="var-id">netto_omsetning</code></div><span class="kpi-val" data-val="netto_omsetning">30 000 kr</span></div><div class="kpi-formula-row"><div class="formula-line"><span class="formula-tag">Formel:</span><code class="formula-expr" data-formula="netto_omsetning">brutto_omsetning * (1 - rabatt / 100)</code></div><div class="formula-line"><span class="formula-tag">Utregning:</span><span class="formula-calc" data-calc="netto_omsetning">30 000 * (1 - 0 / 100) = 30 000 kr</span></div></div><span class="delta-badge" data-delta="netto_omsetning">Basisverdi</span></li>
+        <li class="kpi-card" data-output="totalkostnad"><div class="kpi-top"><div class="kpi-title"><span class="kpi-label">Totalkostnad</span><code class="var-id">totalkostnad</code></div><span class="kpi-val" data-val="totalkostnad">21 200 kr</span></div><div class="kpi-formula-row"><div class="formula-line"><span class="formula-tag">Formel:</span><code class="formula-expr" data-formula="totalkostnad">faste_kostnader + antall * enhetskost</code></div><div class="formula-line"><span class="formula-tag">Utregning:</span><span class="formula-calc" data-calc="totalkostnad">8 000 + 120 * 110 = 21 200 kr</span></div></div><span class="delta-badge" data-delta="totalkostnad">Basisverdi</span></li>
+        <li class="kpi-card kpi-highlight" data-output="resultat"><div class="kpi-top"><div class="kpi-title"><span class="kpi-label">Resultat</span><code class="var-id">resultat</code></div><span class="kpi-val is-pos" data-val="resultat">8 800 kr</span></div><div class="kpi-formula-row"><div class="formula-line"><span class="formula-tag">Formel:</span><code class="formula-expr" data-formula="resultat">netto_omsetning - totalkostnad</code></div><div class="formula-line"><span class="formula-tag">Utregning:</span><span class="formula-calc" data-calc="resultat">30 000 - 21 200 = 8 800 kr</span></div></div><span class="delta-badge" data-delta="resultat">Basisverdi</span></li>
+        <li class="kpi-card" data-output="margin_pct"><div class="kpi-top"><div class="kpi-title"><span class="kpi-label">Resultatmargin</span><code class="var-id">margin_pct</code></div><span class="kpi-val" data-val="margin_pct">29,3 %</span></div><div class="kpi-formula-row"><div class="formula-line"><span class="formula-tag">Formel:</span><code class="formula-expr" data-formula="margin_pct">resultat / max(netto_omsetning, 1) * 100</code></div><div class="formula-line"><span class="formula-tag">Utregning:</span><span class="formula-calc" data-calc="margin_pct">8 800 / max(30 000, 1) * 100 = 29,3 %</span></div></div><span class="delta-badge" data-delta="margin_pct">Basisverdi</span></li>
+      </ul>
+    </section>
+  </div>
+  <section class="panel sensitivity-panel" aria-labelledby="sens-h">
+    <h2 id="sens-h">Sensitivitetsanalyse</h2>
+    <p class="panel-hint" id="sens-desc">Varierer Antall enheter (antall) mens øvrige forutsetninger holdes faste på gjeldende verdier.</p>
+    <div class="table-wrap">
+      <table id="sens-table" aria-labelledby="sens-h">
+        <caption>Beregnede verdier ved ulike nivåer av Antall enheter.</caption>
+        <thead>
+          <tr><th scope="col">Antall enheter (stk)</th><th scope="col" class="num">Netto omsetning (kr)</th><th scope="col" class="num">Resultat (kr)</th><th scope="col" class="num">Resultatmargin (%)</th></tr>
+        </thead>
+        <tbody id="sens-body">
+          <tr data-step="40"><td data-label="Antall enheter (stk)"><span>40 stk</span></td><td class="num" data-label="Netto omsetning (kr)">10 000 kr</td><td class="num is-neg" data-label="Resultat (kr)">−2 400 kr</td><td class="num is-neg" data-label="Resultatmargin (%)">−24,0 %</td></tr>
+          <tr data-step="80"><td data-label="Antall enheter (stk)"><span>80 stk</span></td><td class="num" data-label="Netto omsetning (kr)">20 000 kr</td><td class="num is-pos" data-label="Resultat (kr)">3 200 kr</td><td class="num" data-label="Resultatmargin (%)">16,0 %</td></tr>
+          <tr class="is-current" data-step="120"><td data-label="Antall enheter (stk)"><span>120 stk <span class="row-tag">(valgt)</span></span></td><td class="num" data-label="Netto omsetning (kr)">30 000 kr</td><td class="num" data-label="Resultat (kr)">8 800 kr</td><td class="num" data-label="Resultatmargin (%)">29,3 %</td></tr>
+          <tr data-step="180"><td data-label="Antall enheter (stk)"><span>180 stk</span></td><td class="num" data-label="Netto omsetning (kr)">45 000 kr</td><td class="num is-pos" data-label="Resultat (kr)">17 200 kr</td><td class="num" data-label="Resultatmargin (%)">38,2 %</td></tr>
+          <tr data-step="240"><td data-label="Antall enheter (stk)"><span>240 stk</span></td><td class="num" data-label="Netto omsetning (kr)">60 000 kr</td><td class="num is-pos" data-label="Resultat (kr)">25 600 kr</td><td class="num" data-label="Resultatmargin (%)">42,7 %</td></tr>
+          <tr data-step="320"><td data-label="Antall enheter (stk)"><span>320 stk</span></td><td class="num" data-label="Netto omsetning (kr)">80 000 kr</td><td class="num is-pos" data-label="Resultat (kr)">36 800 kr</td><td class="num" data-label="Resultatmargin (%)">46,0 %</td></tr>
+          <tr data-step="420"><td data-label="Antall enheter (stk)"><span>420 stk</span></td><td class="num" data-label="Netto omsetning (kr)">105 000 kr</td><td class="num is-pos" data-label="Resultat (kr)">50 800 kr</td><td class="num" data-label="Resultatmargin (%)">48,4 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Alle formler vises rett ved siden av resultatet og kjøres lokalt i nettleseren uten nettverkskall.</p>
+  <p>Kilde: Syntetisk eksempelmodell (modell.json) · 5 forutsetninger, 5 beregninger · Bygget 2026-10-24 10:00 <span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+  
+</footer>
+<script>
+(function () {
+  "use strict";
+  const CFG = {"lang":"nb","inputs":[{"id":"antall","label":"Antall enheter","default":120.0,"min":10.0,"max":500.0,"step":10.0,"unit":"stk","decimals":0},{"id":"enhetspris","label":"Enhetspris","default":250.0,"min":50.0,"max":600.0,"step":10.0,"unit":"kr","decimals":0},{"id":"rabatt","label":"Volumrabatt","default":0.0,"min":0.0,"max":30.0,"step":1.0,"unit":"%","decimals":0},{"id":"faste_kostnader","label":"Faste kostnader","default":8000.0,"min":0.0,"max":30000.0,"step":500.0,"unit":"kr","decimals":0},{"id":"enhetskost","label":"Kostnad per enhet","default":110.0,"min":20.0,"max":300.0,"step":5.0,"unit":"kr","decimals":0}],"outputs":[{"id":"brutto_omsetning","label":"Brutto omsetning","formula":"antall * enhetspris","unit":"kr","decimals":0,"highlight":false,"baseline":30000.0,"ast":["b","*",["v","antall"],["v","enhetspris"]],"tokens":[["i","antall"],["o","*"],["i","enhetspris"]]},{"id":"netto_omsetning","label":"Netto omsetning","formula":"brutto_omsetning * (1 - rabatt / 100)","unit":"kr","decimals":0,"highlight":false,"baseline":30000.0,"ast":["b","*",["v","brutto_omsetning"],["b","-",["n",1.0],["b","/",["v","rabatt"],["n",100.0]]]],"tokens":[["i","brutto_omsetning"],["o","*"],["o","("],["n","1"],["o","-"],["i","rabatt"],["o","/"],["n","100"],["o",")"]]},{"id":"totalkostnad","label":"Totalkostnad","formula":"faste_kostnader + antall * enhetskost","unit":"kr","decimals":0,"highlight":false,"baseline":21200.0,"ast":["b","+",["v","faste_kostnader"],["b","*",["v","antall"],["v","enhetskost"]]],"tokens":[["i","faste_kostnader"],["o","+"],["i","antall"],["o","*"],["i","enhetskost"]]},{"id":"resultat","label":"Resultat","formula":"netto_omsetning - totalkostnad","unit":"kr","decimals":0,"highlight":true,"baseline":8800.0,"ast":["b","-",["v","netto_omsetning"],["v","totalkostnad"]],"tokens":[["i","netto_omsetning"],["o","-"],["i","totalkostnad"]]},{"id":"margin_pct","label":"Resultatmargin","formula":"resultat / max(netto_omsetning, 1) * 100","unit":"%","decimals":1,"highlight":false,"baseline":29.333333333333332,"ast":["b","*",["b","/",["v","resultat"],["f","max",[["v","netto_omsetning"],["n",1.0]]]],["n",100.0]],"tokens":[["i","resultat"],["o","/"],["i","max"],["o","("],["i","netto_omsetning"],["o",","],["n","1"],["o",")"],["o","*"],["n","100"]]}],"eval_order":["brutto_omsetning","netto_omsetning","totalkostnad","resultat","margin_pct"],"presets":[{"id":"basis","label":"Basis (120 stk)","values":{"antall":120.0,"enhetspris":250.0,"rabatt":0.0,"faste_kostnader":8000.0,"enhetskost":110.0}},{"id":"forsiktig","label":"Forsiktig","values":{"antall":80.0,"enhetspris":230.0,"rabatt":5.0,"faste_kostnader":8000.0,"enhetskost":115.0}},{"id":"vekst","label":"Vekst","values":{"antall":260.0,"enhetspris":260.0,"rabatt":10.0,"faste_kostnader":10000.0,"enhetskost":100.0}}],"sensitivity":{"driver":"antall","steps":[40.0,80.0,120.0,180.0,240.0,320.0,420.0],"outputs":["netto_omsetning","resultat","margin_pct"]},"strings":{"at_baseline":"Basisverdi","vs_baseline":"mot basis","active_row":"valgt","calc_error":"Ugyldig beregning"}};
+
+  function roundVal(x, digits) {
+    const d = digits === undefined ? 0 : Math.trunc(digits);
+    if (!Number.isFinite(x) || !Number.isFinite(d) || d < 0 || d > 10) {
+      throw new Error("round digits out of range");
+    }
+    const f = Math.pow(10, d);
+    const r = Math.sign(x) * Math.floor(Math.abs(x) * f + 0.5 + 1e-12) / f;
+    return r === 0 ? 0 : r;
+  }
+
+  function fmtNum(value, decimals) {
+    const rounded = roundVal(value, decimals);
+    const neg = rounded < 0;
+    const fixed = Math.abs(rounded).toFixed(decimals);
+    const parts = fixed.split(".");
+    const sep = CFG.lang === "nb" ? " " : ",";
+    const dec = CFG.lang === "nb" ? "," : ".";
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    return (neg ? "\u2212" : "") + (parts.length > 1 ? parts[0] + dec + parts[1] : parts[0]);
+  }
+
+  function fmtWithUnit(value, decimals, unit) {
+    const base = fmtNum(value, decimals);
+    return unit ? base + " " + unit : base;
+  }
+
+  function evalAst(node, env) {
+    const tag = node[0];
+    let val;
+    if (tag === "n") return node[1];
+    if (tag === "v") {
+      if (!Object.prototype.hasOwnProperty.call(env, node[1])) {
+        throw new Error("unknown variable: " + node[1]);
+      }
+      return env[node[1]];
+    }
+    if (tag === "u") {
+      val = evalAst(node[2], env);
+      return node[1] === "-" ? (val === 0 ? 0 : -val) : val;
+    }
+    if (tag === "b") {
+      const op = node[1];
+      const a = evalAst(node[2], env);
+      const b = evalAst(node[3], env);
+      if (op === "+") val = a + b;
+      else if (op === "-") val = a - b;
+      else if (op === "*") val = a * b;
+      else {
+        if (b === 0) throw new Error("division by zero");
+        val = a / b;
+      }
+    } else if (tag === "f") {
+      const fn = node[1];
+      const vals = node[2].map(function (arg) { return evalAst(arg, env); });
+      if (fn === "min") val = Math.min.apply(null, vals);
+      else if (fn === "max") val = Math.max.apply(null, vals);
+      else if (fn === "abs") val = Math.abs(vals[0]);
+      else if (fn === "round") val = roundVal(vals[0], vals.length > 1 ? vals[1] : 0);
+      else if (fn === "clamp") {
+        const lo = Math.min(vals[1], vals[2]);
+        const hi = Math.max(vals[1], vals[2]);
+        val = Math.min(Math.max(vals[0], lo), hi);
+      } else {
+        throw new Error("disallowed function: " + fn);
+      }
+    } else {
+      throw new Error("unknown AST node");
+    }
+    if (!Number.isFinite(val)) throw new Error("non-finite result");
+    return val === 0 ? 0 : val;
+  }
+
+  function formatCalc(tokens, env, decimalsMap, resultText) {
+    const parts = [];
+    let prev = null;
+    let prevUnary = false;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      const kind = tok[0];
+      const text = tok[1];
+      const nextTok = i + 1 < tokens.length ? tokens[i + 1] : null;
+      const isCall = kind === "i" && nextTok && nextTok[0] === "o" && nextTok[1] === "(";
+      const isUnary = kind === "o" && (text === "+" || text === "-") &&
+        (prev === null || (prev[0] === "o" && "(,+-*/".indexOf(prev[1]) !== -1));
+      let display = text;
+      if (kind === "i" && !isCall && Object.prototype.hasOwnProperty.call(env, text)) {
+        const rawVal = env[text];
+        const dec = Object.prototype.hasOwnProperty.call(decimalsMap, text) ? decimalsMap[text] : 0;
+        const formatted = fmtNum(rawVal, dec);
+        display = rawVal < 0 && prev && prev[0] === "o" && "+-*/".indexOf(prev[1]) !== -1
+          ? "(" + formatted + ")" : formatted;
+      }
+      let sep = "";
+      if (i > 0) {
+        if (kind === "o" && (text === ")" || text === ",")) sep = "";
+        else if (kind === "o" && text === "(" && prev[0] === "i") sep = "";
+        else if (prev[0] === "o" && prev[1] === "(") sep = "";
+        else if (prev[0] === "o" && prev[1] === ",") sep = " ";
+        else if (prev[0] === "o" && (prev[1] === "+" || prev[1] === "-") && prevUnary) {
+          sep = (kind === "o" && (text === "+" || text === "-")) ? " " : "";
+        } else if (prev[0] === "o" && "+-*/".indexOf(prev[1]) !== -1 && !prevUnary) sep = " ";
+        else if (kind === "o" && "+-*/".indexOf(text) !== -1) sep = isUnary ? "" : " ";
+      }
+      parts.push(sep + display);
+      prev = tok;
+      prevUnary = isUnary;
+    }
+    return parts.join("") + " = " + resultText;
+  }
+
+  const inputMap = Object.create(null);
+  const outputMap = Object.create(null);
+  const decimalsMap = Object.create(null);
+  const state = Object.create(null);
+
+  CFG.inputs.forEach(function (inp) {
+    inputMap[inp.id] = inp;
+    decimalsMap[inp.id] = inp.decimals;
+    state[inp.id] = inp.default;
+  });
+  CFG.outputs.forEach(function (out) {
+    outputMap[out.id] = out;
+    decimalsMap[out.id] = out.decimals;
+  });
+
+  function evaluateAll(inputValues) {
+    const env = Object.create(null);
+    const errors = Object.create(null);
+    CFG.inputs.forEach(function (inp) { env[inp.id] = inputValues[inp.id]; });
+    CFG.eval_order.forEach(function (oid) {
+      try {
+        env[oid] = evalAst(outputMap[oid].ast, env);
+      } catch (err) {
+        errors[oid] = err.message;
+      }
+    });
+    return { env: env, errors: errors };
+  }
+
+  const rangeEls = Object.create(null);
+  const numEls = Object.create(null);
+  const valEls = Object.create(null);
+  const calcEls = Object.create(null);
+  const deltaEls = Object.create(null);
+
+  CFG.inputs.forEach(function (inp) {
+    rangeEls[inp.id] = document.getElementById("rng-" + inp.id);
+    numEls[inp.id] = document.getElementById("num-" + inp.id);
+  });
+  CFG.outputs.forEach(function (out) {
+    valEls[out.id] = document.querySelector('[data-val="' + out.id + '"]');
+    calcEls[out.id] = document.querySelector('[data-calc="' + out.id + '"]');
+    deltaEls[out.id] = document.querySelector('[data-delta="' + out.id + '"]');
+  });
+  const presetBtns = Array.prototype.slice.call(document.querySelectorAll(".preset-btn"));
+  const sensBody = document.getElementById("sens-body");
+
+  function syncControls() {
+    CFG.inputs.forEach(function (inp) {
+      const v = String(state[inp.id]);
+      if (rangeEls[inp.id] && rangeEls[inp.id].value !== v) rangeEls[inp.id].value = v;
+      if (numEls[inp.id] && numEls[inp.id].value !== v) numEls[inp.id].value = v;
+    });
+  }
+
+  function setSignClass(el, value, highlight) {
+    if (!el) return;
+    el.classList.remove("is-pos", "is-neg");
+    if (value < -1e-9) el.classList.add("is-neg");
+    else if (highlight && value > 1e-9) el.classList.add("is-pos");
+  }
+
+  function renderSensitivity() {
+    if (!sensBody || !CFG.sensitivity) return;
+    const sens = CFG.sensitivity;
+    const driver = inputMap[sens.driver];
+    const driverLabel = driver.unit ? driver.label + " (" + driver.unit + ")" : driver.label;
+    const frag = document.createDocumentFragment();
+    sens.steps.forEach(function (stepVal) {
+      const rowInputs = Object.create(null);
+      CFG.inputs.forEach(function (inp) { rowInputs[inp.id] = state[inp.id]; });
+      rowInputs[sens.driver] = stepVal;
+      const res = evaluateAll(rowInputs);
+      const tr = document.createElement("tr");
+      tr.setAttribute("data-step", String(stepVal));
+      const isCurrent = Math.abs(stepVal - state[sens.driver]) <= 1e-9;
+      if (isCurrent) tr.className = "is-current";
+
+      const tdDriver = document.createElement("td");
+      tdDriver.setAttribute("data-label", driverLabel);
+      const cellSpan = document.createElement("span");
+      cellSpan.textContent = fmtWithUnit(stepVal, driver.decimals, driver.unit);
+      if (isCurrent) {
+        cellSpan.appendChild(document.createTextNode(" "));
+        const tag = document.createElement("span");
+        tag.className = "row-tag";
+        tag.textContent = "(" + CFG.strings.active_row + ")";
+        cellSpan.appendChild(tag);
+      }
+      tdDriver.appendChild(cellSpan);
+      tr.appendChild(tdDriver);
+
+      sens.outputs.forEach(function (oid) {
+        const out = outputMap[oid];
+        const colLabel = out.unit ? out.label + " (" + out.unit + ")" : out.label;
+        const td = document.createElement("td");
+        td.className = "num";
+        td.setAttribute("data-label", colLabel);
+        if (res.errors[oid]) {
+          td.textContent = "\u2013";
+        } else {
+          const val = res.env[oid];
+          td.textContent = fmtWithUnit(val, out.decimals, out.unit);
+          if (!isCurrent) setSignClass(td, val, !!out.highlight);
+        }
+        tr.appendChild(td);
+      });
+      frag.appendChild(tr);
+    });
+    while (sensBody.firstChild) sensBody.removeChild(sensBody.firstChild);
+    sensBody.appendChild(frag);
+  }
+
+  function updatePresets() {
+    presetBtns.forEach(function (btn) {
+      const pid = btn.getAttribute("data-preset");
+      const preset = CFG.presets.find(function (p) { return p.id === pid; });
+      if (!preset) return;
+      const matched = CFG.inputs.every(function (inp) {
+        const target = Object.prototype.hasOwnProperty.call(preset.values, inp.id)
+          ? preset.values[inp.id] : inp.default;
+        return Math.abs(state[inp.id] - target) <= 1e-9;
+      });
+      btn.classList.toggle("active", matched);
+      btn.setAttribute("aria-pressed", matched ? "true" : "false");
+    });
+  }
+
+  function recalculate() {
+    const res = evaluateAll(state);
+    CFG.outputs.forEach(function (out) {
+      const valEl = valEls[out.id];
+      const calcEl = calcEls[out.id];
+      const deltaEl = deltaEls[out.id];
+      if (res.errors[out.id]) {
+        if (valEl) {
+          valEl.textContent = "\u2013";
+          valEl.classList.remove("is-pos", "is-neg");
+        }
+        if (calcEl) calcEl.textContent = CFG.strings.calc_error;
+        if (deltaEl) {
+          deltaEl.textContent = "";
+          deltaEl.classList.remove("is-pos", "is-neg");
+        }
+        return;
+      }
+      const val = res.env[out.id];
+      const valText = fmtWithUnit(val, out.decimals, out.unit);
+      if (valEl) {
+        valEl.textContent = valText;
+        setSignClass(valEl, val, !!out.highlight);
+      }
+      if (calcEl) {
+        calcEl.textContent = formatCalc(out.tokens, res.env, decimalsMap, valText);
+      }
+      if (deltaEl) {
+        const diff = val - out.baseline;
+        const eps = 0.5 * Math.pow(10, -out.decimals);
+        deltaEl.classList.remove("is-pos", "is-neg");
+        if (Math.abs(diff) < eps) {
+          deltaEl.textContent = CFG.strings.at_baseline;
+        } else {
+          const sign = diff > 0 ? "+" : "\u2212";
+          const baseText = fmtWithUnit(out.baseline, out.decimals, out.unit);
+          deltaEl.textContent = sign + fmtWithUnit(Math.abs(diff), out.decimals, out.unit) +
+            " (" + CFG.strings.vs_baseline + " " + baseText + ")";
+          deltaEl.classList.add(diff > 0 ? "is-pos" : "is-neg");
+        }
+      }
+    });
+    updatePresets();
+    renderSensitivity();
+  }
+
+  CFG.inputs.forEach(function (inp) {
+    const rng = rangeEls[inp.id];
+    const num = numEls[inp.id];
+    if (rng) {
+      rng.addEventListener("input", function () {
+        const v = Number(rng.value);
+        if (!Number.isFinite(v)) return;
+        state[inp.id] = v;
+        if (num) num.value = String(v);
+        recalculate();
+      });
+    }
+    if (num) {
+      num.addEventListener("input", function () {
+        const raw = num.value.trim();
+        if (raw === "") return;
+        const v = Number(raw);
+        if (!Number.isFinite(v)) return;
+        const clamped = Math.min(Math.max(v, inp.min), inp.max);
+        state[inp.id] = clamped;
+        if (rng) rng.value = String(clamped);
+        recalculate();
+      });
+      num.addEventListener("change", function () {
+        const raw = num.value.trim();
+        const v = Number(raw);
+        if (raw === "" || !Number.isFinite(v)) {
+          num.value = String(state[inp.id]);
+          return;
+        }
+        const clamped = Math.min(Math.max(v, inp.min), inp.max);
+        state[inp.id] = clamped;
+        num.value = String(clamped);
+        if (rng) rng.value = String(clamped);
+        recalculate();
+      });
+    }
+  });
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const pid = btn.getAttribute("data-preset");
+      const preset = CFG.presets.find(function (p) { return p.id === pid; });
+      if (!preset) return;
+      CFG.inputs.forEach(function (inp) {
+        state[inp.id] = Object.prototype.hasOwnProperty.call(preset.values, inp.id)
+          ? preset.values[inp.id] : inp.default;
+      });
+      syncControls();
+      recalculate();
+    });
+  });
+
+  const resetBtn = document.getElementById("reset-btn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      CFG.inputs.forEach(function (inp) { state[inp.id] = inp.default; });
+      syncControls();
+      recalculate();
+    });
+  }
+
+  recalculate();
+})();
+</script>
+</body>
+</html>
