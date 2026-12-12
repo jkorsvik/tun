@@ -2,7 +2,7 @@
 
 > Interactive dashboards, scorecards, registers, surveys, process diagrams and slide decks built as single self-contained HTML artefacts. Shared as ordinary files through SharePoint, OneDrive, Teams, Confluence or email — with no Power BI licence, no workspace, no server and nothing for the reader to install.
 
-- Live Explorer (52 runnable examples): https://jkorsvik.github.io/tun/
+- Live Explorer (54 runnable examples): https://jkorsvik.github.io/tun/
 - Public overview: https://tun.community
 - Repository: https://github.com/jkorsvik/tun
 - Licence: GNU AGPL v3 or later for the toolkit, with the Tún Artefact Exception v1.1 (`COPYING.ARTEFACT-EXCEPTION`) so generated HTML artefacts may be shared under terms of your choice when the Origin Notice is kept.
@@ -51,7 +51,7 @@ Users can invoke these as slash commands (`/tun-new`) or in plain conversation (
 | Verb | Job | What it does |
 |---|---|---|
 | `tun-help` | Orient & introduce | Introduces Tún, picks the right artefact shape or path, and states governance/approval cost up front |
-| `tun-new` | Build | Builds a self-contained HTML artefact across 27 shapes (dashboard, cube, scorecard, register, comparison, waterfall, funnel, heatmap, survey, timeline, Gantt, Sankey, slide deck, one-pager and more) |
+| `tun-new` | Build | Builds a self-contained HTML artefact across 29 shapes (dashboard, cube, scorecard, register, comparison, waterfall, funnel, heatmap, survey, timeline, Gantt, Sankey, scenario calculator, project room, slide deck, one-pager and more) |
 | `tun-data` | Refresh | Updates numbers in an existing artefact (including zero-tooling CSV drag-and-drop in paired mode) |
 | `tun-verify` | Prove | Opens the artefact in a real headless browser from `file://`, checks self-containment, size and accessibility, and saves a screenshot |
 | `tun-publish` | Share | Publishes a verified artefact to SharePoint, OneDrive or Atlassian Artifacts, checks folder reach, and drafts the message |
@@ -71,7 +71,7 @@ If your environment is a browser-only chat bot or no-code harness with no termin
 - [Install Tún for your tool (ZIP, Git, Marketplace, skills-only)](INSTALL.md)
 - [AI assistant recipes (16 platforms, one shared acceptance check)](docs/ai-recipes/README.md)
 - [Onboarding in detail (Windows & macOS)](docs/04-onboarding.md)
-- [Which artefact shape answers which question (27 shapes)](docs/33-artefact-shapes.md)
+- [Which artefact shape answers which question (29 shapes)](docs/33-artefact-shapes.md)
 - [Measured SharePoint & OneDrive constraints](docs/01-tenant-constraints.md)
 - [Architecture & tiers](docs/02-architecture.md)
 - [Repository rules for coding agents](AGENTS.md)

@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plattformskifte 2026 — Prosjektrom</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
+<!--
+  Plattformskifte 2026 — Prosjektrom
+  PROVENANCE  (do not delete - this is how output gets traced back)
+    Source data : Syntetisk programdata (prosjekt.json)
+    Extracted   : 2026-10-24 10:00
+    Built       : 2026-10-24 10:00
+    Requested by: Programleder
+    Made with   : Tún - tun.community
+    Records     : 6 milestones, 5 decisions, 5 risks, 4 artefacts
+
+  This is a self-contained artefact: no server, no CDN dependency, no licence
+  required to view. It works offline, from a OneDrive/SharePoint-synced folder.
+
+  What this file is: a Project Room uniting milestones, recorded decisions with
+  reasoning, open risks and supporting artefacts in one traceable snapshot.
+  Every milestone, decision, reasoning block, risk and anchor cross-link is
+  rendered directly into the markup so the complete room stays readable without
+  scripting. Live search and filtering enhance the view when JavaScript runs.
+-->
+<style>
+:root{
+  --palette-ink:             #111418;
+  --palette-surface:         #FFFFFF;
+  --palette-primary:         #2B4C7E;
+  --palette-primary-dark:    #1B3559;
+  --palette-primary-darkest: #0E1C2E;
+  --palette-primary-on-dark: #9CC0E8;
+  --palette-accent:          #B8860B;
+  --palette-accent-light:    #E8D48B;
+  --palette-on-dark:         #F7F5EF;
+}
+:root{
+  --status-negative:          #dc2a2a;
+  --status-negative-bg:       #fdeeee;
+  --status-positive:          #007b5e;
+  --status-positive-bg-25:    #e9f8f4;
+  --status-positive-bg-12:    #f4fbf9;
+  --status-neutral:           #737373;
+}
+:root,
+:root[data-theme="light"]{
+  --ink:        var(--palette-ink);
+  --muted:      #666666;
+  --line:       #ebebeb;
+  --bg:         var(--palette-surface);
+  --panel:      #f8f8f8;
+  --brand:      var(--palette-primary);
+  --on-brand:   var(--palette-surface);
+  --brand-dark: var(--palette-primary-dark);
+  --brand-soft: #e3f0ef;
+  --on-brand-soft: var(--brand-dark);
+  --rule:       #ececec;
+  --series-2:   var(--palette-accent);
+  --cat-1: #2F5D9E;
+  --cat-2: #1a8f66;
+  --cat-3: #1B2A4A;
+  --cat-4: #5f8f89;
+  --cat-5: #dc2a2a;
+  --ok:    var(--status-positive);
+  --ok-bg: var(--status-positive-bg-12);
+  --bad:   var(--status-negative);
+  --bad-ink: #d42626;
+  --bad-soft:  #fdeeee;
+  --bad-bg:var(--palette-surface);
+}
+:root[data-theme="dark"]{
+  --ink:        var(--palette-on-dark);
+  --muted:      #DCE6F5;
+  --line:       #1B2A4A;
+  --bg:         var(--palette-primary-dark);
+  --panel:      var(--palette-primary-darkest);
+  --brand:      var(--palette-primary-on-dark);
+  --on-brand:   var(--bg);
+  --brand-dark: var(--palette-primary-darkest);
+  --brand-soft: #123a44;
+  --on-brand-soft: var(--palette-on-dark);
+  --rule:       #1d4a52;
+  --series-2:   var(--palette-accent-light);
+  --cat-1: #7FD4C8;
+  --cat-2: #8FD98A;
+  --cat-3: #E8D48B;
+  --cat-4: #B9C7E8;
+  --cat-5: #FF8A8A;
+  --ok:    #66ccb0;
+  --ok-bg: #12332c;
+  --bad:   #ff7a7a;
+  --bad-ink: var(--bad);
+  --bad-soft: #4a2026;
+  --bad-bg:#4a2026;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --ink: var(--palette-on-dark);
+    --muted: #DCE6F5;
+    --line: #1B2A4A;
+    --bg: var(--palette-primary-dark);
+    --panel: var(--palette-primary-darkest);
+    --brand: var(--palette-primary-on-dark);
+    --on-brand: var(--bg);
+    --brand-dark: var(--palette-primary-darkest);
+    --brand-soft: #123a44;
+    --on-brand-soft: var(--palette-on-dark);
+    --rule: #1d4a52;
+    --series-2: var(--palette-accent-light);
+    --cat-1: #7FD4C8;
+    --cat-2: #8FD98A;
+    --cat-3: #E8D48B;
+    --cat-4: #B9C7E8;
+    --cat-5: #FF8A8A;
+    --ok: #66ccb0;
+    --ok-bg: #12332c;
+    --bad: #ff7a7a;
+    --bad-ink: var(--bad);
+    --bad-soft: #4a2026;
+    --bad-bg: #4a2026;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;
+  font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.5rem}
+header .in,main,footer{max-width:74rem;margin:0 auto}
+h1{margin:0;font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;font-weight:700;letter-spacing:-.02em}
+header .sub{margin:.5rem 0 0;font-size:.9375rem;line-height:1.5;opacity:.92}
+main{padding:1.5rem}
+.room-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.25rem}
+.nav-link{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;
+  min-height:2.75rem;min-width:2.75rem;padding:.5rem 1rem;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  font-size:.875rem;font-weight:600;text-decoration:none}
+.nav-link:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.nav-link:focus-visible,.xref-link:focus-visible,.art-link:focus-visible,
+.pill:focus-visible,.btn-clear:focus-visible,input:focus-visible,select:focus-visible,
+summary:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.exec-card{background:var(--panel);border:1px solid var(--line);border-left:.3125rem solid var(--brand);
+  border-radius:.5rem;padding:1.25rem 1.5rem;margin:0 0 1.25rem}
+.exec-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin:0 0 .75rem}
+.exec-card h2{margin:0;font-size:1.125rem;line-height:1.5rem;font-weight:700}
+.exec-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;margin:0 0 .875rem;padding:0;font-size:.875rem;line-height:1.5}
+.exec-meta .meta-pair{display:flex;gap:.375rem;align-items:baseline}
+.exec-meta dt{color:var(--muted);font-weight:600}
+.exec-meta dd{margin:0;color:var(--ink)}
+.exec-text{margin:0;font-size:1rem;line-height:1.55;max-width:64rem}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .625rem;
+  border-radius:999px;font-size:.875rem;line-height:1.25rem;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.b-bad{background:var(--bad-bg);color:var(--bad-ink);border:1px solid var(--bad)}
+.b-active{background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--brand)}
+.b-muted{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));
+  gap:.75rem;margin:0 0 1.25rem;padding:0;list-style:none}
+.kpis li{background:var(--panel);border:1px solid var(--line);border-left:.25rem solid var(--brand);
+  border-radius:.5rem;padding:.875rem 1rem}
+.kpis li.kpi-ok{border-left-color:var(--ok)}
+.kpis li.kpi-bad{border-left-color:var(--bad)}
+.kpis .k-label{display:block;font-size:.875rem;line-height:1.25rem;color:var(--muted);font-weight:600}
+.kpis .k-val{display:block;margin:.25rem 0;font-size:1.75rem;line-height:2rem;font-weight:700;
+  font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpis .k-sub{display:block;font-size:.875rem;line-height:1.25rem;color:var(--muted)}
+.nojs-note{margin:0 0 1.25rem;padding:.875rem 1rem;border-radius:.5rem;
+  background:var(--brand-soft);color:var(--on-brand-soft);border:1px solid var(--line);
+  font-size:.875rem;line-height:1.5}
+html.js .nojs-note{display:none}
+.js-only{display:none}
+html.js .js-only{display:block}
+.filter-bar{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
+  padding:1rem 1.25rem;margin:0 0 1.75rem}
+.filter-top{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:.25rem;min-width:12rem}
+.field.grow{flex:1 1 18rem}
+.field label{font-size:.875rem;line-height:1.25rem;color:var(--muted);font-weight:600}
+.filter-bar input[type=search],.filter-bar select{font:inherit;font-size:.875rem;line-height:1.25rem;
+  min-height:2.75rem;padding:.5rem .75rem;border:1px solid var(--line);border-radius:.375rem;
+  background:var(--bg);color:var(--ink);width:100%}
+.filter-bar select{-webkit-appearance:none;appearance:none;padding-right:2.25rem;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-repeat:no-repeat;background-position:calc(100% - 1.125rem) 50%,calc(100% - .75rem) 50%;
+  background-size:.375rem .375rem}
+.btn-clear{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;min-width:2.75rem;
+  padding:.5rem 1rem;border:1px solid var(--brand);border-radius:.375rem;
+  background:var(--bg);color:var(--brand);cursor:pointer}
+.btn-clear:hover{background:var(--brand-soft);color:var(--on-brand-soft)}
+.pill-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.875rem 0 0}
+.pill{font:inherit;font-size:.875rem;font-weight:600;min-height:2.75rem;min-width:2.75rem;
+  padding:.5rem .875rem;border-radius:999px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);cursor:pointer}
+.pill:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.pill[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.filter-status{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.room-sec{margin:0 0 2.25rem}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:.5rem 1rem;margin:0 0 1rem;padding-bottom:.5rem;border-bottom:2px solid var(--line)}
+.sec-head h2{margin:0;font-size:1.25rem;line-height:1.75rem;font-weight:700}
+.sec-count{font-size:.875rem;line-height:1.25rem;font-weight:600;color:var(--muted);
+  font-variant-numeric:tabular-nums}
+.timeline{list-style:none;margin:0;padding:0 0 0 1.5rem;border-left:2px solid var(--line);display:grid;gap:1rem}
+.ms-card{position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:.5rem;padding:1rem 1.25rem;scroll-margin-top:1.5rem}
+.ms-card::before{content:"";position:absolute;left:-1.9375rem;top:1.25rem;width:.875rem;height:.875rem;
+  border-radius:999px;background:var(--brand);border:2px solid var(--bg)}
+.ms-card.st-done::before{background:var(--ok)}
+.ms-card.st-at_risk::before{background:var(--bad)}
+.ms-card.st-planned::before{background:var(--muted)}
+.card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0 0 .5rem;font-size:.875rem}
+.item-id{display:inline-block;padding:.125rem .5rem;border-radius:.25rem;
+  background:var(--brand-soft);color:var(--on-brand-soft);
+  font:700 .875rem/1.25rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.iso-date{font:600 .875rem/1.25rem ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;color:var(--muted)}
+.owner-tag{color:var(--muted);font-size:.875rem;line-height:1.25rem}
+.ms-card h3,.dec-card h3,.art-card h3{margin:0 0 .375rem;font-size:1.0625rem;line-height:1.5rem;font-weight:700}
+.card-note{margin:0;font-size:.9375rem;line-height:1.5;color:var(--ink)}
+.xref-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0}
+.xref-link{display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;min-width:2.75rem;
+  padding:.5rem .875rem;border-radius:.375rem;border:1px solid var(--line);
+  background:var(--brand-soft);color:var(--on-brand-soft);font-size:.875rem;font-weight:600;
+  text-decoration:none}
+.xref-link:hover{border-color:var(--brand);background:var(--brand);color:var(--on-brand)}
+td .xref-link{white-space:nowrap}
+.dec-list{display:grid;gap:1rem}
+.dec-card{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
+  padding:1.125rem 1.25rem;scroll-margin-top:1.5rem}
+.dec-card.st-superseded{border-style:dashed}
+.reasoning{margin:.75rem 0 0;padding:.75rem 1rem;background:var(--bg);
+  border:1px solid var(--rule);border-left:.25rem solid var(--brand);border-radius:.375rem}
+.reasoning-label{display:block;font-size:.875rem;line-height:1.25rem;font-weight:700;
+  color:var(--brand);margin:0 0 .25rem}
+.reasoning p{margin:0;font-size:.9375rem;line-height:1.55;color:var(--ink)}
+.dec-more{margin:.75rem 0 0;border-top:1px solid var(--rule);padding-top:.25rem}
+.dec-more summary{display:flex;align-items:center;min-height:2.75rem;padding:.25rem 0;
+  cursor:pointer;font-size:.875rem;font-weight:600;color:var(--brand);list-style:none}
+.dec-more summary::-webkit-details-marker{display:none}
+.dec-more summary::before{content:"▸";display:inline-block;width:1.125rem;flex-shrink:0}
+.dec-more[open] summary::before{content:"▾"}
+.dec-dl{margin:.5rem 0 .25rem;display:grid;gap:.5rem}
+.dec-dl dt{font-size:.875rem;font-weight:700;color:var(--muted)}
+.dec-dl dd{margin:.125rem 0 0;font-size:.9375rem;line-height:1.5;color:var(--ink)}
+.ms-card:target,.ms-card.is-targeted,.dec-card:target,.dec-card.is-targeted,
+tbody tr:target,tbody tr.is-targeted{outline:3px solid var(--brand);outline-offset:2px}
+.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.875rem;line-height:1.5}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+th,td{padding:.75rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);font-weight:700;white-space:nowrap}
+tbody tr{scroll-margin-top:1.5rem}
+tbody tr:last-child td{border-bottom:0}
+.risk-title{font-weight:600;color:var(--ink);margin-top:.25rem}
+.art-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(26rem,100%),1fr));gap:1rem}
+.art-card{display:flex;flex-direction:column;justify-content:space-between;gap:.75rem;
+  background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.25rem}
+.art-href{margin:.375rem 0 0;font:400 .875rem/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color:var(--muted);word-break:break-word}
+.art-link{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;
+  align-self:flex-start;min-height:2.75rem;min-width:2.75rem;padding:.5rem 1rem;
+  border-radius:.375rem;border:1px solid var(--brand);background:var(--bg);color:var(--brand);
+  font-size:.875rem;font-weight:600;text-decoration:none}
+.art-link:hover{background:var(--brand);color:var(--on-brand)}
+.empty-msg{margin:.75rem 0 0;padding:1rem 1.25rem;border-radius:.5rem;
+  background:var(--panel);border:1px dashed var(--line);color:var(--muted);font-size:.9375rem}
+footer{padding:1.25rem 1.5rem 2rem;color:var(--muted);font-size:.875rem;line-height:1.5;
+  border-top:1px solid var(--line)}
+footer p{margin:.25rem 0}
+footer a{color:var(--brand)}
+@media (max-width:44rem){
+  header{padding:1.25rem 1rem}
+  main{padding:1rem}
+  .exec-card{padding:1rem}
+  .filter-bar{padding:.875rem}
+  .field{min-width:0;flex:1 1 100%}
+  .timeline{padding-left:1rem}
+  .ms-card{padding:.875rem 1rem}
+  .ms-card::before{left:-1.4375rem}
+  .dec-card{padding:1rem}
+  .table-wrap{border:0;background:none;overflow:visible}
+  table,tbody,tr,td{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{border:1px solid var(--line);border-radius:.5rem;background:var(--panel);
+    margin:0 0 .75rem;padding:.5rem .875rem}
+  td{border-bottom:1px solid var(--rule);padding:.5rem 0;display:grid;
+    grid-template-columns:minmax(6.5rem,38%) 1fr;gap:.25rem .75rem;align-items:start;justify-items:start}
+  tbody tr td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:600}
+  footer{padding:1rem 1rem 2rem}
+}
+@media print{
+  body{background:white;color:black}
+  header{background:white;color:black;border-bottom:2px solid black}
+  .room-nav,.filter-bar,.nojs-note{display:none!important}
+  .exec-card,.ms-card,.dec-card,.art-card,.kpis li{background:white;border-color:black;break-inside:avoid}
+  tr{break-inside:avoid}
+}
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme]) header{color:var(--ink);border-bottom:1px solid var(--line)}
+}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink);border-bottom:1px solid var(--line)}
+}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
+</style>
+</head>
+<body>
+<script>document.documentElement.className+=" js"</script>
+<header><div class="in">
+  <h1>Plattformskifte 2026 — Prosjektrom</h1>
+  <p class="sub">Fase 2: Migrering og parallellkjøring · Q2 2026 (uke 19) · Programleder</p>
+</div></header>
+<main>
+  <nav class="room-nav" aria-label="Hopp til seksjon">
+    <a class="nav-link" href="#milestones">Milepæler (6)</a>
+    <a class="nav-link" href="#decisions">Beslutninger (5)</a>
+    <a class="nav-link" href="#risks">Risikoer (5)</a>
+    <a class="nav-link" href="#artefacts">Artefakter (4)</a>
+  </nav>
+
+  <section class="exec-card" aria-labelledby="exec-h">
+    <div class="exec-top">
+      <h2 id="exec-h">Prosjektstatus</h2>
+      <span class="badge b-bad">▲ I risiko</span>
+    </div>
+    <dl class="exec-meta">
+      <div class="meta-pair"><dt>Fase:</dt><dd>Fase 2: Migrering og parallellkjøring</dd></div>
+      <div class="meta-pair"><dt>Periode:</dt><dd>Q2 2026 (uke 19)</dd></div>
+      <div class="meta-pair"><dt>Ansvarlig:</dt><dd>Programleder</dd></div>
+    </dl>
+    <p class="exec-text">Programmet har fullført målarkitektur og lesetrafikk i ny plattform etter plan. Parallellkjøring av kjerneintegrasjoner ligger to uker etter opprinnelig mål på grunn av ventetid på eksternt testmiljø. Beslutning B-04 flytter endelig overgang til 18. juni slik at to ukers parallellkjøring holdes intakt.</p>
+  </section>
+
+  <section aria-label="Nøkkeltall for prosjektet">
+    <ul class="kpis" id="kpis">
+      <li class="kpi-ok" data-kpi="milestones">
+        <span class="k-label">Milepæler fullført</span>
+        <span class="k-val" id="kpi-milestones">2 / 6</span>
+        <span class="k-sub">33 % fullført · 1 pågår · 1 i risiko</span>
+      </li>
+      <li data-kpi="decisions">
+        <span class="k-label">Beslutninger loggført</span>
+        <span class="k-val" id="kpi-decisions">5</span>
+        <span class="k-sub">3 vedtatt · 1 avventer · 1 erstattet</span>
+      </li>
+      <li class="kpi-bad" data-kpi="risks">
+        <span class="k-label">Åpne risikoer</span>
+        <span class="k-val" id="kpi-risks">4</span>
+        <span class="k-sub">2 høy alvorlighet · 1 håndtert</span>
+      </li>
+      <li data-kpi="artefacts">
+        <span class="k-label">Tilknyttede artefakter</span>
+        <span class="k-val" id="kpi-artefacts">4</span>
+        <span class="k-sub">Vedlegg og referansedokumenter</span>
+      </li>
+    </ul>
+  </section>
+
+  <p class="nojs-note">Visning uten skript: alle milepæler, beslutninger, begrunnelser, risikoer og krysslenker vises i sin helhet nedenfor. Direkte filtrering krever nettleser med JavaScript aktivert.</p>
+
+  <section class="filter-bar js-only" id="filter-bar" aria-label="Filtrer prosjektrommet">
+    <div class="filter-top">
+      <div class="field grow">
+        <label for="q">Søk i milepæler, beslutninger og risikoer</label>
+        <input type="search" id="q" name="q" placeholder="Søk etter ID, tittel, begrunnelse eller tiltak ..." autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="owner-filter">Rolle / ansvarlig</label>
+        <select id="owner-filter"><option value="">Alle roller</option><option value="Dataansvarlig">Dataansvarlig</option><option value="Driftsansvarlig">Driftsansvarlig</option><option value="Løsningsarkitekt">Løsningsarkitekt</option><option value="Plattformteam">Plattformteam</option><option value="Programleder">Programleder</option><option value="Sikkerhetsansvarlig">Sikkerhetsansvarlig</option></select>
+      </div>
+      <div class="field">
+        <button type="button" id="clear-filters" class="btn-clear">Nullstill filter</button>
+      </div>
+    </div>
+    <div class="pill-row" role="group" aria-label="Filtrer etter status">
+      <button type="button" class="pill" data-status="all" aria-pressed="true">Alle</button>
+      <button type="button" class="pill" data-status="done" aria-pressed="false">Fullført / vedtatt</button>
+      <button type="button" class="pill" data-status="active" aria-pressed="false">Pågår</button>
+      <button type="button" class="pill" data-status="at_risk" aria-pressed="false">I risiko</button>
+      <button type="button" class="pill" data-status="open" aria-pressed="false">Åpne</button>
+    </div>
+    <p class="filter-status" id="filter-status" aria-live="polite">Viser 6 av 6 milepæler, 5 av 5 beslutninger og 5 av 5 risikoer.</p>
+  </section>
+
+  <section class="room-sec" id="milestones" aria-labelledby="ms-h">
+    <div class="sec-head">
+      <h2 id="ms-h">Milepæler og tidslinje</h2>
+      <span class="sec-count" id="ms-count">6 / 6</span>
+    </div>
+    <ol class="timeline" id="ms-list">
+      <li class="ms-card st-done" id="ms-M-01" data-room-item="milestone" data-id="M-01" data-status="done" data-groups="done" data-owner="Løsningsarkitekt">
+        <div class="card-meta">
+          <span class="item-id">M-01</span>
+          <time class="iso-date" datetime="2026-02-12">2026-02-12</time>
+          <span class="badge b-ok">✓ Fullført</span>
+          <span class="owner-tag">Ansvarlig: Løsningsarkitekt</span>
+        </div>
+        <h3>Målarkitektur og grensesnitt godkjent</h3>
+        <p class="card-note">Referansearkitektur og API-kontrakter låst etter gjennomgang med drift og sikkerhet.</p>
+        <div class="xref-row"><a class="xref-link" href="#dec-B-01">Beslutning B-01 →</a></div>
+      </li>
+      <li class="ms-card st-done" id="ms-M-02" data-room-item="milestone" data-id="M-02" data-status="done" data-groups="done" data-owner="Plattformteam">
+        <div class="card-meta">
+          <span class="item-id">M-02</span>
+          <time class="iso-date" datetime="2026-03-20">2026-03-20</time>
+          <span class="badge b-ok">✓ Fullført</span>
+          <span class="owner-tag">Ansvarlig: Plattformteam</span>
+        </div>
+        <h3>Ny dataplattform i produksjon for lesetrafikk</h3>
+        <p class="card-note">Skuggelesing aktivert med p95-responstid under 15 ms og null datatap.</p>
+        <div class="xref-row"><a class="xref-link" href="#dec-B-02">Beslutning B-02 →</a></div>
+      </li>
+      <li class="ms-card st-active" id="ms-M-03" data-room-item="milestone" data-id="M-03" data-status="active" data-groups="active open" data-owner="Sikkerhetsansvarlig">
+        <div class="card-meta">
+          <span class="item-id">M-03</span>
+          <time class="iso-date" datetime="2026-05-08">2026-05-08</time>
+          <span class="badge b-active">● Pågår</span>
+          <span class="owner-tag">Ansvarlig: Sikkerhetsansvarlig</span>
+        </div>
+        <h3>Sikkerhetsrevisjon og tilgangsmodell</h3>
+        <p class="card-note">Teknisk gjennomgang fullført; gjenstår signering av tidsavgrenset unntak for to eldre batch-grensesnitt.</p>
+        <div class="xref-row"><a class="xref-link" href="#dec-B-05">Beslutning B-05 →</a></div>
+      </li>
+      <li class="ms-card st-at_risk" id="ms-M-04" data-room-item="milestone" data-id="M-04" data-status="at_risk" data-groups="at_risk open" data-owner="Plattformteam">
+        <div class="card-meta">
+          <span class="item-id">M-04</span>
+          <time class="iso-date" datetime="2026-05-22">2026-05-22</time>
+          <span class="badge b-bad">▲ I risiko</span>
+          <span class="owner-tag">Ansvarlig: Plattformteam</span>
+        </div>
+        <h3>Parallellkjøring av kjerneintegrasjoner</h3>
+        <p class="card-note">Avhenger av testmiljø fra ekstern kortleverandør; to ukers forsinkelse varslet og håndtert i plan.</p>
+      </li>
+      <li class="ms-card st-planned" id="ms-M-05" data-room-item="milestone" data-id="M-05" data-status="planned" data-groups="open" data-owner="Programleder">
+        <div class="card-meta">
+          <span class="item-id">M-05</span>
+          <time class="iso-date" datetime="2026-06-18">2026-06-18</time>
+          <span class="badge b-muted">○ Planlagt</span>
+          <span class="owner-tag">Ansvarlig: Programleder</span>
+        </div>
+        <h3>Endelig overgang til ny plattform</h3>
+        <p class="card-note">Justert fra 4. juni gjennom beslutning B-04 for å sikre full to-ukers parallellkjøring.</p>
+        <div class="xref-row"><a class="xref-link" href="#dec-B-03">Beslutning B-03 →</a><a class="xref-link" href="#dec-B-04">Beslutning B-04 →</a></div>
+      </li>
+      <li class="ms-card st-planned" id="ms-M-06" data-room-item="milestone" data-id="M-06" data-status="planned" data-groups="open" data-owner="Driftsansvarlig">
+        <div class="card-meta">
+          <span class="item-id">M-06</span>
+          <time class="iso-date" datetime="2026-07-03">2026-07-03</time>
+          <span class="badge b-muted">○ Planlagt</span>
+          <span class="owner-tag">Ansvarlig: Driftsansvarlig</span>
+        </div>
+        <h3>Avvikling av gammel løsning og overlevering til drift</h3>
+        <p class="card-note">Arkivering av historiske logger og formell overtakelse i ukentlig driftsmøte.</p>
+      </li>
+    </ol>
+    <p class="empty-msg" id="ms-empty" hidden>Ingen milepæler matcher gjeldende filter.</p>
+  </section>
+
+  <section class="room-sec" id="decisions" aria-labelledby="dec-h">
+    <div class="sec-head">
+      <h2 id="dec-h">Beslutningslogg</h2>
+      <span class="sec-count" id="dec-count">5 / 5</span>
+    </div>
+    <div class="dec-list" id="dec-list">
+      <article class="dec-card st-decided" id="dec-B-01" data-room-item="decision" data-id="B-01" data-status="decided" data-groups="done" data-owner="Løsningsarkitekt" data-milestone="M-01">
+        <div class="card-meta">
+          <span class="item-id">B-01</span>
+          <time class="iso-date" datetime="2026-02-05">2026-02-05</time>
+          <span class="badge b-ok">✓ Vedtatt</span>
+          <span class="owner-tag">Ansvarlig: Løsningsarkitekt</span>
+        </div>
+        <h3>Hendelsesstrøm mellom ny og gammel plattform</h3>
+        <div class="reasoning">
+          <span class="reasoning-label">Begrunnelse</span>
+          <p>Asynkron synkronisering gjør at kjerneområdene kan flyttes ett og ett uten nattlig nedetid og uten felles låsing på tvers av databasene.</p>
+        </div>
+        <div class="xref-row"><a class="xref-link" href="#ms-M-01">← Milepæl M-01: Målarkitektur og grensesnitt godkjent</a></div>
+        <details class="dec-more">
+          <summary>Vurderte alternativer og konsekvens</summary>
+          <dl class="dec-dl">
+            <div><dt>Vurderte alternativer</dt><dd>Direkte dobbeltskriving fra applikasjonslaget ble forkastet fordi feilhåndtering ved delvise feil ga for høy operasjonell risiko.</dd></div>
+            <div><dt>Konsekvens</dt><dd>Øker utviklingsarbeidet i fase 1 med tre uker, men fjerner behovet for helgestans ved overgang.</dd></div>
+          </dl>
+        </details>
+      </article>
+      <article class="dec-card st-decided" id="dec-B-02" data-room-item="decision" data-id="B-02" data-status="decided" data-groups="done" data-owner="Dataansvarlig" data-milestone="M-02">
+        <div class="card-meta">
+          <span class="item-id">B-02</span>
+          <time class="iso-date" datetime="2026-03-11">2026-03-11</time>
+          <span class="badge b-ok">✓ Vedtatt</span>
+          <span class="owner-tag">Ansvarlig: Dataansvarlig</span>
+        </div>
+        <h3>Skuggelesing i to uker før skrivetrafikk flyttes</h3>
+        <div class="reasoning">
+          <span class="reasoning-label">Begrunnelse</span>
+          <p>Automatisk sammenligning av svar fra gammel og ny motor i reell trafikk avdekker avvik i avrunding og tidssoner før sluttbrukere berøres.</p>
+        </div>
+        <div class="xref-row"><a class="xref-link" href="#ms-M-02">← Milepæl M-02: Ny dataplattform i produksjon for lesetrafikk</a><a class="xref-link" href="#risk-R-04">Risiko R-04 →</a></div>
+        <details class="dec-more">
+          <summary>Vurderte alternativer og konsekvens</summary>
+          <dl class="dec-dl">
+            <div><dt>Vurderte alternativer</dt><dd>Kun syntetiske regresjonstester i testmiljø ble vurdert, men fanget ikke historiske spesialtilfeller i eldre datarekker.</dd></div>
+            <div><dt>Konsekvens</dt><dd>Avdekket fire skjulte datakvalitetsfeil før overgang uten brukereffekt.</dd></div>
+          </dl>
+        </details>
+      </article>
+      <article class="dec-card st-superseded" id="dec-B-03" data-room-item="decision" data-id="B-03" data-status="superseded" data-groups="" data-owner="Programleder" data-milestone="M-05">
+        <div class="card-meta">
+          <span class="item-id">B-03</span>
+          <time class="iso-date" datetime="2026-04-14">2026-04-14</time>
+          <span class="badge b-muted">↺ Erstattet</span>
+          <span class="owner-tag">Ansvarlig: Programleder</span>
+        </div>
+        <h3>Samlet overgangs-helg 4. juni</h3>
+        <div class="reasoning">
+          <span class="reasoning-label">Begrunnelse</span>
+          <p>Opprinnelig valgt som raskeste vei til avvikling for å unngå doble driftskostnader gjennom sommersesongen.</p>
+        </div>
+        <div class="xref-row"><a class="xref-link" href="#ms-M-05">← Milepæl M-05: Endelig overgang til ny plattform</a></div>
+        <details class="dec-more">
+          <summary>Vurderte alternativer og konsekvens</summary>
+          <dl class="dec-dl">
+            <div><dt>Vurderte alternativer</dt><dd>Trinnvis overgang over fire uker ble først avvist på grunn av ekstra koordinering i drift.</dd></div>
+            <div><dt>Konsekvens</dt><dd>Erstattet av B-04 etter at eksternt testmiljø ble forsinket med to uker.</dd></div>
+          </dl>
+        </details>
+      </article>
+      <article class="dec-card st-decided" id="dec-B-04" data-room-item="decision" data-id="B-04" data-status="decided" data-groups="done" data-owner="Programleder" data-milestone="M-05">
+        <div class="card-meta">
+          <span class="item-id">B-04</span>
+          <time class="iso-date" datetime="2026-05-04">2026-05-04</time>
+          <span class="badge b-ok">✓ Vedtatt</span>
+          <span class="owner-tag">Ansvarlig: Programleder</span>
+        </div>
+        <h3>Flytte endelig overgang til 18. juni for å beholde to ukers parallellkjøring</h3>
+        <div class="reasoning">
+          <span class="reasoning-label">Begrunnelse</span>
+          <p>To ukers full parallellkjøring er et ufravikelig kvalitetskrav. Å flytte kuttdatoen to uker frem er vesentlig tryggere enn å komprimere testperioden.</p>
+        </div>
+        <div class="xref-row"><a class="xref-link" href="#ms-M-05">← Milepæl M-05: Endelig overgang til ny plattform</a><a class="xref-link" href="#risk-R-01">Risiko R-01 →</a><a class="xref-link" href="#risk-R-05">Risiko R-05 →</a></div>
+        <details class="dec-more">
+          <summary>Vurderte alternativer og konsekvens</summary>
+          <dl class="dec-dl">
+            <div><dt>Vurderte alternativer</dt><dd>Beholde 4. juni med redusert verifisering ble avvist av både driftsansvarlig og sikkerhetsansvarlig.</dd></div>
+            <div><dt>Konsekvens</dt><dd>Forlenger parallell drift med to uker (+140 000 kr innenfor reserve), men reduserer risiko for tilbakerulling kraftig.</dd></div>
+          </dl>
+        </details>
+      </article>
+      <article class="dec-card st-pending" id="dec-B-05" data-room-item="decision" data-id="B-05" data-status="pending" data-groups="active at_risk open" data-owner="Sikkerhetsansvarlig" data-milestone="M-03">
+        <div class="card-meta">
+          <span class="item-id">B-05</span>
+          <time class="iso-date" datetime="2026-05-11">2026-05-11</time>
+          <span class="badge b-active">● Avventer</span>
+          <span class="owner-tag">Ansvarlig: Sikkerhetsansvarlig</span>
+        </div>
+        <h3>Tidsavgrenset unntak på 60 dager for to eldre batch-grensesnitt</h3>
+        <div class="reasoning">
+          <span class="reasoning-label">Begrunnelse</span>
+          <p>To regnskapsrapporter benytter eldre nøkkelrotasjon. Et 60-dagers unntak med utvidet logging hindrer stopp i månedsavslutningen mens ny klient ferdigstilles.</p>
+        </div>
+        <div class="xref-row"><a class="xref-link" href="#ms-M-03">← Milepæl M-03: Sikkerhetsrevisjon og tilgangsmodell</a><a class="xref-link" href="#risk-R-02">Risiko R-02 →</a></div>
+        <details class="dec-more">
+          <summary>Vurderte alternativer og konsekvens</summary>
+          <dl class="dec-dl">
+            <div><dt>Vurderte alternativer</dt><dd>Omskriving før 18. juni krever nøkkelressurser fra hovedmigreringen og ville forsinket M-04 ytterligere.</dd></div>
+            <div><dt>Konsekvens</dt><dd>Krever formell signering før 15. mai og planlagt utfasing i Q3 2026.</dd></div>
+          </dl>
+        </details>
+      </article>
+    </div>
+    <p class="empty-msg" id="dec-empty" hidden>Ingen beslutninger matcher gjeldende filter.</p>
+  </section>
+
+  <section class="room-sec" id="risks" aria-labelledby="risk-h">
+    <div class="sec-head">
+      <h2 id="risk-h">Risikoer og tiltak</h2>
+      <span class="sec-count" id="risk-count">5 / 5</span>
+    </div>
+    <div class="table-wrap">
+      <table id="risk-table" aria-labelledby="risk-h">
+        <caption>Risikoer og tiltak sortert etter status og alvorlighetsgrad.</caption>
+        <thead><tr><th scope="col">Risiko</th><th scope="col">Alvorlighet</th><th scope="col">Status</th><th scope="col">Ansvarlig</th><th scope="col">Tiltak</th><th scope="col">Beslutning</th></tr></thead>
+        <tbody id="risk-list">
+        <tr id="risk-R-01" data-room-item="risk" data-id="R-01" data-status="open" data-severity="high" data-groups="at_risk open active" data-owner="Plattformteam">
+          <td data-label="Risiko"><div class="risk-cell"><span class="item-id">R-01</span><div class="risk-title">Forsinket testmiljø fra ekstern kortleverandør</div></div></td>
+          <td data-label="Alvorlighet"><span class="badge b-bad">Høy</span></td>
+          <td data-label="Status"><span class="badge b-bad">▲ Åpen</span></td>
+          <td data-label="Ansvarlig">Plattformteam</td>
+          <td data-label="Tiltak">Daglig oppfølging med leverandør og lokal kontraktsimulator klargjort for forhåndstest.</td>
+          <td data-label="Beslutning"><a class="xref-link" href="#dec-B-04">Beslutning B-04 →</a></td>
+        </tr>
+        <tr id="risk-R-02" data-room-item="risk" data-id="R-02" data-status="open" data-severity="high" data-groups="at_risk open active" data-owner="Sikkerhetsansvarlig">
+          <td data-label="Risiko"><div class="risk-cell"><span class="item-id">R-02</span><div class="risk-title">Uavklart godkjenning av midlertidig sikkerhetsunntak</div></div></td>
+          <td data-label="Alvorlighet"><span class="badge b-bad">Høy</span></td>
+          <td data-label="Status"><span class="badge b-bad">▲ Åpen</span></td>
+          <td data-label="Ansvarlig">Sikkerhetsansvarlig</td>
+          <td data-label="Tiltak">Utvidet revisjonslogging og hard 60-dagers utløpsdato lagt inn i beslutningsgrunnlaget.</td>
+          <td data-label="Beslutning"><a class="xref-link" href="#dec-B-05">Beslutning B-05 →</a></td>
+        </tr>
+        <tr id="risk-R-03" data-room-item="risk" data-id="R-03" data-status="open" data-severity="medium" data-groups="open active" data-owner="Driftsansvarlig">
+          <td data-label="Risiko"><div class="risk-cell"><span class="item-id">R-03</span><div class="risk-title">Ferieavvikling overlapper med overlevering til drift</div></div></td>
+          <td data-label="Alvorlighet"><span class="badge b-active">Middels</span></td>
+          <td data-label="Status"><span class="badge b-bad">▲ Åpen</span></td>
+          <td data-label="Ansvarlig">Driftsansvarlig</td>
+          <td data-label="Tiltak">Vaktplan og opplæring for reservepersonell låses før 1. juni.</td>
+          <td data-label="Beslutning">–</td>
+        </tr>
+        <tr id="risk-R-05" data-room-item="risk" data-id="R-05" data-status="open" data-severity="low" data-groups="open active" data-owner="Programleder">
+          <td data-label="Risiko"><div class="risk-cell"><span class="item-id">R-05</span><div class="risk-title">Ekstra driftskostnad ved forlenget parallellkjøring</div></div></td>
+          <td data-label="Alvorlighet"><span class="badge b-muted">Lav</span></td>
+          <td data-label="Status"><span class="badge b-bad">▲ Åpen</span></td>
+          <td data-label="Ansvarlig">Programleder</td>
+          <td data-label="Tiltak">Dekkes innenfor godkjent programreserve på 400 000 kr.</td>
+          <td data-label="Beslutning"><a class="xref-link" href="#dec-B-04">Beslutning B-04 →</a></td>
+        </tr>
+        <tr id="risk-R-04" data-room-item="risk" data-id="R-04" data-status="mitigated" data-severity="medium" data-groups="done" data-owner="Dataansvarlig">
+          <td data-label="Risiko"><div class="risk-cell"><span class="item-id">R-04</span><div class="risk-title">Skjulte spesialtilfeller i historiske data ved migrering</div></div></td>
+          <td data-label="Alvorlighet"><span class="badge b-active">Middels</span></td>
+          <td data-label="Status"><span class="badge b-ok">✓ Håndtert</span></td>
+          <td data-label="Ansvarlig">Dataansvarlig</td>
+          <td data-label="Tiltak">To ukers automatisk skuggelesing fanget og korrigerte fire avvik før skrivetrafikk.</td>
+          <td data-label="Beslutning"><a class="xref-link" href="#dec-B-02">Beslutning B-02 →</a></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="empty-msg" id="risk-empty" hidden>Ingen risikoer matcher gjeldende filter.</p>
+  </section>
+
+  <section class="room-sec" id="artefacts" aria-labelledby="art-h">
+    <div class="sec-head">
+      <h2 id="art-h">Tilknyttede artefakter</h2>
+      <span class="sec-count">4</span>
+    </div>
+    <div class="art-grid">
+      <article class="art-card">
+        <div>
+          <div class="card-meta">
+            <span class="badge b-active">Styringskort</span>
+            <span class="iso-date">Oppdatert 2026-05-08</span>
+          </div>
+          <h3>Månedlig styringskort (Q2 2026)</h3>
+          <p class="card-note">Nøkkeltall for oppetid, responstid og programkostnad mot mål.</p>
+        </div>
+        <div>
+          <a class="art-link" href="vedlegg/styringskort-q2.html">Åpne artefakt →</a>
+          <p class="art-href">vedlegg/styringskort-q2.html</p>
+        </div>
+      </article>
+      <article class="art-card">
+        <div>
+          <div class="card-meta">
+            <span class="badge b-active">Tidslinje</span>
+            <span class="iso-date">Oppdatert 2026-05-05</span>
+          </div>
+          <h3>Detaljert migreringsplan og testprotokoll</h3>
+          <p class="card-note">Oppdatert med ny overgangsdato 18. juni etter beslutning B-04.</p>
+        </div>
+        <div>
+          <a class="art-link" href="vedlegg/migreringsplan.html">Åpne artefakt →</a>
+          <p class="art-href">vedlegg/migreringsplan.html</p>
+        </div>
+      </article>
+      <article class="art-card">
+        <div>
+          <div class="card-meta">
+            <span class="badge b-active">Arkitektur</span>
+            <span class="iso-date">Oppdatert 2026-02-12</span>
+          </div>
+          <h3>Teknisk referansearkitektur v2.1</h3>
+          <p class="card-note">Låste API-kontrakter, hendelsesformat og tilgangsmodell.</p>
+        </div>
+        <div>
+          <a class="art-link" href="https://example.org/plattformskifte-2026/arkitektur-v2" rel="noopener noreferrer">Åpne artefakt →</a>
+          <p class="art-href">https://example.org/plattformskifte-2026/arkitektur-v2</p>
+        </div>
+      </article>
+      <article class="art-card">
+        <div>
+          <div class="card-meta">
+            <span class="badge b-active">Datagrunnlag</span>
+            <span class="iso-date">Oppdatert 2026-05-11</span>
+          </div>
+          <h3>Kildedata for prosjektrommet (JSON)</h3>
+          <p class="card-note">Strukturert og sporbar kildedata for milepæler, beslutninger og risikoer.</p>
+        </div>
+        <div>
+          <a class="art-link" href="prosjekt.json">Åpne artefakt →</a>
+          <p class="art-href">prosjekt.json</p>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>Alle milepæler, beslutninger og risikoer er bygget direkte inn i denne filen. Dersom ulike mottakere skal se ulikt innhold, må delingen skje før bygging.</p>
+  <p>Kilde: Syntetisk programdata (prosjekt.json) · 6 milepæler · 5 beslutninger · 5 risikoer · Bygget 2026-10-24 10:00<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+  
+</footer>
+<script>
+(function(){
+"use strict";
+var CFG={"countOf":"{shown} / {total}","filterShowing":"Viser {ms} av {mstotal} milepæler, {dec} av {dectotal} beslutninger og {risk} av {risktotal} risikoer.","msTotal":6,"decTotal":5,"riskTotal":5};
+var qInput=document.getElementById("q");
+var ownerSel=document.getElementById("owner-filter");
+var clearBtn=document.getElementById("clear-filters");
+var statusEl=document.getElementById("filter-status");
+var pills=[].slice.call(document.querySelectorAll(".pill[data-status]"));
+var msItems=[].slice.call(document.querySelectorAll("#ms-list > [data-room-item]"));
+var decItems=[].slice.call(document.querySelectorAll("#dec-list > [data-room-item]"));
+var riskItems=[].slice.call(document.querySelectorAll("#risk-list > [data-room-item]"));
+var msCountEl=document.getElementById("ms-count");
+var decCountEl=document.getElementById("dec-count");
+var riskCountEl=document.getElementById("risk-count");
+var msEmpty=document.getElementById("ms-empty");
+var decEmpty=document.getElementById("dec-empty");
+var riskEmpty=document.getElementById("risk-empty");
+var riskTable=document.getElementById("risk-table");
+var activeStatus="all";
+var targetedEl=null;
+
+function fill(tpl,map){
+  return tpl.replace(/\{([a-z0-9]+)\}/g,function(m,k){return k in map?String(map[k]):m;});
+}
+
+function matches(el,query,owner,status){
+  if(status!=="all"){
+    var groups=(el.getAttribute("data-groups")||"").split(" ");
+    if(groups.indexOf(status)===-1)return false;
+  }
+  if(owner&&el.getAttribute("data-owner")!==owner)return false;
+  if(query&&(el.textContent||"").toLowerCase().indexOf(query)===-1)return false;
+  return true;
+}
+
+function filterGroup(items,query,owner,status){
+  var shown=0;
+  for(var i=0;i<items.length;i++){
+    var ok=matches(items[i],query,owner,status);
+    items[i].hidden=!ok;
+    if(ok)shown++;
+  }
+  return shown;
+}
+
+function applyFilters(){
+  var query=(qInput.value||"").trim().toLowerCase();
+  var owner=ownerSel.value||"";
+  var msShown=filterGroup(msItems,query,owner,activeStatus);
+  var decShown=filterGroup(decItems,query,owner,activeStatus);
+  var riskShown=filterGroup(riskItems,query,owner,activeStatus);
+  if(msCountEl)msCountEl.textContent=fill(CFG.countOf,{shown:msShown,total:CFG.msTotal});
+  if(decCountEl)decCountEl.textContent=fill(CFG.countOf,{shown:decShown,total:CFG.decTotal});
+  if(riskCountEl)riskCountEl.textContent=fill(CFG.countOf,{shown:riskShown,total:CFG.riskTotal});
+  if(msEmpty)msEmpty.hidden=msShown>0||CFG.msTotal===0;
+  if(decEmpty)decEmpty.hidden=decShown>0||CFG.decTotal===0;
+  if(riskEmpty)riskEmpty.hidden=riskShown>0||CFG.riskTotal===0;
+  if(riskTable)riskTable.hidden=riskShown===0&&CFG.riskTotal>0;
+  if(statusEl){
+    statusEl.textContent=fill(CFG.filterShowing,{
+      ms:msShown,mstotal:CFG.msTotal,
+      dec:decShown,dectotal:CFG.decTotal,
+      risk:riskShown,risktotal:CFG.riskTotal
+    });
+  }
+}
+
+function clearFilters(){
+  qInput.value="";
+  ownerSel.value="";
+  activeStatus="all";
+  for(var i=0;i<pills.length;i++){
+    pills[i].setAttribute("aria-pressed",pills[i].getAttribute("data-status")==="all"?"true":"false");
+  }
+  applyFilters();
+}
+
+function highlightById(id){
+  if(!id)return;
+  var el=document.getElementById(id);
+  if(!el||!el.hasAttribute("data-room-item"))return;
+  if(el.hidden)clearFilters();
+  if(targetedEl&&targetedEl!==el){
+    targetedEl.classList.remove("is-targeted");
+    targetedEl.removeAttribute("tabindex");
+  }
+  targetedEl=el;
+  el.classList.add("is-targeted");
+  el.setAttribute("tabindex","-1");
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try{el.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});}catch(e){el.scrollIntoView();}
+  try{el.focus({preventScroll:true});}catch(e){}
+}
+
+qInput.addEventListener("input",applyFilters);
+ownerSel.addEventListener("change",applyFilters);
+clearBtn.addEventListener("click",clearFilters);
+for(var i=0;i<pills.length;i++){
+  pills[i].addEventListener("click",function(ev){
+    var btn=ev.currentTarget;
+    activeStatus=btn.getAttribute("data-status")||"all";
+    for(var j=0;j<pills.length;j++){
+      pills[j].setAttribute("aria-pressed",pills[j]===btn?"true":"false");
+    }
+    applyFilters();
+  });
+}
+
+var xrefs=[].slice.call(document.querySelectorAll('a.xref-link[href^="#"]'));
+for(var k=0;k<xrefs.length;k++){
+  xrefs[k].addEventListener("click",function(ev){
+    var href=ev.currentTarget.getAttribute("href")||"";
+    var id=href.slice(1);
+    if(id)highlightById(id);
+  });
+}
+
+window.addEventListener("hashchange",function(){
+  var id=(window.location.hash||"").replace(/^#/,"");
+  if(id)highlightById(id);
+});
+if(window.location.hash){
+  highlightById(window.location.hash.replace(/^#/,""));
+}
+})();
+</script>
+</body>
+</html>

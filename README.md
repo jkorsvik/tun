@@ -40,7 +40,7 @@ versioning, audit, sync and offline. Reuse that machinery instead of fighting it
 | Tier 3 (Parquet + DuckDB-WASM) | 🔶 designed. HTTP Range **measured and confirmed**, but it **cannot run from a portable file** and needs Tier 2 to host it |
 | Skills | ✅ 11 written (`tun-help`, `-new`, `-data`, `-verify`, `-publish`, `-host`, `-process`, `-review`, `-feedback`, `tun-powerbi-escape`, `tun-for-communicators`) |
 | Onboarding | ✅ [zero to published, Windows or macOS](docs/04-onboarding.md) |
-| Shapes | ✅ 28 builders (27 shapes + Explorer), and a chooser: [which shape answers which question](docs/33-artefact-shapes.md) |
+| Shapes | ✅ 33 builders (29 shapes + workbook, Studio, Explorer and microapp), and a chooser: [which shape answers which question](docs/33-artefact-shapes.md) |
 
 ## Try it
 

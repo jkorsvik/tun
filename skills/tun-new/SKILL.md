@@ -202,6 +202,8 @@ recipes are split across [`shapes.md`](shapes.md), [`shapes-time.md`](shapes-tim
 | "When in the week or year does it peak?" | Calendar | `tools/build_calendar.py` | `shapes-time.md` |
 | "Was the plan kept vs actual dates?" | Gantt | `tools/build_gantt.py` | `shapes-time.md` |
 | "When does this happen, and what overlaps?" | Timeline | `tools/build_timeline.py` | `shapes-time.md` |
+| "What if we change these assumptions?" | Scenario calculator | `tools/build_calculator.py` | `shapes.md` |
+| "Where does the project stand, what was decided, and why?" | Project room | `tools/build_project_room.py` | `shapes.md` |
 | "What did respondents answer?" | Survey board | `tools/build_survey_dashboard.py` | `shapes.md` |
 | "One A4 sheet to hand over on paper / PDF" | One-pager | `tools/build_onepager.py` | `shapes.md` |
 | "A front page for a folder of artefacts" | Folder index | `tools/build_index.py` | `shapes.md` |

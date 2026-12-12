@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="{{T:html_lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+{{TUN_FAVICON}}
+<!--
+  {{TITLE_COMMENT}}
+  PROVENANCE  (do not delete — this is how output gets traced back)
+    Source data : {{SOURCE_COMMENT}}
+    Extracted   : {{EXTRACT_TIMESTAMP}}
+    Built       : {{BUILD_TIMESTAMP}}
+    Requested by: {{REQUESTED_BY_COMMENT}}
+    Made with   : Tún — tun.community
+    Model       : {{MODEL_SUMMARY}}
+
+  This is a self-contained artefact: no server, no CDN, no framework, no licence
+  required to view. Every assumption is an explicit input and every output shows
+  its exact formula right beside the computed number. Baseline outputs and the
+  sensitivity table are pre-rendered in static markup so the file stays readable
+  without JavaScript.
+-->
+<style>
+{{TOKEN_CSS}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.5rem}
+header .in,main,footer{max-width:78rem;margin:0 auto}
+h1{margin:0;font-size:clamp(1.375rem,3vw,1.875rem);line-height:1.25;font-weight:700;letter-spacing:-.015em}
+header .sub{margin:.375rem 0 0;max-width:56rem;font-size:.9375rem;line-height:1.5;opacity:.92}
+main{padding:1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+h2{margin:0;font-size:1.125rem;line-height:1.5;font-weight:600;color:var(--ink)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875rem;line-height:1.5}
+.nojs-note{margin:0;padding:.875rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);border-left:.25rem solid var(--brand);border-radius:.375rem;font-size:.9375rem;line-height:1.5}
+html.js .nojs-note{display:none}
+.presets-bar{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.25rem;display:flex;flex-direction:column;gap:.75rem}
+.presets-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.preset-btn,.reset-btn{font:inherit;font-size:.9375rem;line-height:1.25;font-weight:600;min-height:2.75rem;min-width:2.75rem;padding:.5rem 1rem;border-radius:.375rem;cursor:pointer}
+.preset-btn{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.preset-btn:hover{background:var(--brand-soft);color:var(--on-brand-soft);border-color:var(--brand)}
+.preset-btn.active{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.reset-btn{background:var(--bg);color:var(--brand);border:1px solid var(--brand);margin-left:auto}
+.reset-btn:hover{background:var(--brand-soft);color:var(--on-brand-soft)}
+.preset-btn:focus-visible,.reset-btn:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.5rem;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem}
+.panel-hint{margin:.25rem 0 1rem;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.inputs-list{display:flex;flex-direction:column;gap:.875rem}
+.input-row{background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.875rem 1rem;display:flex;flex-direction:column;gap:.375rem}
+.input-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.375rem .75rem}
+.input-head label{font-size:1rem;line-height:1.5;font-weight:600;color:var(--ink)}
+.var-id{display:inline-block;padding:.125rem .4375rem;border-radius:.25rem;background:var(--brand-soft);color:var(--on-brand-soft);font-size:.875rem;line-height:1.35}
+.input-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.625rem .75rem}
+.input-controls input[type=range]{flex:1 1 8rem;min-width:6rem;height:2.75rem;min-height:2.75rem;margin:0;accent-color:var(--brand);cursor:pointer;background:transparent}
+.num-wrap{display:inline-flex;align-items:center;gap:.375rem}
+.input-controls input[type=number]{font:inherit;font-size:1rem;line-height:1.5;font-variant-numeric:tabular-nums;text-align:right;min-height:2.75rem;min-width:5.5rem;width:6.5rem;padding:.375rem .625rem;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:.375rem}
+.unit{font-size:.875rem;line-height:1.5;color:var(--muted);min-width:1.75rem}
+.bounds{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .5rem;font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.kpi-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.875rem}
+.kpi-card{background:var(--bg);border:1px solid var(--line);border-left:.25rem solid var(--brand);border-radius:.5rem;padding:.875rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.kpi-card.kpi-highlight{border-color:var(--brand);border-left-width:.375rem}
+.kpi-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.375rem 1rem}
+.kpi-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:.375rem .5rem}
+.kpi-label{font-size:1rem;line-height:1.5;font-weight:600;color:var(--ink)}
+.kpi-val{font-size:1.5rem;line-height:1.25;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.kpi-val.is-pos,.delta-badge.is-pos,td.is-pos{color:var(--ok)}
+.kpi-val.is-neg,.delta-badge.is-neg,td.is-neg{color:var(--bad-ink)}
+.kpi-formula-row{display:flex;flex-direction:column;gap:.25rem;padding:.5rem .75rem;background:var(--panel);border:1px solid var(--rule);border-radius:.375rem}
+.formula-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;font-size:.875rem;line-height:1.5}
+.formula-tag{color:var(--muted);font-weight:600;font-size:.875rem}
+.formula-expr{background:var(--brand-soft);color:var(--on-brand-soft);padding:.0625rem .375rem;border-radius:.25rem;overflow-wrap:anywhere;word-break:break-word}
+.formula-calc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.875rem;line-height:1.5;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:break-word}
+.delta-badge{font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:.375rem;background:var(--bg)}
+table{width:100%;border-collapse:collapse;background:var(--bg);font-size:.9375rem;line-height:1.5}
+caption{text-align:left;padding:.5rem .75rem;font-size:.875rem;line-height:1.5;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--line)}
+th,td{padding:.625rem .75rem;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top;color:var(--ink)}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);font-weight:600;border-bottom:1px solid var(--line)}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.is-current{background:var(--brand-soft);font-weight:600}
+tbody tr.is-current td,tbody tr.is-current td.is-pos,tbody tr.is-current td.is-neg{color:var(--on-brand-soft)}
+.row-tag{font-size:.875rem;font-weight:600}
+footer{padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem;line-height:1.5;border-top:1px solid var(--line)}
+footer p{margin:.25rem 0}
+footer a{color:inherit}
+@media (max-width:56rem){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:40rem){
+  header{padding:1.25rem 1rem}
+  main{padding:1rem;gap:1rem}
+  .presets-bar,.panel{padding:1rem}
+  .reset-btn{margin-left:0}
+  .table-wrap{border:0;background:transparent;overflow:visible}
+  table,tbody,tr,td{display:block;background:transparent}
+  caption{display:block;width:100%;border:1px solid var(--line);border-radius:.375rem;margin-bottom:.75rem}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{background:var(--bg);border:1px solid var(--line);border-radius:.5rem;margin:0 0 .75rem;padding:.375rem .875rem}
+  tbody tr.is-current{background:var(--brand-soft);border-color:var(--brand)}
+  td{display:grid;grid-template-columns:minmax(7.5rem,45%) 1fr;gap:.25rem .75rem;padding:.5rem 0;border-bottom:1px solid var(--rule)}
+  tbody tr td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:600;font-size:.875rem}
+  tbody tr.is-current td::before{color:var(--on-brand-soft)}
+  td.num{text-align:left;white-space:normal}
+}
+@media print{
+  body{background:var(--bg);color:var(--ink)}
+  header{background:var(--bg);color:var(--ink);border-bottom:2px solid var(--ink)}
+  .presets-bar,.nojs-note,input[type=range]{display:none}
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .kpi-card,.input-row,tr{break-inside:avoid}
+}
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme]) header{color:var(--ink)}
+}
+:root[data-theme="dark"] header{color:var(--ink)}
+{{TUN_CREDIT_CSS}}
+</style>
+</head>
+<body>
+<script>document.documentElement.className += " js";</script>
+<header>
+  <div class="in">
+    <h1>{{TITLE}}</h1>
+    <p class="sub">{{SUBTITLE}}</p>
+  </div>
+</header>
+<main>
+  <p class="nojs-note" role="note">{{T:nojs_note}}</p>
+  <section class="presets-bar" aria-labelledby="presets-h">
+    <h2 id="presets-h">{{T:head_scenarios}}</h2>
+    <div class="presets-row" id="presets-row">
+      {{PRESET_BUTTONS}}
+      <button type="button" id="reset-btn" class="reset-btn">{{T:btn_reset}}</button>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="panel inputs-panel" aria-labelledby="inputs-h">
+      <h2 id="inputs-h">{{T:head_inputs}}</h2>
+      <p class="panel-hint">{{T:inputs_hint}}</p>
+      <div class="inputs-list" id="inputs-list">
+        {{INPUT_CONTROLS}}
+      </div>
+    </section>
+    <section class="panel outputs-panel" aria-labelledby="outputs-h">
+      <h2 id="outputs-h">{{T:head_outputs}}</h2>
+      <p class="panel-hint">{{T:outputs_hint}}</p>
+      <ul class="kpi-list" id="kpis">
+        {{OUTPUT_CARDS}}
+      </ul>
+    </section>
+  </div>
+  <section class="panel sensitivity-panel" aria-labelledby="sens-h">
+    <h2 id="sens-h">{{T:head_sensitivity}}</h2>
+    <p class="panel-hint" id="sens-desc">{{SENSITIVITY_DESC}}</p>
+    <div class="table-wrap">
+      <table id="sens-table" aria-labelledby="sens-h">
+        <caption>{{SENSITIVITY_CAPTION}}</caption>
+        <thead>
+          <tr>{{SENSITIVITY_HEADERS}}</tr>
+        </thead>
+        <tbody id="sens-body">
+          {{SENSITIVITY_ROWS}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>{{T:footer_transparency}}</p>
+  <p>{{SOURCE_LINE}} · {{T:footer_built}} {{BUILD_TIMESTAMP}} {{TUN_CREDIT}}</p>
+  {{FEEDBACK_BLOCK}}
+</footer>
+<script>
+(function () {
+  "use strict";
+  const CFG = {{MODEL_JSON}};
+
+  function roundVal(x, digits) {
+    const d = digits === undefined ? 0 : Math.trunc(digits);
+    if (!Number.isFinite(x) || !Number.isFinite(d) || d < 0 || d > 10) {
+      throw new Error("round digits out of range");
+    }
+    const f = Math.pow(10, d);
+    const r = Math.sign(x) * Math.floor(Math.abs(x) * f + 0.5 + 1e-12) / f;
+    return r === 0 ? 0 : r;
+  }
+
+  function fmtNum(value, decimals) {
+    const rounded = roundVal(value, decimals);
+    const neg = rounded < 0;
+    const fixed = Math.abs(rounded).toFixed(decimals);
+    const parts = fixed.split(".");
+    const sep = CFG.lang === "nb" ? " " : ",";
+    const dec = CFG.lang === "nb" ? "," : ".";
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    return (neg ? "\u2212" : "") + (parts.length > 1 ? parts[0] + dec + parts[1] : parts[0]);
+  }
+
+  function fmtWithUnit(value, decimals, unit) {
+    const base = fmtNum(value, decimals);
+    return unit ? base + " " + unit : base;
+  }
+
+  function evalAst(node, env) {
+    const tag = node[0];
+    let val;
+    if (tag === "n") return node[1];
+    if (tag === "v") {
+      if (!Object.prototype.hasOwnProperty.call(env, node[1])) {
+        throw new Error("unknown variable: " + node[1]);
+      }
+      return env[node[1]];
+    }
+    if (tag === "u") {
+      val = evalAst(node[2], env);
+      return node[1] === "-" ? (val === 0 ? 0 : -val) : val;
+    }
+    if (tag === "b") {
+      const op = node[1];
+      const a = evalAst(node[2], env);
+      const b = evalAst(node[3], env);
+      if (op === "+") val = a + b;
+      else if (op === "-") val = a - b;
+      else if (op === "*") val = a * b;
+      else {
+        if (b === 0) throw new Error("division by zero");
+        val = a / b;
+      }
+    } else if (tag === "f") {
+      const fn = node[1];
+      const vals = node[2].map(function (arg) { return evalAst(arg, env); });
+      if (fn === "min") val = Math.min.apply(null, vals);
+      else if (fn === "max") val = Math.max.apply(null, vals);
+      else if (fn === "abs") val = Math.abs(vals[0]);
+      else if (fn === "round") val = roundVal(vals[0], vals.length > 1 ? vals[1] : 0);
+      else if (fn === "clamp") {
+        const lo = Math.min(vals[1], vals[2]);
+        const hi = Math.max(vals[1], vals[2]);
+        val = Math.min(Math.max(vals[0], lo), hi);
+      } else {
+        throw new Error("disallowed function: " + fn);
+      }
+    } else {
+      throw new Error("unknown AST node");
+    }
+    if (!Number.isFinite(val)) throw new Error("non-finite result");
+    return val === 0 ? 0 : val;
+  }
+
+  function formatCalc(tokens, env, decimalsMap, resultText) {
+    const parts = [];
+    let prev = null;
+    let prevUnary = false;
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      const kind = tok[0];
+      const text = tok[1];
+      const nextTok = i + 1 < tokens.length ? tokens[i + 1] : null;
+      const isCall = kind === "i" && nextTok && nextTok[0] === "o" && nextTok[1] === "(";
+      const isUnary = kind === "o" && (text === "+" || text === "-") &&
+        (prev === null || (prev[0] === "o" && "(,+-*/".indexOf(prev[1]) !== -1));
+      let display = text;
+      if (kind === "i" && !isCall && Object.prototype.hasOwnProperty.call(env, text)) {
+        const rawVal = env[text];
+        const dec = Object.prototype.hasOwnProperty.call(decimalsMap, text) ? decimalsMap[text] : 0;
+        const formatted = fmtNum(rawVal, dec);
+        display = rawVal < 0 && prev && prev[0] === "o" && "+-*/".indexOf(prev[1]) !== -1
+          ? "(" + formatted + ")" : formatted;
+      }
+      let sep = "";
+      if (i > 0) {
+        if (kind === "o" && (text === ")" || text === ",")) sep = "";
+        else if (kind === "o" && text === "(" && prev[0] === "i") sep = "";
+        else if (prev[0] === "o" && prev[1] === "(") sep = "";
+        else if (prev[0] === "o" && prev[1] === ",") sep = " ";
+        else if (prev[0] === "o" && (prev[1] === "+" || prev[1] === "-") && prevUnary) {
+          sep = (kind === "o" && (text === "+" || text === "-")) ? " " : "";
+        } else if (prev[0] === "o" && "+-*/".indexOf(prev[1]) !== -1 && !prevUnary) sep = " ";
+        else if (kind === "o" && "+-*/".indexOf(text) !== -1) sep = isUnary ? "" : " ";
+      }
+      parts.push(sep + display);
+      prev = tok;
+      prevUnary = isUnary;
+    }
+    return parts.join("") + " = " + resultText;
+  }
+
+  const inputMap = Object.create(null);
+  const outputMap = Object.create(null);
+  const decimalsMap = Object.create(null);
+  const state = Object.create(null);
+
+  CFG.inputs.forEach(function (inp) {
+    inputMap[inp.id] = inp;
+    decimalsMap[inp.id] = inp.decimals;
+    state[inp.id] = inp.default;
+  });
+  CFG.outputs.forEach(function (out) {
+    outputMap[out.id] = out;
+    decimalsMap[out.id] = out.decimals;
+  });
+
+  function evaluateAll(inputValues) {
+    const env = Object.create(null);
+    const errors = Object.create(null);
+    CFG.inputs.forEach(function (inp) { env[inp.id] = inputValues[inp.id]; });
+    CFG.eval_order.forEach(function (oid) {
+      try {
+        env[oid] = evalAst(outputMap[oid].ast, env);
+      } catch (err) {
+        errors[oid] = err.message;
+      }
+    });
+    return { env: env, errors: errors };
+  }
+
+  const rangeEls = Object.create(null);
+  const numEls = Object.create(null);
+  const valEls = Object.create(null);
+  const calcEls = Object.create(null);
+  const deltaEls = Object.create(null);
+
+  CFG.inputs.forEach(function (inp) {
+    rangeEls[inp.id] = document.getElementById("rng-" + inp.id);
+    numEls[inp.id] = document.getElementById("num-" + inp.id);
+  });
+  CFG.outputs.forEach(function (out) {
+    valEls[out.id] = document.querySelector('[data-val="' + out.id + '"]');
+    calcEls[out.id] = document.querySelector('[data-calc="' + out.id + '"]');
+    deltaEls[out.id] = document.querySelector('[data-delta="' + out.id + '"]');
+  });
+  const presetBtns = Array.prototype.slice.call(document.querySelectorAll(".preset-btn"));
+  const sensBody = document.getElementById("sens-body");
+
+  function syncControls() {
+    CFG.inputs.forEach(function (inp) {
+      const v = String(state[inp.id]);
+      if (rangeEls[inp.id] && rangeEls[inp.id].value !== v) rangeEls[inp.id].value = v;
+      if (numEls[inp.id] && numEls[inp.id].value !== v) numEls[inp.id].value = v;
+    });
+  }
+
+  function setSignClass(el, value, highlight) {
+    if (!el) return;
+    el.classList.remove("is-pos", "is-neg");
+    if (value < -1e-9) el.classList.add("is-neg");
+    else if (highlight && value > 1e-9) el.classList.add("is-pos");
+  }
+
+  function renderSensitivity() {
+    if (!sensBody || !CFG.sensitivity) return;
+    const sens = CFG.sensitivity;
+    const driver = inputMap[sens.driver];
+    const driverLabel = driver.unit ? driver.label + " (" + driver.unit + ")" : driver.label;
+    const frag = document.createDocumentFragment();
+    sens.steps.forEach(function (stepVal) {
+      const rowInputs = Object.create(null);
+      CFG.inputs.forEach(function (inp) { rowInputs[inp.id] = state[inp.id]; });
+      rowInputs[sens.driver] = stepVal;
+      const res = evaluateAll(rowInputs);
+      const tr = document.createElement("tr");
+      tr.setAttribute("data-step", String(stepVal));
+      const isCurrent = Math.abs(stepVal - state[sens.driver]) <= 1e-9;
+      if (isCurrent) tr.className = "is-current";
+
+      const tdDriver = document.createElement("td");
+      tdDriver.setAttribute("data-label", driverLabel);
+      const cellSpan = document.createElement("span");
+      cellSpan.textContent = fmtWithUnit(stepVal, driver.decimals, driver.unit);
+      if (isCurrent) {
+        cellSpan.appendChild(document.createTextNode(" "));
+        const tag = document.createElement("span");
+        tag.className = "row-tag";
+        tag.textContent = "(" + CFG.strings.active_row + ")";
+        cellSpan.appendChild(tag);
+      }
+      tdDriver.appendChild(cellSpan);
+      tr.appendChild(tdDriver);
+
+      sens.outputs.forEach(function (oid) {
+        const out = outputMap[oid];
+        const colLabel = out.unit ? out.label + " (" + out.unit + ")" : out.label;
+        const td = document.createElement("td");
+        td.className = "num";
+        td.setAttribute("data-label", colLabel);
+        if (res.errors[oid]) {
+          td.textContent = "\u2013";
+        } else {
+          const val = res.env[oid];
+          td.textContent = fmtWithUnit(val, out.decimals, out.unit);
+          if (!isCurrent) setSignClass(td, val, !!out.highlight);
+        }
+        tr.appendChild(td);
+      });
+      frag.appendChild(tr);
+    });
+    while (sensBody.firstChild) sensBody.removeChild(sensBody.firstChild);
+    sensBody.appendChild(frag);
+  }
+
+  function updatePresets() {
+    presetBtns.forEach(function (btn) {
+      const pid = btn.getAttribute("data-preset");
+      const preset = CFG.presets.find(function (p) { return p.id === pid; });
+      if (!preset) return;
+      const matched = CFG.inputs.every(function (inp) {
+        const target = Object.prototype.hasOwnProperty.call(preset.values, inp.id)
+          ? preset.values[inp.id] : inp.default;
+        return Math.abs(state[inp.id] - target) <= 1e-9;
+      });
+      btn.classList.toggle("active", matched);
+      btn.setAttribute("aria-pressed", matched ? "true" : "false");
+    });
+  }
+
+  function recalculate() {
+    const res = evaluateAll(state);
+    CFG.outputs.forEach(function (out) {
+      const valEl = valEls[out.id];
+      const calcEl = calcEls[out.id];
+      const deltaEl = deltaEls[out.id];
+      if (res.errors[out.id]) {
+        if (valEl) {
+          valEl.textContent = "\u2013";
+          valEl.classList.remove("is-pos", "is-neg");
+        }
+        if (calcEl) calcEl.textContent = CFG.strings.calc_error;
+        if (deltaEl) {
+          deltaEl.textContent = "";
+          deltaEl.classList.remove("is-pos", "is-neg");
+        }
+        return;
+      }
+      const val = res.env[out.id];
+      const valText = fmtWithUnit(val, out.decimals, out.unit);
+      if (valEl) {
+        valEl.textContent = valText;
+        setSignClass(valEl, val, !!out.highlight);
+      }
+      if (calcEl) {
+        calcEl.textContent = formatCalc(out.tokens, res.env, decimalsMap, valText);
+      }
+      if (deltaEl) {
+        const diff = val - out.baseline;
+        const eps = 0.5 * Math.pow(10, -out.decimals);
+        deltaEl.classList.remove("is-pos", "is-neg");
+        if (Math.abs(diff) < eps) {
+          deltaEl.textContent = CFG.strings.at_baseline;
+        } else {
+          const sign = diff > 0 ? "+" : "\u2212";
+          const baseText = fmtWithUnit(out.baseline, out.decimals, out.unit);
+          deltaEl.textContent = sign + fmtWithUnit(Math.abs(diff), out.decimals, out.unit) +
+            " (" + CFG.strings.vs_baseline + " " + baseText + ")";
+          deltaEl.classList.add(diff > 0 ? "is-pos" : "is-neg");
+        }
+      }
+    });
+    updatePresets();
+    renderSensitivity();
+  }
+
+  CFG.inputs.forEach(function (inp) {
+    const rng = rangeEls[inp.id];
+    const num = numEls[inp.id];
+    if (rng) {
+      rng.addEventListener("input", function () {
+        const v = Number(rng.value);
+        if (!Number.isFinite(v)) return;
+        state[inp.id] = v;
+        if (num) num.value = String(v);
+        recalculate();
+      });
+    }
+    if (num) {
+      num.addEventListener("input", function () {
+        const raw = num.value.trim();
+        if (raw === "") return;
+        const v = Number(raw);
+        if (!Number.isFinite(v)) return;
+        const clamped = Math.min(Math.max(v, inp.min), inp.max);
+        state[inp.id] = clamped;
+        if (rng) rng.value = String(clamped);
+        recalculate();
+      });
+      num.addEventListener("change", function () {
+        const raw = num.value.trim();
+        const v = Number(raw);
+        if (raw === "" || !Number.isFinite(v)) {
+          num.value = String(state[inp.id]);
+          return;
+        }
+        const clamped = Math.min(Math.max(v, inp.min), inp.max);
+        state[inp.id] = clamped;
+        num.value = String(clamped);
+        if (rng) rng.value = String(clamped);
+        recalculate();
+      });
+    }
+  });
+
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      const pid = btn.getAttribute("data-preset");
+      const preset = CFG.presets.find(function (p) { return p.id === pid; });
+      if (!preset) return;
+      CFG.inputs.forEach(function (inp) {
+        state[inp.id] = Object.prototype.hasOwnProperty.call(preset.values, inp.id)
+          ? preset.values[inp.id] : inp.default;
+      });
+      syncControls();
+      recalculate();
+    });
+  });
+
+  const resetBtn = document.getElementById("reset-btn");
+  if (resetBtn) {
+    resetBtn.addEventListener("click", function () {
+      CFG.inputs.forEach(function (inp) { state[inp.id] = inp.default; });
+      syncControls();
+      recalculate();
+    });
+  }
+
+  recalculate();
+})();
+</script>
+</body>
+</html>

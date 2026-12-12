@@ -22,7 +22,7 @@ Give a short, warm introduction in their language:
    who can open the folder opens it in their browser, offline too, with no Power BI licence,
    no workspace and nothing to install.
 2. **The verbs you can invoke from any folder** (as `/tun-...` or in plain words):
-   - **`tun-new`** — *build* a dashboard, scorecard, register, survey board, timeline, slide deck or any of the 27 shapes from a file
+   - **`tun-new`** — *build* a dashboard, scorecard, register, survey board, timeline, slide deck or any of the 29 shapes from a file
    - **`tun-data`** — *refresh* the numbers in an existing artefact (or show the no-tooling drag-and-drop refresh)
    - **`tun-verify`** — *prove* a file in a real browser and inspect its screenshot before sharing
    - **`tun-publish`** — *share* via SharePoint, OneDrive or Atlassian Artifacts and draft the message

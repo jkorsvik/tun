@@ -43,6 +43,8 @@ builder and to a working example. If your question is not in this table, it is o
 | "It has to be one sheet I can hand over" | A printable one-pager: four figures, the chart, the sentences, on one A4 | `tools/build_onepager.py` | [37](../examples/37-printable-onepager/) |
 | "A folder of these needs a front page" | A folder index: what each file answers, read from its own provenance block | `tools/build_index.py` | [34](../examples/34-folder-index/) |
 | "I have to present it, not explore it" | A slide deck: keyboard navigation, a section rail, same offline guarantee | `tools/build_slide_deck.py` | [18](../examples/18-portable-slide-deck/) |
+| "What if we change these assumptions" | A scenario calculator: interactive sliders and numeric inputs, with every output printing its exact symbolic formula and live substituted calculation beside the number | `tools/build_calculator.py` | [58](../examples/58-scenario-calculator/) |
+| "Where does the project stand, what was decided, and why" | A project room: executive status, chronological milestones, decision log with visible reasoning, open risks and validated artefact links in one traceable snapshot | `tools/build_project_room.py` | [59](../examples/59-project-room/) |
 | "The reader disagrees and wants to say which row" | A review layer on an existing artefact, handed back as one text block | [31](31-review-roundtrip.md) | [36](../examples/36-review-roundtrip/) |
 
 ## When two shapes compete
@@ -80,6 +82,12 @@ The questions overlap, and the choice is usually decided by what the reader will
 - **Scorecard or dashboard.** A dashboard is explored; a scorecard is read once a month against
   declared targets. A scorecard with no direction and no bands is a dashboard pretending to be
   a verdict, and `build_scorecard.py` refuses to draw status without both.
+- **Scenario calculator or dashboard.** A dashboard summarises recorded observations from a
+  table. A scenario calculator explores *what would happen* under declared assumptions, keeping
+  every symbolic formula and live substituted calculation visible beside each result.
+- **Project room, timeline or scorecard.** A timeline plots dates and a scorecard tracks KPI
+  targets. A project room links chronological milestones directly to recorded decisions,
+  visible reasoning and open risks so stakeholders see both where work stands and why.
 
 ## What no shape answers
 

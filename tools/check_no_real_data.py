@@ -96,6 +96,10 @@ ALLOWED_DATA: dict[str, str] = {
         "invented deviation cases, 1200 rows, deterministic from the generate_data.py beside it",
     "examples/57-service-book/service-book.json":
         "invented three-day desk roster staffed by role labels, deterministic from the generate_data.py beside it",
+    "examples/58-scenario-calculator/modell.json":
+        "invented price-and-volume scenario model with five inputs, five formulas and three presets; no real company, product or forecast",
+    "examples/59-project-room/prosjekt.json":
+        "invented platform-migration programme with synthetic milestones, decisions, risks and role labels; no real project or person",
     "examples/35-timeline/milepaeler.csv":
         "invented programme milestones, 13 rows, deterministic from the generate_data.py beside it",
     "tests/fixtures/i18n-distribution-en.csv":

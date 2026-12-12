@@ -269,7 +269,23 @@ def detect_html_kind(html_text: str) -> str:
     if "build_index.py" in gen or (bool(folder_line) and 'id="built"' in html_text and 'class="list"' in html_text):
         return "index"
 
-    # 14. Any other Tún artefact with a PROVENANCE block
+    # 14. Scenario calculator
+    if (
+        'id="presets-row"' in html_text
+        and 'id="inputs-list"' in html_text
+        and 'id="sens-table"' in html_text
+    ):
+        return "calculator"
+
+    # 15. Project room
+    if (
+        'class="room-nav"' in html_text
+        and 'id="ms-list"' in html_text
+        and 'id="dec-list"' in html_text
+    ):
+        return "project_room"
+
+    # 16. Any other Tún artefact with a PROVENANCE block
     if prov_raw:
         return "generic"
 

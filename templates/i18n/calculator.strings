@@ -1,0 +1,49 @@
+# Strings for templates/calculator.html and tools/build_calculator.py.
+
+[nb]
+nojs_note = Live-glidebrytere krever JavaScript. Alle grunnverdier, formler og sensitivitetstabellen under er ferdig beregnet og kan leses uten skript.
+head_scenarios = Scenarioer
+btn_reset = Nullstill til basis
+head_inputs = Forutsetninger
+inputs_hint = Juster glidebryter eller skriv inn tall. Alle beregninger oppdateres med en gang.
+head_outputs = Beregnede resultater
+outputs_hint = Hvert resultat viser sin eksakte formel og utregning rett ved siden av tallet.
+head_sensitivity = Sensitivitetsanalyse
+sens_desc = Varierer {driver} ({driverid}) mens øvrige forutsetninger holdes faste på gjeldende verdier.
+sens_caption = Beregnede verdier ved ulike nivåer av {driver}.
+baseline_short = Basis
+formula_label = Formel
+calc_label = Utregning
+at_baseline = Basisverdi
+vs_baseline = mot basis
+active_row = valgt
+calc_error = Ugyldig beregning
+sub_default = {inputs} forutsetninger, {outputs} beregninger. Alle formler vises direkte ved tallene.
+source_line = Kilde: {name} · {inputs} forutsetninger, {outputs} beregninger
+footer_transparency = Alle formler vises rett ved siden av resultatet og kjøres lokalt i nettleseren uten nettverkskall.
+slider_suffix = glidebryter
+number_suffix = tallfelt
+
+[en]
+nojs_note = Live sliders require JavaScript. All baseline values, formulas and the sensitivity table below are precomputed and readable without script.
+head_scenarios = Scenarios
+btn_reset = Reset to baseline
+head_inputs = Assumptions
+inputs_hint = Drag a slider or enter a number. Every output recalculates immediately.
+head_outputs = Calculated outputs
+outputs_hint = Each output shows its exact formula and calculation right next to the number.
+head_sensitivity = Sensitivity analysis
+sens_desc = Varies {driver} ({driverid}) while other assumptions stay fixed at their current values.
+sens_caption = Calculated values across levels of {driver}.
+baseline_short = Baseline
+formula_label = Formula
+calc_label = Calculation
+at_baseline = Baseline value
+vs_baseline = vs baseline
+active_row = selected
+calc_error = Invalid calculation
+sub_default = {inputs} assumptions, {outputs} outputs. Every formula is shown directly beside the numbers.
+source_line = Source: {name} · {inputs} assumptions, {outputs} outputs
+footer_transparency = Every formula is shown next to its result and runs locally in the browser with no network requests.
+slider_suffix = slider
+number_suffix = numeric input
