@@ -28,11 +28,13 @@ import sys
 import tempfile
 import urllib.parse
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "tools"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+ROOT = _harness.ROOT
+TOOLS = _harness.TOOLS
 CSV = ROOT / "examples" / "01-hello-dashboard" / "salgsdata.csv"
 EXAMPLE = ROOT / "examples" / "01-hello-dashboard" / "salg-dashboard.html"
-sys.path.insert(0, str(TOOLS))
 import feedback_link  # noqa: E402
 import verify_standalone_core as core  # noqa: E402
 
@@ -49,14 +51,19 @@ def check(label: str, ok: bool, detail: str = "") -> None:
         print(f"  FAIL {label}{(' — ' + detail) if detail else ''}")
 
 
-def run(args: list[str], env: dict | None = None):
-    if env is None and args:
+def run(args: list[str], env: dict | None = None, *, force_subprocess: bool = False):
+    if not force_subprocess and args:
         p = pathlib.Path(args[0])
-        if p.parent == TOOLS and p.name.startswith("build_") and p.suffix == ".py":
-            if str(pathlib.Path(__file__).resolve().parent) not in sys.path:
-                sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-            import _harness  # noqa: E402
+        if env is None and p.parent == TOOLS and p.name.startswith("build_") and p.suffix == ".py":
             return _harness.call_builder(p.stem, args[1:], epoch=None)
+        if p.name == "tun_feedback.py":
+            return _harness.run_script_inproc(
+                TOOLS / "tun_feedback.py",
+                args[1:],
+                cwd=ROOT,
+                env=env,
+                module_overrides={"REPO": p.resolve().parents[1]},
+            )
     return subprocess.run([sys.executable, *args], capture_output=True, text=True, cwd=ROOT,
                           timeout=120, env=env)
 
@@ -106,7 +113,8 @@ def part_a(tmp: pathlib.Path) -> None:
     shutil.copy(EXAMPLE, artefact)
     helper = str(TOOLS / "tun_feedback.py")
 
-    r = run([helper, "append", "--skill", "tun-new", "--happened", "x", "--dry-run"], env)
+    r = run([helper, "append", "--skill", "tun-new", "--happened", "x", "--dry-run"], env,
+            force_subprocess=True)
     check("dry run prints the record", r.returncode == 0 and '"happened": "x"' in r.stdout, r.stderr)
     check("dry run writes nothing", not log.exists())
 

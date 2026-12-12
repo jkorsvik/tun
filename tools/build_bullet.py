@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -58,8 +59,7 @@ def load(path: pathlib.Path, label_col: str, value_col: str, target_col: str) ->
         label = str(row.get(label_col) or "").strip()
         if not label:
             continue
-        if len(label) > MAX_LABEL:
-            die(f"{path.name}:{i}: the label is {len(label)} characters, past the {MAX_LABEL} ceiling.")
+        tun_svg.check_max_label(label, MAX_LABEL, f"{path.name}:{i}")
         value = tun_core.to_number(row.get(value_col))
         target = tun_core.to_number(row.get(target_col))
         if value is None or target is None:
@@ -101,9 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     px = lambda val: GUTTER + (val - axis_low) / (axis_high - axis_low) * PLOT_W
 
     height = PAD_T + ROW_H * len(rows) + 40
-    svg = [f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="bl-t bl-d">',
-           f'<title id="bl-t">{html.escape(t["svg_title"])}</title>',
-           f'<desc id="bl-d">{html.escape(i18n.fill(t["svg_desc"], n=len(rows), value=args.value, target=args.target))}</desc>']
+    svg = tun_svg.svg_open(
+        W, height, "bl", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(rows), value=args.value, target=args.target),
+    )
     for i in range(5):
         val = axis_low + (axis_high - axis_low) * i / 4
         x = px(val)
@@ -134,7 +135,6 @@ def main(argv: list[str] | None = None) -> int:
 
     notes = [t["note_direction"], t["note_target"], t["note_gap"], t["note_zero"],
              i18n.fill(t["note_order"], rule=t["order_gap"] if args.order == "gap" else t["order_name"])]
-    notes_html = "".join(f"<li>{html.escape(n)}</li>" for n in notes)
     trows = [
         f"<tr><td>{html.escape(r['label'])}</td>"
         f'<td class="num">{html.escape(fmt(r["value"], lang, dec))}</td>'
@@ -145,8 +145,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), t["caption"]),
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{notes_html}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(
             t["head_table"],
             [(t["col_label"], False), (t["col_value"], True), (t["col_target"], True),

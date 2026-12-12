@@ -20,7 +20,9 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
+from tun_svg import CHAR_W  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
 STRINGS = "waterfall"
@@ -171,11 +173,7 @@ def draw(columns: list[dict], low: float, high: float, caption: dict, lang: str,
         ticks.append(round(tval, 10))
         tval += step
 
-    parts = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="wf-t wf-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="wf-t">{html.escape(caption["title"])}</title>',
-        f'<desc id="wf-d">{html.escape(caption["desc"])}</desc>',
-    ]
+    parts = tun_svg.svg_open(W, height, "wf", caption["title"], caption["desc"], preserve="xMinYMin meet")
     for tk in ticks:
         y = y_of(tk)
         parts.append(f'<line class="wf-grid" x1="{LEFT}" y1="{y:.1f}" x2="{W - RIGHT}" y2="{y:.1f}"/>')
@@ -186,7 +184,7 @@ def draw(columns: list[dict], low: float, high: float, caption: dict, lang: str,
             parts.append(f'<line class="wf-link" x1="{LEFT + i * col + (col - bar) / 2 + bar:.1f}" y1="{y:.1f}" '
                          f'x2="{LEFT + (i + 1) * col + (col - bar) / 2:.1f}" y2="{y:.1f}"/>')
 
-    chars = int(col / 7.4)
+    chars = int(col / CHAR_W)
     for i, c in enumerate(columns):
         x = LEFT + i * col + (col - bar) / 2
         top, bottom = y_of(max(c["before"], c["after"])), y_of(min(c["before"], c["after"]))
@@ -302,14 +300,14 @@ def main(argv: list[str] | None = None) -> int:
     foot = (f'<tr><th scope="row">{html.escape(t["row_total"])}</th><td class="num">{fmt(opening, lang, dec)}</td>'
             f'<td class="num delta">{signed(change, lang, dec)}</td><td class="num">{pct(change, opening) or dash}</td>'
             f'<td class="num">{fmt(closing, lang, dec)}</td></tr>')
+    tbl_note = html.escape(t["table_note"] if not aggregated else i18n.fill(t["table_note_aggregated"], n=len(aggregated), cap=MAX_TABLE))
     tbl_main = static_page.table_section(
         t["head_table"],
         [(t["col_step"], False), (t["col_from"], True), (t["col_change"], True), (t["col_share"], True), (t["col_to"], True)],
         trows, caption=t["table_caption"],
+        intro_html=f'<p class="note">{tbl_note}</p>',
+        foot_html=f"\n      {foot}\n    ",
     )
-    tbl_note = html.escape(t["table_note"] if not aggregated else i18n.fill(t["table_note_aggregated"], n=len(aggregated), cap=MAX_TABLE))
-    tbl_main = tbl_main.replace("\n  <table ", f'\n  <p class="note">{tbl_note}</p>\n  <table ', 1)
-    tbl_main = tbl_main.removesuffix("\n  </table>") + f"\n    <tfoot>\n      {foot}\n    </tfoot>\n  </table>"
 
     legend_html = (f'<div class="legend"><span><i class="sw-total"></i>{html.escape(t["legend_total"])}</span>'
                    f'<span><i class="sw-step"></i>{html.escape(t["legend_step"])}</span>'

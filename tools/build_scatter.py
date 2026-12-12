@@ -20,8 +20,10 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
+from tun_svg import CHAR_W  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
 STRINGS = "scatter"
@@ -29,7 +31,7 @@ MAX_POINTS, NAME_LIMIT, MAX_GROUPS = 120, 24, 5
 W, H = 760, 470
 PAD_L, PAD_R, PAD_T, PAD_B = 78, 28, 18, 62
 PLOT_W, PLOT_H = W - PAD_L - PAD_R, H - PAD_T - PAD_B
-DOT_R, TICKS, CHAR_W, LABEL_GAP = 5, 4, 7.4, 9
+DOT_R, TICKS, LABEL_GAP = 5, 4, 9
 SHAPES = ("circle", "square", "triangle", "diamond", "cross")
 
 SHAPE_CSS = """.sc-box{fill:none;stroke:var(--line);stroke-width:1}
@@ -142,11 +144,10 @@ def drawing(points: list[dict], xcol: str, ycol: str, lang: str, t: dict,
     def py(value: float) -> float:
         return PAD_T + PLOT_H - project(value, ylow, yhigh, 0, PLOT_H)
 
-    out = [
-        f'<svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="sc-t sc-d">',
-        f'<title id="sc-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="sc-d">{html.escape(i18n.fill(t["svg_desc"], n=len(points), x=xcol, y=ycol))}</desc>',
-    ]
+    out = tun_svg.svg_open(
+        W, H, "sc", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(points), x=xcol, y=ycol),
+    )
     for val in ticks(xlow, xhigh):
         x = px(val)
         out.append(f'<line class="sc-grid" x1="{x:.2f}" y1="{PAD_T}" x2="{x:.2f}" y2="{PAD_T + PLOT_H}"/>')
@@ -289,8 +290,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     main_html = "\n".join([
         static_page.figure_block(drawn, t["caption"], legend_html),
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{"".join(f"<li>{html.escape(n)}</li>" for n in notes)}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(t["head_table"], headers, trows, caption=t["table_caption"]),
     ])
     source = args.source or NOT_STATED

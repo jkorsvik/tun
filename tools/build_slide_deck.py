@@ -26,9 +26,9 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import build_size
-import tun_brand  # noqa: E402
 import i18n  # noqa: E402
+import tun_brand  # noqa: E402
+import tun_page  # noqa: E402
 
 TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "templates" / "portable-slide-deck.html"
 STRINGS = "portable-slide-deck"
@@ -43,11 +43,9 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     html = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), i18n.load(STRINGS, args.lang))
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(html, encoding="utf-8")
-    print(f"built {args.out}  ({args.out.stat().st_size / 1024:.1f} KB, {args.lang})")
     # No builder ships an artefact past the Tier 1 ceiling (tools/build_size.py).
-    build_size.enforce(args.out)
+    tun_page.write_page(args.out, html)
+    print(f"built {args.out}  ({args.out.stat().st_size / 1024:.1f} KB, {args.lang})")
     print("  next: replace the three sample slides and fill in the provenance comment, then\n"
           f"        uv run --extra verify python tools/verify_slide_deck.py {args.out} --out <dir>")
     return 0

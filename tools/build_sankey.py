@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -58,8 +59,8 @@ def load(path: pathlib.Path, src_col: str, dst_col: str, value_col: str) -> tupl
             die(f"{path.name}: the flow {src!r} to {dst!r} appears twice.")
         seen.add((src, dst))
         for label in (src, dst):
-            if len(label) > MAX_LABEL:
-                die(f"{path.name}:{i}: node {label!r} is {len(label)} characters, past {MAX_LABEL}.")
+            tun_svg.check_max_label(label, MAX_LABEL, f"{path.name}:{i}",
+                                    subject=f"node {label!r}", reason=f"past {MAX_LABEL}.")
         edges.append({"src": src, "dst": dst, "value": float(value)})
     if not edges:
         die(f"no row in {path.name} has both ends of a flow and a number.")
@@ -137,11 +138,11 @@ def main(argv: list[str] | None = None) -> int:
             y += h + gaps
 
     height = PAD_T + plot_h + PAD_B
-    svg = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="sk-t sk-d">',
-        f'<title id="sk-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="sk-d">{html.escape(i18n.fill(t["svg_desc"], nodes=len(nodes), edges=len(edges), value=args.value, total=fmt(total, lang, decimals_of([total]))))}</desc>',
-    ]
+    svg = tun_svg.svg_open(
+        W, height, "sk", t["svg_title"],
+        i18n.fill(t["svg_desc"], nodes=len(nodes), edges=len(edges), value=args.value,
+                  total=fmt(total, lang, decimals_of([total]))),
+    )
     out_used, in_used = {n: 0.0 for n in nodes}, {n: 0.0 for n in nodes}
     for edge in sorted(edges, key=lambda e: (layer[e["src"]], positions[e["src"]]["y"], positions[e["dst"]]["y"])):
         s, d = positions[edge["src"]], positions[edge["dst"]]
@@ -179,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
         i18n.fill(t["summary_biggest"], src=biggest["src"], dst=biggest["dst"], value=fmt(biggest["value"], lang, dec)),
         t["summary_balanced"],
     ])
-    notes = "".join(f"<li>{html.escape(t[k])}</li>" for k in ("note_balance", "note_scale", "note_layers", "note_positive", "note_table"))
+    notes = [t[k] for k in ("note_balance", "note_scale", "note_layers", "note_positive", "note_table")]
     flow_rows = [
         f"<tr><td>{html.escape(e['src'])}</td><td>{html.escape(e['dst'])}</td>"
         f'<td class="num">{html.escape(fmt(e["value"], lang, dec))}</td>'
@@ -194,8 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), t["caption"]),
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{notes}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(
             t["head_flows"],
             [(t["col_src"], False), (t["col_dst"], False), (t["col_value"], True), (t["col_share"], True)],

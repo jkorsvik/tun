@@ -39,8 +39,7 @@ import tun_brand  # noqa: E402
 import i18n  # noqa: E402
 import review_layer  # noqa: E402
 import tun_core  # noqa: E402
-import tun_tokens  # noqa: E402
-from tun_tokens import strip_css_comments  # noqa: E402
+import tun_page  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die  # noqa: E402
 
 TEMPLATE = pathlib.Path(__file__).resolve().parents[1] / "templates" / "single-file-dashboard.html"
@@ -192,14 +191,8 @@ def main() -> None:
                       f"window.DASHBOARD_META={meta_js};\n"
                       "</script>")
 
-    feedback = ""
-    if args.feedback_to:
-        try:
-            feedback = feedback_link.block(args.feedback_to, title=args.title, built=now,
-                                           source=args.source or args.data.name,
-                                           lang=args.lang)
-        except ValueError as exc:
-            die(f"--feedback-to: {exc}")
+    feedback = tun_page.make_feedback(args, title=args.title, built=now,
+                                      source=args.source or args.data.name)
 
     # Nothing the caller types goes into the page raw (ROADMAP A0b, 2026-10-24): a title of
     # `<b>x` became bold text, a column named `Navn "sitert"` ended the JavaScript string it
@@ -269,9 +262,8 @@ def main() -> None:
 
     # The colours come from tools/tokens/: one seam with every other artefact. auto_dark:
     # a reader whose system is dark gets a dark dashboard with no script.
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css)))
+    page, token_css = tun_page.prepare_template(TEMPLATE, args, t)
+    page = page.replace("{{TOKEN_CSS}}", token_css)
     # The three column names and the source fallback sit inside a JavaScript string, so they
     # are substituted on their quoted form, before the HTML pass below can escape them.
     replacements = {"{{" + key + "}}": str(value) for key, value in subs.items()}
@@ -318,10 +310,8 @@ def main() -> None:
         except (ValueError, KeyError) as exc:
             die(f"--annotate: {exc}")
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(page, encoding="utf-8")
-
     if data_path is not None:
+        data_path.parent.mkdir(parents=True, exist_ok=True)
         # A line break in the filename or the source label would start a new line in the
         # sidecar, so it is flattened before it is written into a JavaScript comment.
         data_path.write_text(
@@ -332,6 +322,11 @@ def main() -> None:
             f"window.DASHBOARD_DATA={payload};\n"
             f"window.DASHBOARD_META={meta_js};\n",
             encoding="utf-8")
+
+    # The budget is shared with every other builder, so a ceiling that changes
+    # changes once (tools/build_size.py, docs/02-architecture.md).
+    extra_mb = 0.0 if data_path is None else build_size.megabytes(data_path)
+    tun_page.write_page(args.out, page, extra_mb=extra_mb)
 
     size_mb = args.out.stat().st_size / 1_048_576
     print(f"built {args.out}  ({size_mb:.2f} MB, {len(rows):,} rows)".replace(",", " "))
@@ -344,10 +339,6 @@ def main() -> None:
         print(f"  + {data_path.name}  ({d_mb:.2f} MB)  <- keep these two together")
         print("  paired mode: replace data.js to update the numbers everywhere, "
               "no rebuild needed")
-        size_mb += d_mb
-    # The budget is shared with every other builder, so a ceiling that changes
-    # changes once (tools/build_size.py, docs/02-architecture.md).
-    build_size.enforce(args.out, extra_mb=0.0 if data_path is None else build_size.megabytes(data_path))
     print("  next: python3 " + _shell_arg(_verifier_path()) + " " + _shell_arg(args.out.as_posix()))
 
 

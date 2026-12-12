@@ -20,14 +20,14 @@ sys.path.insert(0, str(HERE))
 
 import i18n  # noqa: E402
 import static_page  # noqa: E402
-from static_page import ink_on, mix_hex  # noqa: E402
+from static_page import ink_on  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
+from tun_svg import RAMP  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
 STRINGS = "cohort"
 MAX_COHORTS, MAX_PERIODS = 40, 24
 EDGES = (10, 25, 50, 75)
-RAMP = tuple(mix_hex("#ffffff", "#2f5d9e", f) for f in (0.12, 0.32, 0.55, 0.78, 1.00))
 PERIOD_KEYS = {"month": "period_month", "week": "period_week"}
 BAND_KEYS = ("band_0", "band_1", "band_2", "band_3", "band_4")
 _ISO = re.compile(r"^(\d{4})-(\d{2})(?:-(\d{2}))?$")

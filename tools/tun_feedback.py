@@ -58,7 +58,10 @@ DEFAULT_LOG = pathlib.Path.home() / ".raiwork" / "tun-feedback" / "feedback.json
 
 
 def log_path(arg: str | None) -> pathlib.Path:
-    return pathlib.Path(arg or os.environ.get("TUN_FEEDBACK_LOG") or DEFAULT_LOG).expanduser()
+    raw = arg or os.environ.get("TUN_FEEDBACK_LOG")
+    if raw:
+        return pathlib.Path(raw).expanduser()
+    return pathlib.Path.home() / ".raiwork" / "tun-feedback" / "feedback.jsonl"
 
 
 def _git(*args: str) -> str | None:

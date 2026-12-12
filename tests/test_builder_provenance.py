@@ -33,7 +33,10 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+ROOT = _harness.ROOT
 CSV = ROOT / "examples" / "01-hello-dashboard" / "salgsdata.csv"
 SPEC = ROOT / "examples" / "23-process-diagram" / "tun-workflow.process.txt"
 EDITABLE = ROOT / "examples" / "24-editable-document" / "build_editable_document.py"
@@ -53,26 +56,36 @@ def chk(label: str, ok: bool, detail: str = "") -> None:
         print(f"  FAIL {label}{(' — ' + detail) if detail else ''}")
 
 
-def build_rows(out: pathlib.Path, *extra: str, env: dict | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_dashboard.py"), "--data", str(CSV),
-         "--title", "t", "--dimension", "Produkt", "--measure", "Belop", "--time", "Maaned",
-         "--out", str(out), *extra], capture_output=True, text=True, env=env or ENV, cwd=ROOT)
+def _call_inproc(tool_name: str, argv: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    fname = tool_name if tool_name.endswith(".py") else f"{tool_name}.py"
+    return _harness.run_script_inproc(_harness.TOOLS / fname, argv, env=env or ENV)
 
 
-def build_cube(out: pathlib.Path, *extra: str, env: dict | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_cube_dashboard.py"), "--data", str(CSV),
-         "--title", "t", "--dims", "Region,Produkt", "--time", "Maaned",
-         "--measures", "Belop:sum", "--out", str(out), *extra],
-        capture_output=True, text=True, env=env or ENV, cwd=ROOT)
+def build_rows(out: pathlib.Path, *extra: str, env: dict | None = None) -> subprocess.CompletedProcess[str]:
+    return _call_inproc(
+        "build_dashboard",
+        ["--data", str(CSV), "--title", "t", "--dimension", "Produkt",
+         "--measure", "Belop", "--time", "Maaned", "--out", str(out), *extra],
+        env=env,
+    )
+
+
+def build_cube(out: pathlib.Path, *extra: str, env: dict | None = None) -> subprocess.CompletedProcess[str]:
+    return _call_inproc(
+        "build_cube_dashboard",
+        ["--data", str(CSV), "--title", "t", "--dims", "Region,Produkt",
+         "--time", "Maaned", "--measures", "Belop:sum", "--out", str(out), *extra],
+        env=env,
+    )
 
 
 def build_process(out: pathlib.Path, spec: pathlib.Path = SPEC,
-                  env: dict | None = None) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_process_diagram.py"), str(spec),
-         "--out", str(out)], capture_output=True, text=True, env=env or ENV, cwd=ROOT)
+                  env: dict | None = None) -> subprocess.CompletedProcess[str]:
+    return _call_inproc(
+        "build_process_diagram",
+        [str(spec), "--out", str(out)],
+        env=env,
+    )
 
 
 def palette_line(html: str) -> str:
@@ -94,7 +107,7 @@ def palette_under_fake_home(tmp: pathlib.Path) -> None:
     for p in (nested, flat):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(neutral, encoding="utf-8")
-    base = {k: v for k, v in ENV.items() if not k.startswith("GIT_")}
+    base = {k: v for k, v in ENV.items() if not k.startswith("GIT_") and k != "TUN_PALETTE"}
     base.update(HOME=str(home), USERPROFILE=str(home))
 
     def leaks(html: str) -> list[str]:
@@ -140,12 +153,18 @@ def palette_under_fake_home(tmp: pathlib.Path) -> None:
     # Example 24 embeds the same label through its own builder. It writes to a fixed
     # path, so redirect OUT into the temp dir instead of rewriting the committed file.
     out = tmp / "editable.html"
-    code = ("import importlib.util as u, pathlib; "
-            f"s = u.spec_from_file_location('b', {str(EDITABLE)!r}); b = u.module_from_spec(s); "
-            f"s.loader.exec_module(b); b.OUT = pathlib.Path({str(out)!r}); b.build()")
-    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                       env=dict(base, TUN_PALETTE=str(nested)), cwd=ROOT)
-    chk("example 24, TUN_PALETTE in brand-plugin: builds", r.returncode == 0, r.stderr[-200:])
+    try:
+        r24 = _harness.run_script_inproc(
+            EDITABLE,
+            fresh=True,
+            env=dict(base, TUN_PALETTE=str(nested)),
+            module_overrides={"OUT": out},
+            entry="build",
+        )
+        rc, err_msg = r24.returncode, r24.stderr or ""
+    except BaseException as exc:
+        rc, err_msg = 1, str(exc)
+    chk("example 24, TUN_PALETTE in brand-plugin: builds", rc == 0, err_msg[-200:])
     html = out.read_text(encoding="utf-8") if out.exists() else ""
     chk("example 24, TUN_PALETTE in brand-plugin: no home path in the file",
         bool(html) and not leaks(html), str(leaks(html)))

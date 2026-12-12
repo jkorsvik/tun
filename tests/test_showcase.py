@@ -13,19 +13,22 @@ fallback must reproduce every selected source document exactly.
 from __future__ import annotations
 
 import base64
+import concurrent.futures
+import contextlib
 import gzip
+import io
+import multiprocessing
 import pathlib
 import re
-import subprocess
 import sys
 import tempfile
-import time
 import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(TOOLS))
 import build_showcase  # noqa: E402
+import check_showcase_fresh  # noqa: E402
 import i18n  # noqa: E402
 
 SHOWCASE = ROOT / "examples" / "54-showcase" / "oversikt.html"
@@ -42,11 +45,14 @@ def chk(ok: bool, what: str, detail: str = "") -> None:
 
 
 def freshness(showcase: pathlib.Path, examples: pathlib.Path) -> tuple[int, str]:
-    run = subprocess.run(
-        [sys.executable, str(TOOLS / "check_showcase_fresh.py"),
-         "--showcase", str(showcase), "--examples", str(examples)],
-        cwd=ROOT, capture_output=True, text=True, timeout=60)
-    return run.returncode, (run.stdout + run.stderr).strip()
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+        try:
+            rc = check_showcase_fresh.main(["--showcase", str(showcase), "--examples", str(examples)])
+            code = int(rc) if isinstance(rc, int) else 0
+        except SystemExit as exc:
+            code = exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+    return code, buf.getvalue().strip()
 
 
 def static_checks() -> tuple[list[str], list[str]]:
@@ -125,27 +131,30 @@ def wait_decoded(page) -> None:
     }""")
 
 
-def browser_checks(payloads: list[str], expected: list[str]) -> None:
+def _check_engine(engine: str, expected: list[str]) -> list[tuple[bool, str, str]]:
     from playwright.sync_api import sync_playwright
-    # The published Explorer replaced the old first-card dialog action with a
-    # persistent live stage. Its own test covers full-screen and Escape relay.
-    # Keep this suite's full payload/fallback proof through the actual stage UI.
+    results: list[tuple[bool, str, str]] = []
+
+    def rec(ok: bool, what: str, detail: str = "") -> None:
+        results.append((ok, what, detail))
+
+    url = SHOWCASE.resolve().as_uri()
     with sync_playwright() as pw:
-        for engine in ("chromium", "webkit"):
-            browser = getattr(pw, engine).launch()
+        browser = getattr(pw, engine).launch()
+        try:
             for fallback in (False, True):
-                page = browser.new_page(viewport={"width": 1366, "height": 900})
+                page = browser.new_page(viewport={"width": 1366, "height": 900}, reduced_motion="reduce")
                 if fallback:
                     page.add_init_script("Object.defineProperty(window, 'DecompressionStream', {value: undefined});")
                 errors, remote = [], []
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("request", lambda r: remote.append(r.url) if r.url.startswith(("http:", "https:")) else None)
-                page.goto(SHOWCASE.resolve().as_uri())
-                chk(page.locator("#start-example").inner_text() == "Åpne det første eksempelet",
+                page.goto(url, wait_until="domcontentloaded")
+                rec(page.locator("#start-example").inner_text() == "Åpne det første eksempelet",
                     f"{engine}: first-example action starts in Norwegian")
-                page.click("#start-example")
+                page.locator("#start-example").click()
                 frame = page.locator("#stage-frame")
-                chk(frame.evaluate("f => f.srcdoc") == expected[0], f"{engine}: first stage equals its source")
+                rec(frame.evaluate("f => f.srcdoc") == expected[0], f"{engine}: first stage equals its source")
                 mismatches = page.evaluate("""(expected) => {
                   const frame = document.getElementById('stage-frame');
                   const next = document.getElementById('stage-next');
@@ -156,27 +165,28 @@ def browser_checks(payloads: list[str], expected: list[str]) -> None:
                   }
                   return bad;
                 }""", expected)
-                chk(not mismatches, f"{engine}: all {len(expected)} pages decode through the stage (fallback={fallback})", str(mismatches))
-                page.click('[data-lang="en"]')
-                chk(page.locator("#start-example").inner_text() == "Open the first example", f"{engine}: action switches to English")
+                rec(not mismatches, f"{engine}: all {len(expected)} pages decode through the stage (fallback={fallback})", str(mismatches))
+                page.locator('[data-lang="en"]').click()
+                rec(page.locator("#start-example").inner_text() == "Open the first example", f"{engine}: action switches to English")
                 page.evaluate("document.getElementById('example-01').setAttribute('data-live', 'gzip:not-base64')")
-                page.click("#start-example")
-                chk(page.locator("#decode-error").is_visible(), f"{engine}: bad payload has a visible error")
+                page.locator("#start-example").click()
+                rec(page.locator("#decode-error").is_visible(), f"{engine}: bad payload has a visible error")
                 # Some embedded decks emit the pre-existing sandbox fullscreen error.
                 errors = [e for e in errors if "Permission policy 'Fullscreen'" not in e]
-                chk(not errors, f"{engine}: no new script error", str(errors))
-                chk(not remote, f"{engine}: stage stays offline", str(remote[:3]))
+                rec(not errors, f"{engine}: no new script error", str(errors))
+                rec(not remote, f"{engine}: stage stays offline", str(remote[:3]))
                 page.close()
-            context = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844})
+            context = browser.new_context(java_script_enabled=False, viewport={"width": 390, "height": 844},
+                                          reduced_motion="reduce")
             page = context.new_page()
-            page.goto(SHOWCASE.resolve().as_uri())
-            page.click("#start-example")
-            chk(page.evaluate("location.hash") == "#example-01", f"{engine}: no-JS action reaches the readable card")
-            chk(len(page.locator("body").inner_text()) > 10000, f"{engine}: no-JS content remains readable")
+            page.goto(url, wait_until="domcontentloaded")
+            page.locator("#start-example").click()
+            rec(page.evaluate("location.hash") == "#example-01", f"{engine}: no-JS action reaches the readable card")
+            rec(len(page.locator("body").inner_text()) > 10000, f"{engine}: no-JS content remains readable")
             link = page.locator("#example-01 a.card-link")
-            chk(link.count() == 1, f"{engine}: the first card has one static link")
+            rec(link.count() == 1, f"{engine}: the first card has one static link")
             href = link.get_attribute("href")
-            chk(href == "https://jkorsvik.github.io/tun/examples/01-hello-dashboard/salg-dashboard.html",
+            rec(href == "https://jkorsvik.github.io/tun/examples/01-hello-dashboard/salg-dashboard.html",
                 f"{engine}: the card links to its published example", str(href))
             # Serve the same path the link names, locally: clicking it with scripting off
             # must navigate to the example rather than do nothing.
@@ -193,11 +203,30 @@ def browser_checks(payloads: list[str], expected: list[str]) -> None:
             link.click()
             page.wait_for_url(href)
             page.wait_for_load_state("load")
-            chk(page.url == href, f"{engine}: no-JS card click opens the static example", page.url)
-            chk(len(page.locator("body").inner_text()) > 100,
+            rec(page.url == href, f"{engine}: no-JS card click opens the static example", page.url)
+            rec(len(page.locator("body").inner_text()) > 100,
                 f"{engine}: the opened example has readable content")
             context.close()
+        finally:
             browser.close()
+    return results
+
+
+def browser_checks(payloads: list[str], expected: list[str]) -> None:
+    # The published Explorer replaced the old first-card dialog action with a
+    # persistent live stage. Its own test covers full-screen and Escape relay.
+    # Keep this suite's full payload/fallback proof through the actual stage UI.
+    pw_pool = sys.modules.get("pw_pool")
+    if pw_pool is not None and getattr(pw_pool, "_ACTIVE", False):
+        batches = [_check_engine(engine, expected) for engine in ("chromium", "webkit")]
+    else:
+        ctx = multiprocessing.get_context("spawn")
+        with concurrent.futures.ProcessPoolExecutor(max_workers=2, mp_context=ctx) as pool:
+            futs = [pool.submit(_check_engine, engine, expected) for engine in ("chromium", "webkit")]
+            batches = [fut.result() for fut in futs]
+    for batch in batches:
+        for ok, what, detail in batch:
+            chk(ok, what, detail)
 
 
 def main() -> int:

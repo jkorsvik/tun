@@ -19,6 +19,8 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
+from static_page import num_text  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
@@ -40,13 +42,6 @@ SHAPE_CSS = """:root{--rc-flat-line:#c9d6d5}
 .hint{display:none;margin:.5rem 0 0;color:var(--muted);font-size:.875rem;line-height:1.5}
 @media (max-width:56rem){.hint{display:block}}"""
 DARK_CSS = "  :root:not([data-theme]){--rc-flat-line:#5f7a86}"
-
-
-def num_text(value: float, lang: str) -> str:
-    if float(value).is_integer():
-        return i18n.group_int(int(value), lang)
-    text = f"{value:.1f}"
-    return text.replace(".", ",") if lang == "nb" else text
 
 
 def delta_text(value: float, lang: str, t: dict) -> str:
@@ -110,10 +105,12 @@ def draw(values: dict[str, dict[str, float]], before: list[dict], after: list[di
     after_of = {r["entity"]: r for r in after}
     y_of = lambda idx: HEAD_H + idx * ROW_H + ROW_H / 2
 
-    parts = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="rc-t rc-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="rc-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="rc-d">{html.escape(i18n.fill(t["svg_desc"], n=len(before) + len(after), before=len(before), after=len(after), first=period_from, last=period_to))}</desc>',
+    parts = tun_svg.svg_open(
+        W, height, "rc", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(before) + len(after), before=len(before),
+                  after=len(after), first=period_from, last=period_to),
+        preserve="xMinYMin meet",
+    ) + [
         f'<text class="rc-head" x="{LEFT_RANK_X}" y="20">{html.escape(period_from)}</text>',
         f'<text class="rc-head" x="{RIGHT_VALUE_X}" y="20" text-anchor="end">{html.escape(period_to)}</text>',
     ]

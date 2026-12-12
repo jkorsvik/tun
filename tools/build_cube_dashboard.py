@@ -227,8 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         "{{SOURCE_DESCRIPTION}}": html.escape(source), "{{BUILD_TIMESTAMP}}": meta["built"],
         "{{REQUESTED_BY}}": html.escape(args.requested_by or NOT_STATED), "{{FEEDBACK_BLOCK}}": feedback,
     })
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(page, encoding="utf-8")
+    tun_page.write_page(args.out, page)
 
     mb = args.out.stat().st_size / 1e6
     print(f"source rows   : {meta['source_rows']:,}" + (f"  ({meta['skipped_rows']:,} skipped)" if meta["skipped_rows"] else ""))
@@ -242,7 +241,6 @@ def main(argv: list[str] | None = None) -> int:
             print(f"reduction     : none — {meta['n']:,} cells for {meta['source_rows']:,} rows")
             print(f"\nwarning: the cube is not smaller than the data ({meta['density'] * 100:.0f}% of cells populated). "
                   f"Drop a dimension / coarsen --time-grain, or use tools/build_dashboard.py.", file=sys.stderr)
-    tun_page.build_size.enforce(args.out)
     print(f"\nverify it renders before sharing:\n  python3 tools/verify_dashboard.py {args.out}")
     return 0
 

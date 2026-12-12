@@ -434,12 +434,14 @@ def check_no_scroll_persistent_positioning(html: str) -> tuple[bool, str]:
     return True, f"{len(pinned)} top-pinned rule(s), none header-like or compensated"
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("path")
+    ap.add_argument("--no-screenshots", action="store_true",
+                    help="skip PNG captures (for automated CI runs; manual verification keeps screenshots on)")
     add_engines_arg(ap)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     path = pathlib.Path(args.path).resolve()
     if not path.exists():
         print(f"✗ not found: {path}")
@@ -517,7 +519,8 @@ def main() -> int:
             page.on("pageerror", lambda e: errors.append(str(e)))
             dialogs = watch_dialogs(page)
             page.goto(path.as_uri())
-            page.wait_for_timeout(800)
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            page.wait_for_timeout(150)
 
             if errors:
                 failures.append(f"{len(errors)} console error(s): {errors[0][:160]}")
@@ -532,12 +535,14 @@ def main() -> int:
             else:
                 print("  ✓ dialog             none")
 
-            page.screenshot(path=str(shot), full_page=True)
-            print(f"  ✓ screenshot         {shot.name}")
+            if not args.no_screenshots:
+                page.screenshot(path=str(shot), full_page=True)
+                print(f"  ✓ screenshot         {shot.name}")
             browser.close()
             label_failures(failures, mark, engine, args.engines)
 
-    return _report(failures, warnings, shot_path(path, ".verify-core.png", args.engines[0]))
+    primary_shot = None if args.no_screenshots else shot_path(path, ".verify-core.png", args.engines[0])
+    return _report(failures, warnings, primary_shot)
 
 
 def _report(failures, warnings, shot=None) -> int:

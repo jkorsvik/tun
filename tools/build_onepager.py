@@ -40,11 +40,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-import build_size  # noqa: E402
 import build_stamp  # noqa: E402
 import tun_brand  # noqa: E402
 import i18n  # noqa: E402
 import tun_core  # noqa: E402
+import tun_page  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "onepager.html"
@@ -242,14 +242,14 @@ def main(argv: list[str] | None = None) -> int:
     if "{{" in page.split("<script>")[0]:
         die("a template placeholder was left unfilled; the file would ship a visible {{...}}")
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(page, encoding="utf-8")
-    size = args.out.stat().st_size
-    if size > MAX_BYTES:
-        die(f"{args.out} is {size / 1024:.0f} KB, above the {MAX_BYTES // 1024} KB this builder "
-            f"will write. A one-pager that carries this much data is a dashboard; use "
-            f"build_dashboard.py.")
-    build_size.enforce(args.out)
+    encoded = page.encode("utf-8")
+    size = len(encoded)
+    tun_page.write_page(
+        args.out, encoded, max_bytes=MAX_BYTES,
+        max_bytes_msg=(f"{args.out} is {size / 1024:.0f} KB, above the {MAX_BYTES // 1024} KB this builder "
+                       f"will write. A one-pager that carries this much data is a dashboard; use "
+                       f"build_dashboard.py."),
+    )
 
     print(f"period        : {latest_key}"
           + (f" (change measured against {before_key})" if before_key else " (no earlier period)"))

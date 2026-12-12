@@ -19,6 +19,8 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
+from static_page import num_text  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
@@ -46,13 +48,6 @@ SHAPE_CSS = """:root{--sm-rule:#c9d6d5;--sm-rule-top:#8fb3ae}
 .warn p{margin:.25rem 0}"""
 DARK_CSS = "  :root:not([data-theme]){--sm-rule:#2a4d5c;--sm-rule-top:#5f9aa8}"
 PRINT_CSS = "  .warn{background:#fff}"
-
-
-def num_text(value: float, lang: str) -> str:
-    if float(value).is_integer():
-        return i18n.group_int(int(value), lang)
-    text = f"{value:.1f}"
-    return text.replace(".", ",") if lang == "nb" else text
 
 
 def first_value(cells: dict[str, float], periods: list[str]) -> float:
@@ -122,11 +117,12 @@ def draw(values: dict[str, dict[str, float]], names: list[str], periods: list[st
     def x_of(idx: int, left: float) -> float:
         return left + PAD_L + (plot_w / 2 if len(periods) == 1 else idx * plot_w / (len(periods) - 1))
 
-    parts = [
-        f'<svg viewBox="0 0 {width} {height}" role="img" aria-labelledby="sm-t sm-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="sm-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="sm-d">{html.escape(i18n.fill(t["svg_desc"], panels=len(names), periods=len(periods), low=num_text(low, lang), high=num_text(high, lang)))}</desc>',
-    ]
+    parts = tun_svg.svg_open(
+        width, height, "sm", t["svg_title"],
+        i18n.fill(t["svg_desc"], panels=len(names), periods=len(periods),
+                  low=num_text(low, lang), high=num_text(high, lang)),
+        preserve="xMinYMin meet",
+    )
     for index, name in enumerate(names):
         col, row = index % ncols, index // ncols
         left, top = AXIS_W + col * (PANEL_W + COL_GAP), row * (PANEL_H + ROW_GAP)

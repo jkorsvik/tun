@@ -33,9 +33,13 @@ import subprocess
 import sys
 import tempfile
 
-REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+REPO = _harness.ROOT
 
 passed = failed = 0
+_PW_SHIM: pathlib.Path | None = None
 
 
 def chk(label: str, ok: bool, detail: str = "") -> None:
@@ -49,10 +53,14 @@ def chk(label: str, ok: bool, detail: str = "") -> None:
 
 
 def run(home: pathlib.Path, *args: str) -> tuple[int, str]:
-    env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), NO_COLOR="1", TUN_FAST_SKILL_TEST="1")
-    r = subprocess.run([sys.executable, str(REPO / "setup.py"), *args],
-                       capture_output=True, text=True, env=env, timeout=300, cwd=REPO)
-    return r.returncode, re.sub(r"\033\[[0-9;]*m", "", r.stdout + r.stderr)
+    res = _harness.run_script_inproc(
+        REPO / "setup.py",
+        list(args),
+        fresh=True,
+        extra_env={"HOME": str(home), "USERPROFILE": str(home), "NO_COLOR": "1", "TUN_FAST_SKILL_TEST": "1"},
+        stderr_to_stdout=True,
+    )
+    return res.returncode, re.sub(r"\033\[[0-9;]*m", "", res.stdout or "")
 
 
 GIT_ENV = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE",
@@ -66,8 +74,11 @@ def clean_env(home: pathlib.Path) -> dict[str, str]:
     `git -C <copy> rev-parse` resolves the copy as a work tree of the hook's repository,
     so the "no .git" premise of this test would be false precisely while it matters.
     """
-    env = {k: v for k, v in os.environ.items() if k not in GIT_ENV}
+    env = {k: v for k, v in os.environ.items() if k not in GIT_ENV and k != "UV_PROJECT_ENVIRONMENT"}
     env.update(HOME=str(home), USERPROFILE=str(home), NO_COLOR="1")
+    if _PW_SHIM is not None:
+        prev = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = str(_PW_SHIM) + (os.pathsep + prev if prev else "")
     return env
 
 
@@ -92,9 +103,17 @@ def staged_copy_without_git(dest: pathlib.Path) -> None:
 
 
 def main() -> int:
+    global _PW_SHIM
     print("setup.py first run without RAIWork")
     print("─" * 62)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="tun-first-run-"))
+    # Shadow playwright for ZIP-layout checks (steps 5-6) to match a stranger's
+    # machine without Playwright installed; setup.py still runs check_tools,
+    # check_repo, install_hooks, install_skills, and the dashboard build smoke test.
+    shim_pkg = tmp / "_no_pw" / "playwright"
+    shim_pkg.mkdir(parents=True)
+    (shim_pkg / "__init__.py").write_text('raise ImportError("no playwright in ZIP test")\n', encoding="utf-8")
+    _PW_SHIM = tmp / "_no_pw"
     try:
         print("--- 1. no RAIWork, no --tool ---")
         home = tmp / "h1"
@@ -178,6 +197,7 @@ def main() -> int:
         else:
             print("  SKIP no git on this machine (the ZIP route does not need it)")
     finally:
+        _PW_SHIM = None
         shutil.rmtree(tmp, ignore_errors=True)
 
     print("─" * 62)

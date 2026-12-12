@@ -48,8 +48,7 @@ import build_stamp  # noqa: E402
 import tun_brand  # noqa: E402
 import i18n  # noqa: E402
 import tun_core  # noqa: E402
-import tun_tokens  # noqa: E402
-from tun_tokens import strip_css_comments  # noqa: E402
+import tun_page  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "index.html"
@@ -187,35 +186,30 @@ def main(argv: list[str] | None = None) -> int:
     # one seam with every other artefact. auto_dark: a reader whose operating system asks for
     # dark gets a dark page with no script, which matters more here than anywhere, since this
     # page deliberately carries no script at all.
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-    for token, value in {
-        "{{TOKEN_CSS}}": strip_css_comments(token_css),
-        "{{TITLE}}": html.escape(args.title or folder.name),
-        "{{SUBTITLE}}": html.escape(sub),
+    template, token_css = tun_page.prepare_template(TEMPLATE, args, t)
+    page = tun_core.fill_template(template, {
+        "TOKEN_CSS": token_css,
+        "TITLE": html.escape(args.title or folder.name),
+        "SUBTITLE": html.escape(sub),
         # The folder's NAME, never its absolute path: the page travels to other machines,
         # and a path baked into it both leaks where it was built and makes two builds of
         # the same folder differ (tests/test_i18n.py pins the bytes).
-        "{{FOLDER}}": html.escape(folder.resolve().name),
-        "{{BUILD_TIMESTAMP}}": html.escape(stamp),
-        "{{REQUESTED_BY}}": html.escape(args.requested_by or NOT_STATED),
-        "{{COUNT_ARTEFACTS}}": str(len(cards)),
-        "{{COUNT_BARE}}": str(len(bare)),
-        "{{CARDS}}": body_cards,
-        "{{BARE_SECTION}}": bare_section,
-    }.items():
-        page = page.replace(token, value)
-    left = re.findall(r"\{\{[A-Z0-9_:]+\}\}", page)
-    if left:
-        die(f"the template still holds {', '.join(sorted(set(left)))} after filling")
+        "FOLDER": html.escape(folder.resolve().name),
+        "BUILD_TIMESTAMP": html.escape(stamp),
+        "REQUESTED_BY": html.escape(args.requested_by or NOT_STATED),
+        "COUNT_ARTEFACTS": str(len(cards)),
+        "COUNT_BARE": str(len(bare)),
+        "CARDS": body_cards,
+        "BARE_SECTION": bare_section,
+    })
     if "<script" in page.lower():
         die("the index page must contain no script: nothing on it needs one")
 
-    data = page.encode("utf-8")
-    if len(data) > MAX_BYTES:
-        die(f"the page is {len(data) / 1048576:.1f} MB, over the 40 MB ceiling")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(data)
+    encoded = page.encode("utf-8")
+    tun_page.write_page(
+        out, encoded, max_bytes=MAX_BYTES,
+        max_bytes_msg=f"the page is {len(encoded) / 1048576:.1f} MB, over the 40 MB ceiling",
+    )
     print(f"built {out}  ({len(cards)} file(s) with a provenance block, "
           f"{len(bare)} without)")
     print(f"  next: python3 {ROOT / 'tools' / 'verify_a11y.py'} {out}")

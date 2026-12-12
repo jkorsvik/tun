@@ -103,7 +103,7 @@ def _prepare(doc, cwd, argv, engines, tmp: pathlib.Path, n: int):
         target = None
     for flag in ("--out", "--output"):
         if flag in args: set_flag(args, flag, str(tmp / f"out-{n}"))  # noqa: E701
-    if tool.name == VIEWPORTS_TOOL and "--no-screenshots" not in args:
+    if tool.name in (VIEWPORTS_TOOL, "verify_dashboard.py", "verify_standalone_core.py") and "--no-screenshots" not in args:
         args.append("--no-screenshots")
     set_flag(args, "--engines", ",".join(engines))
     return "RUN", "", target, (str(tool), args, str(cwd))
@@ -119,7 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     if not found: print("✗ FAIL: found no documented verify command, so nothing was checked"); return 1  # noqa: E702
     if args.list: return 0  # noqa: E701
 
-    before_shots = set((ROOT / "examples").rglob("*.verify.png"))
+    before_shots = set((ROOT / "examples").rglob("*.verify*.png"))
     print(f"\nrunning each in {', '.join(args.engines)}\n" + "─" * 62, flush=True)
     cpus = os.cpu_count() or 2
     workers = max(2, min(4, cpus)) if len(args.engines) == 1 else max(4, min(6, cpus * 2))
@@ -186,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             achecked, afailed = 0, 0
             print("\naccessibility: skipped (runs on chromium engine)")
 
-    for shot in set((ROOT / "examples").rglob("*.verify.png")) - before_shots: shot.unlink(missing_ok=True)  # noqa: E701
+    for shot in set((ROOT / "examples").rglob("*.verify*.png")) - before_shots: shot.unlink(missing_ok=True)  # noqa: E701
     print("─" * 62 + f"\n{counts['PASS']} passed, {counts['FAIL']} failed, {counts['SKIP']} skipped; viewports swept {checked}, {vfailed} failed; accessibility swept {achecked}, {afailed} failed")
     if counts["PASS"] == 0: print("✗ FAIL: no documented command actually ran"); return 1  # noqa: E702
     return 1 if (counts["FAIL"] or vfailed or afailed) else 0

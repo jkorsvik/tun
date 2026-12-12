@@ -21,15 +21,14 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
-from static_page import fmt, mix_hex  # noqa: E402
+import tun_svg  # noqa: E402
+from static_page import MONTH_EN, MONTH_NB, fmt, fmt_date, mix_hex, parse_date  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
 STRINGS = "calendar"
 BANDS, MAX_DAYS = 5, 400
 CELL, GAP, GUTTER, PAD_T = 15, 3, 46, 30
-MONTH_SHORT_NB = ("jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des")
-MONTH_SHORT_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 WEEKDAY_NB = ("man", "tir", "ons", "tor", "fre", "lør", "søn")
 WEEKDAY_EN = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
@@ -44,21 +43,8 @@ BASE_CSS = """.cl-wd{fill:var(--muted);font-size:14px}
 table{margin-bottom:1.5rem}"""
 
 
-def parse_date(value: str, where: str) -> dt.date:
-    try:
-        return dt.date.fromisoformat(value.strip())
-    except ValueError:
-        die(f"{where}: {value!r} is not a date. Write it as YYYY-MM-DD.")
-
-
 def fmt_num(value: float, lang: str) -> str:
     return fmt(value, lang, 0 if float(value).is_integer() else 1)
-
-
-def fmt_date(day: dt.date, lang: str) -> str:
-    if lang == "nb":
-        return f"{day.day:02d}.{day.month:02d}.{day.year}"
-    return f"{day.day} {MONTH_SHORT_EN[day.month - 1]} {day.year}"
 
 
 def ladder_edges(low: float, high: float) -> list[float]:
@@ -118,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     lang = args.lang
     nb = lang == "nb"
     weekdays = WEEKDAY_NB if nb else WEEKDAY_EN
-    mshort = MONTH_SHORT_NB if nb else MONTH_SHORT_EN
+    mshort = MONTH_NB if nb else MONTH_EN
 
     values, skipped = load(args.data, args.date, args.value)
     first = parse_date(args.from_date, "--from") if args.from_date else min(values)
@@ -155,13 +141,15 @@ def main(argv: list[str] | None = None) -> int:
         for i in range(count)
     ]
 
-    svg = [
-        f'<svg viewBox="0 0 {width} {height}" role="img" aria-labelledby="cl-t cl-d">',
+    svg = tun_svg.svg_open(
+        width, height, "cl", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=days, first=fmt_date(first, lang), last=fmt_date(last, lang), value=args.value),
+    )
+    svg.insert(
+        1,
         '<defs><pattern id="cal-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
         '<rect width="6" height="6" fill="var(--panel)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--rule)" stroke-width="2"/></pattern></defs>',
-        f'<title id="cl-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="cl-d">{html.escape(i18n.fill(t["svg_desc"], n=days, first=fmt_date(first, lang), last=fmt_date(last, lang), value=args.value))}</desc>',
-    ]
+    )
     for r_i, name in enumerate(weekdays):
         svg.append(f'<text class="cl-wd" x="{GUTTER - 8}" y="{PAD_T + r_i * (CELL + GAP) + CELL - 4}" text-anchor="end">{html.escape(name)}</text>')
     seen_m: set[tuple[int, int]] = set()
@@ -183,8 +171,8 @@ def main(argv: list[str] | None = None) -> int:
             svg.append(f'<rect class="cl-cell cl-none" data-day="{day.isoformat()}" x="{x}" y="{y}" width="{CELL}" height="{CELL}" rx="2"><title>{html.escape(fmt_date(day, lang))}: {html.escape(t["cell_missing"])}</title></rect>')
     svg.append("</svg>")
 
-    light_ramp = "\n".join(f".cal-b{b['band']}{{fill:{b['fill']}}}\n.sw.cal-b{b['band']}{{background:{b['fill']}}}" for b in bands)
-    dark_ramp = "\n".join(f"  .cal-b{b['band']}{{fill:{b['dark']}}}\n  .sw.cal-b{b['band']}{{background:{b['dark']}}}" for b in bands)
+    light_ramp = tun_svg.ramp_css(bands, "cal")
+    dark_ramp = tun_svg.ramp_css(bands, "cal", indent="  ", dark=True)
     legend = [
         f'<li><span class="sw cal-b{b["band"]}" aria-hidden="true"></span><span class="rg">'
         + html.escape(f"≥\u00a0{fmt_num(b['low'], lang)}" if b["high"] is None or b is bands[-1]
@@ -220,12 +208,11 @@ def main(argv: list[str] | None = None) -> int:
     if clamped:
         summary += " " + i18n.fill(t["summary_clamped"], n=clamped, edge=fmt_num(edges[-1], lang))
 
-    notes_html = "".join(f"<li>{html.escape(t[k])}</li>" for k in ("note_align", "note_missing", "note_zero", "note_bands", "note_one_per_day"))
+    notes = [t[k] for k in ("note_align", "note_missing", "note_zero", "note_bands", "note_one_per_day")]
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), i18n.fill(t["caption"], first=fmt_date(first, lang), last=fmt_date(last, lang))),
         f'  <h2 id="lg-h">{html.escape(t["legend_head"])}</h2>\n  <ul class="legend" aria-labelledby="lg-h">\n  ' + "\n  ".join(legend) + "\n  </ul>",
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{notes_html}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(
             t["head_weekday"],
             [(t["col_weekday"], False), (t["col_days"], True), (t["col_mean"], True), (t["col_min"], True), (t["col_max"], True)],

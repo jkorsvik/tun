@@ -29,17 +29,30 @@ RECIPES = {
         "--dims", "Produkt,Region", "--measures", "Belop:sum", "--title", "T", "--source", "S", "--requested-by", "R"]),
     "survey": ("build_survey_dashboard", [
         "--data", str(ROOT / "examples/27-survey-board/survey.csv"), "--title", "S"]),
-    "process": ("build_process_diagram", [
-        str(ROOT / "examples/23-process-diagram/fem-roller.process.txt")]),
 }
+
+
+MINIMAL_PROCESS_SPEC = """\
+title: Minimal prosess
+source: Syntetisk test
+requested-by: Test
+lane A
+  start s1: Start
+  step s2: Arbeid
+lane B
+  end s3: Slutt
+flow
+  s1 -> s2 -> s3
+"""
 
 
 def stamp(epoch: int, fmt: str = "%Y-%m-%d %H:%M") -> str:
     return dt.datetime.fromtimestamp(epoch, tz=dt.timezone.utc).strftime(fmt)
 
 
-def build(name: str, out: pathlib.Path, epoch: int | None = None, tz: str | None = None) -> bytes:
-    tool, argv = RECIPES[name]
+def build(name: str, out: pathlib.Path, epoch: int | None = None, tz: str | None = None,
+          *, recipes: dict[str, tuple[str, list[str]]] = RECIPES) -> bytes:
+    tool, argv = recipes[name]
     extra = {"TZ": tz} if tz else None
     saved = os.environ.pop(build_stamp.VAR, None)
     try:
@@ -56,6 +69,10 @@ def main() -> int:
     s = _harness.Suite()
     with tempfile.TemporaryDirectory(prefix="tun-sde-") as td:
         tmp = pathlib.Path(td)
+        mini_spec = tmp / "mini.process.txt"
+        mini_spec.write_text(MINIMAL_PROCESS_SPEC, encoding="utf-8")
+        recipes = dict(RECIPES, process=("build_process_diagram", [str(mini_spec)]))
+
         os.environ.pop(build_stamp.VAR, None)
         s.chk(build_stamp.epoch() is None, "no epoch: epoch() is None")
         os.environ[build_stamp.VAR] = str(EPOCH_A)
@@ -84,11 +101,11 @@ def main() -> int:
         os.environ.pop(build_stamp.VAR, None)
 
         today = dt.datetime.now(tz=dt.timezone.utc).strftime("%Y-%m-%d")
-        for name in RECIPES:
-            a1 = build(name, tmp / f"{name}-a1.html", epoch=EPOCH_A)
-            a2 = build(name, tmp / f"{name}-a2.html", epoch=EPOCH_A)
-            b1 = build(name, tmp / f"{name}-b1.html", epoch=EPOCH_B)
-            free = build(name, tmp / f"{name}-free.html")
+        for name in recipes:
+            a1 = build(name, tmp / f"{name}-a1.html", epoch=EPOCH_A, recipes=recipes)
+            a2 = build(name, tmp / f"{name}-a2.html", epoch=EPOCH_A, recipes=recipes)
+            b1 = build(name, tmp / f"{name}-b1.html", epoch=EPOCH_B, recipes=recipes)
+            free = build(name, tmp / f"{name}-free.html", recipes=recipes)
             s.chk(a1 == a2, f"{name}: the same epoch twice is byte-identical", f"{len(a1)} vs {len(a2)} bytes")
             s.chk(stamp(EPOCH_A).encode() in a1, f"{name}: the pinned stamp is in the file")
             s.chk(a1 != b1, f"{name}: a different epoch gives different bytes")

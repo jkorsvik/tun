@@ -27,16 +27,34 @@ class Absent(Exception):
     """A gate that the list names is not on disk."""
 
 
+_OPTIONAL_BROWSER_RE = re.compile(r"\bTUN_NO_BROWSER\b")
 _BROWSER_RE = re.compile(
-    r"(?:^\s*(?:from|import)\s+playwright\b|\bpw_pool\b|\bcheck_svg_layout\(|\bverify_a11y\.check\(|\bverify_viewports\.check\()",
+    r"(?:^\s*(?:from|import)\s+playwright\b|\bpw_pool\b|\bcheck_svg_layout\("
+    r"|\bverify_a11y\.check\(|\bverify_viewports\.check\("
+    r"|\bverify_dashboard\.main\(|\bverify_standalone_core\.main\()",
     re.MULTILINE,
 )
 
 
-def browser_need(path: pathlib.Path) -> bool:
+def optional_browser(path: pathlib.Path) -> bool:
+    """True when a suite uses a browser if available and degrades cleanly under TUN_NO_BROWSER=1."""
     try: src = path.read_text(encoding="utf-8", errors="replace")  # noqa: E701
     except OSError: return False  # noqa: E701
+    return bool(_OPTIONAL_BROWSER_RE.search(src))
+
+
+def browser_need(path: pathlib.Path) -> bool:
+    """True when a suite requires Playwright and must be held back under --no-browser."""
+    try: src = path.read_text(encoding="utf-8", errors="replace")  # noqa: E701
+    except OSError: return False  # noqa: E701
+    if _OPTIONAL_BROWSER_RE.search(src):
+        return False
     return bool(_BROWSER_RE.search(src))
+
+
+def uses_browser(path: pathlib.Path) -> bool:
+    """True when a suite launches a browser on a browser-enabled run (mandatory or optional)."""
+    return browser_need(path) or optional_browser(path)
 
 
 def resolve(no_browser: bool, fast: bool = False) -> tuple[list[pathlib.Path], list[pathlib.Path]]:
@@ -55,9 +73,11 @@ def resolve(no_browser: bool, fast: bool = False) -> tuple[list[pathlib.Path], l
     return run, held
 
 
-def _init_worker(enable_pw: bool) -> None:
+def _init_worker(enable_pw: bool, no_browser: bool = False) -> None:
     for d in (str(_REAL_ROOT / "tools"), str(_REAL_ROOT / "tests")):
         if d not in sys.path: sys.path.insert(0, d)  # noqa: E701
+    if no_browser:
+        os.environ["TUN_NO_BROWSER"] = "1"
     if enable_pw:
         import pw_pool
         pw_pool.activate()
@@ -83,10 +103,11 @@ def _worker_one(path_str: str) -> tuple[str, int, float, str]:
     return path_str, code, time.monotonic() - started, buf.getvalue()
 
 
-def one(python: str, path: pathlib.Path) -> tuple[pathlib.Path, int, float, str]:
+def one(python: str, path: pathlib.Path, *, no_browser: bool = False) -> tuple[pathlib.Path, int, float, str]:
     started = time.monotonic()
+    env = dict(os.environ, TUN_NO_BROWSER="1") if no_browser else None
     try:
-        done = subprocess.run([python, str(path)], cwd=ROOT, capture_output=True, text=True, timeout=1800)
+        done = subprocess.run([python, str(path)], cwd=ROOT, capture_output=True, text=True, timeout=1800, env=env)
         code, out = done.returncode, (done.stdout or "") + (done.stderr or "")
     except subprocess.TimeoutExpired: code, out = 124, "timed out after 1800 s"  # noqa: E701
     except OSError as exc: code, out = 127, str(exc)  # noqa: E701
@@ -130,47 +151,58 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     cpus = os.cpu_count() or 2
-    static_jobs = args.jobs or min(8, max(2, cpus))
-    browser_jobs = args.jobs or (min(3, cpus - 1) if cpus >= 3 else 2)
+    explicit_jobs = max(1, args.jobs) if args.jobs > 0 else 0
+    static_jobs = explicit_jobs or min(8, max(2, cpus))
+    browser_jobs = explicit_jobs or (min(3, cpus - 1) if cpus >= 3 else 2)
     jobs = static_jobs
-    _HEAVY = ("test_process_diagram.py", "test_explorer.py", "test_showcase.py",
-              "test_dark_scheme_gate.py", "test_escaping_and_dialogs.py",
-              "test_dashboard_kpis_and_labels.py", "test_register.py",
-              "test_build_and_row25_gates.py", "test_setup_first_run.py")
+    _HEAVY = (
+        "test_studio.py", "test_explorer.py", "test_showcase.py",
+        "test_dark_scheme_gate.py", "test_process_diagram.py",
+        "test_tun_cli.py", "test_tun_refresh.py", "test_tun_feedback.py",
+        "test_escaping_and_dialogs.py", "test_dashboard_kpis_and_labels.py",
+        "test_register.py", "test_build_and_row25_gates.py",
+        "test_setup_first_run.py", "test_source_date_epoch.py",
+    )
     lpt_key = lambda p: (_HEAVY.index(p.name) if p.name in _HEAVY else len(_HEAVY), -p.stat().st_size)  # noqa: E731
     started, results = time.monotonic(), []
     if ROOT == _REAL_ROOT and os.path.abspath(args.python) == os.path.abspath(sys.executable):
-        static_run = sorted([p for p in run if not browser_need(p)], key=lpt_key)
-        browser_run = sorted([p for p in run if browser_need(p)], key=lpt_key)
-        if cpus >= 3:
+        if args.no_browser:
+            static_run, browser_run = sorted(run, key=lpt_key), []
+        else:
+            static_run = sorted([p for p in run if not uses_browser(p)], key=lpt_key)
+            browser_run = sorted([p for p in run if uses_browser(p)], key=lpt_key)
+        concurrent_pools = bool(browser_run and static_run and cpus >= 3 and (not explicit_jobs or explicit_jobs >= 2))
+        if concurrent_pools:
+            budget = explicit_jobs or cpus
+            b_workers = min(3, max(1, budget - 1)) if explicit_jobs else browser_jobs
+            s_workers = max(1, min(static_jobs, budget - b_workers))
+            jobs = b_workers + s_workers
             with contextlib.ExitStack() as stack:
                 futs = []
-                if browser_run:
-                    jobs = browser_jobs
-                    bpool = stack.enter_context(concurrent.futures.ProcessPoolExecutor(
-                        max_workers=max(1, browser_jobs), initializer=_init_worker, initargs=(True,)))
-                    futs.extend(bpool.submit(_worker_one, str(p)) for p in browser_run)
-                if static_run:
-                    spool = stack.enter_context(concurrent.futures.ProcessPoolExecutor(
-                        max_workers=max(1, min(static_jobs, max(2, cpus))), initializer=_init_worker, initargs=(False,)))
-                    futs.extend(spool.submit(_worker_one, str(p)) for p in static_run)
+                bpool = stack.enter_context(concurrent.futures.ProcessPoolExecutor(
+                    max_workers=b_workers, initializer=_init_worker, initargs=(True, False)))
+                futs.extend(bpool.submit(_worker_one, str(p)) for p in browser_run)
+                spool = stack.enter_context(concurrent.futures.ProcessPoolExecutor(
+                    max_workers=s_workers, initializer=_init_worker, initargs=(False, False)))
+                futs.extend(spool.submit(_worker_one, str(p)) for p in static_run)
                 for fut in concurrent.futures.as_completed(futs):
                     p_str, code, took, out = fut.result(timeout=1800)
                     results.append((pathlib.Path(p_str), code, took, out))
         else:
+            jobs = 0
             for pool_run, use_pw, n_w in ((static_run, False, static_jobs), (browser_run, True, browser_jobs)):
                 if not pool_run:
                     continue
-                if use_pw:
-                    jobs = n_w
+                n_w = max(1, n_w)
+                jobs = max(jobs, n_w)
                 with concurrent.futures.ProcessPoolExecutor(
-                        max_workers=max(1, n_w), initializer=_init_worker, initargs=(use_pw,)) as pool:
+                        max_workers=n_w, initializer=_init_worker, initargs=(use_pw, args.no_browser)) as pool:
                     for fut in concurrent.futures.as_completed([pool.submit(_worker_one, str(p)) for p in pool_run]):
                         p_str, code, took, out = fut.result(timeout=1800)
                         results.append((pathlib.Path(p_str), code, took, out))
     else:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, static_jobs)) as pool:
-            for fut in concurrent.futures.as_completed([pool.submit(one, args.python, p) for p in run]):
+            for fut in concurrent.futures.as_completed([pool.submit(one, args.python, p, no_browser=args.no_browser) for p in run]):
                 results.append(fut.result())
     elapsed, order_ix, failures = time.monotonic() - started, {p: i for i, p in enumerate(run)}, 0
     results.sort(key=lambda r: order_ix[r[0]])

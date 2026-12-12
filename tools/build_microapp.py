@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE))
 
 import build_stamp  # noqa: E402
 import tun_brand  # noqa: E402
-import tun_tokens  # noqa: E402
+import tun_page  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die, fill_template  # noqa: E402
 
 DEFAULT_FIELDS = "Title,Owner,Status,Notes"
@@ -1056,7 +1056,7 @@ def main(argv: list[str] | None = None) -> int:
     export_name = f"{slugify(args.title)}-export.csv"
     t = STRINGS[args.lang]
 
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
+    token_css = tun_page.load_token_css(auto_dark=True)
     tmpl = tun_brand.prepare(HTML_TEMPLATE, args)
 
     js_messages = {
@@ -1076,7 +1076,7 @@ def main(argv: list[str] | None = None) -> int:
         tmpl,
         {
             "HTML_LANG": t["html_lang"],
-            "TOKEN_CSS": tun_tokens.strip_css_comments(token_css),
+            "TOKEN_CSS": token_css,
             "TITLE": html.escape(args.title),
             "SUBTITLE": html.escape(t["subtitle"]),
             "EXPORT_CSV": html.escape(t["export_csv"]),

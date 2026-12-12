@@ -32,16 +32,22 @@ Stdlib only, like the rest of the repo. Touches nothing outside a temp directory
 """
 from __future__ import annotations
 
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
 
-REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+REPO = _harness.ROOT
 TOOLS = [
     REPO / "tools" / "verify_dashboard.py",
     REPO / "tools" / "verify_standalone_core.py",
 ]
+SAMPLE = REPO / "examples" / "01-hello-dashboard" / "salg-dashboard.html"
 
 passed = 0
 failed = 0
@@ -76,6 +82,13 @@ def _run(tool: pathlib.Path, target: pathlib.Path, shim: pathlib.Path | None):
         [sys.executable, str(tool), str(target)],
         capture_output=True, text=True, env=env, timeout=60,
     )
+
+
+def _run_inproc(module_name: str, argv: list[str]) -> tuple[int, str]:
+    res = _harness.run_script_inproc(
+        REPO / "tools" / f"{module_name}.py", argv, stderr_to_stdout=True,
+    )
+    return res.returncode, res.stdout or ""
 
 
 # A file with nothing wrong in it that static checks can see: no remote references, no
@@ -142,8 +155,46 @@ def main() -> int:
             r = _run(copy, target, shim)
             chk(f"{tool.name} mutant reports success (so the guard is load-bearing)",
                 r.returncode == 0, True)
+
+        if os.environ.get("TUN_NO_BROWSER") != "1" and _harness.has_playwright():
+            print("\nRule 3 screenshot default + --no-screenshots CI opt-out")
+            import pw_pool
+            pw_pool.activate()
+
+            cases = (
+                ("verify_dashboard", ".verify.png", ("✓ charts", "✓ interactivity")),
+                ("verify_standalone_core", ".verify-core.png", ("✓ console", "✓ dialog")),
+            )
+            for mod_name, suffix, markers in cases:
+                d_default = tmp / f"{mod_name}-default"
+                d_default.mkdir()
+                art_default = d_default / SAMPLE.name
+                shutil.copy2(SAMPLE, art_default)
+                shot_default = art_default.with_name(art_default.stem + suffix)
+
+                rc, out = _run_inproc(mod_name, [str(art_default)])
+                chk(f"{mod_name}.py default exits 0 with PASS", rc == 0 and "✓ PASS" in out, True)
+                chk(f"{mod_name}.py default writes {shot_default.name} (Rule 3)",
+                    shot_default.is_file() and shot_default.stat().st_size > 1000, True)
+                chk(f"{mod_name}.py default prompts human screenshot review",
+                    "Review the screenshot" in out, True)
+
+                d_skip = tmp / f"{mod_name}-noshots"
+                d_skip.mkdir()
+                art_skip = d_skip / SAMPLE.name
+                shutil.copy2(SAMPLE, art_skip)
+                shot_skip = art_skip.with_name(art_skip.stem + suffix)
+
+                rc2, out2 = _run_inproc(mod_name, [str(art_skip), "--no-screenshots"])
+                chk(f"{mod_name}.py --no-screenshots exits 0 with PASS", rc2 == 0 and "✓ PASS" in out2, True)
+                chk(f"{mod_name}.py --no-screenshots runs full browser checks",
+                    all(m in out2 for m in markers), True)
+                chk(f"{mod_name}.py --no-screenshots creates no {shot_skip.name}",
+                    shot_skip.exists(), False)
+                chk(f"{mod_name}.py --no-screenshots omits screenshot review line",
+                    "Review the screenshot" in out2, False)
     finally:
-        pass
+        shutil.rmtree(tmp, ignore_errors=True)
 
     print("\n" + "─" * 66)
     print(f"PASS: {passed}  FAIL: {failed}")

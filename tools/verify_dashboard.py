@@ -52,12 +52,14 @@ from verify_standalone_core import (  # noqa: E402
 )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("path")
+    ap.add_argument("--no-screenshots", action="store_true",
+                    help="skip PNG captures (for automated CI runs; manual tun-verify keeps screenshots on)")
     add_engines_arg(ap)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     path = pathlib.Path(args.path).resolve()
     if not path.exists():
         print(f"✗ not found: {path}")
@@ -157,7 +159,17 @@ def main() -> int:
             dialogs = watch_dialogs(page)
 
             page.goto(path.as_uri())
-            page.wait_for_timeout(1200)
+            try:
+                page.wait_for_function(
+                    "() => document.querySelector('.kpi') && "
+                    "(document.querySelector('.bar') || document.querySelector('.dot')) && "
+                    "document.querySelector('#tbl tbody tr')",
+                    timeout=1200,
+                )
+                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                page.wait_for_timeout(100)
+            except Exception:
+                pass
 
             if errors:
                 failures.append(f"{len(errors)} console error(s): {errors[0][:160]}")
@@ -208,7 +220,13 @@ def main() -> int:
                 options = selects.first.locator("option")
                 if options.count() > 1:
                     selects.first.select_option(index=1)
-                    page.wait_for_timeout(500)
+                    try:
+                        page.wait_for_function(
+                            "(before) => document.querySelectorAll('#tbl tbody tr').length !== before",
+                            arg=before, timeout=500,
+                        )
+                    except Exception:
+                        pass
                     after = page.locator("#tbl tbody tr").count()
                     if after == before and before > 0:
                         warnings.append("filter change did not alter the row count "
@@ -224,7 +242,13 @@ def main() -> int:
                     reset = page.locator("#reset")
                     if reset.count():
                         reset.click()
-                        page.wait_for_timeout(300)
+                        try:
+                            page.wait_for_function(
+                                "(before) => document.querySelectorAll('#tbl tbody tr').length === before",
+                                arg=before, timeout=300,
+                            )
+                        except Exception:
+                            pass
                         restored = page.locator("#tbl tbody tr").count()
                         if restored != before:
                             failures.append(
@@ -242,7 +266,13 @@ def main() -> int:
                 kpi = page.locator(".kpi .v").first
                 before = kpi.inner_text()
                 chips.first.click()
-                page.wait_for_timeout(300)
+                try:
+                    page.wait_for_function(
+                        "(before) => (document.querySelector('.kpi .v')?.innerText ?? '') !== before",
+                        arg=before, timeout=300,
+                    )
+                except Exception:
+                    pass
                 after = kpi.inner_text()
                 if after == before:
                     failures.append(f"chip filter changed nothing — KPI stayed at {before!r}")
@@ -252,7 +282,13 @@ def main() -> int:
                     reset = page.locator("#reset")
                     if reset.count():
                         reset.click()
-                        page.wait_for_timeout(300)
+                        try:
+                            page.wait_for_function(
+                                "(before) => (document.querySelector('.kpi .v')?.innerText ?? '') === before",
+                                arg=before, timeout=300,
+                            )
+                        except Exception:
+                            pass
                         if kpi.inner_text() != before:
                             failures.append("reset did not restore the unfiltered total")
                             print("  ✗ reset              did not restore the unfiltered total")
@@ -262,12 +298,15 @@ def main() -> int:
                 warnings.append("no filter controls present")
                 print("  ⚠ interactivity      no filters to test")
 
-            page.screenshot(path=str(shot), full_page=True)
-            print(f"  ✓ screenshot         {shot.name}")
+            if not args.no_screenshots:
+                page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+                page.screenshot(path=str(shot), full_page=True)
+                print(f"  ✓ screenshot         {shot.name}")
             browser.close()
             label_failures(failures, mark, engine, args.engines)
 
-    return _report(failures, warnings, shot_path(path, ".verify.png", args.engines[0]))
+    primary_shot = None if args.no_screenshots else shot_path(path, ".verify.png", args.engines[0])
+    return _report(failures, warnings, primary_shot)
 
 
 def _report(failures, warnings, shot=None) -> int:

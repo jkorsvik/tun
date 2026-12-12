@@ -20,18 +20,18 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import ink_on, mix_hex  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
+from tun_svg import CHAR_W, RAMP  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
 STRINGS = "heatmap"
-W, LEFT, RIGHT, TOP, ROW_H, CHAR_W = 1000, 16, 16, 30, 34, 7.4
+W, LEFT, RIGHT, TOP, ROW_H = 1000, 16, 16, 30, 34
 MIN_CELL, MIN_LABEL, MAX_LABEL, MAX_COLS, MAX_ROWS, BINS = 46, 60, 240, 12, 60, 5
 AGG_KEYS = {"sum": "agg_sum", "mean": "agg_mean", "count": "agg_count"}
 TOTAL_KEYS = {"sum": "col_total_sum", "mean": "col_total_mean", "count": "col_total_count"}
-RAMP_T = (0.12, 0.32, 0.55, 0.78, 1.00)
-RAMP = [mix_hex("#ffffff", "#2f5d9e", f) for f in RAMP_T]
-RAMP_DARK = [mix_hex("#0e1c2e", "#7fd4c8", f) for f in RAMP_T]
+RAMP_DARK = [mix_hex("#0e1c2e", "#7fd4c8", f) for f in (0.12, 0.32, 0.55, 0.78, 1.00)]
 
 BASE_CSS = """:root{--hatch-1:#f2f2f2;--hatch-2:#c8c8c8}
 .hm-chead{fill:var(--muted);font-size:14px;font-weight:600}
@@ -127,9 +127,8 @@ def order_of(wanted: list[str], present: list[str], flag: str, column: str) -> l
 
 
 def ramp_css(bins: list[dict]) -> str:
-    rule = lambda n, fill, ink, ind="": f"{ind}.hm-b{n}{{fill:{fill}}}\n{ind}.hm-b{n} .hm-val{{fill:{ink}}}\n{ind}.sw.hm-b{n}{{background:{fill}}}"
-    light = "\n".join(rule(b["band"], b["fill"], b["ink"]) for b in bins)
-    dark = "\n".join(rule(b["band"], b["dark"], b["dark_ink"], "  ") for b in bins)
+    light = tun_svg.ramp_css(bins, "hm", val_cls="hm-val")
+    dark = tun_svg.ramp_css(bins, "hm", val_cls="hm-val", indent="  ", dark=True)
     return f"{light}\n@media screen and (prefers-color-scheme: dark){{\n{dark}\n}}"
 
 
@@ -194,13 +193,15 @@ def main(argv: list[str] | None = None) -> int:
         die("Shorten the column names, or draw fewer columns on one page.")
 
     height = TOP + len(rows) * ROW_H + 4
-    svg = [
-        f'<svg viewBox="0 0 {W} {height:.0f}" role="img" aria-labelledby="hm-t hm-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="hm-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="hm-d">{html.escape(i18n.fill(t["svg_desc"], rows=len(rows), cols=len(col_names)))}</desc>',
+    svg = tun_svg.svg_open(
+        W, f"{height:.0f}", "hm", t["svg_title"],
+        i18n.fill(t["svg_desc"], rows=len(rows), cols=len(col_names)),
+        preserve="xMinYMin meet",
+    )
+    svg.append(
         '<defs><pattern id="hm-none" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-        '<rect class="hatch-bg" width="8" height="8"/><line class="hatch-line" x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern></defs>',
-    ]
+        '<rect class="hatch-bg" width="8" height="8"/><line class="hatch-line" x1="0" y1="0" x2="0" y2="8" stroke-width="3"/></pattern></defs>'
+    )
     for j, cname in enumerate(col_names):
         svg.append(f'<text class="hm-chead" x="{LEFT + label_w + j * cell_w + cell_w / 2:.1f}" y="{TOP - 12}" text-anchor="middle">{html.escape(cname)}</text>')
     for i, row in enumerate(rows):
@@ -266,8 +267,8 @@ def main(argv: list[str] | None = None) -> int:
     tbl = static_page.table_section(
         t["head_table"],
         [(t["col_row"], False), *((c, True) for c in col_names), (tot_lbl, True)],
-        trows, caption=t["table_caption"],
-    ).removesuffix("\n  </table>") + f"\n    <tfoot>\n      {foot_row}\n    </tfoot>\n  </table>"
+        trows, caption=t["table_caption"], foot_html=f"\n      {foot_row}\n    ",
+    )
 
     cap_txt = f'{i18n.fill(t["caption"], measure=args.measure or args.row)} {t["caption_scale"]}'
     main_html = "\n".join([

@@ -20,7 +20,8 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
-from static_page import decimals_of, fmt  # noqa: E402
+import tun_svg  # noqa: E402
+from static_page import MONTH_EN, MONTH_NB, decimals_of, fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
@@ -30,8 +31,6 @@ W, H, PAD = 240, 60, 6
 DIRECTIONS = {"opp": "up", "up": "up", "ned": "down", "down": "down", "": ""}
 STATUS_WORDS = {"green": "status_green", "amber": "status_amber", "red": "status_red"}
 PERIOD = re.compile(r"^(\d{4})-(\d{2})$")
-MONTH_NB = ("jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des")
-MONTH_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 SHAPE_CSS = """.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:1rem;margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.25rem;break-inside:avoid}
@@ -161,11 +160,11 @@ def sparkline(entry: dict, periods: list[str], lang: str, dec: int, t: dict) -> 
     y_of = lambda val: H - PAD - (val - lo) / (hi - lo) * (H - 2 * PAD)
     slug = re.sub(r"[^a-z0-9]+", "-", entry["name"].lower()).strip("-") or "kpi"
 
-    parts = [
-        f'<svg class="spark" viewBox="0 0 {W} {H}" role="img" aria-labelledby="s-{slug}-t" preserveAspectRatio="none">',
-        f'<title id="s-{slug}-t">{html.escape(i18n.fill(t["svg_title"], kpi=entry["name"]))}</title>',
-        f'<desc>{html.escape(i18n.fill(t["svg_desc"], kpi=entry["name"], values=", ".join(fmt(v, lang, dec) for v in vals)))}</desc>',
-    ]
+    parts = tun_svg.svg_open(
+        W, H, f"s-{slug}", i18n.fill(t["svg_title"], kpi=entry["name"]),
+        i18n.fill(t["svg_desc"], kpi=entry["name"], values=", ".join(fmt(v, lang, dec) for v in vals)),
+        preserve="none", cls="spark", desc_id=False,
+    )
     if target is not None:
         parts.append(f'<line class="spark-target" x1="{PAD}" y1="{y_of(target):.1f}" x2="{W - PAD}" y2="{y_of(target):.1f}"/>')
     run: list[tuple[int, float]] = []

@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -166,11 +167,12 @@ def main(argv: list[str] | None = None) -> int:
     bar = (W - LEFT - RIGHT) / buckets
     gap = 2.0 if bar > 12 else 0.5
     height = len(panels) * (HEAD + PLOT_H + EDGE_H + PANEL_GAP) - PANEL_GAP
-    svg = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="ds-t ds-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="ds-t">{html.escape(t["svg_title"])}: {html.escape(args.measure_col)}</title>',
-        f'<desc id="ds-d">{html.escape(i18n.fill(t["svg_desc"], measure=args.measure_col, n=sum(p["n"] for p in panels), buckets=buckets, median=fmt(panels[0]["median"], lang, dec)))}</desc>',
-    ]
+    svg = tun_svg.svg_open(
+        W, height, "ds", f'{t["svg_title"]}: {args.measure_col}',
+        i18n.fill(t["svg_desc"], measure=args.measure_col, n=sum(p["n"] for p in panels),
+                  buckets=buckets, median=fmt(panels[0]["median"], lang, dec)),
+        preserve="xMinYMin meet",
+    )
     for idx_p, p in enumerate(panels):
         y0 = idx_p * (HEAD + PLOT_H + EDGE_H + PANEL_GAP)
         top, base, peak = y0 + HEAD, y0 + HEAD + PLOT_H, max(p["counts"]) or 1
@@ -214,11 +216,11 @@ def main(argv: list[str] | None = None) -> int:
         wh_p = "".join(f'<p>{html.escape(i18n.fill(t["withheld_line"], group=w["group"], n=w["n"], min=args.min_group))}</p>' for w in withheld)
         wh_html = f'  <div class="withheld"><h2 id="wh-h">{html.escape(t["withheld_head"])}</h2>{wh_p}</div>'
 
-    thead_cols = [f'<th scope="col">{html.escape(t["col_bucket"])}</th>'] + [
-        f'<th scope="col" class="num">{html.escape(p["group"] or t["col_total"])} ({i18n.group_int(p["n"], lang)})</th>' for p in panels
+    headers: list[tuple[str, bool]] = [(t["col_bucket"], False)] + [
+        (f'{p["group"] or t["col_total"]} ({i18n.group_int(p["n"], lang)})', True) for p in panels
     ]
     if len(panels) > 1:
-        thead_cols.append(f'<th scope="col" class="num">{html.escape(t["col_total"])} ({i18n.group_int(sum(p["n"] for p in panels), lang)})</th>')
+        headers.append((f'{t["col_total"]} ({i18n.group_int(sum(p["n"] for p in panels), lang)})', True))
     trows = []
     for idx in range(buckets):
         cells = [f'<th scope="row">{html.escape(b_lbl(idx))}</th>'] + [f'<td class="num">{i18n.group_int(p["counts"][idx], lang)}</td>' for p in panels]
@@ -230,11 +232,9 @@ def main(argv: list[str] | None = None) -> int:
         foot_cells.append(f'<td class="num">{i18n.group_int(sum(p["n"] for p in panels), lang)}</td>')
 
     legend = f'<ul class="legend"><li><span class="sw"></span>{html.escape(t["legend_bar"])}</li><li><span class="ln"></span>{html.escape(t["legend_median"])}</li></ul>'
-    tbl_html = (
-        f'  <h2 id="tbl-h">{html.escape(t["head_table"])}</h2>\n'
-        f'  <table aria-labelledby="tbl-h">\n    <caption>{html.escape(t["table_caption"])}</caption>\n'
-        f'    <thead><tr>{"".join(thead_cols)}</tr></thead>\n    <tbody>\n' + "\n".join(trows) + "\n    </tbody>\n"
-        f'    <tfoot><tr>{"".join(foot_cells)}</tr></tfoot>\n  </table>'
+    tbl_html = static_page.table_section(
+        t["head_table"], headers, trows, caption=t["table_caption"],
+        foot_html=f'<tr>{"".join(foot_cells)}</tr>',
     )
     source_line = i18n.fill(t["source_line"], name=args.source or args.data.name, rows=len(parsed))
     if dropped:
