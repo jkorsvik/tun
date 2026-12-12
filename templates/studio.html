@@ -107,7 +107,7 @@
     display: grid;
     grid-template-columns: minmax(19rem, 25rem) minmax(0, 1fr);
     gap: 1.25rem;
-    align-items: start;
+    align-items: stretch;
   }
   .st-panel {
     background: var(--st-panel);
@@ -177,6 +177,7 @@
     font-weight: 600;
     line-height: 1.25rem;
     min-height: 2.75rem;
+    min-width: 2.75rem;
     padding: 0.5rem 0.875rem;
     border-radius: 0.375rem;
     cursor: pointer;
@@ -194,12 +195,14 @@
     outline: 0.1875rem solid var(--st-brand);
     outline-offset: 0.125rem;
   }
-  .btn-primary {
+  .btn-primary,
+  .btn[aria-pressed="true"] {
     background: var(--st-brand);
     color: var(--st-on-brand);
     border-color: var(--st-brand);
   }
-  .btn-primary:hover:not(:disabled) {
+  .btn-primary:hover:not(:disabled),
+  .btn[aria-pressed="true"]:hover:not(:disabled) {
     background: var(--st-brand-dark);
     color: var(--st-on-dark);
     border-color: var(--st-brand-dark);
@@ -212,6 +215,20 @@
     opacity: 0.55;
     cursor: not-allowed;
   }
+  .controls-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .controls-head h2 {
+    margin: 0;
+  }
+  .jump-preview-btn {
+    display: none;
+  }
   .data-status {
     margin: 0.625rem 0 0;
     font-size: 0.875rem;
@@ -223,6 +240,10 @@
     color: var(--bad-ink, #d42626);
     font-weight: 600;
   }
+  .data-status.is-warn {
+    color: var(--st-ink);
+    font-weight: 600;
+  }
   .split-note {
     margin: 0 0 0.625rem;
     font-size: 0.875rem;
@@ -231,6 +252,10 @@
   }
   .field {
     margin-bottom: 0.625rem;
+  }
+  .field-sheet {
+    margin-top: 0.625rem;
+    margin-bottom: 0;
   }
   .field label {
     display: block;
@@ -253,13 +278,212 @@
     border: 1px solid var(--st-muted);
     border-radius: 0.375rem;
   }
+  .field select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2rem;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-repeat: no-repeat;
+    background-position: calc(100% - 1.125rem) 50%, calc(100% - 0.75rem) 50%;
+    background-size: 0.375rem 0.375rem;
+  }
   .field[hidden] {
     display: none;
+  }
+  fieldset.filter-fieldset {
+    border: 0;
+    margin: 0 0 0.625rem;
+    padding: 0;
+    min-width: 0;
+  }
+  fieldset.filter-fieldset legend {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.375rem;
+    padding: 0;
+    color: var(--st-ink);
+  }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .filter-empty {
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    color: var(--st-muted);
+  }
+  .field label.check-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    margin-bottom: 0;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
+    font-weight: 400;
+    color: var(--st-ink);
+    cursor: pointer;
+  }
+  .field label.filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: 0 0.75rem 0 0;
+    margin-bottom: 0;
+    border: 1px solid var(--st-muted);
+    border-radius: 999px;
+    background: var(--st-bg);
+    color: var(--st-ink);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .field label.filter-pill:has(input:checked) {
+    background: var(--st-brand-soft);
+    border-color: var(--st-brand);
+    color: var(--st-on-brand-soft);
+  }
+  .field label.filter-pill:has(input:focus-visible) {
+    outline: 0.1875rem solid var(--st-brand);
+    outline-offset: 0.125rem;
+  }
+  .field label.filter-pill span {
+    overflow-wrap: anywhere;
+  }
+  .check-row input[type="checkbox"],
+  .filter-pill input[type="checkbox"] {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    flex: 0 0 2.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  .filter-pill input[type="checkbox"]:focus-visible {
+    outline: none;
+  }
+  .check-row input[type="checkbox"]::before,
+  .filter-pill input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--st-muted);
+    border-radius: 0.25rem;
+    background: var(--st-bg);
+  }
+  .check-row input[type="checkbox"]:checked::before,
+  .filter-pill input[type="checkbox"]:checked::before {
+    background: var(--st-brand);
+    border-color: var(--st-brand);
+  }
+  .check-row input[type="checkbox"]:checked::after,
+  .filter-pill input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0.625rem;
+    height: 0.375rem;
+    border-left: 0.15625rem solid var(--st-on-brand);
+    border-bottom: 0.15625rem solid var(--st-on-brand);
+    transform: translate(-50%, -62%) rotate(-45deg);
+  }
+  .accent-controls {
+    margin-top: 0.375rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--st-bg);
+    border: 1px solid var(--st-line);
+    border-radius: 0.375rem;
+  }
+  .accent-controls[hidden] {
+    display: none;
+  }
+  .accent-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .accent-row input[type="color"] {
+    width: 3rem;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.1875rem;
+    border: 1px solid var(--st-muted);
+    border-radius: 0.375rem;
+    background: var(--st-bg);
+    cursor: pointer;
+  }
+  .accent-hex {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    color: var(--st-ink);
   }
   .preview-panel {
     display: flex;
     flex-direction: column;
     min-height: 44rem;
+  }
+  .preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .preview-head h2 {
+    margin: 0;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+  .preview-head h2:focus-visible {
+    outline: 0.1875rem solid var(--st-brand);
+    outline-offset: 0.125rem;
+    border-radius: 0.25rem;
+  }
+  .preview-head h2:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .preview-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .preview-stage {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 42rem;
+  }
+  .preview-stage.is-mobile {
+    align-items: center;
+    background: var(--st-bg);
+    border: 1px solid var(--st-line);
+    border-radius: 0.375rem;
+    padding: 0.75rem;
   }
   .preview-empty {
     flex: 1 1 auto;
@@ -286,6 +510,10 @@
     background: var(--st-bg);
     display: block;
   }
+  #studio-preview.is-mobile {
+    width: 24.375rem;
+    max-width: 100%;
+  }
   #studio-preview[hidden] {
     display: none;
   }
@@ -308,7 +536,11 @@
     .studio-grid {
       grid-template-columns: 1fr;
     }
+    .jump-preview-btn {
+      display: inline-flex;
+    }
     .preview-panel,
+    .preview-stage,
     #studio-preview {
       min-height: 30rem;
     }
@@ -336,7 +568,10 @@
   </section>
   <div class="studio-grid">
     <section class="st-panel" aria-labelledby="controls-heading">
-      <h2 id="controls-heading">{{T:controls_heading}}</h2>
+      <div class="controls-head">
+        <h2 id="controls-heading">{{T:controls_heading}}</h2>
+        <button type="button" id="jump-preview-btn" class="btn jump-preview-btn">{{T:jump_preview_btn}}</button>
+      </div>
 
       <div class="st-section">
         <h3>{{T:data_heading}}</h3>
@@ -349,6 +584,10 @@
           </div>
         </div>
         <p id="data-status" class="data-status" aria-live="polite">{{T:data_status_empty}}</p>
+        <div class="field field-sheet" id="field-sheet" hidden>
+          <label for="cfg-sheet">{{T:label_sheet}}</label>
+          <select id="cfg-sheet"></select>
+        </div>
       </div>
 
       <div class="st-section">
@@ -379,6 +618,13 @@
             <option value="register">{{T:shape_register}}</option>
           </select>
         </div>
+        <div class="field" id="field-mode">
+          <label for="cfg-mode">{{T:label_mode}}</label>
+          <select id="cfg-mode">
+            <option value="bundled">{{T:mode_bundled}}</option>
+            <option value="paired">{{T:mode_paired}}</option>
+          </select>
+        </div>
         <div class="field" id="field-dim">
           <label for="cfg-dim">{{T:label_dimension}}</label>
           <select id="cfg-dim"></select>
@@ -393,14 +639,30 @@
             <option value="">{{T:time_none}}</option>
           </select>
         </div>
-        <div class="field" id="field-filter">
-          <label for="cfg-filter">{{T:label_filter}}</label>
-          <select id="cfg-filter">
-            <option value="">{{T:filter_none}}</option>
-          </select>
+        <fieldset class="field filter-fieldset" id="field-filters">
+          <legend>{{T:label_filters}}</legend>
+          <div id="filter-list" class="filter-pills">
+            <span class="filter-empty">{{T:filters_empty}}</span>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label class="check-row" for="cfg-accent-on">
+            <input type="checkbox" id="cfg-accent-on">
+            <span>{{T:label_accent_on}}</span>
+          </label>
+          <div class="accent-controls" id="accent-controls" hidden>
+            <label for="cfg-accent">{{T:label_accent_color}}</label>
+            <div class="accent-row">
+              <input id="cfg-accent" type="color" value="#2B4C7E" aria-label="{{T:label_accent_color}}">
+              <span id="accent-hex" class="accent-hex">#2B4C7E</span>
+              <button type="button" id="cfg-accent-reset" class="btn">{{T:accent_reset}}</button>
+            </div>
+            <p id="accent-warn" class="data-status is-warn" role="status" hidden>{{T:accent_contrast_warn}}</p>
+          </div>
         </div>
 
-        <button type="button" id="download-btn" class="btn btn-primary btn-block" disabled>{{T:download_btn}}</button>
+        <button type="button" id="download-btn" class="btn btn-primary btn-block" data-bundled-label="{{T:download_btn}}" data-paired-label="{{T:download_paired_btn}}" disabled>{{T:download_btn}}</button>
+        <p id="download-status" class="data-status" aria-live="polite"></p>
       </div>
 
       <div class="st-section">
@@ -412,15 +674,29 @@
             <option value="">{{T:split_none}}</option>
           </select>
         </div>
+        <div class="field">
+          <label class="check-row" for="cfg-split-include-all">
+            <input type="checkbox" id="cfg-split-include-all">
+            <span>{{T:split_include_all}}</span>
+          </label>
+        </div>
         <button type="button" id="split-zip-btn" class="btn btn-block" disabled>{{T:split_zip_btn}}</button>
         <p id="split-status" class="data-status" aria-live="polite"></p>
       </div>
     </section>
 
     <section class="st-panel preview-panel" aria-labelledby="preview-heading">
-      <h2 id="preview-heading">{{T:preview_heading}}</h2>
-      <div id="preview-empty" class="preview-empty">{{T:preview_empty}}</div>
-      <iframe id="studio-preview" title="{{T:preview_frame_title}}" sandbox="allow-scripts allow-popups allow-downloads" referrerpolicy="no-referrer" hidden></iframe>
+      <div class="preview-head">
+        <h2 id="preview-heading" tabindex="-1">{{T:preview_heading}}</h2>
+        <div class="preview-toolbar" role="group" aria-label="{{T:preview_toolbar_label}}">
+          <button type="button" id="preview-mobile-btn" class="btn" aria-pressed="false">{{T:preview_mobile_btn}}</button>
+          <button type="button" id="preview-dark-btn" class="btn" aria-pressed="false">{{T:preview_dark_btn}}</button>
+        </div>
+      </div>
+      <div id="preview-stage" class="preview-stage">
+        <div id="preview-empty" class="preview-empty">{{T:preview_empty}}</div>
+        <iframe id="studio-preview" title="{{T:preview_frame_title}}" sandbox="allow-scripts allow-popups allow-downloads" referrerpolicy="no-referrer" hidden></iframe>
+      </div>
     </section>
   </div>
 </main>
@@ -449,11 +725,20 @@
     { Maaned: '2026-06', Region: 'Trondheim', Produkt: 'Kort', Kanal: 'Kontor', Belop: '195000', Antall: '44' }
   ];
 
+  var DEFAULT_ACCENT = '#2B4C7E';
+  var TIER1_WARN_BYTES = 20 * 1024 * 1024;
+  var TIER1_FAIL_BYTES = 50 * 1024 * 1024;
+
   var state = {
     columns: [],
     types: {},
     rows: [],
-    filename: ''
+    filename: '',
+    xlsxWorkbook: null,
+    activeSheetIdx: -1,
+    loadSeq: 0,
+    previewMobile: false,
+    previewDark: false
   };
 
   var elDropzone = document.getElementById('dropzone');
@@ -461,23 +746,39 @@
   var elPickBtn = document.getElementById('pick-file-btn');
   var elDemoBtn = document.getElementById('load-demo-btn');
   var elStatus = document.getElementById('data-status');
+  var elFieldSheet = document.getElementById('field-sheet');
+  var elSheet = document.getElementById('cfg-sheet');
   var elTitle = document.getElementById('cfg-title');
   var elRequestedBy = document.getElementById('cfg-requested-by');
   var elSource = document.getElementById('cfg-source');
   var elLang = document.getElementById('cfg-lang');
   var elShape = document.getElementById('cfg-shape');
+  var elFieldMode = document.getElementById('field-mode');
+  var elMode = document.getElementById('cfg-mode');
   var elDim = document.getElementById('cfg-dim');
   var elMeasure = document.getElementById('cfg-measure');
   var elTime = document.getElementById('cfg-time');
-  var elFilter = document.getElementById('cfg-filter');
   var elFieldDim = document.getElementById('field-dim');
   var elFieldMeasure = document.getElementById('field-measure');
   var elFieldTime = document.getElementById('field-time');
-  var elFieldFilter = document.getElementById('field-filter');
+  var elFieldFilters = document.getElementById('field-filters');
+  var elFilterList = document.getElementById('filter-list');
+  var elAccentOn = document.getElementById('cfg-accent-on');
+  var elAccentControls = document.getElementById('accent-controls');
+  var elAccent = document.getElementById('cfg-accent');
+  var elAccentHex = document.getElementById('accent-hex');
+  var elAccentReset = document.getElementById('cfg-accent-reset');
+  var elAccentWarn = document.getElementById('accent-warn');
   var elDownload = document.getElementById('download-btn');
+  var elDownloadStatus = document.getElementById('download-status');
   var elSplitBy = document.getElementById('cfg-split-by');
+  var elSplitIncludeAll = document.getElementById('cfg-split-include-all');
   var elSplitBtn = document.getElementById('split-zip-btn');
   var elSplitStatus = document.getElementById('split-status');
+  var elJumpPreviewBtn = document.getElementById('jump-preview-btn');
+  var elPreviewMobileBtn = document.getElementById('preview-mobile-btn');
+  var elPreviewDarkBtn = document.getElementById('preview-dark-btn');
+  var elPreviewStage = document.getElementById('preview-stage');
   var elPreviewEmpty = document.getElementById('preview-empty');
   var elPreview = document.getElementById('studio-preview');
 
@@ -503,7 +804,8 @@
       .replace(/>/g, '\\u003e')
       .replace(/&/g, '\\u0026')
       .replace(/\u2028/g, '\\u2028')
-      .replace(/\u2029/g, '\\u2029');
+      .replace(/\u2029/g, '\\u2029')
+      .replace(/\{\{/g, '{\\u007b');
   }
 
   function parseNumber(raw) {
@@ -686,26 +988,57 @@
     return idx - 1;
   }
 
-  function excelSerialToIso(serial) {
-    if (!isFinite(serial) || serial < 1) { return String(serial); }
+  function isCustomDateFormat(fmt) {
+    var cleaned = String(fmt || '')
+      .replace(/"[^"]*"/g, '')
+      .replace(/\\./g, '')
+      .replace(/[_*]./g, '')
+      .replace(/\[[^\]]*\]/g, '');
+    var low = cleaned.toLowerCase();
+    if (low.indexOf('general') !== -1 || /[$€£¥¤#]/.test(cleaned)) {
+      return false;
+    }
+    return /[ymd]/.test(low);
+  }
+
+  function excelSerialToIso(serial, date1904) {
+    if (!isFinite(serial) || serial < 0) { return String(serial); }
     var days = Math.floor(serial);
-    if (days > 59) { days -= 1; }
-    var d = new Date(Date.UTC(1899, 11, 31) + days * 86400000);
-    var y = d.getUTCFullYear();
+    var d;
+    if (date1904) {
+      d = new Date(Date.UTC(1904, 0, 1) + days * 86400000);
+    } else {
+      if (days === 60) { return '1900-02-29'; }
+      var baseMs = days < 60 ? Date.UTC(1899, 11, 31) : Date.UTC(1899, 11, 30);
+      d = new Date(baseMs + days * 86400000);
+    }
+    if (isNaN(d.getTime())) { return String(serial); }
+    var y = String(d.getUTCFullYear()).padStart(4, '0');
     var m = String(d.getUTCMonth() + 1).padStart(2, '0');
     var day = String(d.getUTCDate()).padStart(2, '0');
     return y + '-' + m + '-' + day;
+  }
+
+  function resolveWorkbookTarget(target) {
+    if (!target) { return ''; }
+    var norm = String(target).replace(/\\/g, '/');
+    var raw = norm.charAt(0) === '/' ? norm.replace(/^\/+/, '') : ('xl/' + norm);
+    var parts = raw.split('/');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (!p || p === '.') { continue; }
+      if (p === '..') { out.pop(); } else { out.push(p); }
+    }
+    return out.join('/');
   }
 
   async function inflateRawBytes(bytes) {
     if (typeof DecompressionStream !== 'function') {
       throw new Error(STUDIO_LANG === 'en' ? 'Browser does not support DecompressionStream for .xlsx files.' : 'Nettleseren støtter ikke DecompressionStream for .xlsx-filer.');
     }
-    var ds = new DecompressionStream('deflate-raw');
-    var writer = ds.writable.getWriter();
-    writer.write(bytes);
-    writer.close();
-    var out = await new Response(ds.readable).arrayBuffer();
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    var out = await new Response(stream).arrayBuffer();
     return new Uint8Array(out);
   }
 
@@ -749,7 +1082,7 @@
     return entries;
   }
 
-  async function parseXlsxBuffer(buf) {
+  async function parseXlsxWorkbook(buf, filename) {
     var entries = await unzipEntries(buf);
     var dec = new TextDecoder('utf-8');
     var parser = new DOMParser();
@@ -757,9 +1090,9 @@
     var shared = [];
     if (entries['xl/sharedStrings.xml']) {
       var ssDoc = parser.parseFromString(dec.decode(entries['xl/sharedStrings.xml']), 'application/xml');
-      var sis = ssDoc.getElementsByTagName('si');
+      var sis = ssDoc.getElementsByTagNameNS('*', 'si');
       for (var i = 0; i < sis.length; i++) {
-        var ts = sis[i].getElementsByTagName('t');
+        var ts = sis[i].getElementsByTagNameNS('*', 't');
         var txt = '';
         for (var j = 0; j < ts.length; j++) { txt += ts[j].textContent || ''; }
         shared.push(txt);
@@ -770,15 +1103,15 @@
     if (entries['xl/styles.xml']) {
       var stDoc = parser.parseFromString(dec.decode(entries['xl/styles.xml']), 'application/xml');
       var customDateFmts = {};
-      var numFmts = stDoc.getElementsByTagName('numFmt');
+      var numFmts = stDoc.getElementsByTagNameNS('*', 'numFmt');
       for (var nf = 0; nf < numFmts.length; nf++) {
         var id = Number(numFmts[nf].getAttribute('numFmtId'));
-        var code = (numFmts[nf].getAttribute('formatCode') || '').replace(/"[^"]*"/g, '');
-        if (/[ymd]/i.test(code)) { customDateFmts[id] = true; }
+        var code = numFmts[nf].getAttribute('formatCode') || '';
+        if (isCustomDateFormat(code)) { customDateFmts[id] = true; }
       }
-      var cellXfs = stDoc.getElementsByTagName('cellXfs')[0];
+      var cellXfs = stDoc.getElementsByTagNameNS('*', 'cellXfs')[0];
       if (cellXfs) {
-        var xfs = cellXfs.getElementsByTagName('xf');
+        var xfs = cellXfs.getElementsByTagNameNS('*', 'xf');
         for (var xi = 0; xi < xfs.length; xi++) {
           var fid = Number(xfs[xi].getAttribute('numFmtId') || '0');
           if ((fid >= 14 && fid <= 22) || (fid >= 45 && fid <= 47) || customDateFmts[fid]) {
@@ -788,55 +1121,117 @@
       }
     }
 
-    var sheetPath = 'xl/worksheets/sheet1.xml';
-    if (entries['xl/workbook.xml'] && entries['xl/_rels/workbook.xml.rels']) {
-      var wbDoc = parser.parseFromString(dec.decode(entries['xl/workbook.xml']), 'application/xml');
+    var date1904 = false;
+    var relMap = {};
+    var rawRelMap = {};
+    if (entries['xl/_rels/workbook.xml.rels']) {
       var relDoc = parser.parseFromString(dec.decode(entries['xl/_rels/workbook.xml.rels']), 'application/xml');
-      var firstSheet = wbDoc.getElementsByTagName('sheet')[0];
-      var rid = firstSheet && (firstSheet.getAttribute('r:id') || firstSheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'));
-      var rels = relDoc.getElementsByTagName('Relationship');
+      var rels = relDoc.getElementsByTagNameNS('*', 'Relationship');
       for (var ri = 0; ri < rels.length; ri++) {
-        if (rels[ri].getAttribute('Id') === rid) {
-          var target = (rels[ri].getAttribute('Target') || '').replace(/^\/+/, '');
-          sheetPath = target.indexOf('xl/') === 0 ? target : 'xl/' + target;
-          break;
+        var rId = rels[ri].getAttribute('Id') || '';
+        var target = rels[ri].getAttribute('Target') || '';
+        if (rId && target) {
+          relMap[rId] = resolveWorkbookTarget(target);
+          rawRelMap[rId] = target.replace(/\\/g, '/').replace(/^\/+/, '');
         }
       }
     }
-    if (!entries[sheetPath]) {
-      var fallback = Object.keys(entries).filter(function (k) { return /^xl\/worksheets\/sheet\d+\.xml$/i.test(k); }).sort()[0];
-      if (!fallback) {
-        throw new Error(STUDIO_LANG === 'en' ? 'No worksheet found in .xlsx file.' : 'Fant ingen regneark i .xlsx-filen.');
+
+    var sheets = [];
+    if (entries['xl/workbook.xml']) {
+      var wbDoc = parser.parseFromString(dec.decode(entries['xl/workbook.xml']), 'application/xml');
+      var wbPrs = wbDoc.getElementsByTagNameNS('*', 'workbookPr');
+      if (wbPrs.length > 0) {
+        var d1904 = (wbPrs[0].getAttribute('date1904') || '').toLowerCase();
+        if (d1904 === '1' || d1904 === 'true') { date1904 = true; }
       }
-      sheetPath = fallback;
+      var sheetEls = wbDoc.getElementsByTagNameNS('*', 'sheet');
+      for (var si = 0; si < sheetEls.length; si++) {
+        var shEl = sheetEls[si];
+        var shName = shEl.getAttribute('name') || ('Sheet' + (si + 1));
+        var rid = shEl.getAttribute('r:id') ||
+          shEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || '';
+        if (!rid && shEl.attributes) {
+          for (var ai = 0; ai < shEl.attributes.length; ai++) {
+            if (shEl.attributes[ai].localName === 'id') {
+              rid = shEl.attributes[ai].value;
+              break;
+            }
+          }
+        }
+        var path = (rid && relMap[rid]) ? relMap[rid] : ('xl/worksheets/sheet' + (si + 1) + '.xml');
+        if (!entries[path] && rid && rawRelMap[rid] && entries[rawRelMap[rid]]) {
+          path = rawRelMap[rid];
+        }
+        if (entries[path]) {
+          sheets.push({ name: shName, path: path });
+        }
+      }
+    }
+    if (!sheets.length) {
+      var fallbacks = Object.keys(entries).filter(function (k) {
+        return /^xl\/worksheets\/sheet\d+\.xml$/i.test(k);
+      }).sort(function (a, b) {
+        var na = parseInt((/(\d+)\.xml$/i.exec(a) || [0, 0])[1], 10);
+        var nb = parseInt((/(\d+)\.xml$/i.exec(b) || [0, 0])[1], 10);
+        return na - nb;
+      });
+      for (var fi = 0; fi < fallbacks.length; fi++) {
+        sheets.push({ name: 'Sheet' + (fi + 1), path: fallbacks[fi] });
+      }
+    }
+    if (!sheets.length) {
+      throw new Error(STUDIO_LANG === 'en' ? 'No worksheet found in .xlsx file.' : 'Fant ingen regneark i .xlsx-filen.');
     }
 
-    var shDoc = parser.parseFromString(dec.decode(entries[sheetPath]), 'application/xml');
-    var xmlRows = shDoc.getElementsByTagName('row');
+    var sheetEntries = {};
+    for (var sk = 0; sk < sheets.length; sk++) {
+      sheetEntries[sheets[sk].path] = entries[sheets[sk].path];
+    }
+
+    return {
+      entries: sheetEntries,
+      shared: shared,
+      dateStyles: dateStyles,
+      date1904: date1904,
+      sheets: sheets,
+      filename: filename || 'workbook.xlsx'
+    };
+  }
+
+  function parseXlsxSheet(wb, sheetIndex) {
+    var info = wb.sheets[sheetIndex];
+    if (!info || !wb.entries[info.path]) {
+      throw new Error(STUDIO_LANG === 'en' ? 'Selected worksheet is missing from workbook.' : 'Valgt regneark mangler i arbeidsboken.');
+    }
+    var dec = new TextDecoder('utf-8');
+    var parser = new DOMParser();
+    var shDoc = parser.parseFromString(dec.decode(wb.entries[info.path]), 'application/xml');
+    var xmlRows = shDoc.getElementsByTagNameNS('*', 'row');
     var grid = [];
     for (var r = 0; r < xmlRows.length; r++) {
-      var cells = xmlRows[r].getElementsByTagName('c');
+      var cells = xmlRows[r].getElementsByTagNameNS('*', 'c');
       var rowArr = [];
       for (var c = 0; c < cells.length; c++) {
         var cell = cells[c];
         var ref = cell.getAttribute('r') || '';
-        var m = /^([A-Z]+)/.exec(ref);
-        var colIdx = m ? colLettersToIndex(m[1]) : rowArr.length;
+        var m = /^([A-Za-z]+)/.exec(ref);
+        var colIdx = m ? colLettersToIndex(m[1].toUpperCase()) : rowArr.length;
         var t = cell.getAttribute('t') || '';
         var s = Number(cell.getAttribute('s') || '-1');
         var val = '';
         if (t === 'inlineStr') {
-          var its = cell.getElementsByTagName('t');
+          var its = cell.getElementsByTagNameNS('*', 't');
           for (var ti = 0; ti < its.length; ti++) { val += its[ti].textContent || ''; }
         } else {
-          var vEl = cell.getElementsByTagName('v')[0];
+          var vEl = cell.getElementsByTagNameNS('*', 'v')[0];
           var rawV = vEl ? (vEl.textContent || '') : '';
           if (t === 's') {
-            val = shared[Number(rawV)] != null ? shared[Number(rawV)] : '';
+            val = wb.shared[Number(rawV)] != null ? wb.shared[Number(rawV)] : '';
           } else if (t === 'b') {
-            val = rawV === '1' ? 'TRUE' : 'FALSE';
-          } else if (rawV !== '' && dateStyles[s] && !isNaN(Number(rawV))) {
-            val = excelSerialToIso(Number(rawV));
+            val = (rawV === '1' || rawV.toLowerCase() === 'true') ? 'TRUE' : 'FALSE';
+          } else if ((t === '' || t === 'n') && rawV !== '' && wb.dateStyles[s] && !isNaN(Number(rawV))) {
+            val = excelSerialToIso(Number(rawV), wb.date1904);
           } else {
             val = rawV;
           }
@@ -862,7 +1257,21 @@
       }
       rows.push(obj);
     }
-    return { columns: headers, rows: rows };
+    return { columns: headers, rows: rows, sheetName: info.name };
+  }
+
+  function clearXlsxWorkbook() {
+    state.xlsxWorkbook = null;
+    state.activeSheetIdx = -1;
+    elSheet.innerHTML = '';
+    elFieldSheet.hidden = true;
+  }
+
+  function clearExportStatus() {
+    elSplitStatus.textContent = '';
+    elSplitStatus.classList.remove('is-error', 'is-warn');
+    elDownloadStatus.textContent = '';
+    elDownloadStatus.classList.remove('is-error', 'is-warn');
   }
 
   function populateSelect(selectEl, options, noneLabel) {
@@ -879,6 +1288,89 @@
       opt.textContent = options[i].label;
       selectEl.appendChild(opt);
     }
+  }
+
+  function countDistinctNonEmpty(rows, col) {
+    var seen = new Set();
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i][col];
+      if (v != null && String(v).trim() !== '') {
+        seen.add(String(v).trim());
+      }
+    }
+    return seen.size;
+  }
+
+  function populateFilterPills(columns, rows, defaultMeasure, defaultDim) {
+    elFilterList.innerHTML = '';
+    var pillCols = columns.filter(function (c) {
+      return state.types[c] !== 'numeric' && c !== defaultMeasure;
+    });
+    if (!pillCols.length) {
+      pillCols = columns.filter(function (c) { return c !== defaultMeasure; });
+    }
+    if (!pillCols.length) {
+      pillCols = columns.slice();
+    }
+
+    var autoChecked = new Set();
+    var pureCat = columns.filter(function (c) {
+      return state.types[c] === 'categorical' && c !== defaultMeasure;
+    });
+    for (var i = 0; i < pureCat.length && autoChecked.size < 3; i++) {
+      var uniq = countDistinctNonEmpty(rows, pureCat[i]);
+      if (uniq >= 2 && uniq <= 25) {
+        autoChecked.add(pureCat[i]);
+      }
+    }
+    if (autoChecked.size === 0) {
+      for (var j = 0; j < pureCat.length && autoChecked.size < 3; j++) {
+        var uniq2 = countDistinctNonEmpty(rows, pureCat[j]);
+        if (uniq2 >= 1 && uniq2 <= 50) {
+          autoChecked.add(pureCat[j]);
+        }
+      }
+    }
+    if (autoChecked.size === 0 && defaultDim && pillCols.indexOf(defaultDim) !== -1) {
+      autoChecked.add(defaultDim);
+    }
+
+    for (var k = 0; k < pillCols.length; k++) {
+      var col = pillCols[k];
+      var lbl = document.createElement('label');
+      lbl.className = 'filter-pill';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = col;
+      cb.checked = autoChecked.has(col);
+      cb.addEventListener('change', function () {
+        clearExportStatus();
+        renderPreview();
+      });
+      var sp = document.createElement('span');
+      sp.textContent = col;
+      lbl.appendChild(cb);
+      lbl.appendChild(sp);
+      elFilterList.appendChild(lbl);
+    }
+  }
+
+  function getSelectedFilters() {
+    var boxes = elFilterList.querySelectorAll('input[type="checkbox"]');
+    var out = [];
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked && boxes[i].value) {
+        out.push(boxes[i].value);
+      }
+    }
+    return out;
+  }
+
+  function updateDownloadLabel() {
+    var isPaired = elShape.value === 'dashboard' && elMode.value === 'paired';
+    elDownload.textContent = isPaired
+      ? elDownload.getAttribute('data-paired-label')
+      : elDownload.getAttribute('data-bundled-label');
   }
 
   function loadDataset(columns, rows, filename) {
@@ -902,27 +1394,18 @@
     populateSelect(elDim, allOpts, '');
     populateSelect(elMeasure, measureOpts, '');
     populateSelect(elTime, allOpts, STUDIO_LANG === 'en' ? 'No time column' : 'Ingen tidskolonne');
-    populateSelect(elFilter, allOpts, STUDIO_LANG === 'en' ? 'No filter' : 'Ingen filter');
     populateSelect(elSplitBy, allOpts, STUDIO_LANG === 'en' ? 'Choose a column to split...' : 'Velg kolonne for å dele…');
     elSplitBy.value = '';
     elSplitBtn.disabled = true;
-    elSplitStatus.textContent = '';
-    elSplitStatus.classList.remove('is-error');
+    clearExportStatus();
 
     var defaultDim = pureCatCols[0] || catCols[0] || columns[0] || '';
     var defaultMeasure = numCols[0] || columns[columns.length - 1] || '';
     var defaultTime = dateCols[0] || '';
-    var defaultFilter = '';
-    for (var i = 0; i < pureCatCols.length; i++) {
-      if (pureCatCols[i] !== defaultDim) {
-        defaultFilter = pureCatCols[i];
-        break;
-      }
-    }
     if (defaultDim) { elDim.value = defaultDim; }
     if (defaultMeasure) { elMeasure.value = defaultMeasure; }
     elTime.value = defaultTime;
-    elFilter.value = defaultFilter;
+    populateFilterPills(columns, rows, defaultMeasure, defaultDim);
 
     if (filename) {
       elSource.value = filename;
@@ -931,6 +1414,7 @@
     var summary = STUDIO_LANG === 'en'
       ? rows.length + ' rows, ' + columns.length + ' columns (' + numCols.length + ' numeric, ' + catCols.length + ' text/date) from ' + state.filename
       : rows.length + ' rader, ' + columns.length + ' kolonner (' + numCols.length + ' tall, ' + catCols.length + ' tekst/dato) fra ' + state.filename;
+    elStatus.classList.remove('is-error', 'is-warn');
     elStatus.textContent = summary;
 
     elDownload.disabled = false;
@@ -940,10 +1424,12 @@
 
   function updateShapeFields() {
     var isDash = elShape.value === 'dashboard';
+    elFieldMode.hidden = !isDash;
     elFieldDim.hidden = !isDash;
     elFieldMeasure.hidden = !isDash;
     elFieldTime.hidden = !isDash;
-    elFieldFilter.hidden = !isDash;
+    elFieldFilters.hidden = !isDash;
+    updateDownloadLabel();
   }
 
   function groupInt(n, lang) {
@@ -998,10 +1484,132 @@
     return text.replace(re, function (m) { return replacements[m]; });
   }
 
-  function buildDashboardFromTemplate(title, reqBy, source, builtIso, lang, rowsOverride, excludeFilterCol) {
+  function utf8ByteLength(str) {
+    return new Blob([str]).size;
+  }
+
+  function checkTier1Budget(byteLen, label) {
+    var mb = byteLen / (1024 * 1024);
+    if (byteLen > TIER1_FAIL_BYTES) {
+      throw new Error(STUDIO_LANG === 'en'
+        ? label + ' is ' + mb.toFixed(1) + ' MB, exceeding the 50 MB Tier-1 ceiling. Pre-aggregate the data before exporting.'
+        : label + ' er ' + mb.toFixed(1) + ' MB og overstiger 50 MB-grensen for Tier 1. Forhåndsaggreger dataene før eksport.');
+    }
+    if (byteLen > TIER1_WARN_BYTES) {
+      return STUDIO_LANG === 'en'
+        ? 'Warning: ' + label + ' is ' + mb.toFixed(1) + ' MB (above the 20 MB Tier-1 comfort budget — consider pre-aggregating).'
+        : 'Advarsel: ' + label + ' er ' + mb.toFixed(1) + ' MB (over 20 MB-grensen for Tier 1 — vurder å forhåndsaggregere).';
+    }
+    return '';
+  }
+
+  function hexLuminance(hex) {
+    var s = hex.slice(1);
+    var rgb = [
+      parseInt(s.slice(0, 2), 16) / 255,
+      parseInt(s.slice(2, 4), 16) / 255,
+      parseInt(s.slice(4, 6), 16) / 255
+    ];
+    var lin = rgb.map(function (x) {
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+  }
+
+  function onColorForAccent(hex) {
+    var lum = hexLuminance(hex);
+    var cWhite = 1.05 / (lum + 0.05);
+    var cDark = (lum + 0.05) / 0.058;
+    return cWhite >= cDark ? '#ffffff' : '#10161a';
+  }
+
+  function panelContrastForAccent(hex) {
+    var lum = hexLuminance(hex);
+    var panelLum = hexLuminance('#f8f8f8');
+    return (Math.max(lum, panelLum) + 0.05) / (Math.min(lum, panelLum) + 0.05);
+  }
+
+  function getActiveAccent() {
+    if (!elAccentOn || !elAccentOn.checked) { return ''; }
+    var val = (elAccent ? elAccent.value : '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(val) ? val : '';
+  }
+
+  function updateAccentWarning() {
+    var accent = getActiveAccent();
+    elAccentWarn.hidden = !accent || panelContrastForAccent(accent) >= 4.5;
+  }
+
+  function applyAccentTheme(htmlStr) {
+    var accent = getActiveAccent();
+    if (!accent) { return htmlStr; }
+    var onBrand = onColorForAccent(accent);
+    var extraCss = '@media screen{header{background:var(--brand);color:var(--on-brand)}}';
+    if (panelContrastForAccent(accent) < 4.5) {
+      extraCss += '@media screen and (prefers-color-scheme:light){' +
+        ':root:not([data-theme="dark"]) .controls button:not(:disabled),' +
+        ':root:not([data-theme="dark"]) .pager button:not(:disabled),' +
+        ':root:not([data-theme="dark"]) .linklike,' +
+        ':root:not([data-theme="dark"]) thead th button .caret,' +
+        ':root:not([data-theme="dark"]) footer a{color:var(--brand-dark)}' +
+        ':root:not([data-theme="dark"]) .controls button:not(:disabled),' +
+        ':root:not([data-theme="dark"]) .pager button:not(:disabled){border-color:var(--brand-dark)}' +
+        '}';
+    }
+    var styleTag = '<style data-tun-theme="Studio">:root{' +
+      '--accent:' + accent + ';' +
+      '--primary:' + accent + ';' +
+      '--brand:' + accent + ';' +
+      '--on-brand:' + onBrand + ';' +
+      '--palette-primary:' + accent + ';' +
+      '--palette-accent:' + accent +
+      '}' + extraCss + '</style>';
+    return htmlStr.replace(/<\/head\s*>/i, function (m) { return styleTag + '\n' + m; });
+  }
+
+  function applyPreviewDark(htmlStr) {
+    var darkHtml = htmlStr.replace(/<html\b([^>]*)>/i, '<html$1 data-theme="dark">');
+    var darkCss = '<style data-tun-studio-preview="dark">' +
+      ':root[data-theme="dark"]{color-scheme:dark}' +
+      ':root[data-theme="dark"] .kpi .value{color:var(--brand)}' +
+      ':root[data-theme="dark"] header{background:var(--brand);color:var(--on-brand)}' +
+      '</style>';
+    return darkHtml.replace(/<\/head\s*>/i, function (m) { return darkCss + '\n' + m; });
+  }
+
+  function readExportConfig() {
+    var lang = elLang.value === 'en' ? 'en' : 'nb';
+    var shape = elShape.value === 'register' ? 'register' : 'dashboard';
+    var mode = (shape === 'dashboard' && elMode.value === 'paired') ? 'paired' : 'bundled';
+    var rawTitle = (elTitle.value || '').trim();
+    var title = rawTitle || (lang === 'en' ? 'Standalone Report' : 'Selvstendig rapport');
+    var reqBy = (elRequestedBy.value || '').trim() || (lang === 'en' ? 'not stated' : 'ikke oppgitt');
+    var source = (elSource.value || '').trim() || state.filename || 'data';
+    var builtIso = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    var titleSlug = slugify(rawTitle || 'tun-artefact', 'tun-artefact');
+    return {
+      lang: lang,
+      shape: shape,
+      mode: mode,
+      title: title,
+      reqBy: reqBy,
+      source: source,
+      builtIso: builtIso,
+      titleSlug: titleSlug
+    };
+  }
+
+  function buildDashboardBundle(opts) {
+    var title = opts.title;
+    var reqBy = opts.reqBy;
+    var source = opts.source;
+    var builtIso = opts.builtIso;
+    var lang = opts.lang;
+    var srcRows = opts.rows || state.rows;
+    var excludeFilterCol = opts.excludeFilterCol || null;
+    var effectiveMode = opts.mode === 'paired' ? 'paired' : 'bundled';
     var bundle = STUDIO_TEMPLATES.dashboard;
     var t = bundle.i18n[lang];
-    var srcRows = rowsOverride || state.rows;
     var measCol = elMeasure.value || state.columns[0] || '';
     if (excludeFilterCol && measCol === excludeFilterCol) {
       var altNum = state.columns.filter(function (c) {
@@ -1020,13 +1628,13 @@
       dimCol = altCat || altAny || dimCol;
     }
     var timeCol = elTime.value || '';
-    var filterCol = elFilter.value || '';
-    if (excludeFilterCol && filterCol === excludeFilterCol) {
-      filterCol = '';
+    var checkedFilters = getSelectedFilters();
+    var filters = checkedFilters.filter(function (c) {
+      return c && c !== excludeFilterCol && state.columns.indexOf(c) !== -1;
+    });
+    if (!filters.length && dimCol && dimCol !== excludeFilterCol) {
+      filters.push(dimCol);
     }
-    var filters = [];
-    if (filterCol) { filters.push(filterCol); }
-    if (dimCol && dimCol !== excludeFilterCol && filters.indexOf(dimCol) === -1) { filters.push(dimCol); }
     if (!filters.length && state.columns.length) {
       var fallbackFilter = state.columns.filter(function (c) { return c !== excludeFilterCol; })[0] || state.columns[0];
       filters.push(fallbackFilter);
@@ -1058,12 +1666,19 @@
 
     var payload = safeJson(coercedRows);
     var metaJs = safeJson({ generated: builtIso, source: source, rows: coercedRows.length });
-    var dataBlock = '<' + 'script>\nwindow.DASHBOARD_DATA=' + payload + ';\nwindow.DASHBOARD_META=' + metaJs + ';\n</' + 'script>';
+    var dataBlock;
+    var dataJs = '';
+    if (effectiveMode === 'paired') {
+      dataBlock = '<' + 'script src="./data.js"><' + '/script>';
+      dataJs = 'window.DASHBOARD_DATA=' + payload + ';\nwindow.DASHBOARD_META=' + metaJs + ';\n';
+    } else {
+      dataBlock = '<' + 'script>\nwindow.DASHBOARD_DATA=' + payload + ';\nwindow.DASHBOARD_META=' + metaJs + ';\n<' + '/script>';
+    }
 
     var nojsFacts = [
-      [fillSlots(t.kpi_total, { measure: measCol }), staticNum(measureTotal, lang)],
+      [t.kpi_total + ' ' + measCol, staticNum(measureTotal, lang)],
       [t.kpi_rows, groupInt(coercedRows.length, lang)],
-      [fillSlots(t.kpi_unique, { dimension: dimCol }), groupInt(Object.keys(dimSet).length, lang)]
+      [t.kpi_unique + ' ' + dimCol, groupInt(Object.keys(dimSet).length, lang)]
     ].map(function (pair) {
       return '<div><dt>' + escHtml(pair[0]) + '</dt><dd>' + pair[1] + '</dd></div>';
     }).join('');
@@ -1092,7 +1707,7 @@
     rep['"' + tok('MEASURE_COL') + '"'] = safeJson(measCol);
     rep['DATA_META.source || "' + tok('SOURCE_DESCRIPTION') + '"'] = 'DATA_META.source || ' + safeJson(source);
     rep[tok('DATA_BLOCK')] = dataBlock;
-    rep[tok('DATA_MODE')] = 'bundled';
+    rep[tok('DATA_MODE')] = effectiveMode;
     rep[tok('DASHBOARD_TITLE')] = escHtml(title);
     rep[tok('NOJS_FACTS')] = nojsFacts;
     rep[tok('NOJS_HEAD')] = nojsHead;
@@ -1107,13 +1722,22 @@
     rep[tok('CHART2_TITLE')] = escHtml(timeCol ? fillSlots(t.chart2_title, { measure: measCol, time: timeCol }) : t.chart2_default);
     rep[tok('KPI_CARDS')] = kpiCards;
     rep[tok('FEEDBACK_BLOCK')] = '';
-    return replaceOnce(page, rep);
+    return {
+      html: applyAccentTheme(replaceOnce(page, rep)),
+      dataJs: dataJs
+    };
   }
 
-  function buildRegisterFromTemplate(title, reqBy, source, builtIso, lang, rowsOverride, excludeNumericCol) {
+  function buildRegisterFromTemplate(opts) {
+    var title = opts.title;
+    var reqBy = opts.reqBy;
+    var source = opts.source;
+    var builtIso = opts.builtIso;
+    var lang = opts.lang;
+    var srcRows = opts.rows || state.rows;
+    var excludeNumericCol = opts.excludeFilterCol || null;
     var bundle = STUDIO_TEMPLATES.register;
     var t = bundle.i18n[lang];
-    var srcRows = rowsOverride || state.rows;
     var cols = state.columns.slice();
     var numericIdx = [];
     for (var c = 0; c < cols.length; c++) {
@@ -1198,7 +1822,7 @@
     rep[tok('REGISTER_ROWS')] = safeJson(packed);
     rep[tok('REGISTER_STRINGS')] = safeJson(regStrings);
     rep[tok('FEEDBACK_BLOCK')] = '';
-    return replaceOnce(page, rep);
+    return applyAccentTheme(replaceOnce(page, rep));
   }
 
   var WIN_RESERVED_SLUGS = new Set([
@@ -1302,10 +1926,51 @@
     return raw === expectedAudience;
   }
 
-  function verifyAudienceHtmlIsolation(htmlStr, shape, byCol, expectedAudience, expectedCount) {
+  function verifyAudienceHtmlIsolation(htmlStr, shape, byCol, expectedAudience, expectedCount, dataJsStr) {
     var expectedNum = parseNumber(expectedAudience);
     if (shape === 'dashboard') {
-      var rows = extractScriptPayload(htmlStr, /^\s*window\.DASHBOARD_DATA\s*=\s*(\[[^\n]*\]);/m);
+      var rows;
+      if (typeof dataJsStr === 'string') {
+        var pairedTag = '<' + 'script src="./data.js"><' + '/script>';
+        if (htmlStr.indexOf(pairedTag) === -1) {
+          throw new Error('Paired dashboard shell missing ./data.js script tag');
+        }
+        var scriptRe = new RegExp('<' + 'script\\b[^>]*>([\\s\\S]*?)<' + '/script>', 'gi');
+        var sm;
+        while ((sm = scriptRe.exec(htmlStr)) !== null) {
+          if (/^\s*window\.DASHBOARD_DATA\s*=/m.test(sm[1])) {
+            throw new Error('Rule 1 paired shell isolation leak: unexpectedly inlines DASHBOARD_DATA');
+          }
+        }
+        var provComment = '';
+        var cmtRe = /<!--([\s\S]*?)-->/g;
+        var cm;
+        while ((cm = cmtRe.exec(htmlStr)) !== null) {
+          if (cm[1].indexOf('PROVENANCE') !== -1) {
+            provComment = cm[1];
+            break;
+          }
+        }
+        var rowsMatch = provComment && /^\s*Rows inlined\s*:\s*([0-9 \u00a0,]+)\s*$/m.exec(provComment);
+        var provRows = rowsMatch ? parseInt(rowsMatch[1].replace(/[^0-9]/g, ''), 10) : NaN;
+        if (provRows !== expectedCount) {
+          throw new Error('Paired dashboard provenance row count mismatch for audience ' + expectedAudience);
+        }
+        var nojsMatch = /<section class="nojs"[^>]*>[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(htmlStr);
+        if (nojsMatch) {
+          var trCount = (nojsMatch[1].match(/<tr\b/gi) || []).length;
+          if (trCount > Math.min(expectedCount, 8)) {
+            throw new Error('Paired dashboard no-JS preview holds more rows than audience count');
+          }
+        }
+        var dm = /^\s*window\.DASHBOARD_DATA\s*=\s*(\[[^\n]*\]);/m.exec(dataJsStr);
+        if (!dm) {
+          throw new Error('Missing window.DASHBOARD_DATA payload in paired data.js');
+        }
+        rows = JSON.parse(dm[1]);
+      } else {
+        rows = extractScriptPayload(htmlStr, /^\s*window\.DASHBOARD_DATA\s*=\s*(\[[^\n]*\]);/m);
+      }
       if (!Array.isArray(rows) || rows.length !== expectedCount) {
         throw new Error('Row count mismatch for audience ' + expectedAudience);
       }
@@ -1330,6 +1995,64 @@
         throw new Error('Rule 1 register isolation leak detected for audience ' + expectedAudience);
       }
     }
+  }
+
+  var SHA256_K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+
+  function sha256Hex(u8) {
+    var len = u8.length;
+    var bitLenHi = Math.floor(len / 0x20000000);
+    var bitLenLo = (len << 3) >>> 0;
+    var totalLen = (len + 9 + 63) & ~63;
+    var buf = new Uint8Array(totalLen);
+    buf.set(u8);
+    buf[len] = 0x80;
+    var dv = new DataView(buf.buffer);
+    dv.setUint32(totalLen - 8, bitLenHi, false);
+    dv.setUint32(totalLen - 4, bitLenLo, false);
+
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var w = new Uint32Array(64);
+
+    for (var off = 0; off < totalLen; off += 64) {
+      for (var i = 0; i < 16; i++) {
+        w[i] = dv.getUint32(off + (i << 2), false);
+      }
+      for (var j = 16; j < 64; j++) {
+        var s0 = ((w[j - 15] >>> 7) | (w[j - 15] << 25)) ^ ((w[j - 15] >>> 18) | (w[j - 15] << 14)) ^ (w[j - 15] >>> 3);
+        var s1 = ((w[j - 2] >>> 17) | (w[j - 2] << 15)) ^ ((w[j - 2] >>> 19) | (w[j - 2] << 13)) ^ (w[j - 2] >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (var t = 0; t < 64; t++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ ((~e) & g);
+        var temp1 = (h + S1 + ch + SHA256_K[t] + w[t]) >>> 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    var hs = [h0, h1, h2, h3, h4, h5, h6, h7];
+    var hex = '';
+    for (var k = 0; k < 8; k++) {
+      hex += hs[k].toString(16).padStart(8, '0');
+    }
+    return hex;
   }
 
   var CRC32_TABLE = (function () {
@@ -1435,27 +2158,60 @@
     return out;
   }
 
-  function buildSplitZip(byColOverride) {
+  function buildPairedZip() {
+    if (!state.rows.length) {
+      throw new Error(STUDIO_LANG === 'en' ? 'No data loaded.' : 'Ingen data lastet inn.');
+    }
+    var cfg = readExportConfig();
+    var enc = new TextEncoder();
+    var htmlName = cfg.titleSlug + '.html';
+    var bundle = buildDashboardBundle({
+      title: cfg.title,
+      reqBy: cfg.reqBy,
+      source: cfg.source,
+      builtIso: cfg.builtIso,
+      lang: cfg.lang,
+      mode: 'paired'
+    });
+    var htmlBytes = enc.encode(bundle.html);
+    var jsBytes = enc.encode(bundle.dataJs);
+    var warning = checkTier1Budget(htmlBytes.length + jsBytes.length, htmlName + ' + data.js');
+    var bytes = buildStoreZip([
+      { name: htmlName, content: htmlBytes },
+      { name: 'data.js', content: jsBytes }
+    ]);
+    return {
+      bytes: bytes,
+      filename: cfg.titleSlug + '-paired.zip',
+      htmlName: htmlName,
+      html: bundle.html,
+      dataJs: bundle.dataJs,
+      warning: warning
+    };
+  }
+
+  function buildSplitZip(byColOverride, includeAllOverride) {
     var byCol = byColOverride || elSplitBy.value || '';
     if (!byCol) {
       throw new Error(STUDIO_LANG === 'en' ? 'Choose an audience column first.' : 'Velg en målgruppekolonne først.');
     }
+    var includeAll = typeof includeAllOverride === 'boolean'
+      ? includeAllOverride
+      : Boolean(elSplitIncludeAll && elSplitIncludeAll.checked);
     var part = partitionRowsForSplit(state.rows, byCol);
-    var lang = elLang.value === 'en' ? 'en' : 'nb';
-    var shape = elShape.value === 'register' ? 'register' : 'dashboard';
-    var baseTitle = (elTitle.value || '').trim() || (lang === 'en' ? 'Standalone Report' : 'Selvstendig rapport');
-    var reqBy = (elRequestedBy.value || '').trim() || (lang === 'en' ? 'not stated' : 'ikke oppgitt');
-    var baseSource = (elSource.value || '').trim() || state.filename || 'data';
-    var builtIso = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    var htmlName = slugify(baseTitle, 'rapport') + '.html';
+    var cfg = readExportConfig();
+    var enc = new TextEncoder();
+    var htmlName = cfg.titleSlug + '.html';
+    var allSlug = includeAll ? (cfg.lang === 'en' ? '_all' : '_alle') : '';
 
     var zipEntries = [];
+    var warnings = [];
     var manifestLines = [
       'Tún Audience Split Manifest (sender-only — DO NOT share this parent archive)',
       '==========================================================================',
-      'Source     : ' + baseSource,
+      'Source     : ' + cfg.source,
       'Split by   : ' + byCol,
-      'Shape/Mode : ' + shape + ' (bundled, browser Studio)',
+      'Shape/Mode : ' + cfg.shape + ' (' + cfg.mode + ')',
       'Total rows : ' + state.rows.length + ' across ' + part.groups.length + ' audience folder(s)',
       '',
       'Rule 1: Unzip locally and share each subfolder ONLY with its own audience.',
@@ -1463,48 +2219,114 @@
     ];
     var folders = [];
 
+    function emitFolder(label, slug, rows, isolated) {
+      var audTitle = cfg.title + ' — ' + label;
+      var audSource = isolated
+        ? (cfg.source + ' (' + byCol + '=' + label + ')')
+        : (cfg.source + ' (' + label + ')');
+      var opts = {
+        title: audTitle,
+        reqBy: cfg.reqBy,
+        source: audSource,
+        builtIso: cfg.builtIso,
+        lang: cfg.lang,
+        mode: cfg.mode,
+        rows: rows,
+        excludeFilterCol: isolated ? byCol : null
+      };
+      var outBundle = cfg.shape === 'register'
+        ? { html: buildRegisterFromTemplate(opts), dataJs: '' }
+        : buildDashboardBundle(opts);
+      if (isolated) {
+        if (cfg.mode === 'paired') {
+          verifyAudienceHtmlIsolation(outBundle.html, cfg.shape, byCol, label, rows.length, outBundle.dataJs);
+        } else {
+          verifyAudienceHtmlIsolation(outBundle.html, cfg.shape, byCol, label, rows.length);
+        }
+      }
+      var htmlBytes = enc.encode(outBundle.html);
+      var jsBytes = cfg.mode === 'paired' ? enc.encode(outBundle.dataJs) : null;
+      var wMsg = checkTier1Budget(htmlBytes.length + (jsBytes ? jsBytes.length : 0), slug + '/' + htmlName);
+      if (wMsg) { warnings.push(wMsg); }
+
+      var filesArr = [htmlName];
+      var digests = {};
+      digests[htmlName] = sha256Hex(htmlBytes);
+      zipEntries.push({ name: slug + '/' + htmlName, content: htmlBytes });
+      if (jsBytes) {
+        filesArr.push('data.js');
+        digests['data.js'] = sha256Hex(jsBytes);
+        zipEntries.push({ name: slug + '/data.js', content: jsBytes });
+      }
+      var tag = isolated ? 'isolated' : 'ALL-AUDIENCES (leadership only)';
+      manifestLines.push('  ' + slug + '/  audience=' + JSON.stringify(label) + '  rows=' + rows.length + '  [' + tag + ']  files=' + filesArr.join(', '));
+      manifestLines.push('      sha256 ' + htmlName + ': ' + digests[htmlName]);
+      if (jsBytes) {
+        manifestLines.push('      sha256 data.js: ' + digests['data.js']);
+      }
+      folders.push({
+        audience: label,
+        folder: slug,
+        rows: rows.length,
+        file: htmlName,
+        files: filesArr,
+        isolated: isolated,
+        sha256: digests
+      });
+    }
+
     for (var i = 0; i < part.groups.length; i++) {
       var grp = part.groups[i];
-      var audTitle = baseTitle + ' — ' + grp.label;
-      var audSource = baseSource + ' (' + byCol + '=' + grp.label + ')';
-      var htmlStr = shape === 'register'
-        ? buildRegisterFromTemplate(audTitle, reqBy, audSource, builtIso, lang, grp.rows, byCol)
-        : buildDashboardFromTemplate(audTitle, reqBy, audSource, builtIso, lang, grp.rows, byCol);
-      verifyAudienceHtmlIsolation(htmlStr, shape, byCol, grp.label, grp.rows.length);
-      zipEntries.push({ name: grp.slug + '/' + htmlName, content: htmlStr });
-      manifestLines.push('  ' + grp.slug + '/  audience=' + JSON.stringify(grp.label) + '  rows=' + grp.rows.length + '  [isolated]  files=' + htmlName);
-      folders.push({ audience: grp.label, folder: grp.slug, rows: grp.rows.length, file: htmlName });
+      emitFolder(grp.label, grp.slug, grp.rows, true);
     }
+    if (includeAll) {
+      var allLabel = cfg.lang === 'en' ? 'All' : 'Alle';
+      emitFolder(allLabel, allSlug, state.rows, false);
+    }
+
     if (part.notes.length) {
       manifestLines.push('');
       for (var n = 0; n < part.notes.length; n++) {
         manifestLines.push('Note: ' + part.notes[n]);
       }
     }
-    zipEntries.push({ name: 'SPLIT-MANIFEST.txt', content: manifestLines.join('\n') + '\n' });
+    zipEntries.push({ name: 'SPLIT-MANIFEST.txt', content: enc.encode(manifestLines.join('\n') + '\n') });
     return {
       bytes: buildStoreZip(zipEntries),
-      filename: slugify(baseTitle, 'rapport') + '-split-' + slugify(byCol, 'split') + '.zip',
+      filename: cfg.titleSlug + '-split-' + slugify(byCol, 'split') + '.zip',
       audiences: part.groups.length,
       rows: state.rows.length,
-      folders: folders
+      mode: cfg.mode,
+      includeAll: includeAll,
+      allFolder: allSlug,
+      folders: folders,
+      warnings: warnings
     };
   }
 
   function buildArtefactHtml() {
     if (!state.rows.length) { return ''; }
-    var lang = elLang.value === 'en' ? 'en' : 'nb';
-    var shape = elShape.value === 'register' ? 'register' : 'dashboard';
-    var title = (elTitle.value || '').trim() || (lang === 'en' ? 'Standalone Report' : 'Selvstendig rapport');
-    var reqBy = (elRequestedBy.value || '').trim() || (lang === 'en' ? 'not stated' : 'ikke oppgitt');
-    var source = (elSource.value || '').trim() || state.filename || 'data';
-    var builtIso = new Date().toISOString().slice(0, 16).replace('T', ' ');
-    return shape === 'register'
-      ? buildRegisterFromTemplate(title, reqBy, source, builtIso, lang)
-      : buildDashboardFromTemplate(title, reqBy, source, builtIso, lang);
+    var cfg = readExportConfig();
+    var opts = {
+      title: cfg.title,
+      reqBy: cfg.reqBy,
+      source: cfg.source,
+      builtIso: cfg.builtIso,
+      lang: cfg.lang,
+      mode: 'bundled'
+    };
+    return cfg.shape === 'register'
+      ? buildRegisterFromTemplate(opts)
+      : buildDashboardBundle(opts).html;
   }
 
+  var previewDebounceTimer = null;
+
   function renderPreview() {
+    if (previewDebounceTimer !== null) {
+      clearTimeout(previewDebounceTimer);
+      previewDebounceTimer = null;
+    }
     var htmlStr = buildArtefactHtml();
     if (!htmlStr) {
       elPreviewEmpty.hidden = false;
@@ -1513,29 +2335,78 @@
     }
     elPreviewEmpty.hidden = true;
     elPreview.hidden = false;
-    elPreview.srcdoc = htmlStr;
+    elPreview.srcdoc = state.previewDark ? applyPreviewDark(htmlStr) : htmlStr;
+  }
+
+  function schedulePreviewRender() {
+    if (previewDebounceTimer !== null) {
+      clearTimeout(previewDebounceTimer);
+    }
+    previewDebounceTimer = setTimeout(function () {
+      previewDebounceTimer = null;
+      renderPreview();
+    }, 150);
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
   function handleFile(file) {
     if (!file) { return; }
+    var seq = ++state.loadSeq;
     var reader = new FileReader();
     if (/\.xlsx$/i.test(file.name)) {
       reader.onload = function () {
-        parseXlsxBuffer(reader.result).then(function (parsed) {
-          loadDataset(parsed.columns, parsed.rows, file.name);
+        if (seq !== state.loadSeq) { return; }
+        clearXlsxWorkbook();
+        parseXlsxWorkbook(reader.result, file.name).then(function (wb) {
+          if (seq !== state.loadSeq) { return; }
+          state.xlsxWorkbook = wb;
+          state.activeSheetIdx = -1;
+          populateSelect(elSheet, wb.sheets.map(function (sh, idx) {
+            return { value: String(idx), label: sh.name };
+          }), '');
+          elSheet.value = '0';
+          elFieldSheet.hidden = wb.sheets.length <= 1;
+          try {
+            var parsed = parseXlsxSheet(wb, 0);
+            var label = wb.sheets.length > 1 ? (wb.filename + ' (' + parsed.sheetName + ')') : wb.filename;
+            loadDataset(parsed.columns, parsed.rows, label);
+            state.activeSheetIdx = 0;
+          } catch (sheetErr) {
+            if (wb.sheets.length <= 1) {
+              clearXlsxWorkbook();
+            }
+            elStatus.classList.add('is-error');
+            elStatus.textContent = (STUDIO_LANG === 'en' ? 'Could not read .xlsx file: ' : 'Kunne ikke lese .xlsx-filen: ') + sheetErr.message;
+          }
         }).catch(function (err) {
+          if (seq !== state.loadSeq) { return; }
+          clearXlsxWorkbook();
+          elStatus.classList.add('is-error');
           elStatus.textContent = (STUDIO_LANG === 'en' ? 'Could not read .xlsx file: ' : 'Kunne ikke lese .xlsx-filen: ') + err.message;
         });
       };
       reader.readAsArrayBuffer(file);
       return;
     }
+    clearXlsxWorkbook();
     reader.onload = function () {
+      if (seq !== state.loadSeq) { return; }
       try {
         var text = String(reader.result || '');
         var parsed = /\.json$/i.test(file.name) ? parseJsonInput(text) : parseDelimited(text);
         loadDataset(parsed.columns, parsed.rows, file.name);
       } catch (err) {
+        elStatus.classList.add('is-error');
         elStatus.textContent = (STUDIO_LANG === 'en' ? 'Could not read file: ' : 'Kunne ikke lese filen: ') + err.message;
       }
     };
@@ -1548,7 +2419,9 @@
 
   elFileInput.addEventListener('change', function () {
     if (elFileInput.files && elFileInput.files[0]) {
-      handleFile(elFileInput.files[0]);
+      var chosen = elFileInput.files[0];
+      elFileInput.value = '';
+      handleFile(chosen);
     }
   });
 
@@ -1569,7 +2442,25 @@
     }
   });
 
+  elSheet.addEventListener('change', function () {
+    if (!state.xlsxWorkbook) { return; }
+    var idx = Number(elSheet.value || '0');
+    try {
+      var parsed = parseXlsxSheet(state.xlsxWorkbook, idx);
+      loadDataset(parsed.columns, parsed.rows, state.xlsxWorkbook.filename + ' (' + parsed.sheetName + ')');
+      state.activeSheetIdx = idx;
+    } catch (err) {
+      if (state.activeSheetIdx >= 0) {
+        elSheet.value = String(state.activeSheetIdx);
+      }
+      elStatus.classList.add('is-error');
+      elStatus.textContent = (STUDIO_LANG === 'en' ? 'Could not read worksheet: ' : 'Kunne ikke lese regnearket: ') + err.message;
+    }
+  });
+
   elDemoBtn.addEventListener('click', function () {
+    state.loadSeq++;
+    clearXlsxWorkbook();
     var cols = Object.keys(DEMO_ROWS[0]);
     var copy = DEMO_ROWS.map(function (r) { return Object.assign({}, r); });
     loadDataset(cols, copy, STUDIO_LANG === 'en' ? 'nordic-sales-demo.csv' : 'nordisk-salgsdemo.csv');
@@ -1577,59 +2468,138 @@
 
   [elTitle, elRequestedBy, elSource].forEach(function (inp) {
     inp.addEventListener('input', function () {
-      elSplitStatus.textContent = '';
-      elSplitStatus.classList.remove('is-error');
-      renderPreview();
+      clearExportStatus();
+      schedulePreviewRender();
     });
   });
 
-  [elLang, elShape, elDim, elMeasure, elTime, elFilter].forEach(function (sel) {
+  [elLang, elShape, elMode, elDim, elMeasure, elTime].forEach(function (sel) {
     sel.addEventListener('change', function () {
-      elSplitStatus.textContent = '';
-      elSplitStatus.classList.remove('is-error');
+      clearExportStatus();
       updateShapeFields();
       renderPreview();
     });
   });
 
+  elAccentOn.addEventListener('change', function () {
+    elAccentControls.hidden = !elAccentOn.checked;
+    updateAccentWarning();
+    clearExportStatus();
+    renderPreview();
+  });
+
+  function handleAccentColorChange() {
+    elAccentHex.textContent = (elAccent.value || DEFAULT_ACCENT).toUpperCase();
+    updateAccentWarning();
+    clearExportStatus();
+    renderPreview();
+  }
+
+  elAccent.addEventListener('input', handleAccentColorChange);
+  elAccent.addEventListener('change', handleAccentColorChange);
+
+  elAccentReset.addEventListener('click', function () {
+    elAccent.value = DEFAULT_ACCENT;
+    elAccentHex.textContent = DEFAULT_ACCENT;
+    elAccentOn.checked = false;
+    elAccentControls.hidden = true;
+    updateAccentWarning();
+    clearExportStatus();
+    renderPreview();
+  });
+
   elSplitBy.addEventListener('change', function () {
     elSplitBtn.disabled = !state.rows.length || !elSplitBy.value;
-    elSplitStatus.textContent = '';
-    elSplitStatus.classList.remove('is-error');
+    clearExportStatus();
+  });
+
+  elSplitIncludeAll.addEventListener('change', function () {
+    clearExportStatus();
+  });
+
+  elPreviewMobileBtn.addEventListener('click', function () {
+    state.previewMobile = !state.previewMobile;
+    elPreviewMobileBtn.setAttribute('aria-pressed', state.previewMobile ? 'true' : 'false');
+    elPreviewStage.classList.toggle('is-mobile', state.previewMobile);
+    elPreview.classList.toggle('is-mobile', state.previewMobile);
+  });
+
+  elPreviewDarkBtn.addEventListener('click', function () {
+    state.previewDark = !state.previewDark;
+    elPreviewDarkBtn.setAttribute('aria-pressed', state.previewDark ? 'true' : 'false');
+    renderPreview();
+  });
+
+  elJumpPreviewBtn.addEventListener('click', function () {
+    var target = document.getElementById('preview-heading');
+    if (target) {
+      if (target.scrollIntoView) {
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      }
+      if (target.focus) {
+        target.focus({ preventScroll: true });
+      }
+    }
   });
 
   elDownload.addEventListener('click', function () {
-    var htmlStr = buildArtefactHtml();
-    if (!htmlStr) { return; }
-    var slug = slugify(elTitle.value || 'tun-artefact', 'tun-artefact');
-    var blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = slug + '.html';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    elDownloadStatus.textContent = '';
+    elDownloadStatus.classList.remove('is-error', 'is-warn');
+    try {
+      var cfg = readExportConfig();
+      if (cfg.shape === 'dashboard' && cfg.mode === 'paired') {
+        var pkg = buildPairedZip();
+        triggerBlobDownload(new Blob([pkg.bytes], { type: 'application/zip' }), pkg.filename);
+        if (pkg.warning) {
+          elDownloadStatus.classList.add('is-warn');
+          elDownloadStatus.textContent = pkg.warning;
+        } else {
+          elDownloadStatus.textContent = STUDIO_LANG === 'en'
+            ? 'Saved ' + pkg.filename + ' (' + pkg.htmlName + ' + data.js). Unzip into one folder and replace data.js to update.'
+            : 'Lagret ' + pkg.filename + ' (' + pkg.htmlName + ' + data.js). Pakk ut i én mappe og bytt ut data.js for å oppdatere.';
+        }
+        return;
+      }
+      var htmlStr = buildArtefactHtml();
+      if (!htmlStr) { return; }
+      var fileName = cfg.titleSlug + '.html';
+      var warn = checkTier1Budget(utf8ByteLength(htmlStr), fileName);
+      triggerBlobDownload(new Blob([htmlStr], { type: 'text/html;charset=utf-8' }), fileName);
+      if (warn) {
+        elDownloadStatus.classList.add('is-warn');
+        elDownloadStatus.textContent = warn;
+      }
+    } catch (err) {
+      elDownloadStatus.classList.add('is-error');
+      elDownloadStatus.textContent = err.message;
+    }
   });
 
   elSplitBtn.addEventListener('click', function () {
     try {
       var res = buildSplitZip();
-      var blob = new Blob([res.bytes], { type: 'application/zip' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = res.filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      elSplitStatus.classList.remove('is-error');
-      elSplitStatus.textContent = STUDIO_LANG === 'en'
-        ? 'Built ' + res.audiences + ' isolated audience folder(s) (' + res.rows + ' rows) in ' + res.filename + '. Unzip locally and share each subfolder only with its own audience.'
-        : 'Bygget ' + res.audiences + ' isolerte målgruppemapper (' + res.rows + ' rader) i ' + res.filename + '. Pakk ut lokalt og del hver undermappe kun med sin egen målgruppe.';
+      triggerBlobDownload(new Blob([res.bytes], { type: 'application/zip' }), res.filename);
+      elSplitStatus.classList.remove('is-error', 'is-warn');
+      var allNote = res.allFolder
+        ? (STUDIO_LANG === 'en' ? ' + leadership ' + res.allFolder + '/ folder' : ' + ' + res.allFolder + '/-mappe for ledelse')
+        : '';
+      var baseMsg = STUDIO_LANG === 'en'
+        ? 'Built ' + res.audiences + ' isolated audience folder(s)' + allNote + ' (' + res.rows + ' rows, ' + res.mode + ') in ' + res.filename + '. Unzip locally and share each subfolder only with its own audience.'
+        : 'Bygget ' + res.audiences + ' isolerte målgruppemapper' + allNote + ' (' + res.rows + ' rader, ' + res.mode + ') i ' + res.filename + '. Pakk ut lokalt og del hver undermappe kun med sin egen målgruppe.';
+      if (res.warnings.length) {
+        var warnSummary = res.warnings.length === 1
+          ? res.warnings[0]
+          : (STUDIO_LANG === 'en'
+            ? res.warnings.length + ' size warnings (first: ' + res.warnings[0] + ')'
+            : res.warnings.length + ' størrelsesadvarsler (første: ' + res.warnings[0] + ')');
+        elSplitStatus.classList.add('is-warn');
+        elSplitStatus.textContent = baseMsg + ' ' + warnSummary;
+      } else {
+        elSplitStatus.textContent = baseMsg;
+      }
     } catch (err) {
+      elSplitStatus.classList.remove('is-warn');
       elSplitStatus.classList.add('is-error');
       elSplitStatus.textContent = err.message;
     }
@@ -1637,14 +2607,36 @@
 
   window.__TUN_STUDIO_BUILD__ = buildArtefactHtml;
   window.__TUN_STUDIO_VERIFY_ISOLATION__ = verifyAudienceHtmlIsolation;
-  window.__TUN_STUDIO_SPLIT_ZIP__ = function (byCol) {
-    var res = buildSplitZip(byCol);
+  window.__TUN_STUDIO_CHECK_BUDGET__ = function (byteLenOrStr, label) {
+    var bytes = typeof byteLenOrStr === 'number' ? byteLenOrStr : utf8ByteLength(String(byteLenOrStr));
+    return {
+      bytes: bytes,
+      warning: checkTier1Budget(bytes, label || 'artefact.html')
+    };
+  };
+  window.__TUN_STUDIO_BUILD_PAIRED_ZIP__ = function () {
+    var res = buildPairedZip();
+    return {
+      bytes: Array.from(res.bytes),
+      filename: res.filename,
+      htmlName: res.htmlName,
+      html: res.html,
+      dataJs: res.dataJs,
+      warning: res.warning
+    };
+  };
+  window.__TUN_STUDIO_SPLIT_ZIP__ = function (byCol, includeAll) {
+    var res = buildSplitZip(byCol, includeAll);
     return {
       bytes: Array.from(res.bytes),
       filename: res.filename,
       audiences: res.audiences,
       rows: res.rows,
-      folders: res.folders
+      mode: res.mode,
+      includeAll: res.includeAll,
+      allFolder: res.allFolder,
+      folders: res.folders,
+      warnings: res.warnings
     };
   };
 })();
