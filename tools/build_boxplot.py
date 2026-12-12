@@ -20,6 +20,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -114,9 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     px = lambda val: GUTTER + (val - low + air) / (high - low + 2 * air) * PLOT_W
 
     height = PAD_T + ROW_H * len(order) + 46
-    svg = [f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="bx-t bx-d">',
-           f'<title id="bx-t">{html.escape(t["svg_title"])}</title>',
-           f'<desc id="bx-d">{html.escape(i18n.fill(t["svg_desc"], n=len(order), value=args.value))}</desc>']
+    svg = tun_svg.svg_open(
+        W, height, "bx", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(order), value=args.value),
+    )
     for i in range(5):
         val = low - air + (high - low + 2 * air) * i / 4
         x = px(val)
@@ -152,7 +154,6 @@ def main(argv: list[str] | None = None) -> int:
              t["note_n"]]
     if skipped:
         notes.append(i18n.fill(t["skipped"], n=skipped))
-    notes_html = "".join(f"<li>{html.escape(n)}</li>" for n in notes)
 
     trows = [
         f"<tr><td>{html.escape(n)}</td>"
@@ -167,8 +168,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), i18n.fill(t["caption"], groups=len(order))),
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{notes_html}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(
             t["head_table"],
             [(t["col_group"], False), (t["col_n"], True), (t["col_low"], True), (t["col_q1"], True),

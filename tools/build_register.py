@@ -44,7 +44,6 @@ import csv
 import html
 import json
 import pathlib
-import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -393,11 +392,7 @@ def main(argv: list[str] | None = None) -> int:
     }
     # Match the template once. Caller text may itself look like a placeholder; rescanning
     # it could put JSON quotes into an already escaped HTML attribute.
-    pattern = r"\{\{([A-Z0-9_]+)\}\}"
-    missing = set(re.findall(pattern, template)) - replacements.keys()
-    if missing:
-        die(f"template placeholders not substituted: {sorted(missing)}")
-    page = re.sub(pattern, lambda match: replacements[match[1]], template)
+    page = tun_core.fill_template(template, replacements)
 
     if args.annotate:
         # The review round trip (docs/31). A register is the artefact most likely to come

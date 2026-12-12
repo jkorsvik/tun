@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt, largest_remainder  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -160,11 +161,11 @@ def main(argv: list[str] | None = None) -> int:
     height = TOP + PLOT_H + NAME_TOP + NAME_LINE + AXIS_H
     col = (W - LEFT - RIGHT) / len(periods)
     bar = col * BAR_SHARE
-    svg = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="cs-t cs-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="cs-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="cs-d">{html.escape(i18n.fill(t["svg_desc"], periods=len(periods), bands=len(bands)))}</desc>',
-    ]
+    svg = tun_svg.svg_open(
+        W, height, "cs", t["svg_title"],
+        i18n.fill(t["svg_desc"], periods=len(periods), bands=len(bands)),
+        preserve="xMinYMin meet",
+    )
     for pct in (0, 25, 50, 75, 100):
         y = TOP + PLOT_H - pct / 100 * PLOT_H
         svg.append(f'<line class="cs-grid" x1="{LEFT}" y1="{y:.1f}" x2="{W - RIGHT}" y2="{y:.1f}"/>')
@@ -214,17 +215,17 @@ def main(argv: list[str] | None = None) -> int:
         cells = "".join(f'<td class="num">{share_text(band["shares"][w] / 10, lang)}<span class="lvl">{fmt(band["value"][w], lang, dec)}</span></td>' for w in periods)
         trows.append(f'      <tr><th scope="row"><span class="dot {sw}" aria-hidden="true"></span>{html.escape(band["name"])}{tag}</th>{cells}</tr>')
     tot_cells = "".join(f'<td class="num">{html.escape(share_text(100.0, lang))}<span class="lvl">{fmt(totals[w], lang, dec)}</span></td>' for w in periods)
-    thead = f'<th scope="col">{html.escape(t["col_cat"])}</th>' + "".join(f'<th scope="col" class="num">{html.escape(w)}</th>' for w in periods)
     legend = '<ul class="legend">' + "".join(
         f'<li><span class="sw cs-{b["slot"]}"></span>{html.escape(b["name"])} <span class="lg-share">{html.escape(share_text(b["shares"][periods[-1]] / 10, lang))}</span></li>'
         for b in bands
     ) + "</ul>"
     rest_note = f'  <p class="note">{html.escape(i18n.fill(t["rest_note"], n=len(rest), drawn=len(drawn)))}</p>' if rest else ""
-    tbl_html = (
-        f'  <h2 id="tbl-h">{html.escape(t["head_table"])}</h2>\n'
-        f'  <table aria-labelledby="tbl-h">\n    <caption>{html.escape(t["table_caption"])}</caption>\n'
-        f'    <thead><tr>{thead}</tr></thead>\n    <tbody>\n' + "\n".join(trows) + "\n    </tbody>\n"
-        f'    <tfoot><tr><th scope="row">{html.escape(t["row_total"])}</th>{tot_cells}</tr></tfoot>\n  </table>'
+    tbl_html = static_page.table_section(
+        t["head_table"],
+        [(t["col_cat"], False), *((w, True) for w in periods)],
+        trows,
+        caption=t["table_caption"],
+        foot_html=f'<tr><th scope="row">{html.escape(t["row_total"])}</th>{tot_cells}</tr>',
     )
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), f"{i18n.fill(t['caption'], measure=args.measure, cat=args.cat)} {t['caption_rounding']}", legend_html=legend),

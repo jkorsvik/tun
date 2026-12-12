@@ -29,15 +29,19 @@ hides one either.
 """
 from __future__ import annotations
 
+import contextlib
+import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-TOOLS = ROOT / "tools"
-sys.path.insert(0, str(TOOLS))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+ROOT = _harness.ROOT
+TOOLS = _harness.TOOLS
 import tun_brand  # noqa: E402
 TEMPLATE = ROOT / "templates" / "single-file-dashboard.html"
 CSV = ROOT / "examples" / "01-hello-dashboard" / "salgsdata.csv"
@@ -65,12 +69,29 @@ def skip(label: str) -> None:
     print(f"  SKIP {label} — playwright not installed. Run: {WITH_BROWSER}")
 
 
-def run(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *args], capture_output=True, text=True,
-                          cwd=ROOT, timeout=120)
+@contextlib.contextmanager
+def _block_playwright():
+    """Make `from playwright.sync_api import ...` raise ModuleNotFoundError under TUN_NO_BROWSER=1."""
+    saved = {k: sys.modules.get(k) for k in ("playwright", "playwright.sync_api")}
+    sys.modules["playwright"] = None  # type: ignore[assignment]
+    sys.modules["playwright.sync_api"] = None  # type: ignore[assignment]
+    try:
+        yield
+    finally:
+        for k, old in saved.items():
+            if old is None:
+                sys.modules.pop(k, None)
+            else:
+                sys.modules[k] = old
 
 
-def build(template: pathlib.Path, out: pathlib.Path) -> subprocess.CompletedProcess:
+def _run_verify(tool_file: str, target: pathlib.Path, *, no_browser: bool) -> subprocess.CompletedProcess[str]:
+    ctx = _block_playwright() if no_browser else contextlib.nullcontext()
+    with ctx:
+        return _harness.run_script_inproc(TOOLS / tool_file, [str(target), "--no-screenshots"])
+
+
+def build(template: pathlib.Path, out: pathlib.Path) -> subprocess.CompletedProcess[str]:
     """Build a dashboard from an arbitrary template copy, via a patched tool copy."""
     tool = out.parent / "build_dashboard.py"
     src = (TOOLS / "build_dashboard.py").read_text(encoding="utf-8")
@@ -90,10 +111,13 @@ def build(template: pathlib.Path, out: pathlib.Path) -> subprocess.CompletedProc
                 f"tools/build_dashboard.py no longer contains exactly one:\n  {old}\n"
                 "This test redirects that line; update the test with the tool.")
         src = src.replace(old, new)
-    tool.write_text(src, encoding="utf-8")
-    return run([str(tool), "--data", str(CSV), "--title", "t",
-                "--dimension", "Produkt", "--measure", "Belop", "--time", "Maaned",
-                "--out", str(out)])
+    return _harness.run_script_inproc(
+        tool,
+        ["--data", str(CSV), "--title", "t",
+         "--dimension", "Produkt", "--measure", "Belop", "--time", "Maaned",
+         "--out", str(out)],
+        source=src,
+    )
 
 
 def failure_lines(stdout: str) -> list[str]:
@@ -126,6 +150,11 @@ def main() -> int:
         print(f"FAIL: fixture data missing: {CSV}")
         return 1
 
+    no_browser = os.environ.get("TUN_NO_BROWSER") == "1"
+    if not no_browser and _harness.has_playwright():
+        import pw_pool
+        pw_pool.activate()
+
     with tempfile.TemporaryDirectory() as td:
         tmp = pathlib.Path(td)
         original = TEMPLATE.read_text(encoding="utf-8")
@@ -137,16 +166,16 @@ def main() -> int:
         clean_tpl = tmp / "clean-template.html"
         clean_tpl.write_text(original, encoding="utf-8")
         r = build(clean_tpl, clean)
-        check("baseline: unmutated template builds", r.returncode == 0, r.stderr.strip()[:120])
+        check("baseline: unmutated template builds", r.returncode == 0, (r.stderr or "").strip()[:120])
 
-        r = run([str(TOOLS / "verify_standalone_core.py"), str(clean)])
-        v, real = verdict(r.returncode, r.stdout)
+        r = _run_verify("verify_standalone_core.py", clean, no_browser=no_browser)
+        v, real = verdict(r.returncode, r.stdout or "")
         if v == "blocked":
             check("baseline: unmutated artefact passes the static generic checks", True)
             skip("baseline: browser half of the generic checks")
         else:
             check("baseline: unmutated artefact passes the generic checks",
-                  v == "pass", r.stdout.strip()[-160:])
+                  v == "pass", (r.stdout or "").strip()[-160:])
 
         # ── M1: a token the builder does not know about ────────────────────
         # The old check iterated its own substitution keys, so this was invisible
@@ -156,7 +185,7 @@ def main() -> int:
                           encoding="utf-8")
         r = build(m1_tpl, tmp / "m1.html")
         check("M1: builder rejects a {{TOKEN}} outside its own key list",
-              r.returncode != 0 and "UNKNOWN_TOKEN" in (r.stdout + r.stderr),
+              r.returncode != 0 and "UNKNOWN_TOKEN" in ((r.stdout or "") + (r.stderr or "")),
               f"exit={r.returncode}")
 
         # ── M2: the row-25 literal, reintroduced as prose ───────────────────
@@ -173,8 +202,8 @@ def main() -> int:
             check("M2: the trap does not stop the build (only the gate catches it)",
                   r.returncode == 0, f"exit={r.returncode}")
 
-            r = run([str(TOOLS / "verify_dashboard.py"), str(m2_out)])
-            v, bullets = verdict(r.returncode, r.stdout)
+            r = _run_verify("verify_dashboard.py", m2_out, no_browser=no_browser)
+            v, bullets = verdict(r.returncode, r.stdout or "")
             # Without a browser the gate fails anyway, so "it failed" proves nothing;
             # it must fail on something other than the missing browser.
             check("M2: publish gate rejects it", v == "fail", f"exit={r.returncode}, {v}")
@@ -183,14 +212,14 @@ def main() -> int:
             # Fires alone: otherwise a future regression in this check would stay
             # hidden behind whichever neighbouring check happens to fail too.
             check("M2: and it fired alone", len(bullets) == 1, f"{len(bullets)} failures: {bullets}")
-            if BLOCKED in r.stdout:
+            if BLOCKED in (r.stdout or ""):
                 skip("M2: alone among the browser checks too")
 
         # ── M3: the gate must not fire on a clean file ─────────────────────
-        r = run([str(TOOLS / "verify_dashboard.py"), str(clean)])
+        r = _run_verify("verify_dashboard.py", clean, no_browser=no_browser)
         check("M3: no false positive on the unmutated artefact",
-              r.returncode == 0 or not any("no-stray-script" in b for b in failure_lines(r.stdout)),
-              r.stdout.strip()[-200:])
+              r.returncode == 0 or not any("no-stray-script" in b for b in failure_lines(r.stdout or "")),
+              (r.stdout or "").strip()[-200:])
 
         # ── M3b: the SKIP path cannot swallow a real failure ───────────────
         # verdict() is what turns a missing browser into SKIP. Pin it on gate output

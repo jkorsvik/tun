@@ -20,6 +20,8 @@ sys.path.insert(0, str(HERE))
 import build_stamp  # noqa: E402
 import i18n  # noqa: E402
 import static_page  # noqa: E402
+import tun_svg  # noqa: E402
+from static_page import MONTH_EN, MONTH_NB, fmt_date  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
@@ -29,8 +31,6 @@ MAX_SPAN_DAYS = 365 * 40
 W, LABEL_W, MAX_LABEL, PAD_R, AXIS_H, GROUP_H, ROW_H, BAR_H = 1000, 300, 34, 16, 30, 26, 30, 16
 TICK_WORDS = {"days": "ticks_days", "weeks": "ticks_weeks",
               "months": "ticks_months", "quarters": "ticks_quarters"}
-MONTH_NB = ("jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des")
-MONTH_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 SHAPE_CSS = """:root{--bar:var(--brand);--grid:var(--rule);--today:var(--bad-ink)}
 .tl-grid{stroke:var(--grid);stroke-width:1}
@@ -46,14 +46,7 @@ DARK_CSS = """  :root:not([data-theme]){--bar:var(--palette-accent-light)}
 
 
 def parse_date(value: str, where: str) -> dt.date:
-    try:
-        return dt.date.fromisoformat(value.strip())
-    except ValueError:
-        die(f"{where}: {value!r} is not a date. Write it as YYYY-MM-DD (2026-10-24).")
-
-
-def iso_date(day: dt.date, nb: bool) -> str:
-    return f"{day.day:02d}.{day.month:02d}.{day.year}" if nb else f"{day.day} {MONTH_EN[day.month - 1]} {day.year}"
+    return static_page.parse_date(value, where, hint="Write it as YYYY-MM-DD (2026-10-24).")
 
 
 def load(path: pathlib.Path, cols: dict[str, str]) -> list[dict]:
@@ -66,8 +59,8 @@ def load(path: pathlib.Path, cols: dict[str, str]) -> list[dict]:
             continue
         start = parse_date(str(row.get(cols["start"]) or ""), f"{path.name}:{i} start")
         end = parse_date(str(row.get(cols["end"]) or ""), f"{path.name}:{i} end")
-        if len(task) > MAX_LABEL:
-            die(f"{path.name}:{i}: {task!r} is {len(task)} characters; past {MAX_LABEL} overlaps the bars.")
+        tun_svg.check_max_label(task, MAX_LABEL, f"{path.name}:{i}",
+                                subject=repr(task), sep=";", reason=f"past {MAX_LABEL} overlaps the bars.")
         if end < start:
             die(f"{path.name}:{i} ({task}): ends {end} before it starts {start}.")
         parsed.append({
@@ -123,7 +116,8 @@ def tick_label(day: dt.date, unit: str, nb: bool) -> str:
 
 
 def draw(rows: list[dict], ticks: list[dt.date], unit: str, today: dt.date | None, t: dict) -> str:
-    nb = t["html_lang"] == "nb"
+    lang = t["html_lang"]
+    nb = lang == "nb"
     dom_start = min(min(r["start"] for r in rows), ticks[0] if ticks else rows[0]["start"])
     dom_end = max(max(r["end"] for r in rows), ticks[-1] if ticks else rows[0]["end"])
     span = max(1, (dom_end - dom_start).days)
@@ -138,11 +132,11 @@ def draw(rows: list[dict], ticks: list[dt.date], unit: str, today: dt.date | Non
             order.append(r["group"])
 
     height = AXIS_H + sum(GROUP_H + ROW_H * len(per_group[g]) for g in order) + 18
-    parts = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="tl-t tl-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="tl-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="tl-d">{html.escape(i18n.fill(t["svg_desc"], n=len(rows), **{"from": iso_date(dom_start, nb), "to": iso_date(dom_end, nb)}))}</desc>',
-    ]
+    parts = tun_svg.svg_open(
+        W, height, "tl", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(rows), **{"from": fmt_date(dom_start, lang), "to": fmt_date(dom_end, lang)}),
+        preserve="xMinYMin meet",
+    )
     spacing = plot / max(1, len(ticks) - 1) if len(ticks) > 1 else plot
     step = max(1, int(64 / spacing + 0.999)) if spacing else 1
     labelled = set(range(0, len(ticks), step))
@@ -171,7 +165,7 @@ def draw(rows: list[dict], ticks: list[dt.date], unit: str, today: dt.date | Non
             parts.append(
                 f'<rect class="tl-bar" x="{x1:.1f}" y="{y + (ROW_H - BAR_H) / 2:.1f}" '
                 f'width="{max(3.0, x2 - x1):.1f}" height="{BAR_H}"><title>{html.escape(r["task"])}: '
-                f'{iso_date(r["start"], nb)} – {iso_date(r["end"], nb)}</title></rect>'
+                f'{fmt_date(r["start"], lang)} – {fmt_date(r["end"], lang)}</title></rect>'
             )
             if x2 + 70 < W - PAD_R:
                 parts.append(f'<text class="tl-days" x="{x2 + 6:.1f}" y="{y + 20}">{(r["end"] - r["start"]).days + 1}</text>')
@@ -197,7 +191,6 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-today", action="store_true")
     args = ap.parse_args(argv)
     t = i18n.load(STRINGS, args.lang)
-    nb = args.lang == "nb"
 
     rows = load(args.data, {"task": args.task_col, "start": args.start_col, "end": args.end_col,
                             "group": args.group_col, "owner": args.owner_col, "status": args.status_col})
@@ -223,8 +216,8 @@ def main(argv: list[str] | None = None) -> int:
     legend_items.append(f'<span><i class="swatch" style="background:var(--bar)"></i>{html.escape(t["legend_row"])}</span>')
 
     trows = [
-        f"<tr><td>{html.escape(r['task'])}</td><td>{iso_date(r['start'], nb)}</td>"
-        f"<td>{iso_date(r['end'], nb)}</td><td class=\"num\">{(r['end'] - r['start']).days + 1}</td>"
+        f"<tr><td>{html.escape(r['task'])}</td><td>{fmt_date(r['start'], args.lang)}</td>"
+        f"<td>{fmt_date(r['end'], args.lang)}</td><td class=\"num\">{(r['end'] - r['start']).days + 1}</td>"
         f"<td>{html.escape(r['group'] or t['unknown'])}</td>"
         f"<td>{html.escape(r['owner'] or t['unknown'])}</td>"
         f"<td>{html.escape(r['status'] or t['unknown'])}</td></tr>"
@@ -240,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
             trows, caption=t["table_caption"],
         ),
     ])
-    span_kw = {"from": iso_date(dom_start, nb), "to": iso_date(dom_end, nb)}
+    span_kw = {"from": fmt_date(dom_start, args.lang), "to": fmt_date(dom_end, args.lang)}
     source_line = i18n.fill(t["source_line"], name=args.source or args.data.name, rows=len(rows), **span_kw)
     data = static_page.finish_page(
         args, t,

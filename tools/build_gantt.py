@@ -19,6 +19,8 @@ sys.path.insert(0, str(HERE))
 
 import i18n  # noqa: E402
 import static_page  # noqa: E402
+import tun_svg  # noqa: E402
+from static_page import MONTH_EN, MONTH_NB, fmt_date, parse_date  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "static-page.html"
@@ -26,8 +28,6 @@ STRINGS = "gantt"
 MAX_TASKS, MAX_LABEL = 28, 46
 W, GUTTER, SLIPW, PAD_R, PAD_T, ROW_H, BAR_H = 820, 210, 74, 16, 60, 46, 9
 PLOT_W = W - GUTTER - SLIPW - PAD_R
-MONTH_NB = ("jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des")
-MONTH_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 STATE_KEY = {"late": "state_late", "early": "state_early", "ontime": "state_ontime",
              "running": "state_running", "notstarted": "state_notstarted"}
 
@@ -40,17 +40,6 @@ SHAPE_CSS = """.gt-grid{stroke:var(--rule);stroke-width:1}
 .gt-actual{fill:var(--brand)}
 .gt-running{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}
 .gt-today{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 3}"""
-
-
-def parse_date(value: str, where: str) -> dt.date:
-    try:
-        return dt.date.fromisoformat(value.strip())
-    except ValueError:
-        die(f"{where}: {value!r} is not a date. Write it as YYYY-MM-DD.")
-
-
-def fmt_date(day: dt.date, nb: bool) -> str:
-    return f"{day.day:02d}.{day.month:02d}.{day.year}" if nb else f"{day.day} {MONTH_EN[day.month - 1]} {day.year}"
 
 
 def state_of(row: dict) -> str:
@@ -75,8 +64,7 @@ def load(path: pathlib.Path, cols: dict[str, str]) -> tuple[list[dict], int]:
         if not task:
             skipped += 1
             continue
-        if len(task) > MAX_LABEL:
-            die(f"{path.name}:{i}: the task name is {len(task)} characters, past the {MAX_LABEL} ceiling.")
+        tun_svg.check_max_label(task, MAX_LABEL, f"{path.name}:{i}", subject="the task name")
         ps = parse_date(str(row.get(cols["start"]) or ""), f"{path.name}:{i} start")
         pe = parse_date(str(row.get(cols["end"]) or ""), f"{path.name}:{i} end")
         if pe < ps:
@@ -125,9 +113,10 @@ def main(argv: list[str] | None = None) -> int:
     px = lambda day: GUTTER + (day - first).days / span * PLOT_W
 
     height = PAD_T + ROW_H * len(rows) + 44
-    svg = [f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="gt-t gt-d">',
-           f'<title id="gt-t">{html.escape(t["svg_title"])}</title>',
-           f'<desc id="gt-d">{html.escape(i18n.fill(t["svg_desc"], n=len(rows), first=fmt_date(first, nb), last=fmt_date(last, nb), plan=args.start))}</desc>']
+    svg = tun_svg.svg_open(
+        W, height, "gt", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(rows), first=fmt_date(first, args.lang), last=fmt_date(last, args.lang), plan=args.start),
+    )
 
     ticks: list[tuple[dt.date, str]] = []
     if span <= 84:
@@ -190,7 +179,6 @@ def main(argv: list[str] | None = None) -> int:
     notes = [t["note_bars"], t["note_slip"], t["note_unfinished"], t["note_order"], t["note_dates"]]
     if skipped:
         notes.append(i18n.fill(t["skipped"], n=skipped))
-    notes_html = "".join(f"<li>{html.escape(n)}</li>" for n in notes)
 
     trows = []
     for row in rows:
@@ -198,17 +186,16 @@ def main(argv: list[str] | None = None) -> int:
         sign = "" if not slip else ("\u2212" if slip < 0 else "+")
         trows.append(
             f"<tr><td>{html.escape(row['task'])}</td>"
-            f'<td class="num">{html.escape(fmt_date(row["plan_start"], nb))}</td>'
-            f'<td class="num">{html.escape(fmt_date(row["plan_end"], nb))}</td>'
-            f'<td class="num">{html.escape(fmt_date(row["act_start"], nb)) if row["act_start"] else "–"}</td>'
-            f'<td class="num">{html.escape(fmt_date(row["act_end"], nb)) if row["act_end"] else "–"}</td>'
+            f'<td class="num">{html.escape(fmt_date(row["plan_start"], args.lang))}</td>'
+            f'<td class="num">{html.escape(fmt_date(row["plan_end"], args.lang))}</td>'
+            f'<td class="num">{html.escape(fmt_date(row["act_start"], args.lang)) if row["act_start"] else "–"}</td>'
+            f'<td class="num">{html.escape(fmt_date(row["act_end"], args.lang)) if row["act_end"] else "–"}</td>'
             f'<td class="num">{html.escape(sign + str(abs(slip))) if slip is not None else "–"}</td>'
             f'<td>{html.escape(t[STATE_KEY[state_of(row)]])}</td></tr>'
         )
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), t["caption"]),
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{notes_html}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(
             t["head_table"],
             [(t["col_task"], False), (t["col_plan_start"], True), (t["col_plan_end"], True),
@@ -220,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     source = args.source or NOT_STATED
     data = static_page.finish_page(
         args, t,
-        subtitle=i18n.fill(t["sub_line"], n=len(rows), first=fmt_date(first, nb), last=fmt_date(last, nb)),
+        subtitle=i18n.fill(t["sub_line"], n=len(rows), first=fmt_date(first, args.lang), last=fmt_date(last, args.lang)),
         records_line=f"{len(rows)} tasks, a planned and an actual bar per task",
         source_line=i18n.fill(t["source_line"], name=source, rows=len(rows) + skipped),
         main_html=main_html,

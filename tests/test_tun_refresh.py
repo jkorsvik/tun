@@ -5,7 +5,6 @@
 """Tests for atomic in-place refresh (`tools/tun_refresh.py` and `tun.py refresh`)."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import pathlib
@@ -15,11 +14,14 @@ import sys
 import tempfile
 import zipfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-TUN = ROOT / "tools" / "tun.py"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+ROOT = _harness.ROOT
+TOOLS = _harness.TOOLS
+TUN = TOOLS / "tun.py"
 PY = sys.executable
 
-sys.path.insert(0, str(ROOT / "tools"))
 import tun_artefact  # noqa: E402
 import tun_split  # noqa: E402
 
@@ -36,8 +38,10 @@ def chk(ok: bool, what: str, detail: str = "") -> bool:
     return ok
 
 
-def run_tun(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([PY, str(TUN), *args], capture_output=True, text=True, cwd=ROOT)
+def run_tun(*args: str, force_subprocess: bool = False) -> subprocess.CompletedProcess[str]:
+    if force_subprocess:
+        return subprocess.run([PY, str(TUN), *args], capture_output=True, text=True, cwd=ROOT)
+    return _harness.run_script_inproc(TUN, list(args), cwd=ROOT, patch_tools=True)
 
 
 def _write_mini_xlsx(dest: pathlib.Path, sheet_name: str = "Data") -> None:
@@ -343,7 +347,7 @@ def main() -> int:
         print("\n7. Safety refusals")
         plain = work / "plain.html"
         plain.write_text("<html><body>not a tun artefact</body></html>", encoding="utf-8")
-        chk(run_tun("refresh", str(plain), "--data", str(v2)).returncode == 2,
+        chk(run_tun("refresh", str(plain), "--data", str(v2), force_subprocess=True).returncode == 2,
             "refuses non-Tún HTML with exit 2")
         non_json_meta = work / "non-json-meta.html"
         non_json_meta.write_text(
@@ -557,8 +561,10 @@ def main() -> int:
             f"tun_refresh does not import tun (got {sorted(ref_imps & {'tun'})})",
         )
 
-        # 8. Live --verify gate (when Playwright is installed in this interpreter)
-        if importlib.util.find_spec("playwright") is not None:
+        # 8. Live --verify gate (when Playwright is installed and browsers are enabled)
+        if os.environ.get("TUN_NO_BROWSER") != "1" and _harness.has_playwright():
+            import pw_pool
+            pw_pool.activate()
             print("\n8. Live --verify gate (single-file screenshot + split-dir isolation cleanliness)")
             r_v_dash = run_tun("refresh", str(dash_html), "--data", str(v2), "--verify", "--json")
             chk(r_v_dash.returncode == 0, "single dashboard refresh --verify passes browser + a11y", r_v_dash.stderr.strip())

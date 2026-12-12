@@ -71,7 +71,7 @@ def dark_pages() -> list[pathlib.Path]:
 
 
 def probe_and_audit(pages: list[pathlib.Path]) -> tuple[dict, list[pathlib.Path], list[tuple[pathlib.Path, str]], dict[pathlib.Path, list]]:
-    """Measure light/dark colours and run verify_a11y PROBE_JS reusing loaded pages."""
+    """Measure light/dark colours and run verify_a11y PROBE_JS reusing one page across viewports."""
     from playwright.sync_api import sync_playwright
     probed: dict[tuple[pathlib.Path, str], dict] = {}
     findings: dict[pathlib.Path, list] = {}
@@ -88,13 +88,11 @@ def probe_and_audit(pages: list[pathlib.Path]) -> tuple[dict, list[pathlib.Path]
             extra_vps = verify_a11y.VIEWPORTS[1:]
             ctx_d = browser.new_context(viewport={"width": desk_w, "height": desk_h}, color_scheme="light")
             pg_d = ctx_d.new_page()
-            ctx_m = browser.new_context(color_scheme="dark")
-            extra_pages = [(ctx_m.new_page(), w, h) for _lbl, w, h in extra_vps]
-            for pg, w, h in extra_pages:
-                pg.set_viewport_size({"width": w, "height": h})
 
             for path in pages:
                 url = path.resolve().as_uri()
+                if extra_vps:
+                    pg_d.set_viewport_size({"width": desk_w, "height": desk_h})
                 pg_d.emulate_media(color_scheme="light")
                 pg_d.goto(url, wait_until="load")
                 pg_d.add_style_tag(content=verify_a11y.FREEZE_CSS)
@@ -113,17 +111,17 @@ def probe_and_audit(pages: list[pathlib.Path]) -> tuple[dict, list[pathlib.Path]
                     probed[(path, "dark")] = pg_d.evaluate(probe_colors_js)
                 page_findings = list(pg_d.evaluate(verify_a11y.PROBE_JS)["findings"])
 
-                for pg, _w, _h in extra_pages:
-                    pg.emulate_media(color_scheme="light" if is_disarmed else "dark")
-                    pg.goto(url, wait_until="load")
-                    pg.add_style_tag(content=verify_a11y.FREEZE_CSS)
+                for _lbl, w, h in extra_vps:
+                    pg_d.set_viewport_size({"width": w, "height": h})
+                    pg_d.emulate_media(color_scheme="light" if is_disarmed else "dark")
+                    pg_d.goto(url, wait_until="load")
+                    pg_d.add_style_tag(content=verify_a11y.FREEZE_CSS)
                     if is_disarmed:
-                        pg.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
-                    pg.evaluate(verify_a11y.SETTLE_JS)
-                    page_findings.extend(pg.evaluate(verify_a11y.PROBE_JS)["findings"])
+                        pg_d.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
+                    pg_d.evaluate(verify_a11y.SETTLE_JS)
+                    page_findings.extend(pg_d.evaluate(verify_a11y.PROBE_JS)["findings"])
                 findings[path] = page_findings
 
-            ctx_m.close()
             ctx_d.close()
         finally:
             browser.close()
@@ -175,9 +173,10 @@ def main() -> int:
         s.chk(not findings[page], f"{page.name}: verify_a11y --theme dark passes", str(findings[page][:2]))
 
     with tempfile.TemporaryDirectory() as td:
-        broken = pathlib.Path(td) / following[0].name
+        sample = min(following, key=lambda p: p.stat().st_size)
+        broken = pathlib.Path(td) / sample.name
         broken.write_text(
-            following[0].read_text(encoding="utf-8").replace(
+            sample.read_text(encoding="utf-8").replace(
                 "</body>",
                 "<style>@media (prefers-color-scheme: dark){*{background-color:#111 !important;color:#121212 !important}}</style></body>"),
             encoding="utf-8")

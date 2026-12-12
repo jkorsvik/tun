@@ -34,14 +34,13 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
-import build_size  # noqa: E402
 import tun_brand  # noqa: E402
 import build_stamp  # noqa: E402
 import feedback_link  # noqa: E402
 import i18n  # noqa: E402
 import tun_core  # noqa: E402
-import tun_tokens  # noqa: E402
-from tun_tokens import strip_css_comments  # noqa: E402
+import tun_page  # noqa: E402
+import tun_svg  # noqa: E402
 from tun_core import NOT_STATED, as_script_json, die  # noqa: E402
 
 TEMPLATE = ROOT / "templates" / "task-space.html"
@@ -104,9 +103,11 @@ def fallback_svg(tasks: list[dict], t: dict[str, str]) -> str:
         return 400 + x * 110 + z * 35, 205 - y * 82 + z * 24
 
     points = [project(task["pos"]) for task in tasks]
-    out = [f'<svg class="fallback-svg" viewBox="0 0 800 410" role="img" aria-labelledby="ts-t ts-d">',
-           f'<title id="ts-t">{html.escape(t["svg_title"])}</title>',
-           f'<desc id="ts-d">{html.escape(i18n.fill(t["svg_desc"], count=len(tasks)))}</desc>']
+    out = tun_svg.svg_open(
+        800, 410, "ts", t["svg_title"],
+        i18n.fill(t["svg_desc"], count=len(tasks)),
+        cls="fallback-svg",
+    )
     for i in range(len(points) - 1):
         x1, y1 = points[i]
         x2, y2 = points[i + 1]
@@ -146,13 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     source = args.source or NOT_STATED
     built = build_stamp.naive()
     extracted = build_stamp.from_mtime(args.data, "%Y-%m-%d %H:%M", aware=False)
-    feedback = ""
-    if args.feedback_to:
-        try:
-            feedback = feedback_link.block(args.feedback_to, title=args.title, built=built,
-                                           source=source, lang=lang)
-        except ValueError as exc:
-            die(f"--feedback-to: {exc}")
+    feedback = tun_page.make_feedback(args, title=args.title, built=built, source=source)
 
     rows = []
     for index, task in enumerate(tasks, 1):
@@ -160,37 +155,29 @@ def main(argv: list[str] | None = None) -> int:
                     f'<td>{html.escape(task["label"])}</td><td>{html.escape(task["text"])}</td>'
                     + "".join(f'<td class="num" data-{axis}="{value:g}">{value:g}</td>'
                               for axis, value in zip(("x", "y", "z"), task["pos"])) + "</tr>")
-    payload = as_script_json(tasks)
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
-    page = (i18n.apply(tun_brand.prepare(TEMPLATE.read_text(encoding="utf-8"), args), t)
-            .replace("{{TOKEN_CSS}}", strip_css_comments(token_css)))
-    for token, value in {
-        "{{TITLE}}": html.escape(args.title),
-        "{{SUBTITLE}}": html.escape(i18n.fill(t["sub_line"], count=len(tasks))),
-        "{{SOURCE_DESCRIPTION}}": html.escape(source),
-        "{{SOURCE_LINE}}": html.escape(i18n.fill(t["source_line"], name=source, count=len(tasks))),
-        "{{EXTRACT_TIMESTAMP}}": html.escape(extracted),
-        "{{BUILD_TIMESTAMP}}": html.escape(built),
-        "{{REQUESTED_BY}}": html.escape(args.requested_by or NOT_STATED),
-        "{{ROWS_INLINED}}": str(len(tasks)),
-        "{{CAPTION}}": html.escape(t["caption"]),
-        "{{SUMMARY}}": html.escape(t["summary"]),
-        "{{NOTES}}": "".join(f"<li>{html.escape(t[key])}</li>" for key in
-                             ("note_shape", "note_interaction", "note_fallback")),
-        "{{FALLBACK_SVG}}": fallback_svg(tasks, t),
-        "{{TABLE_ROWS}}": "\n".join(rows),
-        "{{TASKS_JSON}}": payload,
-        "{{FEEDBACK_BLOCK}}": feedback,
-    }.items():
-        page = page.replace(token, value)
-    if "{{" in page:
-        left = sorted({piece.split("}}")[0] + "}}" for piece in page.split("{{")[1:]})
-        die(f"the template still holds {', '.join(left)} after filling")
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(page, encoding="utf-8")
+    template, token_css = tun_page.prepare_template(TEMPLATE, args, t)
+    page = tun_core.fill_template(template, {
+        "TOKEN_CSS": token_css,
+        "TITLE": html.escape(args.title),
+        "SUBTITLE": html.escape(i18n.fill(t["sub_line"], count=len(tasks))),
+        "SOURCE_DESCRIPTION": html.escape(source),
+        "SOURCE_LINE": html.escape(i18n.fill(t["source_line"], name=source, count=len(tasks))),
+        "EXTRACT_TIMESTAMP": html.escape(extracted),
+        "BUILD_TIMESTAMP": html.escape(built),
+        "REQUESTED_BY": html.escape(args.requested_by or NOT_STATED),
+        "ROWS_INLINED": str(len(tasks)),
+        "CAPTION": html.escape(t["caption"]),
+        "SUMMARY": html.escape(t["summary"]),
+        "NOTES": "".join(f"<li>{html.escape(t[key])}</li>" for key in
+                         ("note_shape", "note_interaction", "note_fallback")),
+        "FALLBACK_SVG": fallback_svg(tasks, t),
+        "TABLE_ROWS": "\n".join(rows),
+        "TASKS_JSON": as_script_json(tasks),
+        "FEEDBACK_BLOCK": feedback,
+    })
+    tun_page.write_page(args.out, page)
     print(f"steps         : {len(tasks)}")
     print(f"wrote         : {args.out} ({args.out.stat().st_size / 1024:.1f} KB)")
-    build_size.enforce(args.out)
     print(f"  next: python3 {ROOT / 'tools' / 'verify_a11y.py'} {args.out}")
     return 0
 

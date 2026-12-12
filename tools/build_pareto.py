@@ -19,6 +19,7 @@ sys.path.insert(0, str(HERE))
 import i18n  # noqa: E402
 import static_page  # noqa: E402
 import tun_core  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import decimals_of, fmt, largest_remainder  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -109,11 +110,10 @@ def main(argv: list[str] | None = None) -> int:
     bar_w = lambda v: max(1.0, v / max_val * bar_max)
     cum_y = lambda p: PAD_T + plot_h - p / 100 * (plot_h - 8)
 
-    svg = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="pa-t pa-d">',
-        f'<title id="pa-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="pa-d">{html.escape(i18n.fill(t["svg_desc"], n=len(rows), value=args.value, threshold=f"{args.threshold:g}"))}</desc>',
-    ]
+    svg = tun_svg.svg_open(
+        W, height, "pa", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(rows), value=args.value, threshold=f"{args.threshold:g}"),
+    )
     for i in range(5):
         val = max_val * i / 4
         x = gutter + bar_w(val)
@@ -141,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     if merged:
         summary += " " + i18n.fill(t["summary_merged"], n=merged)
 
-    notes = "".join(f"<li>{html.escape(t[k])}</li>" for k in ("note_sort", "note_cumulative", "note_axes", "note_fold", "note_shares"))
+    notes = [t[k] for k in ("note_sort", "note_cumulative", "note_axes", "note_fold", "note_shares")]
     share_sum = sum(shares) / 10 ** SHARE_DP
     trows = [
         f"<tr><td>{html.escape(r['label'])}</td>"
@@ -152,8 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     ]
     main_html = "\n".join([
         static_page.figure_block("\n".join(svg), i18n.fill(t["caption"], threshold=f"{args.threshold:g}")),
-        f'  <p class="summary">{html.escape(summary)}</p>',
-        f'  <ul class="notes">{notes}</ul>',
+        static_page.summary_notes(summary, notes),
         static_page.table_section(
             t["head_table"],
             [(t["col_label"], False), (t["col_value"], True), (t["col_share"], True), (t["col_cumulative"], True)],

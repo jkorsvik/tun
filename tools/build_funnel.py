@@ -18,6 +18,7 @@ sys.path.insert(0, str(HERE))
 
 import i18n  # noqa: E402
 import static_page  # noqa: E402
+import tun_svg  # noqa: E402
 from static_page import fmt  # noqa: E402
 from tun_core import NOT_STATED, die  # noqa: E402
 
@@ -119,11 +120,12 @@ def main(argv: list[str] | None = None) -> int:
         })
 
     height, top = HEAD_H + len(steps) * ROW_H + GAP, steps[0]["n"] or 1
-    svg = [
-        f'<svg viewBox="0 0 {W} {height}" role="img" aria-labelledby="fn-t fn-d" preserveAspectRatio="xMinYMin meet">',
-        f'<title id="fn-t">{html.escape(t["svg_title"])}</title>',
-        f'<desc id="fn-d">{html.escape(i18n.fill(t["svg_desc"], n=len(steps), first=steps[0]["stage"], last=steps[-1]["stage"], start=fmt(steps[0]["n"], lang), end=fmt(steps[-1]["n"], lang)))}</desc>',
-    ]
+    svg = tun_svg.svg_open(
+        W, height, "fn", t["svg_title"],
+        i18n.fill(t["svg_desc"], n=len(steps), first=steps[0]["stage"], last=steps[-1]["stage"],
+                  start=fmt(steps[0]["n"], lang), end=fmt(steps[-1]["n"], lang)),
+        preserve="xMinYMin meet",
+    )
     for x, key in ((COUNT_X, "col_count"), (FIRST_X, "col_of_first"), (REST_X, "col_head_rest")):
         svg.append(f'<text class="fn-head" x="{x}" y="{HEAD_H - 8}" text-anchor="end">{html.escape(t[key])}</text>')
     for i, step in enumerate(steps):
@@ -152,27 +154,25 @@ def main(argv: list[str] | None = None) -> int:
         skip_html = f'  <div class="warn"><h2 id="skip-h">{html.escape(t["skip_head"])}</h2><p>{html.escape(t["skip_intro"])}</p><ul>{items}</ul></div>'
 
     dash = html.escape(t["dash"])
-    trows = "\n".join(
+    trows = [
         f'      <tr><th scope="row">{html.escape(s["stage"])}</th>'
         f'<td class="num">{fmt(s["n"], lang)}</td>'
         f'<td class="num">{pct_text(s["of_first"], lang)}</td>'
         f'<td class="num">{dash if s["is_first"] else pct_text(s["of_previous"], lang)}</td>'
         f'<td class="num">{dash if s["is_first"] else fmt(s["lost"], lang)}</td></tr>'
         for s in steps
-    )
-    ths = "".join(f'<th scope="col"{" class=\"num\"" if num_c else ""}>{html.escape(t[k])}</th>'
-                  for k, num_c in (("col_stage", False), ("col_count", True), ("col_of_first", True),
-                                   ("col_of_previous", True), ("col_lost", True)))
-    tbl_html = (
-        f'  <h2 id="tbl-h">{html.escape(t["head_table"])}</h2>\n'
-        f'  <table aria-labelledby="tbl-h">\n'
-        f'    <caption>{html.escape(t["table_caption"])}</caption>\n'
-        f'    <thead><tr>{ths}</tr></thead>\n'
-        f'    <tbody>\n{trows}\n    </tbody>\n'
-        f'    <tfoot><tr><th scope="row">{html.escape(t["row_total"])}</th>'
+    ]
+    foot_html = (
+        f'<tr><th scope="row">{html.escape(t["row_total"])}</th>'
         f'<td class="num">{fmt(steps[0]["n"], lang)} &rarr; {fmt(steps[-1]["n"], lang)}</td>'
         f'<td class="num">{pct_text(steps[-1]["n"] / top, lang)}</td>'
-        f'<td class="num">{dash}</td><td class="num">{dash}</td></tr></tfoot>\n  </table>'
+        f'<td class="num">{dash}</td><td class="num">{dash}</td></tr>'
+    )
+    tbl_html = static_page.table_section(
+        t["head_table"],
+        [(t["col_stage"], False), (t["col_count"], True), (t["col_of_first"], True),
+         (t["col_of_previous"], True), (t["col_lost"], True)],
+        trows, caption=t["table_caption"], foot_html=foot_html,
     )
     source_line = i18n.fill(t["source_line"], name=args.source or args.data.name, records=records)
     if duplicates:

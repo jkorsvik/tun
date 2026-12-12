@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (C) 2026 The Tún authors (see AUTHORS.md)
 # This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
 # or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
@@ -54,10 +53,10 @@ def make_feedback(args: argparse.Namespace, *, title: str, built: str, source: s
         die(f"--feedback-to: {exc}")
 
 
-def write_page(out: pathlib.Path, page: str, *, max_bytes: int = 0,
+def write_page(out: pathlib.Path, page: str | bytes, *, max_bytes: int = 0,
                max_bytes_msg: str = "", extra_mb: float = 0.0) -> float:
     """Write UTF-8 HTML to `out`, enforce optional hard ceiling + Tier 1 size budget."""
-    data = page.encode("utf-8")
+    data = page if isinstance(page, bytes) else page.encode("utf-8")
     if max_bytes and len(data) > max_bytes:
         die(max_bytes_msg or f"{out} is {len(data) / 1048576:.1f} MB, over the {max_bytes // 1048576} MB limit.")
     out.parent.mkdir(parents=True, exist_ok=True)

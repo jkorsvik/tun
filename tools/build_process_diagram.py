@@ -92,16 +92,15 @@ build refuses to write a file that fails it. tools/verify_process_diagram.py che
 same properties again in three real browsers, on what was actually rendered.
 """
 from __future__ import annotations
-from __future__ import annotations
 
 import argparse
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import build_size  # noqa: E402
 import i18n  # noqa: E402
 import tun_brand  # noqa: E402
+import tun_page  # noqa: E402
 
 from process_parse import *  # noqa: E402, F401, F403
 from process_route import *  # noqa: E402, F401, F403
@@ -160,11 +159,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         print(f"ok {args.spec}: {summary}")
         return 0
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(page, encoding="utf-8")
-    print(f"built {args.out}  ({args.out.stat().st_size / 1024:.1f} KB; {summary})")
     # No builder ships an artefact past the Tier 1 ceiling (tools/build_size.py).
-    build_size.enforce(args.out)
+    tun_page.write_page(args.out, page)
+    print(f"built {args.out}  ({args.out.stat().st_size / 1024:.1f} KB; {summary})")
     print(f"  next: uv run --extra verify python tools/verify_process_diagram.py "
           f"{args.out} --spec {args.spec}")
     return 0

@@ -8,14 +8,15 @@ from __future__ import annotations
 import argparse, datetime as dt, html, math, pathlib
 from typing import Iterable, Sequence
 
-import build_size, build_stamp, feedback_link, i18n, tun_brand, tun_core, tun_tokens
+import build_stamp, feedback_link, i18n, tun_brand, tun_core, tun_page
 from tun_core import NOT_STATED, die
-from tun_tokens import strip_css_comments
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 STATIC_TEMPLATE = ROOT / "templates" / "static-page.html"
 MAX_BYTES = 40 * 1024 * 1024
+MONTH_NB = ("jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des")
+MONTH_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def parser(description: str, *, with_data: bool = True, title_required: bool = True, default_title: str = "") -> argparse.ArgumentParser:
@@ -51,6 +52,13 @@ def fmt(value: float, lang: str, dec: int = 0) -> str:
     return text.replace(",", "\u00a0").replace(".", ",") if lang == "nb" else text.replace(",", "\u2009")
 
 
+def num_text(value: float, lang: str) -> str:
+    if float(value).is_integer():
+        return i18n.group_int(int(value), lang)
+    text = f"{value:.1f}"
+    return text.replace(".", ",") if lang == "nb" else text
+
+
 def signed(value: float, lang: str, dec: int = 0) -> str:
     if value > 0: return "+" + fmt(value, lang, dec)  # noqa: E701
     return ("\u2212" + fmt(abs(value), lang, dec)) if value < 0 else fmt(0.0, lang, dec)
@@ -66,9 +74,13 @@ def largest_remainder(values: Sequence[float], total: float, places: int = 1) ->
     return floors
 
 
-def parse_iso_date(raw: object, where: str = "date") -> dt.date:
-    try: return dt.date.fromisoformat(str(raw or "").strip()[:10])  # noqa: E701
-    except ValueError: die(f"{where}: {raw!r} is not an ISO date (YYYY-MM-DD)")  # noqa: E701
+def parse_date(value: str, where: str = "date", *, hint: str = "Write it as YYYY-MM-DD.") -> dt.date:
+    try: return dt.date.fromisoformat(value.strip())  # noqa: E701
+    except ValueError: die(f"{where}: {value!r} is not a date. {hint}")  # noqa: E701
+
+
+def fmt_date(day: dt.date, lang: str = "nb") -> str:
+    return f"{day.day:02d}.{day.month:02d}.{day.year}" if lang == "nb" else f"{day.day} {MONTH_EN[day.month - 1]} {day.year}"
 
 
 def hex_rgb(h: str) -> tuple[int, int, int]:
@@ -95,11 +107,22 @@ def figure_block(drawing: str, caption: str = "", legend_html: str = "") -> str:
     return f'  <figure class="figure">\n{drawing}{cap}\n  </figure>{leg}'
 
 
+def summary_notes(summary: str, notes: Sequence[str]) -> str:
+    items = "".join(f"<li>{html.escape(n)}</li>" for n in notes)
+    return f'  <p class="summary">{html.escape(summary)}</p>\n  <ul class="notes">{items}</ul>'
+
+
 def table_section(heading: str, headers: Sequence[tuple[str, bool]], rows_html: Sequence[str],
-                  *, caption: str = "", table_id: str = "tbl-h") -> str:
+                  *, caption: str = "", table_id: str = "tbl-h",
+                  intro_html: str = "", foot_html: str = "") -> str:
     ths = "".join(f'<th scope="col"{" class=\"num\"" if is_num else ""}>{html.escape(label)}</th>' for label, is_num in headers)
     cap = f"\n    <caption>{html.escape(caption)}</caption>" if caption else ""
-    return f'  <h2 id="{table_id}">{html.escape(heading)}</h2>\n  <table aria-labelledby="{table_id}">{cap}\n    <thead><tr>{ths}</tr></thead>\n    <tbody>\n' + "\n".join(rows_html) + "\n    </tbody>\n  </table>"
+    intro = f"\n  {intro_html}" if intro_html else ""
+    foot = f"\n    <tfoot>{foot_html}</tfoot>" if foot_html else ""
+    return (f'  <h2 id="{table_id}">{html.escape(heading)}</h2>{intro}\n'
+            f'  <table aria-labelledby="{table_id}">{cap}\n'
+            f'    <thead><tr>{ths}</tr></thead>\n'
+            f'    <tbody>\n' + "\n".join(rows_html) + f'\n    </tbody>{foot}\n  </table>')
 
 
 def finish_page(
@@ -111,15 +134,12 @@ def finish_page(
     source, built = args.source or NOT_STATED, build_stamp.naive()
     ref_path = data_path or getattr(args, "data", None)
     extracted = build_stamp.from_mtime(ref_path, "%Y-%m-%d %H:%M", aware=False) if ref_path and pathlib.Path(ref_path).exists() else built
-    feedback = ""
-    if getattr(args, "feedback_to", ""):
-        try: feedback = feedback_link.block(args.feedback_to, title=args.title, built=built, source=source, lang=args.lang)  # noqa: E701
-        except ValueError as exc: die(f"--feedback-to: {exc}")  # noqa: E701
+    feedback = tun_page.make_feedback(args, title=args.title, built=built, source=source)
     notes = list(footer_notes) if footer_notes is not None else [t[k] for k in ("footer_a", "footer_b", "footer_c") if k in t and t[k]]
-    token_css, _ = tun_tokens.load_token_css(auto_dark=True)
+    token_css = tun_page.load_token_css(auto_dark=True)
     skeleton = tun_brand.prepare(template_path.read_text(encoding="utf-8"), args)
     page = tun_core.fill_template(skeleton, {
-        "HTML_LANG": html.escape(t.get("html_lang", args.lang)), "TOKEN_CSS": strip_css_comments(token_css),
+        "HTML_LANG": html.escape(t.get("html_lang", args.lang)), "TOKEN_CSS": token_css,
         "TITLE": html.escape(args.title), "SUBTITLE": html.escape(subtitle), "SOURCE_DESCRIPTION": html.escape(source),
         "EXTRACT_TIMESTAMP": html.escape(extracted), "BUILD_TIMESTAMP": html.escape(built),
         "REQUESTED_BY": html.escape(args.requested_by or NOT_STATED), "RECORDS_LINE": html.escape(records_line),
@@ -130,7 +150,6 @@ def finish_page(
         "FEEDBACK_BLOCK": feedback,
     })
     encoded = page.encode("utf-8")
-    if len(encoded) > MAX_BYTES: die(f"the file is {len(encoded) / 1048576:.1f} MB, over the 40 MB ceiling")  # noqa: E701
-    args.out.parent.mkdir(parents=True, exist_ok=True); args.out.write_bytes(encoded)  # noqa: E702
-    build_size.enforce(args.out)
+    tun_page.write_page(args.out, encoded, max_bytes=MAX_BYTES,
+                        max_bytes_msg=f"the file is {len(encoded) / 1048576:.1f} MB, over the 40 MB ceiling")
     return encoded

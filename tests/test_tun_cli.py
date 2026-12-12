@@ -5,7 +5,6 @@
 """Tests for the unified stdlib front-door CLI (tools/tun.py)."""
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import pathlib
@@ -15,8 +14,12 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-TUN = ROOT / "tools" / "tun.py"
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _harness  # noqa: E402
+
+ROOT = _harness.ROOT
+TOOLS = _harness.TOOLS
+TUN = TOOLS / "tun.py"
 PY = sys.executable
 
 CHECKS = 0
@@ -36,13 +39,16 @@ def section(title: str) -> None:
     print(f"\n{title}")
 
 
-def run_tun(*args: str, cwd: pathlib.Path | None = None) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [PY, str(TUN), *args],
-        capture_output=True,
-        text=True,
-        cwd=cwd or ROOT,
-    )
+def run_tun(*args: str, cwd: pathlib.Path | None = None,
+            force_subprocess: bool = False) -> subprocess.CompletedProcess[str]:
+    if force_subprocess:
+        return subprocess.run(
+            [PY, str(TUN), *args],
+            capture_output=True,
+            text=True,
+            cwd=cwd or ROOT,
+        )
+    return _harness.run_script_inproc(TUN, list(args), cwd=cwd or ROOT, patch_tools=True)
 
 
 def run_suggested(cmd: str, out_file: pathlib.Path) -> subprocess.CompletedProcess[str]:
@@ -54,12 +60,16 @@ def run_suggested(cmd: str, out_file: pathlib.Path) -> subprocess.CompletedProce
     if "--out" in parts:
         idx = parts.index("--out")
         parts[idx + 1] = str(out_file)
+    if len(parts) >= 2 and parts[0] == PY:
+        script = (ROOT / parts[1]).resolve()
+        if script.parent == TOOLS.resolve() and script.suffix == ".py":
+            return _harness.run_script_inproc(script, parts[2:], cwd=ROOT, patch_tools=True)
     return subprocess.run(parts, capture_output=True, text=True, cwd=ROOT)
 
 
 def main() -> int:
     section("1. tun.py shapes")
-    res = run_tun("shapes")
+    res = run_tun("shapes", force_subprocess=True)
     chk(res.returncode == 0, "tun.py shapes exits 0", res.stderr.strip())
     lines = [ln for ln in res.stdout.splitlines() if ln.strip()]
     # Skip header and divider lines
@@ -1115,7 +1125,9 @@ def main() -> int:
             r_auto_sp.stderr.strip(),
         )
 
-        if importlib.util.find_spec("playwright") is not None:
+        if os.environ.get("TUN_NO_BROWSER") != "1" and _harness.has_playwright():
+            import pw_pool
+            pw_pool.activate()
             for label, target_p in (
                 ("dashboard", auto_csv_out),
                 ("register", reg_num_out),
