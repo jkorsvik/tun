@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kvartalsbrev Q3 2026 — Ledelsespakke</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
+<!--
+  Kvartalsbrev Q3 2026 — Ledelsespakke
+  PROVENANCE  (do not delete — this is how output gets traced back)
+    Source data : Syntetiske eksempeldata — pakke.json, salg.csv og drift.csv
+    Extracted   : 2026-10-24 10:00
+    Built       : 2026-10-24 10:00
+    Requested by: Ledergruppen
+    Period      : Q3 2026 (juli–september)
+    Records     : 5 A4 pages (cover + 4 sheets)
+    Artefact    : printable briefing pack (5 A4 pages, cover + 4 briefing sheets)
+    Generator   : tools/build_pack.py
+    Palette     : core:neutral
+    Made with   : Tún — tun.community
+
+  A printable briefing pack: cover and contents sheet followed by concise A4 one-pager
+  briefing sheets, sharing one provenance block and printed as one document. Pure HTML
+  and CSS — no client code, no network requests, no external files.
+
+  Built by tools/build_pack.py from templates/pack.html. Edit the spec or template, not
+  this file: the next build overwrites it.
+-->
+<style>
+:root{
+  --palette-ink:             #111418;
+  --palette-surface:         #FFFFFF;
+  --palette-primary:         #2B4C7E;
+  --palette-primary-dark:    #1B3559;
+  --palette-primary-darkest: #0E1C2E;
+  --palette-primary-on-dark: #9CC0E8;
+  --palette-accent:          #B8860B;
+  --palette-accent-light:    #E8D48B;
+  --palette-on-dark:         #F7F5EF;
+}
+:root{
+  --status-negative:          #dc2a2a;
+  --status-negative-bg:       #fdeeee;
+  --status-positive:          #007b5e;
+  --status-positive-bg-25:    #e9f8f4;
+  --status-positive-bg-12:    #f4fbf9;
+  --status-neutral:           #737373;
+}
+:root,
+:root[data-theme="light"]{
+  --ink:        var(--palette-ink);
+  --muted:      #666666;
+  --line:       #ebebeb;
+  --bg:         var(--palette-surface);
+  --panel:      #f8f8f8;
+  --brand:      var(--palette-primary);
+  --on-brand:   var(--palette-surface);
+  --brand-dark: var(--palette-primary-dark);
+  --brand-soft: #e3f0ef;
+  --on-brand-soft: var(--brand-dark);
+  --rule:       #ececec;
+  --series-2:   var(--palette-accent);
+  --cat-1: #2F5D9E;
+  --cat-2: #1a8f66;
+  --cat-3: #1B2A4A;
+  --cat-4: #5f8f89;
+  --cat-5: #dc2a2a;
+  --ok:    var(--status-positive);
+  --ok-bg: var(--status-positive-bg-12);
+  --bad:   var(--status-negative);
+  --bad-ink: #d42626;
+  --bad-soft:  #fdeeee;
+  --bad-bg:var(--palette-surface);
+}
+:root[data-theme="dark"]{
+  --ink:        var(--palette-on-dark);
+  --muted:      #DCE6F5;
+  --line:       #1B2A4A;
+  --bg:         var(--palette-primary-dark);
+  --panel:      var(--palette-primary-darkest);
+  --brand:      var(--palette-primary-on-dark);
+  --on-brand:   var(--bg);
+  --brand-dark: var(--palette-primary-darkest);
+  --brand-soft: #123a44;
+  --on-brand-soft: var(--palette-on-dark);
+  --rule:       #1d4a52;
+  --series-2:   var(--palette-accent-light);
+  --cat-1: #7FD4C8;
+  --cat-2: #8FD98A;
+  --cat-3: #E8D48B;
+  --cat-4: #B9C7E8;
+  --cat-5: #FF8A8A;
+  --ok:    #66ccb0;
+  --ok-bg: #12332c;
+  --bad:   #ff7a7a;
+  --bad-ink: var(--bad);
+  --bad-soft: #4a2026;
+  --bad-bg:#4a2026;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --ink: var(--palette-on-dark);
+    --muted: #DCE6F5;
+    --line: #1B2A4A;
+    --bg: var(--palette-primary-dark);
+    --panel: var(--palette-primary-darkest);
+    --brand: var(--palette-primary-on-dark);
+    --on-brand: var(--bg);
+    --brand-dark: var(--palette-primary-darkest);
+    --brand-soft: #123a44;
+    --on-brand-soft: var(--palette-on-dark);
+    --rule: #1d4a52;
+    --series-2: var(--palette-accent-light);
+    --cat-1: #7FD4C8;
+    --cat-2: #8FD98A;
+    --cat-3: #E8D48B;
+    --cat-4: #B9C7E8;
+    --cat-5: #FF8A8A;
+    --ok: #66ccb0;
+    --ok-bg: #12332c;
+    --bad: #ff7a7a;
+    --bad-ink: var(--bad);
+    --bad-soft: #4a2026;
+    --bad-bg: #4a2026;
+  }
+}
+:root{
+  --sheet-w:210mm;
+  --sheet-h:297mm;
+  --sheet-pad:14mm;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--panel);
+  color:var(--ink);
+  font-family:"Eksempel AS",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:10.5pt;
+  line-height:1.45;
+}
+/* Each sheet is an A4 box on screen and on paper. On narrow phones .paper scrolls
+   sideways so the page itself has zero horizontal overflow while preserving print metrics. */
+.paper{overflow-x:auto;padding:16px 0}
+.sheet{
+  width:var(--sheet-w);
+  min-height:var(--sheet-h);
+  margin:0 auto 24px;
+  padding:var(--sheet-pad);
+  background:var(--bg);
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(0,0,0,.08);
+  display:flex;
+  flex-direction:column;
+  break-after:page;
+  page-break-after:always;
+}
+.sheet:last-child{
+  margin-bottom:0;
+  break-after:auto;
+  page-break-after:auto;
+}
+
+/* Cover sheet */
+.cover-head{
+  border-bottom:3px solid var(--brand);
+  padding-bottom:4.5mm;
+  margin-bottom:6mm;
+}
+.eyebrow{
+  margin:0 0 1.5mm;
+  font-size:10.5pt;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--brand);
+}
+h1{
+  margin:0 0 2.5mm;
+  font-size:21pt;
+  line-height:1.2;
+  font-weight:700;
+  letter-spacing:-.015em;
+  color:var(--ink);
+}
+.standfirst{
+  margin:0;
+  font-size:11pt;
+  line-height:1.45;
+  color:var(--muted);
+}
+.period-badge{
+  display:inline-block;
+  margin-top:3mm;
+  padding:1mm 3mm;
+  border-radius:1.2mm;
+  background:var(--brand-soft);
+  color:var(--on-brand-soft);
+  font-size:10.5pt;
+  font-weight:600;
+}
+
+.summary-box{
+  margin:0 0 6mm;
+  padding:3.5mm 4.5mm;
+  background:var(--brand-soft);
+  color:var(--on-brand-soft);
+  border-left:3.5px solid var(--brand);
+  border-radius:1.2mm;
+}
+.summary-box h2{
+  margin:0 0 1.5mm;
+  font-size:11pt;
+  font-weight:700;
+  color:var(--on-brand-soft);
+}
+.summary-box p{
+  margin:0;
+  font-size:10.5pt;
+  line-height:1.45;
+  color:var(--on-brand-soft);
+}
+
+.toc-section{margin:0 0 6mm}
+.toc-section h2,
+.prov-box h2{
+  margin:0 0 2.5mm;
+  font-size:11.5pt;
+  font-weight:700;
+  letter-spacing:.02em;
+  color:var(--ink);
+}
+.toc{
+  list-style:none;
+  margin:0;
+  padding:0;
+  border-top:1px solid var(--line);
+}
+.toc li{
+  border-bottom:1px solid var(--rule);
+}
+.toc-link{
+  display:grid;
+  grid-template-columns:10mm minmax(0,1fr) auto 18mm;
+  gap:2.5mm 3mm;
+  align-items:center;
+  min-height:11.8mm;
+  padding:2.8mm 0;
+  color:inherit;
+  text-decoration:none;
+}
+.toc-link:hover .toc-title,
+.toc-link:focus-visible .toc-title{color:var(--ink)}
+.toc-link:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.toc-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:8.5mm;
+  padding:.6mm 1.5mm;
+  border-radius:1mm;
+  background:var(--brand);
+  color:var(--on-brand);
+  font-size:10.5pt;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.toc-main{min-width:0}
+.toc-title{
+  display:block;
+  font-size:11pt;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--brand);
+  text-decoration:underline;
+  text-underline-offset:.16em;
+}
+.toc-meta{
+  display:block;
+  margin-top:.5mm;
+  font-size:10.5pt;
+  line-height:1.3;
+  color:var(--muted);
+}
+.toc-metric{
+  font-size:10.5pt;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  text-align:right;
+  white-space:nowrap;
+}
+.toc-page{
+  font-size:10.5pt;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  text-align:right;
+  white-space:nowrap;
+}
+
+.prov-box{
+  margin-top:auto;
+  margin-bottom:4mm;
+  padding:3.5mm 4.5mm;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-top:2.5px solid var(--brand);
+  border-radius:1.2mm;
+}
+.prov-grid{
+  margin:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:2mm 6mm;
+}
+.prov-item{
+  display:grid;
+  grid-template-columns:31mm minmax(0,1fr);
+  gap:2.5mm;
+  align-items:baseline;
+}
+.prov-item.prov-wide{
+  grid-column:1 / -1;
+}
+.prov-grid dt{
+  font-size:10.5pt;
+  font-weight:600;
+  color:var(--muted);
+}
+.prov-grid dd{
+  margin:0;
+  font-size:10.5pt;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Briefing sheets */
+.sheet-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:4mm;
+  padding-bottom:2mm;
+  margin-bottom:4mm;
+  border-bottom:1px solid var(--line);
+  font-size:10.5pt;
+}
+.sheet-top .sheet-eyebrow{
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--brand);
+}
+.sheet-top .sheet-meta-right{
+  display:flex;
+  align-items:baseline;
+  gap:3mm;
+  color:var(--muted);
+  text-align:right;
+}
+.sheet-top .sheet-page-top{
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.sheet.cover .sheet-foot{margin-top:0}
+.brief-head{
+  border-bottom:2px solid var(--brand);
+  padding-bottom:3.5mm;
+  margin-bottom:5.5mm;
+}
+.brief-head h2{
+  margin:0 0 1.5mm;
+  font-size:17.5pt;
+  line-height:1.2;
+  font-weight:700;
+  letter-spacing:-.01em;
+  color:var(--ink);
+}
+.brief-head .standfirst{
+  font-size:10.5pt;
+  color:var(--muted);
+}
+
+.kpis{
+  display:grid;
+  grid-template-columns:repeat(var(--kpi-cols,4),minmax(0,1fr));
+  gap:3mm;
+  margin:0 0 6mm;
+}
+.kpi{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-left:3px solid var(--brand);
+  border-radius:1.2mm;
+  padding:2.5mm 3mm;
+  min-width:0;
+}
+.kpi .label{
+  margin:0;
+  font-size:10.5pt;
+  font-weight:600;
+  color:var(--muted);
+  line-height:1.25;
+}
+.kpi .value{
+  margin:1.2mm 0 0;
+  font-size:15pt;
+  font-weight:700;
+  line-height:1.2;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.kpi .value.up{color:var(--ok)}
+.kpi .value.down{color:var(--bad-ink)}
+.kpi .delta{
+  margin:1mm 0 0;
+  font-size:10.5pt;
+  font-weight:600;
+  line-height:1.3;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.kpi .delta.up{color:var(--ok)}
+.kpi .delta.down{color:var(--bad-ink)}
+
+.brief-section{
+  margin:0 0 6mm;
+  break-inside:avoid;
+}
+.brief-section h3{
+  margin:0 0 2.5mm;
+  font-size:11.5pt;
+  font-weight:700;
+  color:var(--ink);
+}
+
+/* Bars in HTML, not SVG: a viewBox scales labels with the drawing, whereas CSS grid
+   preserves exact point sizes on paper. */
+.bars{margin:0}
+.bar-row{
+  display:grid;
+  grid-template-columns:46mm minmax(0,1fr) minmax(24mm,auto);
+  gap:3mm;
+  align-items:center;
+  margin:0 0 2.4mm;
+}
+.bar-row:last-child{margin-bottom:0}
+.bar-name{
+  font-size:10.5pt;
+  line-height:1.3;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.bar-track{
+  display:block;
+  height:4.2mm;
+  background:var(--rule);
+  border-radius:1mm;
+  overflow:hidden;
+}
+.bar-fill{
+  display:block;
+  height:100%;
+  background:var(--brand);
+  border-radius:1mm;
+}
+.bar-value{
+  font-size:10.5pt;
+  font-weight:600;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  white-space:nowrap;
+}
+
+.highlights{
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.highlights li{
+  margin:0 0 2.2mm;
+  padding-left:5.5mm;
+  position:relative;
+  font-size:10.5pt;
+  line-height:1.45;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.highlights li:last-child{margin-bottom:0}
+.highlights li::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:2mm;
+  width:2.6mm;
+  height:2.6mm;
+  border-radius:50%;
+  background:var(--brand);
+}
+.highlights li.up::before{background:var(--ok)}
+.highlights li.down::before{background:var(--bad-ink)}
+
+/* Running footer pinned to the bottom of every A4 sheet */
+.sheet-foot{
+  margin-top:auto;
+  padding-top:3mm;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font-size:10.5pt;
+  line-height:1.4;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:4mm;
+}
+.sheet-foot-left{min-width:0}
+.sheet-foot-left p{margin:0}
+.sheet-foot-left p + p{margin-top:.8mm}
+.sheet-foot .tun-credit a{white-space:nowrap}
+.sheet-foot-page{
+  white-space:nowrap;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+
+/* Screen dark mode adjustments — tokens from theme-dark.css handle almost everything;
+   ensure shadow softens on dark desktop surface. */
+@media screen and (prefers-color-scheme:dark){
+  :root:not([data-theme]) .sheet{box-shadow:0 2px 12px rgba(0,0,0,.35)}
+}
+@media screen{
+  :root[data-theme="dark"] .sheet{box-shadow:0 2px 12px rgba(0,0,0,.35)}
+}
+
+/* Print: every sheet is an exact A4 page on crisp white paper with dark ink, regardless
+   of OS dark mode or an explicit data-theme attribute. */
+@page{size:A4;margin:0}
+@media print{
+  :root,
+  :root[data-theme="light"],
+  :root[data-theme="dark"]{
+    --ink:var(--palette-ink);
+    --bg:var(--palette-surface);
+    --panel:var(--palette-surface);
+    --brand:var(--palette-primary);
+    --brand-dark:var(--palette-primary-dark);
+    --on-brand:var(--palette-surface);
+    --brand-soft:var(--status-positive-bg-12);
+    --on-brand-soft:var(--palette-ink);
+    --muted:var(--status-neutral);
+    --line:rgba(0,0,0,.18);
+    --rule:rgba(0,0,0,.10);
+    --ok:var(--status-positive);
+    --bad:var(--status-negative);
+    --bad-ink:var(--status-negative);
+  }
+  html,body{
+    margin:0;
+    padding:0;
+    background:var(--palette-surface);
+    color:var(--palette-ink);
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .paper{overflow:visible;padding:0;margin:0}
+  .sheet{
+    margin:0;
+    border:0;
+    box-shadow:none;
+    background:var(--palette-surface);
+    color:var(--palette-ink);
+  }
+  .cover-head{padding-bottom:3.5mm;margin-bottom:4.5mm}
+  .cover-head h1{margin-bottom:2mm}
+  .period-badge{margin-top:2.2mm;padding:.8mm 2.5mm}
+  .summary-box{margin-bottom:4.5mm;padding:3mm 4mm}
+  .toc-section{margin-bottom:4.5mm}
+  .toc-section h2,.prov-box h2{margin-bottom:2mm}
+  .prov-box{margin-bottom:3mm;padding:3mm 4mm}
+  .prov-grid{gap:1.6mm 5mm}
+  a,.toc-title{color:inherit;text-decoration:none}
+  .toc-link{min-height:0;padding:1.8mm 0}
+  /* Dense cover (7–8 briefing sheets): tighter print rhythm so all 8 TOC items,
+     standfirst, period badge, summary, provenance box, and footer stay comfortably
+     inside one 297 mm A4 page while preserving uniform 14 mm sheet margins and
+     keeping all print type >= 9.5 pt (12.7 px). */
+  .sheet.cover.dense .cover-head{padding-bottom:2.8mm;margin-bottom:3.5mm}
+  .sheet.cover.dense .eyebrow{margin-bottom:1mm;font-size:9.5pt}
+  .sheet.cover.dense h1{margin-bottom:1.6mm;font-size:19.5pt;line-height:1.18}
+  .sheet.cover.dense .standfirst{font-size:10pt;line-height:1.35}
+  .sheet.cover.dense .period-badge{margin-top:1.8mm;padding:.6mm 2.5mm;font-size:9.5pt}
+  .sheet.cover.dense .summary-box{margin-bottom:3.5mm;padding:2.5mm 4mm}
+  .sheet.cover.dense .summary-box h2{margin-bottom:.8mm;font-size:10pt}
+  .sheet.cover.dense .summary-box p{font-size:9.5pt;line-height:1.38}
+  .sheet.cover.dense .toc-section{margin-bottom:3.5mm}
+  .sheet.cover.dense .toc-section h2,
+  .sheet.cover.dense .prov-box h2{margin-bottom:1.6mm;font-size:10.5pt}
+  .sheet.cover.dense .toc-link{padding:1.4mm 0;gap:1.5mm 2.5mm}
+  .sheet.cover.dense .toc-num{font-size:9.5pt;padding:.4mm 1.2mm}
+  .sheet.cover.dense .toc-title{font-size:10pt;line-height:1.25}
+  .sheet.cover.dense .toc-meta{margin-top:.2mm;font-size:9.5pt;line-height:1.22}
+  .sheet.cover.dense .toc-metric,
+  .sheet.cover.dense .toc-page{font-size:9.5pt}
+  .sheet.cover.dense .prov-box{margin-bottom:2.5mm;padding:2.6mm 4mm}
+  .sheet.cover.dense .prov-grid{gap:1.3mm 5mm}
+  .sheet.cover.dense .prov-grid dt,
+  .sheet.cover.dense .prov-grid dd{font-size:9.5pt;line-height:1.32}
+  .sheet.cover.dense .sheet-foot{padding-top:2.2mm;font-size:9.5pt;line-height:1.32}
+}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
+</style>
+</head>
+<body>
+<div class="paper">
+
+  <article class="sheet cover" id="sheet-1" aria-label="Ledelsespakke">
+    <header class="cover-head">
+      <p class="eyebrow">Utskriftsklar ledelsespakke</p>
+      <h1>Kvartalsbrev Q3 2026 — Ledelsespakke</h1>
+      <p class="standfirst">Samlet beslutningsgrunnlag for ledermøtet: kommersiell utvikling, driftskvalitet, prosjektportefølje og risikobilde.</p>
+      <p class="period-badge">Q3 2026 (juli–september)</p>
+    </header>
+
+        <section class="summary-box" aria-label="Sammendrag">
+      <h2>Sammendrag</h2>
+      <p>Samlet utvikling i Q3 2026 viser sterk vekst i fondssparing og boliglån, økt total saksgjennomstrømning i drift og fire av fem hovedprosjekter i rute. Nedgang i kredittkortvolum og kapasitet i Region Nord følges tett med egne tiltak inn i Q4.</p>
+    </section>
+
+    <section class="toc-section" aria-label="Innholdsfortegnelse">
+      <h2>Innhold</h2>
+      <ol class="toc">
+        <li><a class="toc-link" href="#sheet-2"><span class="toc-num">01</span><span class="toc-main"><span class="toc-title">Salg per produkt i september 2026</span><span class="toc-meta">01 · Salg og inntekter</span></span><span class="toc-metric">4 885 000 kr (+6,3 %)</span><span class="toc-page">Side 2</span></a></li>
+        <li><a class="toc-link" href="#sheet-3"><span class="toc-num">02</span><span class="toc-main"><span class="toc-title">Løste kundesaker per region</span><span class="toc-meta">02 · Drift og kundeservice</span></span><span class="toc-metric">4 450 saker (+4,5 %)</span><span class="toc-page">Side 3</span></a></li>
+        <li><a class="toc-link" href="#sheet-4"><span class="toc-num">03</span><span class="toc-main"><span class="toc-title">Fremdrift i prioriterte tiltak</span><span class="toc-meta">03 · Prosjektportefølje</span></span><span class="toc-metric">4 av 5 i rute</span><span class="toc-page">Side 4</span></a></li>
+        <li><a class="toc-link" href="#sheet-5"><span class="toc-num">04</span><span class="toc-main"><span class="toc-title">Risikovurdering og beslutningspunkter</span><span class="toc-meta">04 · Risiko og tiltak</span></span><span class="toc-metric">2 høye risikoer</span><span class="toc-page">Side 5</span></a></li>
+      </ol>
+    </section>
+
+    <section class="prov-box" aria-label="Opprinnelse og sporbarhet">
+      <h2>Opprinnelse og sporbarhet</h2>
+      <dl class="prov-grid">
+        <div class="prov-item">
+          <dt>Periode</dt>
+          <dd>Q3 2026 (juli–september)</dd>
+        </div>
+        <div class="prov-item">
+          <dt>Omfang</dt>
+          <dd>5 A4-sider (forside + 4 ark)</dd>
+        </div>
+        <div class="prov-item prov-wide">
+          <dt>Kildegrunnlag</dt>
+          <dd>Syntetiske eksempeldata — pakke.json, salg.csv og drift.csv</dd>
+        </div>
+        <div class="prov-item">
+          <dt>Uttrekk</dt>
+          <dd>2026-10-24 10:00</dd>
+        </div>
+        <div class="prov-item">
+          <dt>Bygget</dt>
+          <dd>2026-10-24 10:00</dd>
+        </div>
+        <div class="prov-item">
+          <dt>Bestilt av</dt>
+          <dd>Ledergruppen</dd>
+        </div>
+        <div class="prov-item">
+          <dt>Produsert med</dt>
+          <dd>Tún — tun.community</dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="sheet-foot">
+      <div class="sheet-foot-left">
+        <p>Selvstendig utskriftspakke — ingen Power BI-lisens, ingen arbeidsflate, ingen eksterne filer.<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+      </div>
+      <span class="sheet-foot-page">Side 1 av 5</span>
+    </footer>
+  </article>
+
+  <article class="sheet brief" id="sheet-2" aria-label="Salg per produkt i september 2026">
+    <div class="sheet-top">
+      <span class="sheet-eyebrow">01 · Salg og inntekter</span>
+      <div class="sheet-meta-right">
+        <span>Kvartalsbrev Q3 2026 — Ledelsespakke</span>
+        <span class="sheet-page-top">Side 2 av 5</span>
+      </div>
+    </div>
+    <header class="brief-head">
+      <h2>Salg per produkt i september 2026</h2>
+      <p class="standfirst">2026-09 · alle 6 produktlinjer målt mot august 2026</p>
+    </header>
+    <section class="kpis" style="--kpi-cols:4" aria-label="Nøkkeltall">
+      <div class="kpi"><p class="label">Sum Belop</p><p class="value">4 885 000 kr</p><p class="delta">periode 2026-09</p></div>
+      <div class="kpi"><p class="label">Endring</p><p class="value up">▲ +6,3 %</p><p class="delta">mot 2026-08</p></div>
+      <div class="kpi"><p class="label">Kategorier</p><p class="value">6</p><p class="delta">over 3 perioder</p></div>
+      <div class="kpi"><p class="label">Største</p><p class="value">Boliglån</p><p class="delta">32 % av totalen</p></div>
+    </section>
+    <section class="brief-section chart" aria-label="Fordeling">
+      <h3>Produkt i 2026-09</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-name">Boliglån</span><span class="bar-track"><span class="bar-fill" style="width:100.0%"></span></span><span class="bar-value">1 568 000 kr</span></div>
+        <div class="bar-row"><span class="bar-name">Sparekonto</span><span class="bar-track"><span class="bar-fill" style="width:66.5%"></span></span><span class="bar-value">1 042 000 kr</span></div>
+        <div class="bar-row"><span class="bar-name">Fondssparing</span><span class="bar-track"><span class="bar-fill" style="width:53.9%"></span></span><span class="bar-value">845 000 kr</span></div>
+        <div class="bar-row"><span class="bar-name">Kredittkort</span><span class="bar-track"><span class="bar-fill" style="width:39.5%"></span></span><span class="bar-value">620 000 kr</span></div>
+        <div class="bar-row"><span class="bar-name">Bedriftskonto</span><span class="bar-track"><span class="bar-fill" style="width:27.6%"></span></span><span class="bar-value">432 000 kr</span></div>
+        <div class="bar-row"><span class="bar-name">Forsikring</span><span class="bar-track"><span class="bar-fill" style="width:24.1%"></span></span><span class="bar-value">378 000 kr</span></div>
+      </div>
+    </section>
+    <section class="brief-section highlights-section" aria-label="Hovedpunkter">
+      <h3>Hva som endret seg</h3>
+      <ul class="highlights">
+        <li class="up">Fondssparing: 612 000 kr til 845 000 kr (▲ +38,1 %)</li>
+        <li class="down">Kredittkort: 710 000 kr til 620 000 kr (▼ −12,7 %)</li>
+        <li class="up">Forsikring: 356 000 kr til 378 000 kr (▲ +6,2 %)</li>
+        <li class="up">Boliglån: 1 485 000 kr til 1 568 000 kr (▲ +5,6 %)</li>
+      </ul>
+    </section>
+    <footer class="sheet-foot">
+      <div class="sheet-foot-left">
+        <p>Kilde: salg.csv · 18 rader, 3 kolonner</p>
+        <p>Bygget 2026-10-24 10:00 · Tún — tun.community</p>
+      </div>
+      <span class="sheet-foot-page">Side 2 av 5</span>
+    </footer>
+  </article>
+
+  <article class="sheet brief" id="sheet-3" aria-label="Løste kundesaker per region">
+    <div class="sheet-top">
+      <span class="sheet-eyebrow">02 · Drift og kundeservice</span>
+      <div class="sheet-meta-right">
+        <span>Kvartalsbrev Q3 2026 — Ledelsespakke</span>
+        <span class="sheet-page-top">Side 3 av 5</span>
+      </div>
+    </div>
+    <header class="brief-head">
+      <h2>Løste kundesaker per region</h2>
+      <p class="standfirst">2026-09 · 5 driftsregioner målt mot august 2026</p>
+    </header>
+    <section class="kpis" style="--kpi-cols:4" aria-label="Nøkkeltall">
+      <div class="kpi"><p class="label">Sum Saker</p><p class="value">4 450 saker</p><p class="delta">periode 2026-09</p></div>
+      <div class="kpi"><p class="label">Endring</p><p class="value up">▲ +4,5 %</p><p class="delta">mot 2026-08</p></div>
+      <div class="kpi"><p class="label">Kategorier</p><p class="value">5</p><p class="delta">over 3 perioder</p></div>
+      <div class="kpi"><p class="label">Største</p><p class="value">Øst</p><p class="delta">36 % av totalen</p></div>
+    </section>
+    <section class="brief-section chart" aria-label="Fordeling">
+      <h3>Region i 2026-09</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-name">Øst</span><span class="bar-track"><span class="bar-fill" style="width:100.0%"></span></span><span class="bar-value">1 615 saker</span></div>
+        <div class="bar-row"><span class="bar-name">Vest</span><span class="bar-track"><span class="bar-fill" style="width:67.8%"></span></span><span class="bar-value">1 095 saker</span></div>
+        <div class="bar-row"><span class="bar-name">Midt</span><span class="bar-track"><span class="bar-fill" style="width:48.9%"></span></span><span class="bar-value">790 saker</span></div>
+        <div class="bar-row"><span class="bar-name">Sør</span><span class="bar-track"><span class="bar-fill" style="width:36.7%"></span></span><span class="bar-value">592 saker</span></div>
+        <div class="bar-row"><span class="bar-name">Nord</span><span class="bar-track"><span class="bar-fill" style="width:22.2%"></span></span><span class="bar-value">358 saker</span></div>
+      </div>
+    </section>
+    <section class="brief-section highlights-section" aria-label="Hovedpunkter">
+      <h3>Hva som endret seg</h3>
+      <ul class="highlights">
+        <li class="down">Nord: 410 saker til 358 saker (▼ −12,7 %)</li>
+        <li class="up">Øst: 1 490 saker til 1 615 saker (▲ +8,4 %)</li>
+        <li class="up">Vest: 1 020 saker til 1 095 saker (▲ +7,4 %)</li>
+        <li class="up">Midt: 765 saker til 790 saker (▲ +3,3 %)</li>
+      </ul>
+    </section>
+    <footer class="sheet-foot">
+      <div class="sheet-foot-left">
+        <p>Kilde: drift.csv · 15 rader, 3 kolonner</p>
+        <p>Bygget 2026-10-24 10:00 · Tún — tun.community</p>
+      </div>
+      <span class="sheet-foot-page">Side 3 av 5</span>
+    </footer>
+  </article>
+
+  <article class="sheet brief" id="sheet-4" aria-label="Fremdrift i prioriterte tiltak">
+    <div class="sheet-top">
+      <span class="sheet-eyebrow">03 · Prosjektportefølje</span>
+      <div class="sheet-meta-right">
+        <span>Kvartalsbrev Q3 2026 — Ledelsespakke</span>
+        <span class="sheet-page-top">Side 4 av 5</span>
+      </div>
+    </div>
+    <header class="brief-head">
+      <h2>Fremdrift i prioriterte tiltak</h2>
+      <p class="standfirst">Status per 30. september 2026 — målt mot vedtatt kvartalsplan</p>
+    </header>
+    <section class="kpis" style="--kpi-cols:4" aria-label="Nøkkeltall">
+      <div class="kpi"><p class="label">Tiltak i rute</p><p class="value">4 av 5</p><p class="delta up">▲ +1 mot Q2</p></div>
+      <div class="kpi"><p class="label">Snitt fremdrift</p><p class="value">74 %</p><p class="delta up">▲ +18 pp i Q3</p></div>
+      <div class="kpi"><p class="label">Budsjettavvik</p><p class="value">−2,4 %</p><p class="delta up">▲ Under ramme</p></div>
+      <div class="kpi"><p class="label">Åpne avhengigheter</p><p class="value">3</p><p class="delta down">▼ +1 kritisk</p></div>
+    </section>
+    <section class="brief-section chart" aria-label="Fordeling">
+      <h3>Ferdigstillelsesgrad per tiltak</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-name">Kjernebank migrering</span><span class="bar-track"><span class="bar-fill" style="width:92.0%"></span></span><span class="bar-value">92 %</span></div>
+        <div class="bar-row"><span class="bar-name">Selvbetjent nettportal</span><span class="bar-track"><span class="bar-fill" style="width:84.0%"></span></span><span class="bar-value">84 %</span></div>
+        <div class="bar-row"><span class="bar-name">Automatisert rapportering</span><span class="bar-track"><span class="bar-fill" style="width:78.0%"></span></span><span class="bar-value">78 %</span></div>
+        <div class="bar-row"><span class="bar-name">Datakvalitet kunderegister</span><span class="bar-track"><span class="bar-fill" style="width:66.0%"></span></span><span class="bar-value">66 %</span></div>
+        <div class="bar-row"><span class="bar-name">Ny betalingsløsning</span><span class="bar-track"><span class="bar-fill" style="width:50.0%"></span></span><span class="bar-value">50 %</span></div>
+      </div>
+    </section>
+    <section class="brief-section highlights-section" aria-label="Hovedpunkter">
+      <h3>Viktigste milepæler og avvik</h3>
+      <ul class="highlights">
+        <li class="up">Kjernebank migrering fullførte testrunde 2 uten kritiske avvik.</li>
+        <li class="up">Selvbetjent nettportal åpnes for pilotkunder 12. oktober etter godkjent tilgjengelighetstest.</li>
+        <li class="down">Datakvalitet kunderegister ligger to uker etter plan grunnet uensartede kildefelt.</li>
+        <li>Ny betalingsløsning avventer endelig sikkerhetsgodkjenning i uke 42.</li>
+      </ul>
+    </section>
+    <footer class="sheet-foot">
+      <div class="sheet-foot-left">
+        <p>Kilde: Porteføljekontoret — syntetisk statusuttrekk Q3 2026</p>
+        <p>Bygget 2026-10-24 10:00 · Tún — tun.community</p>
+      </div>
+      <span class="sheet-foot-page">Side 4 av 5</span>
+    </footer>
+  </article>
+
+  <article class="sheet brief" id="sheet-5" aria-label="Risikovurdering og beslutningspunkter">
+    <div class="sheet-top">
+      <span class="sheet-eyebrow">04 · Risiko og tiltak</span>
+      <div class="sheet-meta-right">
+        <span>Kvartalsbrev Q3 2026 — Ledelsespakke</span>
+        <span class="sheet-page-top">Side 5 av 5</span>
+      </div>
+    </div>
+    <header class="brief-head">
+      <h2>Risikovurdering og beslutningspunkter</h2>
+      <p class="standfirst">Vesentlige operasjonelle og kommersielle risikoer inn i Q4 2026</p>
+    </header>
+    <section class="kpis" style="--kpi-cols:3" aria-label="Nøkkeltall">
+      <div class="kpi"><p class="label">Høye risikoer</p><p class="value">2</p><p class="delta down">▼ +1 mot Q2</p></div>
+      <div class="kpi"><p class="label">Lukket i Q3</p><p class="value">5</p><p class="delta up">▲ 100 % av plan</p></div>
+      <div class="kpi"><p class="label">Tiltak i Q4</p><p class="value">6</p><p class="delta">● Alle har eier</p></div>
+    </section>
+    <section class="brief-section chart" aria-label="Fordeling">
+      <h3>Eksponeringsindeks per risikoområde (0–100)</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="bar-name">Bemanning Region Nord</span><span class="bar-track"><span class="bar-fill" style="width:78.0%"></span></span><span class="bar-value">78 / 100</span></div>
+        <div class="bar-row"><span class="bar-name">Kredittkortmargin</span><span class="bar-track"><span class="bar-fill" style="width:64.0%"></span></span><span class="bar-value">64 / 100</span></div>
+        <div class="bar-row"><span class="bar-name">Leverandøravhengighet betaling</span><span class="bar-track"><span class="bar-fill" style="width:55.0%"></span></span><span class="bar-value">55 / 100</span></div>
+        <div class="bar-row"><span class="bar-name">Regulatorisk rapporteringstid</span><span class="bar-track"><span class="bar-fill" style="width:38.0%"></span></span><span class="bar-value">38 / 100</span></div>
+      </div>
+    </section>
+    <section class="brief-section highlights-section" aria-label="Hovedpunkter">
+      <h3>Tiltak og beslutninger for ledermøtet</h3>
+      <ul class="highlights">
+        <li class="up">Region Nord: Midlertidig omfordeling av kø mot Region Midt kutter restansen med 30 %.</li>
+        <li>Kredittkort: Revidert pris- og fordelsmodell legges frem for beslutning 20. oktober.</li>
+        <li class="up">Leverandør: Beredskapsplan for betaling ble øvd og verifisert i september.</li>
+        <li class="down">Beslutning ønskes: Godkjenne 450 000 kr i ekstra bistand til datakvalitet i Q4.</li>
+      </ul>
+    </section>
+    <footer class="sheet-foot">
+      <div class="sheet-foot-left">
+        <p>Kilde: Risikokomiteen — syntetisk kvartalsvurdering Q3 2026</p>
+        <p>Bygget 2026-10-24 10:00 · Tún — tun.community</p>
+      </div>
+      <span class="sheet-foot-page">Side 5 av 5</span>
+    </footer>
+  </article>
+
+</div>
+</body>
+</html>

@@ -102,6 +102,12 @@ ALLOWED_DATA: dict[str, str] = {
         "invented platform-migration programme with synthetic milestones, decisions, risks and role labels; no real project or person",
     "examples/60-folder-workspace/arbeidsrom.json":
         "invented quarterly-close seed workspace with synthetic markdown notes, CSV extract and JSON checklist; no real company, account or person",
+    "examples/61-print-pack/pakke.json":
+        "invented Q3 board briefing pack specification with synthetic KPIs, milestones and risks; no real company, person or figures",
+    "examples/61-print-pack/salg.csv":
+        "invented Q2/Q3 product sales figures for the synthetic board briefing pack example",
+    "examples/61-print-pack/drift.csv":
+        "invented Q2/Q3 regional operations quality metrics for the synthetic board briefing pack example",
     "examples/35-timeline/milepaeler.csv":
         "invented programme milestones, 13 rows, deterministic from the generate_data.py beside it",
     "tests/fixtures/i18n-distribution-en.csv":

@@ -5,12 +5,15 @@
 """The composition page: largest-remainder 100.0% sums, levels, stacked bands, divergences, and mutations."""
 from __future__ import annotations
 
+import contextlib
 import csv
+import io
+import os
 import pathlib
 import re
 import tempfile
 
-from _harness import ROOT, Suite, call_builder, call_mutated, check_en_clean, num
+from _harness import ROOT, Suite, call_builder, call_mutated, check_en_clean, has_playwright, num
 import build_composition as B  # noqa: E402
 from verify_standalone_core import check_self_contained  # noqa: E402
 
@@ -171,6 +174,23 @@ def main() -> int:
              'bands[-1]["shares"][when] = 999 - sum(b["shares"][when] for b in bands[:-1])'),
         ], build_args(DATA, work / "m4.html"))
         s.chk(r_m4.returncode != 0 and "do not add to 100,0" in r_m4.stderr, "mutation 4: short rest band refused")
+
+        if os.environ.get("TUN_NO_BROWSER") != "1" and has_playwright():
+            import pw_pool
+            import verify_a11y
+
+            pw_pool.activate()
+            for mode_lbl, dark, theme in (
+                ("light", False, ""),
+                ("dark scheme", True, ""),
+                ("data-theme=dark", False, "dark"),
+            ):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc = verify_a11y.check(out, ("chromium",), quiet=False, dark=dark, theme=theme, cvd=True)
+                cvd_out = buf.getvalue()
+                s.chk(rc == 0 and "5 series colour(s) checked (10 pair(s)), 0 finding(s)" in cvd_out,
+                      f"verify_a11y --cvd passes in {mode_lbl} (all 5 bands / 10 pairs)", cvd_out.strip())
 
     return s.finish()
 

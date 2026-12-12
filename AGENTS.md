@@ -164,19 +164,19 @@ skills/     11 user-facing verb skills (`tun-help`, `-new`, `-data`, `-verify`,
 skills/dev/ 6 contributor skills (`hotshot`, `magnus-review`, `writing-for-agents`,
             `template-on-the-seam`, `adding-an-artefact-kind`, `refresh-artefacts`).
             See skills/README.md. Installed by setup.py (--tool auto|claude|agents|cursor)
-templates/  21 HTML templates (18 page/shape templates + 3 partials) + 3 no-code shells
+templates/  22 HTML templates (19 page/shape templates + 3 partials) + 3 no-code shells
             (`templates/nocode/`). Hand-rolled, zero external dependencies
-tools/      34 non-helper builders (`build_*.py`), the unified `tun.py` CLI (`inspect`,
-            `auto`, `split`, `refresh`, `diff`, `manifest`, `export-pptx`, `verify`,
-            `build`, `compose`), `tun_diff.py`, `tun_manifest.py`, `export_pptx.py`,
+tools/      36 non-helper builders (`build_*.py`), the unified `tun.py` CLI (`inspect`,
+            `auto`, `split`, `refresh`, `diff`, `manifest`, `preview-card`, `export-pptx`,
+            `verify`, `build`, `compose`), `tun_diff.py`, `tun_manifest.py`, `export_pptx.py`,
             `tun_schedule.py`, and the verifiers (`verify_*.py`, incl. `verify_a11y.py --cvd`) —
             stdlib only. tun_core.py is the one place a table is read, a number is
             parsed, JSON is escaped for inline script blocks (`as_script_json`), and a
             build is refused
 llms.txt    Cross-tool AI agent bootstrap and verb reference (published on Pages too)
 probe/      tenant-probe.py — reproducible tenant constraint check
-examples/   56 example directories + synthetic sample data (including 54-showcase Explorer,
-            55 live examples)
+examples/   57 example directories + synthetic sample data (including 54-showcase Explorer,
+            56 live examples)
 ```
 
 ## Verification gate

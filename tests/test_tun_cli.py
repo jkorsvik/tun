@@ -1319,6 +1319,31 @@ def main() -> int:
         chk(r_chk_bad.returncode == 1 and "FAIL:" in r_chk_bad.stdout,
             f"tun manifest --check exits 1 after file edit (got {r_chk_bad.returncode})")
 
+        section("16. Wave 9 CLI wiring: print-pack aliases, tun preview-card, and pack verify")
+        for alias in ("pack", "print-pack", "briefing-pack"):
+            r_pk = run_tun("build", alias, "--help")
+            chk(r_pk.returncode == 0, f"tun build {alias!r} resolves to build_pack.py", r_pk.stderr.strip())
+
+        card_svg = td / "salg-card.svg"
+        r_card = run_tun(
+            "preview-card", "examples/01-hello-dashboard/salg-dashboard.html",
+            "--out", str(card_svg), "--json",
+        )
+        chk(r_card.returncode == 0 and card_svg.is_file(),
+            "tun preview-card writes 1200x630 SVG and exits 0", r_card.stderr.strip())
+        if card_svg.is_file():
+            svg_txt = card_svg.read_text(encoding="utf-8")
+            chk('viewBox="0 0 1200 630"' in svg_txt and "Salg per region" in svg_txt,
+                "tun preview-card SVG carries 1200x630 viewBox and source artefact title")
+
+        if os.environ.get("TUN_NO_BROWSER") != "1":
+            pk_copy = td / "ledelsespack-copy.html"
+            shutil.copy2(ROOT / "examples/61-print-pack/ledelsespack.html", pk_copy)
+            rv_pk = run_tun("verify", str(pk_copy), "--engines", "chromium")
+            chk(rv_pk.returncode == 0 and "(detected: pack)" in rv_pk.stdout and "verify_print: PASS" in rv_pk.stdout,
+                "tun verify detects pack and passes core + verify_print + verify_a11y",
+                (rv_pk.stderr or rv_pk.stdout).strip())
+
     print(f"\n{CHECKS - len(FAILED)}/{CHECKS} checks passed.")
     if FAILED:
         print("FAILED:", ", ".join(FAILED), file=sys.stderr)

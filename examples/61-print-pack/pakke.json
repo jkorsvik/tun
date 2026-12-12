@@ -1,0 +1,88 @@
+{
+  "title": "Kvartalsbrev Q3 2026 — Ledelsespakke",
+  "subtitle": "Samlet beslutningsgrunnlag for ledermøtet: kommersiell utvikling, driftskvalitet, prosjektportefølje og risikobilde.",
+  "period": "Q3 2026 (juli–september)",
+  "summary": "Samlet utvikling i Q3 2026 viser sterk vekst i fondssparing og boliglån, økt total saksgjennomstrømning i drift og fire av fem hovedprosjekter i rute. Nedgang i kredittkortvolum og kapasitet i Region Nord følges tett med egne tiltak inn i Q4.",
+  "source": "Syntetiske eksempeldata — pakke.json, salg.csv og drift.csv",
+  "requested_by": "Ledergruppen",
+  "sheets": [
+    {
+      "eyebrow": "01 · Salg og inntekter",
+      "title": "Salg per produkt i september 2026",
+      "data": "salg.csv",
+      "dimension": "Produkt",
+      "measure": "Belop",
+      "period_col": "Maaned",
+      "unit": "kr",
+      "top": 6,
+      "standfirst": "2026-09 · alle 6 produktlinjer målt mot august 2026"
+    },
+    {
+      "eyebrow": "02 · Drift og kundeservice",
+      "title": "Løste kundesaker per region",
+      "data": "drift.csv",
+      "dimension": "Region",
+      "measure": "Saker",
+      "period_col": "Maaned",
+      "unit": "saker",
+      "top": 5,
+      "standfirst": "2026-09 · 5 driftsregioner målt mot august 2026"
+    },
+    {
+      "eyebrow": "03 · Prosjektportefølje",
+      "title": "Fremdrift i prioriterte tiltak",
+      "standfirst": "Status per 30. september 2026 — målt mot vedtatt kvartalsplan",
+      "headline": "4 av 5 i rute",
+      "source": "Porteføljekontoret — syntetisk statusuttrekk Q3 2026",
+      "kpis": [
+        {"label": "Tiltak i rute", "value": "4 av 5", "delta": "▲ +1 mot Q2", "kind": "up"},
+        {"label": "Snitt fremdrift", "value": "74 %", "delta": "▲ +18 pp i Q3", "kind": "up"},
+        {"label": "Budsjettavvik", "value": "−2,4 %", "delta": "▲ Under ramme", "kind": "up"},
+        {"label": "Åpne avhengigheter", "value": "3", "delta": "▼ +1 kritisk", "kind": "down"}
+      ],
+      "chart_title": "Ferdigstillelsesgrad per tiltak",
+      "bar_max": 100,
+      "bars": [
+        {"label": "Kjernebank migrering", "value": 92, "display": "92 %"},
+        {"label": "Selvbetjent nettportal", "value": 84, "display": "84 %"},
+        {"label": "Automatisert rapportering", "value": 78, "display": "78 %"},
+        {"label": "Datakvalitet kunderegister", "value": 66, "display": "66 %"},
+        {"label": "Ny betalingsløsning", "value": 50, "display": "50 %"}
+      ],
+      "highlights_title": "Viktigste milepæler og avvik",
+      "highlights": [
+        {"text": "Kjernebank migrering fullførte testrunde 2 uten kritiske avvik.", "kind": "up"},
+        {"text": "Selvbetjent nettportal åpnes for pilotkunder 12. oktober etter godkjent tilgjengelighetstest.", "kind": "up"},
+        {"text": "Datakvalitet kunderegister ligger to uker etter plan grunnet uensartede kildefelt.", "kind": "down"},
+        {"text": "Ny betalingsløsning avventer endelig sikkerhetsgodkjenning i uke 42.", "kind": "neutral"}
+      ]
+    },
+    {
+      "eyebrow": "04 · Risiko og tiltak",
+      "title": "Risikovurdering og beslutningspunkter",
+      "standfirst": "Vesentlige operasjonelle og kommersielle risikoer inn i Q4 2026",
+      "headline": "2 høye risikoer",
+      "source": "Risikokomiteen — syntetisk kvartalsvurdering Q3 2026",
+      "kpis": [
+        {"label": "Høye risikoer", "value": "2", "delta": "▼ +1 mot Q2", "kind": "down"},
+        {"label": "Lukket i Q3", "value": "5", "delta": "▲ 100 % av plan", "kind": "up"},
+        {"label": "Tiltak i Q4", "value": "6", "delta": "● Alle har eier", "kind": "neutral"}
+      ],
+      "chart_title": "Eksponeringsindeks per risikoområde (0–100)",
+      "bar_max": 100,
+      "bars": [
+        {"label": "Bemanning Region Nord", "value": 78, "display": "78 / 100"},
+        {"label": "Kredittkortmargin", "value": 64, "display": "64 / 100"},
+        {"label": "Leverandøravhengighet betaling", "value": 55, "display": "55 / 100"},
+        {"label": "Regulatorisk rapporteringstid", "value": 38, "display": "38 / 100"}
+      ],
+      "highlights_title": "Tiltak og beslutninger for ledermøtet",
+      "highlights": [
+        {"text": "Region Nord: Midlertidig omfordeling av kø mot Region Midt kutter restansen med 30 %.", "kind": "up"},
+        {"text": "Kredittkort: Revidert pris- og fordelsmodell legges frem for beslutning 20. oktober.", "kind": "neutral"},
+        {"text": "Leverandør: Beredskapsplan for betaling ble øvd og verifisert i september.", "kind": "up"},
+        {"text": "Beslutning ønskes: Godkjenne 450 000 kr i ekstra bistand til datakvalitet i Q4.", "kind": "down"}
+      ]
+    }
+  ]
+}

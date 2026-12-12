@@ -165,15 +165,61 @@ def parse_csv_text(text: str) -> list[dict[str, str]]:
     return rows
 
 
+KIND_LABELS: dict[str, tuple[str, str]] = {
+    "dashboard": ("Dashbord", "Dashboard"),
+    "register": ("Register", "Register"),
+    "calculator": ("Scenariokalkulator", "Scenario calculator"),
+    "project_room": ("Prosjektrom", "Project room"),
+    "scorecard": ("Styringskort", "Scorecard"),
+    "waterfall": ("Brodiagram", "Waterfall"),
+    "timeline": ("Tidslinje", "Timeline"),
+    "comparison": ("Sammenligning", "Comparison"),
+    "cube": ("Kube", "Cube"),
+    "survey": ("Undersøkelse", "Survey"),
+    "onepager": ("Ettark", "One-pager"),
+    "pack": ("Ledelsespakke", "Briefing pack"),
+    "process_diagram": ("Prosessdiagram", "Process diagram"),
+    "slide_deck": ("Presentasjon", "Slide deck"),
+    "index": ("Mappeoversikt", "Folder index"),
+    "folder_workspace": ("Mappe-arbeidsrom", "Folder workspace"),
+    "workbook": ("Arbeidsbok", "Workbook"),
+    "studio": ("Studio", "Studio"),
+    "generic": ("Tún-artifakt", "Tún artefact"),
+}
+
+
+def kind_label(kind: str, lang: str = "nb") -> str:
+    """Return the canonical human-readable label for a Tún artefact kind in `nb` or `en`."""
+    pair = KIND_LABELS.get(kind, KIND_LABELS["generic"])
+    return pair[0] if lang == "nb" else pair[1]
+
+
 def _decode_csv_assignment(script_text: str) -> list[dict[str, str]] | None:
     m_bt = _CSV_BACKTICK_RE.search(script_text)
     if m_bt:
-        raw = m_bt.group(1).replace("\\`", "`").replace("\\$", "$").replace("\\\\", "\\")
+        raw = re.sub(r"\\([`$\\])", r"\1", m_bt.group(1))
         return parse_csv_text(raw)
     if re.search(_CSV_JSON_ASSIGN_RE, script_text, re.MULTILINE):
         val = decode_assignment(script_text, _CSV_JSON_ASSIGN_RE)
         if isinstance(val, str):
             return parse_csv_text(val)
+    return None
+
+
+def decode_dashboard_js(script_text: str) -> list[dict[str, Any]] | None:
+    """Decode `window.DASHBOARD_DATA = [...]` or Route-B `window.DASHBOARD_CSV` from JS text."""
+    try:
+        rows = decode_assignment(script_text, r"^\s*window\.DASHBOARD_DATA\s*=")
+        if isinstance(rows, list):
+            return [r for r in rows if isinstance(r, dict)]
+    except (ValueError, json.JSONDecodeError):
+        pass
+    try:
+        csv_rows = _decode_csv_assignment(script_text)
+    except (ValueError, json.JSONDecodeError):
+        csv_rows = None
+    if csv_rows is not None:
+        return csv_rows
     return None
 
 
@@ -183,24 +229,13 @@ def load_dashboard_rows(html_path: pathlib.Path, html_text: str) -> tuple[list[d
     Returns `(rows, mode)` where `mode` is `"bundled"` or `"paired"`.
     Calls `tun_core.die` on missing/unreadable/non-UTF-8 `data.js`.
     """
-    # 1. Bundled JSON rows inside <script>
-    try:
-        rows = extract_from_html_scripts(html_text, r"^\s*window\.DASHBOARD_DATA\s*=")
-        if isinstance(rows, list):
-            return [r for r in rows if isinstance(r, dict)], "bundled"
-    except (ValueError, json.JSONDecodeError):
-        pass
-
-    # 2. Bundled Route-B CSV inside <script>
+    # 1. Bundled JSON or Route-B CSV inside <script>
     for block in SCRIPT_RE.findall(html_text):
-        try:
-            csv_rows = _decode_csv_assignment(block)
-        except (ValueError, json.JSONDecodeError):
-            csv_rows = None
-        if csv_rows is not None:
-            return csv_rows, "bundled"
+        rows = decode_dashboard_js(block)
+        if rows is not None:
+            return rows, "bundled"
 
-    # 3. Paired sibling ./data.js (hardcoded to html_path.parent — never trust script src path)
+    # 2. Paired sibling ./data.js (hardcoded to html_path.parent — never trust script src path)
     if has_paired_data_script(html_text):
         data_js = html_path.parent / "data.js"
         if not data_js.is_file():
@@ -209,18 +244,9 @@ def load_dashboard_rows(html_path: pathlib.Path, html_text: str) -> tuple[list[d
             js_text = data_js.read_text(encoding="utf-8-sig")
         except (OSError, UnicodeDecodeError) as exc:
             tun_core.die(f"{data_js}: cannot read paired data file as UTF-8: {exc}")
-        try:
-            rows = decode_assignment(js_text, r"^\s*window\.DASHBOARD_DATA\s*=")
-            if isinstance(rows, list):
-                return [r for r in rows if isinstance(r, dict)], "paired"
-        except (ValueError, json.JSONDecodeError):
-            pass
-        try:
-            csv_rows = _decode_csv_assignment(js_text)
-        except (ValueError, json.JSONDecodeError):
-            csv_rows = None
-        if csv_rows is not None:
-            return csv_rows, "paired"
+        rows = decode_dashboard_js(js_text)
+        if rows is not None:
+            return rows, "paired"
         tun_core.die(f"{data_js}: paired data file holds neither window.DASHBOARD_DATA nor window.DASHBOARD_CSV")
 
     raise ValueError(f"{html_path}: dashboard holds no readable data payload")
@@ -318,7 +344,7 @@ def detect_html_kind(html_text: str) -> str:
     # 2. Standard bundled or paired dashboard (single-file-dashboard.html)
     has_dash_payload = (
         any(re.search(r"^\s*window\.DASHBOARD_DATA\s*=", b, re.MULTILINE) for b in scripts)
-        or '<script src="./data.js"></script>' in html_text
+        or has_paired_data_script(html_text)
     )
     if (
         extract_dashboard_meta(html_text) is not None
@@ -379,7 +405,15 @@ def detect_html_kind(html_text: str) -> str:
     ):
         return "slide_deck"
 
-    # 10. Printable A4 one-pager
+    # 10. Printable multi-sheet A4 briefing pack (checked before onepager — both have @page size:A4)
+    if (
+        "build_pack.py" in gen
+        or re.match(r"^printable briefing pack\b", artefact, re.IGNORECASE)
+        or ('class="sheet cover"' in html_text and _PAGE_A4_RE.search(html_text))
+    ):
+        return "pack"
+
+    # 11. Printable A4 one-pager
     if (
         "build_onepager.py" in gen
         or re.match(r"^one A4 sheet\b", artefact, re.IGNORECASE)
@@ -470,7 +504,7 @@ def verifier_commands(
             sys.executable, str(TOOLS_DIR / "verify_slide_deck.py"),
             str(html_file), "--out", str(out_dir), "--engines", deck_eng,
         ])
-    elif kind == "onepager":
+    elif kind in ("onepager", "pack"):
         cmds.append([sys.executable, str(TOOLS_DIR / "verify_standalone_core.py"), str(html_file), *eng_args])
         cmds.append([sys.executable, str(TOOLS_DIR / "verify_print.py"), str(html_file), *eng_args])
     elif kind == "process_diagram" and spec is not None:
@@ -510,7 +544,7 @@ def run_verifiers_isolated(
     eff_paired = paired_data_js
     if eff_paired is None:
         sibling = html_file.parent / "data.js"
-        if sibling.is_file() and '<script src="./data.js"></script>' in html_file.read_text(encoding="utf-8", errors="replace"):
+        if sibling.is_file() and has_paired_data_script(html_file.read_text(encoding="utf-8", errors="replace")):
             eff_paired = sibling
     if eff_paired is not None and eff_paired.is_file():
         shutil.copy2(eff_paired, verify_dir / "data.js")
