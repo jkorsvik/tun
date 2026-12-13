@@ -8,25 +8,31 @@ This page is the other half. Every candidate below is a question somebody has ac
 meeting, with the trap that makes the shape harder than it looks, and an honest note on whether
 the data to build it is in reach.
 
-Thirteen shapes have already graduated from this list into `examples/` and `tools/`: the box plot as
+Seventeen shapes have graduated from this list into `examples/` and `tools/`: the box plot as
 [48](../examples/48-boxplot/), the Gantt as [49](../examples/49-gantt/), the calendar as
 [50](../examples/50-calendar/), the bullet as [51](../examples/51-bullet/), the Pareto as
 [52](../examples/52-pareto/), the Sankey as [53](../examples/53-sankey/), the task space as
 [55](../examples/55-task-space/), the functional app as [56](../examples/56-functional-app/), the
 editable service book as [57](../examples/57-service-book/), the scenario calculator as
 [58](../examples/58-scenario-calculator/), the project room as [59](../examples/59-project-room/),
-the connected folder workspace as [60](../examples/60-folder-workspace/) and the printable briefing
-pack as [61](../examples/61-print-pack/). None of the rest is a commitment; the last section says
-what it takes to move one from here into `tools/`.
+the connected folder workspace as [60](../examples/60-folder-workspace/), the printable briefing
+pack as [61](../examples/61-print-pack/), the sparkline register as
+[62](../examples/62-sparkline-register/), the interval chart as
+[63](../examples/63-interval-chart/), the dumbbell as [64](../examples/64-dumbbell/) and the
+county / region map as [65](../examples/65-county-map/).
 
-## The candidates, ranked by how much they would add
+## Shipped shapes from the original candidate list
 
-| The question | The shape | What makes it harder than it looks | Data in reach? |
+Every shape originally tracked on this page has now shipped:
+
+| The question | Shipped shape | Builder & example | Key design rule preserved |
 |---|---|---|---|
-| "Where is this" | **Map**, one shape per region, the value printed in or beside it | A choropleth's area lies: one large, empty region dominates the page and a dense city disappears. Values must be printed, normalised per head where the question is about people, and the map must never be the only reading | partly: `examples/15` carries public county geometry for six counties, so the provenance exists; a full national set is a data-sourcing task, not a drawing task |
-| "The trend per row, beside the list" | **Sparkline register**: the register (32) with a small line per row | A sparkline without a stated scale is a scribble. Either every row shares one scale, printed once, or each row is normalised and the page says so | yes |
-| "How long is somebody busy, with a start and an end" | **Interval chart**: one bar per unit from its earliest to its latest, the middle marked | Overlap is the question, so the vertical order has to be sorted by something the page states, or the picture is a pile | yes |
-| "Before and after, per unit, sorted by the change" | **Dumbbell**: two dots per row on one line, the gap printed | Overlaps the comparison (33) more than it adds: build it only if a reader asks for the two *positions* rather than the difference | yes |
+| "Where is this" | **Map** | `tools/build_map.py`, [65](../examples/65-county-map/) | Never invents geometry (`--geojson` required; ships on `examples/15`'s public county GeoJSON); supports per-head normalisation (`--pop`/`--per`), prints every value, and pairs the map with ranked bars + full table |
+| "The trend per row, beside the list" | **Sparkline register** | `tools/build_sparkline_register.py`, [62](../examples/62-sparkline-register/) | Explicitly prints the scale rule (`--scale shared` global domain or `--scale row` per-row normalised) and breaks lines across missing periods |
+| "How long is somebody busy, with a start and an end" | **Interval chart** | `tools/build_interval_chart.py`, [63](../examples/63-interval-chart/) | States the vertical sort order (`--order start\|span\|mid\|name`), marks the middle/peak, and prints exact sweep-line peak concurrency and overlap counts |
+| "Before and after, per unit, sorted by the change" | **Dumbbell** | `tools/build_dumbbell.py`, [64](../examples/64-dumbbell/) | Shows both positions (hollow before ring + CVD-safe filled after dot) on one axis with signed gaps and stated sort order |
+
+*(Note on national map geometry: `tools/build_map.py` accepts any traced GeoJSON `FeatureCollection`; adding a full national municipality or county geometry bundle remains an upstream public-data sourcing task rather than a builder task.)*
 
 ## Ideas that are not a new shape
 

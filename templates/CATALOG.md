@@ -50,14 +50,14 @@ Instead of assembling a raw template + tokens + i18n from 6 files, fetch one of 
 | **Project room** | Executive status, chronological milestones, decision log with visible reasoning, risks and validated artefact links | `templates/project-room.html` |
 | **Connected folder workspace** | Offline seed snapshot + Chromium/Edge File System Access API folder connection with conflict guard and Firefox/Safari fallback | `templates/folder-workspace.html` |
 | **Diff report** | Zero-JS before-vs-after change summary emitted by `tun diff --out diff.html` | `templates/diff-report.html` |
-| **Static analytical charts** | Waterfall, funnel, heatmap, cohort, distribution, composition, scatter, boxplot, Gantt, calendar, bullet, Pareto, Sankey, small multiples, rank change | `templates/static-page.html` |
+| **Static analytical charts** | Waterfall, funnel, heatmap, cohort, distribution, composition, scatter, boxplot, Gantt, calendar, bullet, Pareto, Sankey, small multiples, rank change, sparkline register, interval chart, dumbbell, county / region map | `templates/static-page.html` |
 
 ## Skills (uploadable to Microsoft 365 Copilot under Agents → Add → Upload skill)
 
 Every file under `skills/` is plain Markdown under Copilot's 20,000-character limit:
 
 - `skills/tun-help/SKILL.md` — orient, choose a shape, state governance cost
-- `skills/tun-new/SKILL.md` — build any of the 31 shapes (recipes split into `skills/tun-new/shapes.md`, `skills/tun-new/shapes-time.md`, `skills/tun-new/shapes-spread.md`)
+- `skills/tun-new/SKILL.md` — build any of the 35 shapes (recipes split into `skills/tun-new/shapes.md`, `skills/tun-new/shapes-time.md`, `skills/tun-new/shapes-spread.md`)
 - `skills/tun-data/SKILL.md` — refresh numbers or split data by audience
 - `skills/tun-verify/SKILL.md` — verify rendered output, accessibility, and self-containment
 - `skills/tun-publish/SKILL.md` — publish to SharePoint, OneDrive, or Atlassian Artifacts

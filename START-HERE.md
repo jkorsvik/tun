@@ -5,7 +5,7 @@ diagram or slide deck in **one self-contained HTML file**. Drop the file in Shar
 OneDrive, Teams, Confluence or an email. Anyone who can open the folder opens it in their
 browser — offline too — with no server, no workspace and no Power BI licence.
 
-[See the live Explorer (56 runnable examples)](https://jkorsvik.github.io/tun/) · [tun.community](https://tun.community) · [Install guide](INSTALL.md) · [AI bootstrap (`llms.txt`)](llms.txt)
+[See the live Explorer (60 runnable examples)](https://jkorsvik.github.io/tun/) · [tun.community](https://tun.community) · [Install guide](INSTALL.md) · [AI bootstrap (`llms.txt`)](llms.txt)
 
 ## Fastest start: tell your AI assistant
 
@@ -56,7 +56,7 @@ Invoke them as `/tun-...` or just describe what you want in Norwegian or English
 | Verb | When to reach for it |
 |---|---|
 | **`tun-help`** | *"What can Tún do?"* — introduces Tún, picks the right shape, and states any approval cost up front |
-| **`tun-new`** | *"Make a dashboard / scorecard / register / timeline / briefing pack / slide deck / folder workspace from this file"* (31 shapes, plus editable `.pptx` export) |
+| **`tun-new`** | *"Make a dashboard / scorecard / register / map / timeline / briefing pack / slide deck / folder workspace from this file"* (35 shapes, plus editable `.pptx` export) |
 | **`tun-data`** | *"Update the numbers"* — refreshes an artefact in place (`--watch` / `--emit-schedule`), compares builds (`tun diff`), maintains `tun.json` manifests, or shows zero-tooling CSV drag-and-drop |
 | **`tun-verify`** | *"Is this ready to send?"* — opens the file in a real browser (incl. `--cvd` colour-vision check) and shows a screenshot |
 | **`tun-publish`** | *"Share this with the team"* — puts it in SharePoint, OneDrive or Atlassian Artifacts, generates a 1200×630 `tun preview-card`, and drafts the message |

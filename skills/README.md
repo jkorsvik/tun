@@ -5,7 +5,7 @@ Two groups, and the split is the point.
 ```
 skills/                 what this project produces (11 verb skills)
   tun-help/               orient, introduce Tún, and pick the right path
-  tun-new/                build any of the 31 shapes (recipes in shapes.md, shapes-time.md, shapes-spread.md)
+  tun-new/                build any of the 35 shapes (recipes in shapes.md, shapes-time.md, shapes-spread.md)
   tun-data/
   tun-verify/
   tun-publish/
@@ -57,7 +57,7 @@ Specific to this project. This repo is their home and they will change as it doe
 | Skill | What it does |
 |---|---|
 | `tun-help` | Introduces Tún, lists the verbs, picks the path and states what the choice costs. |
-| `tun-new` | Builds an artefact from a file across 31 shapes (`shapes.md`, `shapes-time.md` and `shapes-spread.md` hold the specialised recipes; `tools/tun.py auto`, `split` and `export-pptx` provide one-command workflows). |
+| `tun-new` | Builds an artefact from a file across 35 shapes (`shapes.md`, `shapes-time.md` and `shapes-spread.md` hold the specialised recipes; `tools/tun.py auto`, `split` and `export-pptx` provide one-command workflows). |
 | `tun-data` | New extract, new numbers, existing artefact (`tools/tun.py refresh` with `--watch` / `--emit-schedule`, `diff`, `manifest`, `split`, and zero-tooling CSV drag-and-drop). |
 | `tun-verify` | Opens it in a real browser (`tools/tun.py verify`), checks accessibility (incl. `--cvd`) and self-containment, proves it renders. |
 | `tun-publish` | Uploads it, confirms who can see the folder, generates a 1200×630 `tun preview-card` when sharing links, drafts the announcement. |

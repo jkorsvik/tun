@@ -1,0 +1,77 @@
+# Strings for templates/static-page.html and tools/build_interval_chart.py.
+# Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
+# One bar per unit from start to end on one shared axis, with the middle marked and overlap stated.
+
+[nb]
+svg_title = Intervalldiagram
+svg_desc = {n} intervaller fra {first} til {last}, tegnet fra start til slutt med midtmerke på én felles akse.
+sub_line = {n} enheter, {first} til {last}, {rule}
+caption = Én linje per enhet fra start til slutt på én felles akse. Sirkelen viser midtmerket, og tallene til høyre viser start, slutt og lengde.
+legend_bar = Intervall (start til slutt)
+legend_mid = Midtmerke
+legend_peak = Høyeste samtidige overlapp
+peak_label = Topp: {n} ({at})
+col_label = Enhet
+col_group = Gruppe
+col_start = Start
+col_mid = Midt
+col_end = Slutt
+col_span = Lengde
+col_overlaps = Overlapp
+head_span = Start – slutt · lengde
+summary_peak = {n} enheter fra {first} til {last}. Høyest samtidig belegg er {peak} enheter ved {peakat}. Lengst er {longest} ({maxspan}), kortest er {shortest} ({minspan}).
+summary_none = {n} enheter fra {first} til {last}. Ingen enheter overlapper (maks 1 samtidig). Lengst er {longest} ({maxspan}), kortest er {shortest} ({minspan}).
+note_order = Radene står {rule}. Rekkefølgen avgjør om overlapp er lesbart eller en haug.
+order_start = sortert etter start, tidligst øverst
+order_span = sortert etter lengde, lengst øverst
+order_mid = sortert etter midtpunkt, tidligst eller lavest øverst
+order_name = sortert etter navn
+note_mid_col = Midtmerket i hver linje er hentet fra kolonnen {col}, ikke beregnet.
+note_mid_auto = Midtmerket i hver linje er beregnet som det aritmetiske midtpunktet (start + slutt) / 2 fordi ingen midtkolonne er oppgitt.
+note_overlap = Samtidig belegg teller lukkede intervaller [start, slutt], slik at et endags- eller punktintervall teller med og har lengde 0. Overlapp per rad teller hvor mange andre enheter som berører eller overlapper raden.
+note_scale_date = Alle linjer deler én datoakse. Datoer leses bare som ÅÅÅÅ-MM-DD, slik at byggeren aldri gjetter dag mot måned.
+note_scale_num = Alle linjer deler én felles tallakse fra laveste start til høyeste slutt.
+unit_day_one = {n} dag
+unit_day_other = {n} dager
+unit_day_short = d
+table_caption = Én rad per enhet: start, midtmerke, slutt, lengde og antall andre enheter som overlapper intervallet.
+source_line = Kilde: {name} · {rows} rader
+footer_a = Bildet viser varighet og overlapp på én felles akse. Det sier ikke hvor høy belastningen er i hver enkelt enhet, bare når de løper samtidig.
+footer_b = Start, midtmerke, slutt, lengde og antall overlapp står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.
+
+[en]
+svg_title = Interval chart
+svg_desc = {n} intervals from {first} to {last}, each drawn from start to end with its middle marked on one shared axis.
+sub_line = {n} units, {first} to {last}, {rule}
+caption = One bar per unit from start to end on one shared axis. The circular mark shows the middle value, and the figures on the right state start, end and span.
+legend_bar = Interval (start to end)
+legend_mid = Middle mark
+legend_peak = Peak simultaneous overlap
+peak_label = Peak: {n} ({at})
+col_label = Unit
+col_group = Group
+col_start = Start
+col_mid = Middle
+col_end = End
+col_span = Span
+col_overlaps = Overlaps
+head_span = Start – end · span
+summary_peak = {n} units from {first} to {last}. Peak simultaneous overlap is {peak} units at {peakat}. Longest is {longest} ({maxspan}), shortest is {shortest} ({minspan}).
+summary_none = {n} units from {first} to {last}. No units overlap (max 1 simultaneous). Longest is {longest} ({maxspan}), shortest is {shortest} ({minspan}).
+note_order = The rows are {rule}. Vertical order decides whether overlap is legible or a pile.
+order_start = sorted by start, earliest first
+order_span = sorted by span, longest first
+order_mid = sorted by middle mark, earliest or lowest first
+order_name = sorted by name
+note_mid_col = The middle mark on each bar comes from the column {col}, not computed.
+note_mid_auto = The middle mark on each bar is computed as the arithmetic midpoint (start + end) / 2 because no middle column was given.
+note_overlap = Simultaneous concurrency counts closed intervals [start, end], so a single-day or point interval is included and has span 0. Per-row overlaps count how many other intervals touch or intersect that row.
+note_scale_date = Every bar shares one date axis. Dates are read only as YYYY-MM-DD, so the builder never guesses day against month.
+note_scale_num = Every bar shares one numeric axis from the lowest start to the highest end.
+unit_day_one = {n} day
+unit_day_other = {n} days
+unit_day_short = d
+table_caption = One row per unit: start, middle mark, end, span and how many other units overlap the interval.
+source_line = Source: {name} · {rows} rows
+footer_a = The picture shows duration and overlap on one shared axis. It does not say how heavy the load is within each unit, only when they run at the same time.
+footer_b = Start, middle mark, end, span and overlap counts are in the table, so the picture can be checked instead of trusted. The file carries no script.

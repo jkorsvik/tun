@@ -75,10 +75,12 @@ BASELINE = {
     "survey/survey.html": "1a5a5fb5f19732b587f5f25eed9b713a9a4bf8f8f590dfa081bbb3f5081dce8b",
     "register/register.html": "14465023e9f448015b0c87ad562b68a522495aa8cc95dd038727fc075d4f7a3f",
     "fx-survey/fx-survey.html": "0e18e5c3c05b7ca0b1f69a6a6c9c4e5e048478500e189a236d5d245939df9fa1",
-    "timeline/timeline.html": "c6a76674ce7adbcb24dd2e95d2294e0f21babc812fdf284ad2f8f7a41bc96351",
+    # 2026-12-12: re-pinned 3 static-page.html hashes (timeline, scorecard, distribution) after moving
+    # {{SHAPE_CSS}} before @media screen dark-mode and @media print in templates/static-page.html.
+    "timeline/timeline.html": "63f534e65b65175c7c28a8ffbc3ac53437af610022ca792611e633f4be3dc704",
     "index/index.html": "1d35c55136a1b5afc598c24128c809566cafe79b6fabcc33a94b516364dd7263",
-    "scorecard/scorecard.html": "50ea2c1d7e71b2606b3497453a401e9f22b06e725e4097725d66a7e08eb13fe8",
-    "distribution/distribution.html": "b4b7cd280ee10a5c1b789fc78b486e1a5a5dd48ea8d28f28fb0b7454da4a96c3",
+    "scorecard/scorecard.html": "eca0ae826bf85fe34bbb15947f0f509b0a230db79a8f880ee721d26537c96b26",
+    "distribution/distribution.html": "9d95f6c0f06c9ec413597345fde94015552c78838f7b03db2b2198215999f602",
     "compare/compare.html": "c74f37cffc68745c67ef46c3b5d5fe53a2f21365d9ca37db317af50a9906927a",
 }
 

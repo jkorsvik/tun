@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tjenestescore før og etter omlegging</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
+<!--
+  Tjenestescore før og etter omlegging
+  PROVENANCE  (do not delete - this is how output gets traced back)
+    Source data : Syntetisk eksempeldata (endring.csv)
+    Extracted   : 2026-10-24 10:00
+    Built       : 2026-10-24 10:00
+    Requested by: Tjenesteutvikling
+    Made with   : Tún - tun.community
+    Records     : 14 units, each with Før and Etter
+
+  This is a self-contained artefact: no server, no CDN dependency, no licence required to
+  view. It works offline, from a OneDrive/SharePoint-synced folder.
+
+  There is no script in this file.
+-->
+<style>
+:root{
+  --palette-ink:             #111418;
+  --palette-surface:         #FFFFFF;
+  --palette-primary:         #2B4C7E;
+  --palette-primary-dark:    #1B3559;
+  --palette-primary-darkest: #0E1C2E;
+  --palette-primary-on-dark: #9CC0E8;
+  --palette-accent:          #B8860B;
+  --palette-accent-light:    #E8D48B;
+  --palette-on-dark:         #F7F5EF;
+}
+:root{
+  --status-negative:          #dc2a2a;
+  --status-negative-bg:       #fdeeee;
+  --status-positive:          #007b5e;
+  --status-positive-bg-25:    #e9f8f4;
+  --status-positive-bg-12:    #f4fbf9;
+  --status-neutral:           #737373;
+}
+:root,
+:root[data-theme="light"]{
+  --ink:        var(--palette-ink);
+  --muted:      #666666;
+  --line:       #ebebeb;
+  --bg:         var(--palette-surface);
+  --panel:      #f8f8f8;
+  --brand:      var(--palette-primary);
+  --on-brand:   var(--palette-surface);
+  --brand-dark: var(--palette-primary-dark);
+  --brand-soft: #e3f0ef;
+  --on-brand-soft: var(--brand-dark);
+  --rule:       #ececec;
+  --series-2:   var(--palette-accent);
+  --cat-1: #2F5D9E;
+  --cat-2: #1a8f66;
+  --cat-3: #1B2A4A;
+  --cat-4: #5f8f89;
+  --cat-5: #dc2a2a;
+  --ok:    var(--status-positive);
+  --ok-bg: var(--status-positive-bg-12);
+  --bad:   var(--status-negative);
+  --bad-ink: #d42626;
+  --bad-soft:  #fdeeee;
+  --bad-bg:var(--palette-surface);
+}
+:root[data-theme="dark"]{
+  --ink:        var(--palette-on-dark);
+  --muted:      #DCE6F5;
+  --line:       #1B2A4A;
+  --bg:         var(--palette-primary-dark);
+  --panel:      var(--palette-primary-darkest);
+  --brand:      var(--palette-primary-on-dark);
+  --on-brand:   var(--bg);
+  --brand-dark: var(--palette-primary-darkest);
+  --brand-soft: #123a44;
+  --on-brand-soft: var(--palette-on-dark);
+  --rule:       #1d4a52;
+  --series-2:   var(--palette-accent-light);
+  --cat-1: #7FD4C8;
+  --cat-2: #8FD98A;
+  --cat-3: #E8D48B;
+  --cat-4: #B9C7E8;
+  --cat-5: #FF8A8A;
+  --ok:    #66ccb0;
+  --ok-bg: #12332c;
+  --bad:   #ff7a7a;
+  --bad-ink: var(--bad);
+  --bad-soft: #4a2026;
+  --bad-bg:#4a2026;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --ink: var(--palette-on-dark);
+    --muted: #DCE6F5;
+    --line: #1B2A4A;
+    --bg: var(--palette-primary-dark);
+    --panel: var(--palette-primary-darkest);
+    --brand: var(--palette-primary-on-dark);
+    --on-brand: var(--bg);
+    --brand-dark: var(--palette-primary-darkest);
+    --brand-soft: #123a44;
+    --on-brand-soft: var(--palette-on-dark);
+    --rule: #1d4a52;
+    --series-2: var(--palette-accent-light);
+    --cat-1: #7FD4C8;
+    --cat-2: #8FD98A;
+    --cat-3: #E8D48B;
+    --cat-4: #B9C7E8;
+    --cat-5: #FF8A8A;
+    --ok: #66ccb0;
+    --ok-bg: #12332c;
+    --bad: #ff7a7a;
+    --bad-ink: var(--bad);
+    --bad-soft: #4a2026;
+    --bad-bg: #4a2026;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.25rem 1.5rem}
+header .in{max-width:58rem;margin:0 auto}
+h1{margin:0;font-size:1.375rem;line-height:1.75rem;font-weight:600}
+header .sub{margin:.25rem 0 0;font-size:.875rem;line-height:1.5;opacity:.9}
+main{max-width:58rem;margin:0 auto;padding:1.5rem}
+h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
+.figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
+  padding:1rem;overflow:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:52.50rem}
+figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
+.notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
+.notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
+table{width:100%;border-collapse:collapse;background:var(--panel);
+  border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
+caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{max-width:58rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
+footer p{margin:.25rem 0}
+@media (max-width:44rem){
+  .figure{padding:.5rem}
+  th,td{padding:.4rem .5rem}
+}
+:root{--db-down:#C47B10}
+.db-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:0 0 .75rem;font-size:.875rem;color:var(--muted)}
+.db-legend span{display:inline-flex;align-items:center;gap:.4rem}
+.db-key{display:inline-block;width:.75rem;height:.75rem;border-radius:50%;flex:none}
+.db-key-before{background:var(--panel);border:2.5px solid var(--muted)}
+.db-key-up,.db-after.db-up,.db-after.db-flat{background:var(--brand);fill:var(--brand)}
+.db-key-down,.db-after.db-down{background:var(--db-down);fill:var(--db-down)}
+.db-grid,.db-track{stroke:var(--rule);stroke-width:1}
+.db-axis{stroke:var(--line);stroke-width:1.5}
+.db-tick,.db-head{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.db-name,.db-num{fill:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.db-stem{stroke-width:3;stroke-linecap:round}
+.db-stem.db-up,.db-stem.db-flat{stroke:var(--brand)}
+.db-stem.db-down{stroke:var(--db-down)}
+.db-before{fill:var(--panel);stroke:var(--muted);stroke-width:2.5}
+@media screen{:root[data-theme="dark"]{--db-down:#E6B84C}}
+table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]){--db-down:#E6B84C}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .figure{overflow:visible;border:0;padding:0}
+  .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
+  .db-before{fill:#fff}
+}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Tjenestescore før og etter omlegging</h1>
+  <p class="sub">14 enheter, Før mot Etter</p>
+</div></header>
+<main>
+  <figure class="figure">
+<div class="db-legend" aria-label="Forklaring til punktene"><span><i class="db-key db-key-before" aria-hidden="true"></i>Før</span><span><i class="db-key db-key-up" aria-hidden="true"></i>Etter (oppgang eller uendret)</span><span><i class="db-key db-key-down" aria-hidden="true"></i>Etter (nedgang)</span></div>
+<svg viewBox="0 0 840 612" role="img" aria-labelledby="db-t db-d">
+<title id="db-t">Før og etter per enhet</title>
+<desc id="db-d">14 enheter med verdi i Før og Etter, tegnet som to punkt på én felles akse.</desc>
+<line class="db-grid" x1="168.00" y1="34" x2="168.00" y2="574"/>
+<text class="db-tick" x="168.00" y="594" text-anchor="middle">50</text>
+<line class="db-grid" x1="259.75" y1="34" x2="259.75" y2="574"/>
+<text class="db-tick" x="259.75" y="594" text-anchor="middle">60</text>
+<line class="db-grid" x1="351.50" y1="34" x2="351.50" y2="574"/>
+<text class="db-tick" x="351.50" y="594" text-anchor="middle">70</text>
+<line class="db-grid" x1="443.25" y1="34" x2="443.25" y2="574"/>
+<text class="db-tick" x="443.25" y="594" text-anchor="middle">80</text>
+<line class="db-grid" x1="535.00" y1="34" x2="535.00" y2="574"/>
+<text class="db-tick" x="535.00" y="594" text-anchor="middle">90</text>
+<text class="db-head" x="156" y="26" text-anchor="end">Enhet</text>
+<text class="db-head" x="826" y="26" text-anchor="end">Før → Etter  ·  Endring (poeng)</text>
+<line class="db-track" x1="168.00" y1="61.00" x2="535.00" y2="61.00"/>
+<text class="db-name" x="156" y="66.00" text-anchor="end">Byggesak</text>
+<line class="db-stem db-up" data-label="Byggesak" x1="209.29" y1="61.00" x2="367.10" y2="61.00"/>
+<circle class="db-before" data-label="Byggesak" cx="209.29" cy="61.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Byggesak" cx="367.10" cy="61.00" r="5.5"/>
+<text class="db-num" x="826" y="66.00" text-anchor="end">54,5 → 71,7  ·  +17,2</text>
+<line class="db-track" x1="168.00" y1="99.00" x2="535.00" y2="99.00"/>
+<text class="db-name" x="156" y="104.00" text-anchor="end">Kundesenter</text>
+<line class="db-stem db-up" data-label="Kundesenter" x1="294.61" y1="99.00" x2="405.63" y2="99.00"/>
+<circle class="db-before" data-label="Kundesenter" cx="294.61" cy="99.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Kundesenter" cx="405.63" cy="99.00" r="5.5"/>
+<text class="db-num" x="826" y="104.00" text-anchor="end">63,8 → 75,9  ·  +12,1</text>
+<line class="db-track" x1="168.00" y1="137.00" x2="535.00" y2="137.00"/>
+<text class="db-name" x="156" y="142.00" text-anchor="end">Plan og kart</text>
+<line class="db-stem db-up" data-label="Plan og kart" x1="234.98" y1="137.00" x2="334.99" y2="137.00"/>
+<circle class="db-before" data-label="Plan og kart" cx="234.98" cy="137.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Plan og kart" cx="334.99" cy="137.00" r="5.5"/>
+<text class="db-num" x="826" y="142.00" text-anchor="end">57,3 → 68,2  ·  +10,9</text>
+<line class="db-track" x1="168.00" y1="175.00" x2="535.00" y2="175.00"/>
+<text class="db-name" x="156" y="180.00" text-anchor="end">Skolekontor</text>
+<line class="db-stem db-up" data-label="Skolekontor" x1="399.21" y1="175.00" x2="459.76" y2="175.00"/>
+<circle class="db-before" data-label="Skolekontor" cx="399.21" cy="175.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Skolekontor" cx="459.76" cy="175.00" r="5.5"/>
+<text class="db-num" x="826" y="180.00" text-anchor="end">75,2 → 81,8  ·  +6,6</text>
+<line class="db-track" x1="168.00" y1="213.00" x2="535.00" y2="213.00"/>
+<text class="db-name" x="156" y="218.00" text-anchor="end">IT-støtte</text>
+<line class="db-stem db-up" data-label="IT-støtte" x1="327.65" y1="213.00" x2="381.78" y2="213.00"/>
+<circle class="db-before" data-label="IT-støtte" cx="327.65" cy="213.00" r="5.5"/>
+<circle class="db-after db-up" data-label="IT-støtte" cx="381.78" cy="213.00" r="5.5"/>
+<text class="db-num" x="826" y="218.00" text-anchor="end">67,4 → 73,3  ·  +5,9</text>
+<line class="db-track" x1="168.00" y1="251.00" x2="535.00" y2="251.00"/>
+<text class="db-name" x="156" y="256.00" text-anchor="end">Barnehage</text>
+<line class="db-stem db-up" data-label="Barnehage" x1="458.85" y1="251.00" x2="507.48" y2="251.00"/>
+<circle class="db-before" data-label="Barnehage" cx="458.85" cy="251.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Barnehage" cx="507.48" cy="251.00" r="5.5"/>
+<text class="db-num" x="826" y="256.00" text-anchor="end">81,7 → 87,0  ·  +5,3</text>
+<line class="db-track" x1="168.00" y1="289.00" x2="535.00" y2="289.00"/>
+<text class="db-name" x="156" y="294.00" text-anchor="end">Miljø og klima</text>
+<line class="db-stem db-up" data-label="Miljø og klima" x1="382.70" y1="289.00" x2="412.97" y2="289.00"/>
+<circle class="db-before" data-label="Miljø og klima" cx="382.70" cy="289.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Miljø og klima" cx="412.97" cy="289.00" r="5.5"/>
+<text class="db-num" x="826" y="294.00" text-anchor="end">73,4 → 76,7  ·  +3,3</text>
+<line class="db-track" x1="168.00" y1="327.00" x2="535.00" y2="327.00"/>
+<text class="db-name" x="156" y="332.00" text-anchor="end">Personal</text>
+<line class="db-stem db-up" data-label="Personal" x1="310.21" y1="327.00" x2="333.15" y2="327.00"/>
+<circle class="db-before" data-label="Personal" cx="310.21" cy="327.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Personal" cx="333.15" cy="327.00" r="5.5"/>
+<text class="db-num" x="826" y="332.00" text-anchor="end">65,5 → 68,0  ·  +2,5</text>
+<line class="db-track" x1="168.00" y1="365.00" x2="535.00" y2="365.00"/>
+<text class="db-name" x="156" y="370.00" text-anchor="end">Kultur og fritid</text>
+<line class="db-stem db-up" data-label="Kultur og fritid" x1="438.66" y1="365.00" x2="451.51" y2="365.00"/>
+<circle class="db-before" data-label="Kultur og fritid" cx="438.66" cy="365.00" r="5.5"/>
+<circle class="db-after db-up" data-label="Kultur og fritid" cx="451.51" cy="365.00" r="5.5"/>
+<text class="db-num" x="826" y="370.00" text-anchor="end">79,5 → 80,9  ·  +1,4</text>
+<line class="db-track" x1="168.00" y1="403.00" x2="535.00" y2="403.00"/>
+<text class="db-name" x="156" y="408.00" text-anchor="end">Arkiv og post</text>
+<line class="db-stem db-flat" data-label="Arkiv og post" x1="391.87" y1="403.00" x2="391.87" y2="403.00"/>
+<circle class="db-before" data-label="Arkiv og post" cx="391.87" cy="403.00" r="6.5"/>
+<circle class="db-after db-flat" data-label="Arkiv og post" cx="391.87" cy="403.00" r="3.2"/>
+<text class="db-num" x="826" y="408.00" text-anchor="end">74,4 → 74,4  ·  0,0</text>
+<line class="db-track" x1="168.00" y1="441.00" x2="535.00" y2="441.00"/>
+<text class="db-name" x="156" y="446.00" text-anchor="end">Økonomi</text>
+<line class="db-stem db-down" data-label="Økonomi" x1="461.60" y1="441.00" x2="434.07" y2="441.00"/>
+<circle class="db-before" data-label="Økonomi" cx="461.60" cy="441.00" r="5.5"/>
+<circle class="db-after db-down" data-label="Økonomi" cx="434.07" cy="441.00" r="5.5"/>
+<text class="db-num" x="826" y="446.00" text-anchor="end">82,0 → 79,0  ·  −3,0</text>
+<line class="db-track" x1="168.00" y1="479.00" x2="535.00" y2="479.00"/>
+<text class="db-name" x="156" y="484.00" text-anchor="end">Teknisk drift</text>
+<line class="db-stem db-down" data-label="Teknisk drift" x1="356.09" y1="479.00" x2="323.06" y2="479.00"/>
+<circle class="db-before" data-label="Teknisk drift" cx="356.09" cy="479.00" r="5.5"/>
+<circle class="db-after db-down" data-label="Teknisk drift" cx="323.06" cy="479.00" r="5.5"/>
+<text class="db-num" x="826" y="484.00" text-anchor="end">70,5 → 66,9  ·  −3,6</text>
+<line class="db-track" x1="168.00" y1="517.00" x2="535.00" y2="517.00"/>
+<text class="db-name" x="156" y="522.00" text-anchor="end">Samferdsel</text>
+<line class="db-stem db-down" data-label="Samferdsel" x1="291.86" y1="517.00" x2="237.73" y2="517.00"/>
+<circle class="db-before" data-label="Samferdsel" cx="291.86" cy="517.00" r="5.5"/>
+<circle class="db-after db-down" data-label="Samferdsel" cx="237.73" cy="517.00" r="5.5"/>
+<text class="db-num" x="826" y="522.00" text-anchor="end">63,5 → 57,6  ·  −5,9</text>
+<line class="db-track" x1="168.00" y1="555.00" x2="535.00" y2="555.00"/>
+<text class="db-name" x="156" y="560.00" text-anchor="end">Helsetjeneste</text>
+<line class="db-stem db-down" data-label="Helsetjeneste" x1="479.03" y1="555.00" x2="385.45" y2="555.00"/>
+<circle class="db-before" data-label="Helsetjeneste" cx="479.03" cy="555.00" r="5.5"/>
+<circle class="db-after db-down" data-label="Helsetjeneste" cx="385.45" cy="555.00" r="5.5"/>
+<text class="db-num" x="826" y="560.00" text-anchor="end">83,9 → 73,7  ·  −10,2</text>
+</svg>
+    <figcaption>Én rad per enhet på felles akse. Ring viser Før, fylt punkt viser Etter, og tallene til høyre viser før, etter og endring med fortegn.</figcaption>
+  </figure>
+  <p class="summary">14 enheter fra Før til Etter: 9 gikk opp, 4 gikk ned og 1 sto stille. Størst oppgang hadde Byggesak (+17,2 poeng, fra 54,5 poeng til 71,7 poeng). Størst nedgang hadde Helsetjeneste (−10,2 poeng, fra 83,9 poeng til 73,7 poeng).</p>
+  <ul class="notes"><li>Hver rad viser både startpunkt og sluttpunkt, ikke bare differansen. Et løft på ti poeng fra femti er en annen situasjon enn et løft på ti poeng fra åtti.</li><li>Ring er Før og fylt punkt er Etter. Farge skiller oppgang fra nedgang, mens formen og tallene til høyre gjør bildet lesbart også uten farge.</li><li>Aksen følger tallområdet fra 50 poeng til 90 poeng fordi punktene viser posisjon og ikke søylelengde fra null.</li><li>Radene står sortert etter endring, størst oppgang øverst.</li></ul>
+  <h2 id="tbl-h">Tallene bak bildet</h2>
+  <table aria-labelledby="tbl-h">
+    <caption>Én rad per enhet: Før, Etter, endring med fortegn og prosentvis endring der utgangspunktet ikke er null.</caption>
+    <thead><tr><th scope="col">Enhet</th><th scope="col" class="num">Før</th><th scope="col" class="num">Etter</th><th scope="col" class="num">Endring</th><th scope="col" class="num">Endring (%)</th></tr></thead>
+    <tbody>
+<tr><th scope="row">Byggesak</th><td class="num">54,5 poeng</td><td class="num">71,7 poeng</td><td class="num">+17,2 poeng</td><td class="num">+31,6 %</td></tr>
+<tr><th scope="row">Kundesenter</th><td class="num">63,8 poeng</td><td class="num">75,9 poeng</td><td class="num">+12,1 poeng</td><td class="num">+19,0 %</td></tr>
+<tr><th scope="row">Plan og kart</th><td class="num">57,3 poeng</td><td class="num">68,2 poeng</td><td class="num">+10,9 poeng</td><td class="num">+19,0 %</td></tr>
+<tr><th scope="row">Skolekontor</th><td class="num">75,2 poeng</td><td class="num">81,8 poeng</td><td class="num">+6,6 poeng</td><td class="num">+8,8 %</td></tr>
+<tr><th scope="row">IT-støtte</th><td class="num">67,4 poeng</td><td class="num">73,3 poeng</td><td class="num">+5,9 poeng</td><td class="num">+8,8 %</td></tr>
+<tr><th scope="row">Barnehage</th><td class="num">81,7 poeng</td><td class="num">87,0 poeng</td><td class="num">+5,3 poeng</td><td class="num">+6,5 %</td></tr>
+<tr><th scope="row">Miljø og klima</th><td class="num">73,4 poeng</td><td class="num">76,7 poeng</td><td class="num">+3,3 poeng</td><td class="num">+4,5 %</td></tr>
+<tr><th scope="row">Personal</th><td class="num">65,5 poeng</td><td class="num">68,0 poeng</td><td class="num">+2,5 poeng</td><td class="num">+3,8 %</td></tr>
+<tr><th scope="row">Kultur og fritid</th><td class="num">79,5 poeng</td><td class="num">80,9 poeng</td><td class="num">+1,4 poeng</td><td class="num">+1,8 %</td></tr>
+<tr><th scope="row">Arkiv og post</th><td class="num">74,4 poeng</td><td class="num">74,4 poeng</td><td class="num">0,0 poeng</td><td class="num">0,0 %</td></tr>
+<tr><th scope="row">Økonomi</th><td class="num">82,0 poeng</td><td class="num">79,0 poeng</td><td class="num">−3,0 poeng</td><td class="num">−3,7 %</td></tr>
+<tr><th scope="row">Teknisk drift</th><td class="num">70,5 poeng</td><td class="num">66,9 poeng</td><td class="num">−3,6 poeng</td><td class="num">−5,1 %</td></tr>
+<tr><th scope="row">Samferdsel</th><td class="num">63,5 poeng</td><td class="num">57,6 poeng</td><td class="num">−5,9 poeng</td><td class="num">−9,3 %</td></tr>
+<tr><th scope="row">Helsetjeneste</th><td class="num">83,9 poeng</td><td class="num">73,7 poeng</td><td class="num">−10,2 poeng</td><td class="num">−12,2 %</td></tr>
+    </tbody>
+  </table>
+</main>
+<footer>
+  <p>Bildet viser posisjonen før og etter for hver enhet på én felles akse. Det sier ikke hva som forårsaket endringen.</p>
+  <p>Før, etter, endring og prosentvis endring står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.</p>
+  <p>Kilde: Syntetisk eksempeldata (endring.csv) · 14 enheter · Bygget 2026-10-24 10:00<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+  <p></p>
+</footer>
+</body>
+</html>

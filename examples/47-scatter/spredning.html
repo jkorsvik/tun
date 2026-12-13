@@ -159,20 +159,6 @@ footer p{margin:.25rem 0}
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
-@media print{
-  body{background:#fff}
-  header{background:#fff;color:#000;border-bottom:2px solid #000}
-  .figure{overflow:visible;border:0;padding:0}
-  .figure svg{min-width:0}
-  .summary{background:#fff;color:#000;padding-left:0}
-  table{break-inside:auto}
-  tr,figure{break-inside:avoid}
-
-}
-@media screen and (prefers-color-scheme: dark){
-  header{color:var(--ink)}
-
-}
 .sc-box{fill:none;stroke:var(--line);stroke-width:1}
 .sc-grid{stroke:var(--rule);stroke-width:1}
 .sc-tick{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
@@ -187,6 +173,23 @@ footer p{margin:.25rem 0}
 .sc-c0{fill:var(--muted)}
 .legend svg{width:18px;height:18px;min-width:0;flex:none;overflow:visible}
 table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .figure{overflow:visible;border:0;padding:0}
+  .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
+
+}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>

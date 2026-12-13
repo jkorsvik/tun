@@ -1,0 +1,15 @@
+Enhet;Gruppe;Start;Topp;Slutt
+Kvartalsoppgjør regnskap;Fag;2026-04-01;2026-04-16;2026-04-22
+Plattformoppgradering;Plattform;2026-04-02;2026-04-24;2026-05-24
+Skjemamigrering portal;Plattform;2026-04-11;2026-05-04;2026-05-16
+Datavask kunderegister;Analyse;2026-04-16;2026-04-24;2026-05-14
+Opplæring nye saksbehandlere;Fag;2026-04-24;2026-05-05;2026-05-14
+Lasttest betalingstjeneste;Drift;2026-05-03;2026-05-15;2026-05-18
+Årsrapport tallgrunnlag;Analyse;2026-05-04;2026-05-14;2026-05-30
+Sikkerhetsrevisjon stikkprøve;Drift;2026-05-14;2026-05-14;2026-05-14
+Integrasjon arkivmotor;Plattform;2026-05-11;2026-05-19;2026-06-11
+Brukerundersøkelse felt;Fag;2026-05-12;2026-05-28;2026-06-04
+Kapasitetstest meldingskø;Drift;2026-05-13;2026-05-23;2026-05-25
+Avviksgjennomgang Q2;Fag;2026-05-27;2026-06-03;2026-06-17
+Skymigrering rapportlager;Plattform;2026-05-30;2026-06-16;2026-06-26
+Sommerberedskap overlevering;Drift;2026-06-15;2026-06-25;2026-06-28

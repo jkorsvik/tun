@@ -216,3 +216,44 @@ python3 tools/build_pack.py \
 - **bars are HTML, never scaled SVG text.** Printed type stays at 9 pt (12 px) or larger on
   paper, and every delta carries an explicit arrow and sign so greyscale copies still read.
 
+### When the question is "before and after, showing both positions": build a dumbbell
+
+When a reader asks not only *how much* each unit moved, but *where it started and ended* on
+one shared scale. `tools/build_dumbbell.py` draws hollow before dots and solid after dots
+connected on one axis, sorted by a declared rule (`--order change|abs-change|after|before|name`).
+
+```bash
+python3 tools/build_dumbbell.py \
+    --data <extract>.csv --label <unit column> --before <before column> --after <after column> \
+    [--before-label "<label>" --after-label "<label>"] [--order change|abs-change|after|before|name] \
+    [--unit "<unit>"] \
+    --title "<title>" --source "<where the rows came from>" \
+    --requested-by "<the role or team that asked>" \
+    --out dashboards/<slug>.html
+```
+
+- **two positions plus the signed gap.** Hollow before rings and filled after dots separate
+  direction without relying on red vs green; every row prints `before → after · signed change`.
+- **more than 30 rows is a wall.** The builder refuses past 30 rows or duplicate unit labels.
+
+### When the question is "where is this": build a county / region map
+
+One polygon per region from a **real, traced GeoJSON** (`--geojson`) — never invented
+coordinates — paired with a ranked bar panel and backing table so large sparse areas never hide
+small dense ones. `tools/build_map.py` supports per-head normalisation (`--pop`, `--per`).
+
+```bash
+python3 tools/build_map.py \
+    --data <extract>.csv --geojson <regions.geojson> --geo-key <property> \
+    --region <region column> --value <number column> \
+    [--pop <population column> --per 10000] [--unit "<unit>"] \
+    --title "<title>" --source "<where the rows came from>" \
+    --requested-by "<the role or team that asked>" \
+    --out dashboards/<slug>.html
+```
+
+- **geometry is data.** Pass a traced GeoJSON file (for example `examples/15-chart-library-comparison-poc/data/fylker-6.geojson` for the six public Norwegian counties); the provenance records both the data extract and the geometry file.
+- **normalise per head when the question is about people.** Raw counts on a map mostly rediscover population; pass `--pop` and `--per` so the page prints both the rate and the raw numbers.
+- **unmatched CSV regions are refused**, never silently dropped; polygons with no CSV row are hatched as missing rather than painted zero.
+
+

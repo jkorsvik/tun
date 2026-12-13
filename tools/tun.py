@@ -50,6 +50,13 @@ SHAPE_ALIASES: dict[str, str] = {
     "print_pack": "pack",
     "printpack": "pack",
     "briefing_pack": "pack",
+    "sparkline": "sparkline_register",
+    "sparklines": "sparkline_register",
+    "interval": "interval_chart",
+    "intervals": "interval_chart",
+    "choropleth": "map",
+    "county_map": "map",
+    "region_map": "map",
 }
 
 AUTO_SHAPES: tuple[str, ...] = (
