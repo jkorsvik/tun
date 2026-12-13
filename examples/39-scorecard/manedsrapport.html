@@ -159,22 +159,6 @@ footer p{margin:.25rem 0}
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
-@media print{
-  body{background:#fff}
-  header{background:#fff;color:#000;border-bottom:2px solid #000}
-  .figure{overflow:visible;border:0;padding:0}
-  .figure svg{min-width:0}
-  .summary{background:#fff;color:#000;padding-left:0}
-  table{break-inside:auto}
-  tr,figure{break-inside:avoid}
-  .cards{grid-template-columns:1fr 1fr}
-  table{font-size:.75rem}
-}
-@media screen and (prefers-color-scheme: dark){
-  header{color:var(--ink)}
-  :root:not([data-theme]) .spark-target{stroke:var(--palette-accent-light)}
-  :root:not([data-theme]) .ln.dash{border-top-color:var(--palette-accent-light)}
-}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(19rem,100%),1fr));gap:1rem;margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:1rem 1.25rem;break-inside:avoid}
 .card h2{margin:0;font-size:1rem;line-height:1.5rem;font-weight:600}
@@ -199,6 +183,25 @@ footer p{margin:.25rem 0}
 td.latest{font-weight:600}
 td.hole{color:var(--muted)}
 table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]) .spark-target{stroke:var(--palette-accent-light)}
+  :root:not([data-theme]) .ln.dash{border-top-color:var(--palette-accent-light)}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .figure{overflow:visible;border:0;padding:0}
+  .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
+  .cards{grid-template-columns:1fr 1fr}
+  table{font-size:.75rem}
+}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>

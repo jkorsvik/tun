@@ -38,6 +38,10 @@ builder and to a working example. If your question is not in this table, it is o
 | "Who moved up or down, and by how much" | A rank change: two ranked columns, a line only for what is in both periods, values printed at both ends | `tools/build_rank_change.py` | [46](../examples/46-rank-change/) |
 | "The monthly report, with targets and status" | A scorecard: each measure, its history, its target, the gap | `tools/build_scorecard.py` | [39](../examples/39-scorecard/) |
 | "Give me the list itself" | A register: one row per case, sortable, filterable, nothing aggregated | `tools/build_register.py` | [32](../examples/32-rows-register/) |
+| "The trend per row, beside the list" | A sparkline register: one inline SVG trend line per row with an explicitly stated `--scale shared\|row` domain, missing periods broken rather than bridged, and tabular latest/change/range | `tools/build_sparkline_register.py` | [62](../examples/62-sparkline-register/) |
+| "How long is somebody busy, with a start, a middle and an end" | An interval chart: one bar per unit from earliest to latest with the middle marked, sorted by a stated rule, with exact sweep-line peak concurrency and overlap counts | `tools/build_interval_chart.py` | [63](../examples/63-interval-chart/) |
+| "Before and after per unit, showing both positions and the gap" | A dumbbell: hollow before dot and filled after dot on one shared axis, sorted by a stated rule, with signed change printed beside every row | `tools/build_dumbbell.py` | [64](../examples/64-dumbbell/) |
+| "Where is this" | A county / region map: choropleth built strictly from traced GeoJSON geometry (`--geojson`), optional per-head normalisation (`--pop`/`--per`), printed callout values, ranked companion bars and full backing table | `tools/build_map.py` | [65](../examples/65-county-map/) |
 | "The audience answered a survey" | A survey board: one block per question, counts and shares, a cross-tab when the answer differs by unit | `tools/build_survey_dashboard.py` | [27](../examples/27-survey-board/) |
 | "Who does what, in which order, and where it breaks" | A process diagram: declared lanes and steps, with the faults marked | `tools/build_process_diagram.py` | [23](../examples/23-process-diagram/) |
 | "It has to be one sheet I can hand over" | A printable one-pager: four figures, the chart, the sentences, on one A4 | `tools/build_onepager.py` | [37](../examples/37-printable-onepager/) |
@@ -96,6 +100,20 @@ The questions overlap, and the choice is usually decided by what the reader will
   is for a working local or OneDrive-synced folder where the reader browses files, edits notes,
   inspects CSV extracts, and saves back with explicit permissions and pre-write conflict
   protection.
+- **Sparkline register, small multiples or register.** A register shows current values without
+  history; small multiples give every unit a full labelled axis for deep trajectory reading. A
+  sparkline register puts dozens of units in one scannable table with inline mini-trends,
+  explicit scale disclosure (`--scale shared|row`), and broken lines where periods are missing.
+- **Interval chart, timeline or Gantt.** A timeline marks milestones and a Gantt compares
+  planned against actual dates. An interval chart compares spans on one shared axis (dates or
+  numbers) with optional midpoints and an exact peak-concurrency guide showing where windows pile up.
+- **Dumbbell, comparison or rank change.** A comparison page audits totals, deltas and
+  additions/removals between two full extracts; rank change tracks ordinal position. A dumbbell
+  plots both the starting and ending value of each unit on one shared axis so the reader sees
+  the level *and* the move together.
+- **County / region map or bar chart.** A map only pays its way when spatial neighbours carry
+  meaning and a genuine GeoJSON geometry is supplied. Because area distorts perception, the
+  builder always pairs the choropleth with a ranked bar chart and supports per-head normalisation.
 
 ## What no shape answers
 

@@ -159,20 +159,6 @@ footer p{margin:.25rem 0}
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
-@media print{
-  body{background:#fff}
-  header{background:#fff;color:#000;border-bottom:2px solid #000}
-  .figure{overflow:visible;border:0;padding:0}
-  .figure svg{min-width:0}
-  .summary{background:#fff;color:#000;padding-left:0}
-  table{break-inside:auto}
-  tr,figure{break-inside:avoid}
-
-}
-@media screen and (prefers-color-scheme: dark){
-  header{color:var(--ink)}
-
-}
 .gt-grid{stroke:var(--rule);stroke-width:1}
 .gt-tick,.gt-slip-head,.gt-today-label{fill:var(--muted);font-size:14px}
 .gt-name{fill:var(--ink);font-size:14px}
@@ -183,6 +169,23 @@ footer p{margin:.25rem 0}
 .gt-running{fill:var(--brand-soft);stroke:var(--brand);stroke-width:1.5;stroke-dasharray:3 2}
 .gt-today{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 3}
 table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .figure{overflow:visible;border:0;padding:0}
+  .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
+
+}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>

@@ -263,3 +263,50 @@ python3 tools/build_task_space.py \
 - **no automatic movement.** Drag to rotate, and select a step with mouse, touch or keyboard.
 - **two to twelve steps.** Duplicate ids, duplicate points and coordinates outside `[-3, 3]` are
   refused with a reason.
+
+### When the question is "the trend per row, beside the list": build a sparkline register
+
+One inline SVG sparkline per row beside the latest figure, period change, min–max range and
+observed period count. `tools/build_sparkline_register.py` builds it from one row per
+unit-and-period.
+
+```bash
+python3 tools/build_sparkline_register.py \
+    --data <extract>.csv --row <unit column> --period <period column> --value <number column> \
+    [--group <group column>] [--scale shared|row] [--order change|latest|name] \
+    [--periods P1,P2,P3] \
+    --title "<title>" --source "<where the rows came from>" \
+    --requested-by "<the role or team that asked>" \
+    --out dashboards/<slug>.html
+```
+
+- **a sparkline without a stated scale is a scribble.** `--scale shared` (default) prints one
+  global `[min – max]` domain once; `--scale row` states that every row is normalised to its own
+  min–max range.
+- **missing periods break the line**, never bridge across gaps and never plot zero.
+- **up to 40 rows and 24 periods.** Duplicate `(row, period)` pairs and non-finite values are
+  refused.
+
+### When the question is "how long is somebody busy, and what overlaps": build an interval chart
+
+One horizontal bar per unit from its earliest to its latest point, with the middle/peak marked,
+exact sweep-line peak concurrency printed in the summary, and per-row overlap counts in the
+table. `tools/build_interval_chart.py` accepts either ISO dates (`YYYY-MM-DD`) or continuous
+numbers.
+
+```bash
+python3 tools/build_interval_chart.py \
+    --data <extract>.csv --label <unit column> --start <start column> --end <end column> \
+    [--mid <middle column>] [--group <group column>] [--unit "<unit>"] \
+    [--order start|span|mid|name] \
+    --title "<title>" --source "<where the rows came from>" \
+    --requested-by "<the role or team that asked>" \
+    --out dashboards/<slug>.html
+```
+
+- **state the vertical order.** `--order start|span|mid|name` is printed on the page so overlap
+  patterns are readable instead of an arbitrary pile.
+- **the middle mark is declared.** Pass `--mid` for a measured peak/median, or omit it and the
+  page states that the mark is the arithmetic midpoint `(start + end) / 2`.
+- **inverted intervals (`end < start`) and out-of-range `--mid` values are refused.**
+

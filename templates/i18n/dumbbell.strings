@@ -1,0 +1,63 @@
+# Strings for tools/build_dumbbell.py (rendered through templates/static-page.html).
+# Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
+# Before and after per unit on one shared axis, with the signed gap printed.
+
+[nb]
+svg_title = Før og etter per enhet
+svg_desc = {n} enheter med verdi i {before} og {after}, tegnet som to punkt på én felles akse.
+sub_line = {n} enheter, {before} mot {after}
+caption = Én rad per enhet på felles akse. Ring viser {before}, fylt punkt viser {after}, og tallene til høyre viser før, etter og endring med fortegn.
+legend_label = Forklaring til punktene
+leg_up = oppgang eller uendret
+leg_down = nedgang
+summary_line = {n} enheter fra {before} til {after}: {up} gikk opp, {down} gikk ned og {flat} sto stille.
+summary_gain = Størst oppgang hadde {label} ({gap}, fra {vbefore} til {vafter}).
+summary_drop = Størst nedgang hadde {label} ({gap}, fra {vbefore} til {vafter}).
+summary_still = Ingen enhet flyttet seg mellom {before} og {after}.
+note_positions = Hver rad viser både startpunkt og sluttpunkt, ikke bare differansen. Et løft på ti poeng fra femti er en annen situasjon enn et løft på ti poeng fra åtti.
+note_encoding = Ring er {before} og fylt punkt er {after}. Farge skiller oppgang fra nedgang, mens formen og tallene til høyre gjør bildet lesbart også uten farge.
+note_scale = Aksen følger tallområdet fra {low} til {high} fordi punktene viser posisjon og ikke søylelengde fra null.
+note_order = Radene står {rule}.
+order_change = sortert etter endring, størst oppgang øverst
+order_abs_change = sortert etter størrelse på endringen, størst utslag øverst
+order_after = sortert etter {after}, høyest øverst
+order_before = sortert etter {before}, høyest øverst
+order_name = sortert etter navn
+table_caption = Én rad per enhet: {before}, {after}, endring med fortegn og prosentvis endring der utgangspunktet ikke er null.
+col_label = Enhet
+col_change = Endring
+col_pct = Endring (%)
+dash = —
+source_line = Kilde: {name} · {rows} enheter
+footer_a = Bildet viser posisjonen før og etter for hver enhet på én felles akse. Det sier ikke hva som forårsaket endringen.
+footer_b = Før, etter, endring og prosentvis endring står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.
+
+[en]
+svg_title = Before and after per unit
+svg_desc = {n} units with values in {before} and {after}, drawn as two dots on one shared axis.
+sub_line = {n} units, {before} against {after}
+caption = One row per unit on a shared axis. Hollow ring shows {before}, filled dot shows {after}, and the figures on the right show before, after and signed change.
+legend_label = Dot legend
+leg_up = rise or unchanged
+leg_down = drop
+summary_line = {n} units from {before} to {after}: {up} rose, {down} fell and {flat} stayed unchanged.
+summary_gain = Largest gain was {label} ({gap}, from {vbefore} to {vafter}).
+summary_drop = Largest drop was {label} ({gap}, from {vbefore} to {vafter}).
+summary_still = No unit moved between {before} and {after}.
+note_positions = Each row shows both the starting and ending position, not only the difference. A ten-point rise from fifty is a different situation from a ten-point rise from eighty.
+note_encoding = Hollow ring marks {before} and filled dot marks {after}. Colour separates rises from drops, while shape and the printed figures keep the chart readable without colour.
+note_scale = The axis spans the data range from {low} to {high} because dots encode position rather than bar length from zero.
+note_order = The rows are {rule}.
+order_change = sorted by change, largest gain first
+order_abs_change = sorted by magnitude of change, largest move first
+order_after = sorted by {after}, highest first
+order_before = sorted by {before}, highest first
+order_name = sorted by name
+table_caption = One row per unit: {before}, {after}, signed change and percentage change where the starting value is non-zero.
+col_label = Unit
+col_change = Change
+col_pct = Change (%)
+dash = —
+source_line = Source: {name} · {rows} units
+footer_a = The picture shows the before and after position for each unit on one shared axis. It does not say what caused the change.
+footer_b = Before, after, change and percentage change are in the table, so the picture can be checked instead of trusted. The file carries no script.

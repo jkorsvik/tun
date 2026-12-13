@@ -59,6 +59,10 @@ REQUIRED_FOLLOWERS = (
     "examples/58-scenario-calculator/kalkulator.html", "examples/59-project-room/prosjektrom.html",
     "examples/60-folder-workspace/mappe-arbeidsrom.html",
     "examples/61-print-pack/ledelsespack.html",
+    "examples/62-sparkline-register/gnistregister.html",
+    "examples/63-interval-chart/intervall.html",
+    "examples/64-dumbbell/manual.html",
+    "examples/65-county-map/fylkeskart.html",
 )
 
 

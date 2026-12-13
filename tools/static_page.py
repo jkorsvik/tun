@@ -5,7 +5,7 @@
 """Shared static-artefact assembly engine for script-free SVG/table builders."""
 from __future__ import annotations
 
-import argparse, datetime as dt, html, math, pathlib
+import argparse, csv, datetime as dt, html, math, pathlib
 from typing import Iterable, Sequence
 
 import build_stamp, feedback_link, i18n, tun_brand, tun_core, tun_page
@@ -30,15 +30,57 @@ def parser(description: str, *, with_data: bool = True, title_required: bool = T
     return ap
 
 
+MAX_MAGNITUDE = 1e15
+_TEXT_TABLE_SUFFIXES = {".csv", ".tsv", ".txt"}
+
+
 def load_rows(path: pathlib.Path, required_cols: Sequence[tuple[str, str]] = (), *, coerce: bool = True) -> tuple[list[dict], list[str]]:
     if not path.is_file(): die(f"{path} does not exist")  # noqa: E701
-    raw = tun_core.read_rows(path)
+    try:
+        raw = tun_core.read_rows(path)
+    except (OSError, UnicodeDecodeError, ValueError, csv.Error) as exc:
+        die(f"could not read {path.name}: {exc}")
     rows = tun_core.coerce_numbers(raw) if coerce else raw
     if not rows: die(f"{path.name} has no rows")  # noqa: E701
     hdr = tun_core.columns(rows)
     for col, flag in required_cols:
         if col and col not in hdr: die(f"{flag} names {col!r}, which is not a column in {path.name}. Columns: {', '.join(hdr)}")  # noqa: E701
     return rows, hdr
+
+
+def check_row_shape(row: dict, path: pathlib.Path, row_num: int) -> None:
+    if None in row:
+        die(f"{path.name}:{row_num}: malformed CSV row (extra columns).")
+    if path.suffix.lower() in _TEXT_TABLE_SUFFIXES and any(v is None for v in row.values()):
+        die(f"{path.name}:{row_num}: malformed CSV row (missing columns).")
+
+
+def cell_text(row: dict, col: str, *, where: str = "") -> str:
+    raw = row.get(col)
+    if raw is None:
+        return ""
+    text = str(raw)
+    if "\x00" in text:
+        prefix = f"{where}: " if where else ""
+        die(f"{prefix}{col!r} contains a NUL byte.")
+    return text.strip()
+
+
+def parse_finite(raw, where: str, col: str, flag: str = "", *, context: str = "", max_abs: float = MAX_MAGNITUDE) -> float:
+    if isinstance(raw, str) and "\x00" in raw:
+        die(f"{where}: {col!r} contains a NUL byte.")
+    text = "" if raw is None else str(raw).strip()
+    if "\x00" in text:
+        die(f"{where}: {col!r} contains a NUL byte.")
+    val = tun_core.to_number(raw) if text else None
+    if val is None or not math.isfinite(val):
+        extra = f" for {context!r}" if context else ""
+        hint = f" ({flag})" if flag else ""
+        die(f"{where}: {col!r}{hint} holds {raw!r}{extra}, which is not a finite number.")
+    if abs(val) > max_abs:
+        extra = f" for {context!r}" if context else ""
+        die(f"{where}: {col!r} holds {raw!r}{extra}, which exceeds the safe magnitude ceiling ({max_abs:g}).")
+    return float(val)
 
 
 def decimals_of(values: Iterable[float]) -> int:

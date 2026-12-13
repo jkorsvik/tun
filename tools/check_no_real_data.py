@@ -108,6 +108,14 @@ ALLOWED_DATA: dict[str, str] = {
         "invented Q2/Q3 product sales figures for the synthetic board briefing pack example",
     "examples/61-print-pack/drift.csv":
         "invented Q2/Q3 regional operations quality metrics for the synthetic board briefing pack example",
+    "examples/62-sparkline-register/trend.csv":
+        "invented 12-unit by 8-month KPI series with one deliberate missing period, deterministic from generate_data.py",
+    "examples/63-interval-chart/belegg.csv":
+        "invented Q2 service-window intervals with start, peak and end dates, deterministic from generate_data.py",
+    "examples/64-dumbbell/endring.csv":
+        "invented before-and-after municipal unit scores across 14 made-up units, deterministic from generate_data.py",
+    "examples/65-county-map/fylkestall.csv":
+        "invented synthetic case counts and populations for the 6 counties in fylker-6.geojson, deterministic from generate_data.py",
     "examples/35-timeline/milepaeler.csv":
         "invented programme milestones, 13 rows, deterministic from the generate_data.py beside it",
     "tests/fixtures/i18n-distribution-en.csv":

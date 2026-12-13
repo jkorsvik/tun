@@ -159,20 +159,6 @@ footer p{margin:.25rem 0}
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
-@media print{
-  body{background:#fff}
-  header{background:#fff;color:#000;border-bottom:2px solid #000}
-  .figure{overflow:visible;border:0;padding:0}
-  .figure svg{min-width:0}
-  .summary{background:#fff;color:#000;padding-left:0}
-  table{break-inside:auto}
-  tr,figure{break-inside:avoid}
-  .cs-share{fill:#000}
-}
-@media screen and (prefers-color-scheme: dark){
-  header{color:var(--ink)}
-  :root:not([data-theme]){--s1:#9CC0E8;--s2:#588ED0;--s3:#E6B84C;--s4:#6BB8AA;--srest:#4A5D70;--cs-ink-a:#0e1c2e;--cs-ink-b:#0e1c2e;--cs-ink-r:#eef4f5}
-}
 :root{--s1:#1B2A4A;--s2:#2F5D9E;--s3:#D49B2A;--s4:#8fb3ae;--srest:#dcdcdc;--cs-ink-a:#fff;--cs-ink-b:#0a0a0a;--cs-ink-r:#0a0a0a}
 .cs-grid{stroke:var(--rule);stroke-width:1}
 .cs-base{stroke:var(--line);stroke-width:1}
@@ -200,6 +186,23 @@ tfoot th,tfoot td{font-weight:600;background:var(--brand-soft);color:var(--on-br
 .legend .lg-share{font-variant-numeric:tabular-nums;color:var(--ink)}
 @media screen{:root[data-theme="dark"]{--s1:#9CC0E8;--s2:#588ED0;--s3:#E6B84C;--s4:#6BB8AA;--srest:#4A5D70;--cs-ink-a:#0e1c2e;--cs-ink-b:#0e1c2e;--cs-ink-r:#eef4f5}:root[data-theme="dark"] header{color:var(--ink)}}
 table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]){--s1:#9CC0E8;--s2:#588ED0;--s3:#E6B84C;--s4:#6BB8AA;--srest:#4A5D70;--cs-ink-a:#0e1c2e;--cs-ink-b:#0e1c2e;--cs-ink-r:#eef4f5}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .figure{overflow:visible;border:0;padding:0}
+  .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
+  .cs-share{fill:#000}
+}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>

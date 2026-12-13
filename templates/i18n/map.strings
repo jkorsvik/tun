@@ -1,0 +1,80 @@
+# Strings for tools/build_map.py (built on templates/static-page.html).
+# Format: see tools/i18n.py. nb is the language a Norwegian reader gets.
+# Choropleth / region map: one shape per region from a real GeoJSON file, printed values,
+# optional per-head normalisation, and a ranked bar panel so area never hides dense regions.
+
+[nb]
+svg_title = Regionkart
+svg_desc = Kart med {regions} regioner fra {geo}. Hver region er farget etter verdien og har navn og tall skrevet ut ved siden av.
+poly_title = {region}: {value}
+poly_missing = {region}: ingen data
+caption_pop = Hver region er farget etter {value} per {per} ({pop}). Navn og tall står ved siden av kartet, og søylene til høyre viser samme tall uten arealforvrengning.
+caption_raw = Hver region er farget etter {value}. Navn og tall står ved siden av kartet, og søylene til høyre viser samme tall uten arealforvrengning.
+sub_pop = {present} av {total} regioner med data · {value} per {per} ({pop})
+sub_raw = {present} av {total} regioner med data · {value} (ujusterte totaler)
+legend_head = Skalaen
+legend_missing = Ingen data
+rank_head = Rangering uten arealforvrengning
+rank_sub_pop = Sortert etter {value} per {per} ({pop}), høyest først. Lengden er proporsjonal med tallet fra null.
+rank_sub_raw = Sortert etter {value}, høyest først. Lengden er proporsjonal med tallet fra null.
+summary_norm_pop = Tallene er normalisert per {per} ({pop}).
+summary_norm_raw = Tallene viser ujusterte totaler i {value} (ikke delt på folketall).
+summary_spread_ratio = Høyest er {hiname} med {hival}, lavest er {loname} med {loval} ({ratio} ganger høyere).
+summary_spread_zero = Høyest er {hiname} med {hival}, lavest er {loname} med {loval} (forholdstall kan ikke deles på null).
+summary_spread_flat = Alle regioner med data har verdien {hival} (ingen spredning).
+summary_spread_one = Bare én region har data: {hiname} med {hival}.
+head_notes = Slik er bildet laget
+note_area = Et flatekart lyver med areal: en stor, tynt befolket region tar mye plass mens en liten, tett region forsvinner. Les derfor rangeringen og tallene sammen med kartet, aldri kartflaten alene.
+note_norm_pop = Hver rate er regnet ut som {value} delt på {pop} ganger {per}. Totalraden i tabellen viser den vektede samleraten (sum {value} delt på sum {pop} ganger {per}), ikke et uvektet gjennomsnitt av regionene.
+note_norm_raw = Tallene er rå totaler uten befolkningsjustering. Når spørsmålet gjelder mennesker, reflekterer rå totaler folketall like mye som nivå; bruk --pop for å normalisere per innbygger.
+note_geometry = Geografien kommer direkte fra {geo} (nøkkel {key}) med ekvirektangulær projeksjon skalert med cos({lat}°) for midtbreddegraden. Ingen grenser er funnet på.
+note_scale = Skalaen går fra {low} til {high} i fem like trinn, avrundet til det siden viser slik at tegnforklaring og kartfarge alltid stemmer overens.
+note_flat = Alle regioner med data har samme verdi, så fargen skiller ingenting. Da er tabellen svaret, ikke fargeskalaen.
+note_missing = {missing} av {total} regioner i geometrien mangler rad i uttrekket og er tegnet skravert, aldri som null.
+table_caption_pop = Én rad per region: normalisert rate, råverdi, nevner ({pop}) og andel av total råverdi.
+table_caption_raw = Én rad per region: verdi og andel av totalen.
+col_region = Region
+col_rate = {value} per {per}
+col_share = Andel
+col_total = Totalt
+source_line = Kilde: {name} · Geometri: {geo} · {present} av {total} regioner med data
+footer_a = Selvstendig fil: alle rater, projeksjoner og fargebånd er regnet ut på forhånd, og ingenting hentes når filen åpnes.
+footer_b = Ingen server, ingen innlogging, ingen skript. Geometri er data og kommer fra oppgitt GeoJSON-fil.
+
+[en]
+svg_title = Region map
+svg_desc = Map of {regions} regions from {geo}. Each region is shaded by its value with its name and figure printed beside it.
+poly_title = {region}: {value}
+poly_missing = {region}: no data
+caption_pop = Each region is shaded by {value} per {per} ({pop}). Labels and values sit beside the map, and the bars on the right show the same numbers without area distortion.
+caption_raw = Each region is shaded by {value}. Labels and values sit beside the map, and the bars on the right show the same numbers without area distortion.
+sub_pop = {present} of {total} regions with data · {value} per {per} ({pop})
+sub_raw = {present} of {total} regions with data · {value} (unadjusted totals)
+legend_head = The scale
+legend_missing = No data
+rank_head = Ranked without area bias
+rank_sub_pop = Ordered by {value} per {per} ({pop}), highest first. Bar length is proportional to the value from zero.
+rank_sub_raw = Ordered by {value}, highest first. Bar length is proportional to the value from zero.
+summary_norm_pop = Figures are normalised per {per} ({pop}).
+summary_norm_raw = Figures show unadjusted totals in {value} (not divided by population).
+summary_spread_ratio = Highest is {hiname} at {hival}, lowest is {loname} at {loval} ({ratio} times higher).
+summary_spread_zero = Highest is {hiname} at {hival}, lowest is {loname} at {loval} (a ratio cannot divide by zero).
+summary_spread_flat = Every region with data holds {hival} (no spread).
+summary_spread_one = Only one region has data: {hiname} at {hival}.
+head_notes = How the picture was made
+note_area = A choropleth lies with area: a large, sparsely populated region dominates the page while a small, dense region disappears. Always read the ranked bars and printed figures alongside the map, never the polygon area alone.
+note_norm_pop = Each rate is computed as {value} divided by {pop} times {per}. The total row in the table shows the weighted overall rate (total {value} divided by total {pop} times {per}), not an unweighted mean of regions.
+note_norm_raw = Figures are raw totals without population adjustment. Where the question is about people, raw totals reflect headcount as much as intensity; pass --pop to normalise per head.
+note_geometry = Boundaries come verbatim from {geo} (key {key}) using equirectangular projection scaled by cos({lat} deg) at mid-latitude. No geometry is invented.
+note_scale = The scale runs from {low} to {high} in five equal bands, rounded to what the page prints so the legend and map shades always agree.
+note_flat = Every region with data holds the same value, so colour separates nothing. Then the table is the answer, not the colour scale.
+note_missing = {missing} of {total} regions in the geometry have no row in the extract and are drawn hatched, never as zero.
+table_caption_pop = One row per region: normalised rate, raw value, denominator ({pop}) and share of total raw value.
+table_caption_raw = One row per region: value and share of the total.
+col_region = Region
+col_rate = {value} per {per}
+col_share = Share
+col_total = Total
+source_line = Source: {name} · Geometry: {geo} · {present} of {total} regions with data
+footer_a = Self-contained file: every rate, projection and colour band is worked out in advance, and nothing is fetched when it opens.
+footer_b = No server, no sign-in, no script. Geometry is data and comes from the stated GeoJSON file.

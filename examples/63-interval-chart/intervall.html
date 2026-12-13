@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<!--
+  Copyright (C) 2026 The Tún authors (see AUTHORS.md)
+  This file is part of Tún, and part of its Artefact Runtime. Licence: GNU AGPL v3
+  or later (see LICENSE), with the Tún Artefact Exception v1.1 (see
+  COPYING.ARTEFACT-EXCEPTION): documents generated with this file may be conveyed
+  under terms of your choice, provided the Origin Notice is preserved.
+  SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drifts- og prosjektvinduer i 2. kvartal 2026</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20class%3D%22logo%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22T%C3%BAn%22%3E%0A%20%20%20%20%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%22148%22%20height%3D%22148%22%20rx%3D%2226%22%20fill%3D%22none%22%20stroke%3D%22%230d2b21%22%20stroke-width%3D%227%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%2280%22%20y%3D%22112%22%20text-anchor%3D%22middle%22%20font-family%3D%22-apple-system%2CBlinkMacSystemFont%2CSegoe%20UI%2CHelvetica%2CArial%2Csans-serif%22%0A%20%20%20%20%20%20%20%20%20%20font-size%3D%2286%22%20font-weight%3D%22500%22%20fill%3D%22%230d2b21%22%20letter-spacing%3D%221%22%3Eu%3C%2Ftext%3E%0A%20%20%20%20%3Cpath%20d%3D%22M69%2048%20l11%2012%2022%20-25%22%20fill%3D%22none%22%20stroke%3D%22%233f8f3f%22%20stroke-width%3D%229%22%0A%20%20%20%20%20%20%20%20%20%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3C%2Fsvg%3E">
+<!--
+  Drifts- og prosjektvinduer i 2. kvartal 2026
+  PROVENANCE  (do not delete - this is how output gets traced back)
+    Source data : Syntetisk eksempeldata (belegg.csv)
+    Extracted   : 2026-10-24 10:00
+    Built       : 2026-10-24 10:00
+    Requested by: Driftskontoret
+    Made with   : Tún - tun.community
+    Records     : 14 intervals, peak simultaneous overlap 10
+
+  This is a self-contained artefact: no server, no CDN dependency, no licence required to
+  view. It works offline, from a OneDrive/SharePoint-synced folder.
+
+  There is no script in this file.
+-->
+<style>
+:root{
+  --palette-ink:             #111418;
+  --palette-surface:         #FFFFFF;
+  --palette-primary:         #2B4C7E;
+  --palette-primary-dark:    #1B3559;
+  --palette-primary-darkest: #0E1C2E;
+  --palette-primary-on-dark: #9CC0E8;
+  --palette-accent:          #B8860B;
+  --palette-accent-light:    #E8D48B;
+  --palette-on-dark:         #F7F5EF;
+}
+:root{
+  --status-negative:          #dc2a2a;
+  --status-negative-bg:       #fdeeee;
+  --status-positive:          #007b5e;
+  --status-positive-bg-25:    #e9f8f4;
+  --status-positive-bg-12:    #f4fbf9;
+  --status-neutral:           #737373;
+}
+:root,
+:root[data-theme="light"]{
+  --ink:        var(--palette-ink);
+  --muted:      #666666;
+  --line:       #ebebeb;
+  --bg:         var(--palette-surface);
+  --panel:      #f8f8f8;
+  --brand:      var(--palette-primary);
+  --on-brand:   var(--palette-surface);
+  --brand-dark: var(--palette-primary-dark);
+  --brand-soft: #e3f0ef;
+  --on-brand-soft: var(--brand-dark);
+  --rule:       #ececec;
+  --series-2:   var(--palette-accent);
+  --cat-1: #2F5D9E;
+  --cat-2: #1a8f66;
+  --cat-3: #1B2A4A;
+  --cat-4: #5f8f89;
+  --cat-5: #dc2a2a;
+  --ok:    var(--status-positive);
+  --ok-bg: var(--status-positive-bg-12);
+  --bad:   var(--status-negative);
+  --bad-ink: #d42626;
+  --bad-soft:  #fdeeee;
+  --bad-bg:var(--palette-surface);
+}
+:root[data-theme="dark"]{
+  --ink:        var(--palette-on-dark);
+  --muted:      #DCE6F5;
+  --line:       #1B2A4A;
+  --bg:         var(--palette-primary-dark);
+  --panel:      var(--palette-primary-darkest);
+  --brand:      var(--palette-primary-on-dark);
+  --on-brand:   var(--bg);
+  --brand-dark: var(--palette-primary-darkest);
+  --brand-soft: #123a44;
+  --on-brand-soft: var(--palette-on-dark);
+  --rule:       #1d4a52;
+  --series-2:   var(--palette-accent-light);
+  --cat-1: #7FD4C8;
+  --cat-2: #8FD98A;
+  --cat-3: #E8D48B;
+  --cat-4: #B9C7E8;
+  --cat-5: #FF8A8A;
+  --ok:    #66ccb0;
+  --ok-bg: #12332c;
+  --bad:   #ff7a7a;
+  --bad-ink: var(--bad);
+  --bad-soft: #4a2026;
+  --bad-bg:#4a2026;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme]){
+    --ink: var(--palette-on-dark);
+    --muted: #DCE6F5;
+    --line: #1B2A4A;
+    --bg: var(--palette-primary-dark);
+    --panel: var(--palette-primary-darkest);
+    --brand: var(--palette-primary-on-dark);
+    --on-brand: var(--bg);
+    --brand-dark: var(--palette-primary-darkest);
+    --brand-soft: #123a44;
+    --on-brand-soft: var(--palette-on-dark);
+    --rule: #1d4a52;
+    --series-2: var(--palette-accent-light);
+    --cat-1: #7FD4C8;
+    --cat-2: #8FD98A;
+    --cat-3: #E8D48B;
+    --cat-4: #B9C7E8;
+    --cat-5: #FF8A8A;
+    --ok: #66ccb0;
+    --ok-bg: #12332c;
+    --bad: #ff7a7a;
+    --bad-ink: var(--bad);
+    --bad-soft: #4a2026;
+    --bad-bg: #4a2026;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Eksempel AS","Segoe UI",system-ui,-apple-system,sans-serif;font-size:1rem;line-height:1.5}
+header{background:var(--brand-dark);color:var(--on-brand);padding:1.25rem 1.5rem}
+header .in{max-width:66rem;margin:0 auto}
+h1{margin:0;font-size:1.375rem;line-height:1.75rem;font-weight:600}
+header .sub{margin:.25rem 0 0;font-size:.875rem;line-height:1.5;opacity:.9}
+main{max-width:66rem;margin:0 auto;padding:1.5rem}
+h2{font-size:1.125rem;line-height:1.5rem;margin:2rem 0 .5rem;font-weight:600}
+.figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;
+  padding:1rem;overflow:auto}
+.figure svg{display:block;width:100%;height:auto;min-width:60.00rem}
+figcaption{margin:.75rem 0 0;font-size:.875rem;line-height:1.5;color:var(--muted)}
+.summary{margin:1rem 0 0;padding:.75rem 1rem;background:var(--brand-soft);color:var(--on-brand-soft);
+  border-radius:.5rem;font-size:.9375rem;line-height:1.5}
+.notes{margin:.75rem 0 0;padding-left:1.25rem;font-size:.9375rem;line-height:1.5}
+.notes li{margin:.25rem 0}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0 0;font-size:.875rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.swatch{display:inline-block;width:.85rem;height:.85rem;border-radius:2px}
+table{width:100%;border-collapse:collapse;background:var(--panel);
+  border:1px solid var(--line);border-radius:.5rem;font-size:.875rem;line-height:1.5}
+caption{text-align:left;padding:0 0 .5rem;color:var(--muted)}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:var(--brand-soft);color:var(--on-brand-soft);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{max-width:66rem;margin:0 auto;padding:1rem 1.5rem 2rem;color:var(--muted);font-size:.875rem}
+footer p{margin:.25rem 0}
+@media (max-width:44rem){
+  .figure{padding:.5rem}
+  th,td{padding:.4rem .5rem}
+}
+.iv-grid,.iv-rule{stroke:var(--rule);stroke-width:1}
+.iv-tick,.iv-head{fill:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.iv-name,.iv-span{fill:var(--ink);font-size:14px}
+.iv-span{font-variant-numeric:tabular-nums}
+.iv-bar{fill:var(--brand)}
+.iv-mid{fill:var(--panel);stroke:var(--ink);stroke-width:2.5}
+.iv-peak-guide{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.iv-peak-label{fill:var(--muted);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.iv-leg-bar{display:inline-block;width:1.25rem;height:.5rem;border-radius:2px;background:var(--brand)}
+.iv-leg-mid{display:inline-block;width:.625rem;height:.625rem;border-radius:50%;background:var(--panel);border:2.5px solid var(--ink)}
+.iv-leg-peak{display:inline-block;width:1rem;height:0;border-top:2px dashed var(--muted)}
+@media (min-width:56rem){main table{display:table}}
+table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:#000;border-bottom:2px solid #000}
+  .figure{overflow:visible;border:0;padding:0}
+  .figure svg{min-width:0}
+  .summary{background:#fff;color:#000;padding-left:0}
+  table{break-inside:auto}
+  tr,figure{break-inside:avoid}
+
+}
+.tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Drifts- og prosjektvinduer i 2. kvartal 2026</h1>
+  <p class="sub">14 enheter, 01.04.2026 til 28.06.2026, sortert etter start, tidligst øverst</p>
+</div></header>
+<main>
+  <figure class="figure">
+<svg viewBox="0 0 960 592" role="img" aria-labelledby="iv-t iv-d">
+<title id="iv-t">Intervalldiagram</title>
+<desc id="iv-d">14 intervaller fra 01.04.2026 til 28.06.2026, tegnet fra start til slutt med midtmerke på én felles akse.</desc>
+<line class="iv-grid" x1="281.00" y1="38" x2="281.00" y2="550"/>
+<text class="iv-tick" x="281.00" y="570" text-anchor="middle">1. apr</text>
+<line class="iv-grid" x1="353.07" y1="38" x2="353.07" y2="550"/>
+<text class="iv-tick" x="353.07" y="570" text-anchor="middle">15. apr</text>
+<line class="iv-grid" x1="435.43" y1="38" x2="435.43" y2="550"/>
+<text class="iv-tick" x="435.43" y="570" text-anchor="middle">1. mai</text>
+<line class="iv-grid" x1="507.50" y1="38" x2="507.50" y2="550"/>
+<text class="iv-tick" x="507.50" y="570" text-anchor="middle">15. mai</text>
+<line class="iv-grid" x1="595.01" y1="38" x2="595.01" y2="550"/>
+<text class="iv-tick" x="595.01" y="570" text-anchor="middle">1. jun</text>
+<line class="iv-grid" x1="667.08" y1="38" x2="667.08" y2="550"/>
+<text class="iv-tick" x="667.08" y="570" text-anchor="middle">15. jun</text>
+<text class="iv-head" x="946" y="28" text-anchor="end">Start – slutt · lengde</text>
+<line class="iv-peak-guide" data-peak="10" x1="502.35" y1="36" x2="502.35" y2="550"/>
+<text class="iv-peak-label" x="502.35" y="28" text-anchor="middle">Topp: 10 (14.05)</text>
+<line class="iv-rule" x1="281" y1="64.00" x2="734" y2="64.00"/>
+<text class="iv-name" x="269" y="69.00" text-anchor="end">Kvartalsoppgjør regnskap</text>
+<rect class="iv-bar" data-label="Kvartalsoppgjør regnskap" data-start="2026-04-01" data-end="2026-04-22" data-mid="2026-04-16" x="281.00" y="59.00" width="108.10" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Kvartalsoppgjør regnskap" data-start="2026-04-01" data-end="2026-04-22" data-mid="2026-04-16" cx="358.22" cy="64.00" r="4.5"/>
+<text class="iv-span" x="946" y="69.00" text-anchor="end">01.04 – 22.04 · 21 d</text>
+<line class="iv-rule" x1="281" y1="100.00" x2="734" y2="100.00"/>
+<text class="iv-name" x="269" y="105.00" text-anchor="end">Plattformoppgradering</text>
+<rect class="iv-bar" data-label="Plattformoppgradering" data-start="2026-04-02" data-end="2026-05-24" data-mid="2026-04-24" x="286.15" y="95.00" width="267.68" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Plattformoppgradering" data-start="2026-04-02" data-end="2026-05-24" data-mid="2026-04-24" cx="399.40" cy="100.00" r="4.5"/>
+<text class="iv-span" x="946" y="105.00" text-anchor="end">02.04 – 24.05 · 52 d</text>
+<line class="iv-rule" x1="281" y1="136.00" x2="734" y2="136.00"/>
+<text class="iv-name" x="269" y="141.00" text-anchor="end">Skjemamigrering portal</text>
+<rect class="iv-bar" data-label="Skjemamigrering portal" data-start="2026-04-11" data-end="2026-05-16" data-mid="2026-05-04" x="332.48" y="131.00" width="180.17" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Skjemamigrering portal" data-start="2026-04-11" data-end="2026-05-16" data-mid="2026-05-04" cx="450.88" cy="136.00" r="4.5"/>
+<text class="iv-span" x="946" y="141.00" text-anchor="end">11.04 – 16.05 · 35 d</text>
+<line class="iv-rule" x1="281" y1="172.00" x2="734" y2="172.00"/>
+<text class="iv-name" x="269" y="177.00" text-anchor="end">Datavask kunderegister</text>
+<rect class="iv-bar" data-label="Datavask kunderegister" data-start="2026-04-16" data-end="2026-05-14" data-mid="2026-04-24" x="358.22" y="167.00" width="144.14" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Datavask kunderegister" data-start="2026-04-16" data-end="2026-05-14" data-mid="2026-04-24" cx="399.40" cy="172.00" r="4.5"/>
+<text class="iv-span" x="946" y="177.00" text-anchor="end">16.04 – 14.05 · 28 d</text>
+<line class="iv-rule" x1="281" y1="208.00" x2="734" y2="208.00"/>
+<text class="iv-name" x="269" y="213.00" text-anchor="end">Opplæring nye saksbehandlere</text>
+<rect class="iv-bar" data-label="Opplæring nye saksbehandlere" data-start="2026-04-24" data-end="2026-05-14" data-mid="2026-05-05" x="399.40" y="203.00" width="102.95" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Opplæring nye saksbehandlere" data-start="2026-04-24" data-end="2026-05-14" data-mid="2026-05-05" cx="456.02" cy="208.00" r="4.5"/>
+<text class="iv-span" x="946" y="213.00" text-anchor="end">24.04 – 14.05 · 20 d</text>
+<line class="iv-rule" x1="281" y1="244.00" x2="734" y2="244.00"/>
+<text class="iv-name" x="269" y="249.00" text-anchor="end">Lasttest betalingstjeneste</text>
+<rect class="iv-bar" data-label="Lasttest betalingstjeneste" data-start="2026-05-03" data-end="2026-05-18" data-mid="2026-05-15" x="445.73" y="239.00" width="77.22" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Lasttest betalingstjeneste" data-start="2026-05-03" data-end="2026-05-18" data-mid="2026-05-15" cx="507.50" cy="244.00" r="4.5"/>
+<text class="iv-span" x="946" y="249.00" text-anchor="end">03.05 – 18.05 · 15 d</text>
+<line class="iv-rule" x1="281" y1="280.00" x2="734" y2="280.00"/>
+<text class="iv-name" x="269" y="285.00" text-anchor="end">Årsrapport tallgrunnlag</text>
+<rect class="iv-bar" data-label="Årsrapport tallgrunnlag" data-start="2026-05-04" data-end="2026-05-30" data-mid="2026-05-14" x="450.88" y="275.00" width="133.84" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Årsrapport tallgrunnlag" data-start="2026-05-04" data-end="2026-05-30" data-mid="2026-05-14" cx="502.35" cy="280.00" r="4.5"/>
+<text class="iv-span" x="946" y="285.00" text-anchor="end">04.05 – 30.05 · 26 d</text>
+<line class="iv-rule" x1="281" y1="316.00" x2="734" y2="316.00"/>
+<text class="iv-name" x="269" y="321.00" text-anchor="end">Integrasjon arkivmotor</text>
+<rect class="iv-bar" data-label="Integrasjon arkivmotor" data-start="2026-05-11" data-end="2026-06-11" data-mid="2026-05-19" x="486.91" y="311.00" width="159.58" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Integrasjon arkivmotor" data-start="2026-05-11" data-end="2026-06-11" data-mid="2026-05-19" cx="528.09" cy="316.00" r="4.5"/>
+<text class="iv-span" x="946" y="321.00" text-anchor="end">11.05 – 11.06 · 31 d</text>
+<line class="iv-rule" x1="281" y1="352.00" x2="734" y2="352.00"/>
+<text class="iv-name" x="269" y="357.00" text-anchor="end">Brukerundersøkelse felt</text>
+<rect class="iv-bar" data-label="Brukerundersøkelse felt" data-start="2026-05-12" data-end="2026-06-04" data-mid="2026-05-28" x="492.06" y="347.00" width="118.40" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Brukerundersøkelse felt" data-start="2026-05-12" data-end="2026-06-04" data-mid="2026-05-28" cx="574.42" cy="352.00" r="4.5"/>
+<text class="iv-span" x="946" y="357.00" text-anchor="end">12.05 – 04.06 · 23 d</text>
+<line class="iv-rule" x1="281" y1="388.00" x2="734" y2="388.00"/>
+<text class="iv-name" x="269" y="393.00" text-anchor="end">Kapasitetstest meldingskø</text>
+<rect class="iv-bar" data-label="Kapasitetstest meldingskø" data-start="2026-05-13" data-end="2026-05-25" data-mid="2026-05-23" x="497.20" y="383.00" width="61.77" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Kapasitetstest meldingskø" data-start="2026-05-13" data-end="2026-05-25" data-mid="2026-05-23" cx="548.68" cy="388.00" r="4.5"/>
+<text class="iv-span" x="946" y="393.00" text-anchor="end">13.05 – 25.05 · 12 d</text>
+<line class="iv-rule" x1="281" y1="424.00" x2="734" y2="424.00"/>
+<text class="iv-name" x="269" y="429.00" text-anchor="end">Sikkerhetsrevisjon stikkprøve</text>
+<rect class="iv-bar" data-label="Sikkerhetsrevisjon stikkprøve" data-start="2026-05-14" data-end="2026-05-14" data-mid="2026-05-14" x="502.35" y="419.00" width="2.00" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Sikkerhetsrevisjon stikkprøve" data-start="2026-05-14" data-end="2026-05-14" data-mid="2026-05-14" cx="502.35" cy="424.00" r="4.5"/>
+<text class="iv-span" x="946" y="429.00" text-anchor="end">14.05 – 14.05 · 0 d</text>
+<line class="iv-rule" x1="281" y1="460.00" x2="734" y2="460.00"/>
+<text class="iv-name" x="269" y="465.00" text-anchor="end">Avviksgjennomgang Q2</text>
+<rect class="iv-bar" data-label="Avviksgjennomgang Q2" data-start="2026-05-27" data-end="2026-06-17" data-mid="2026-06-03" x="569.27" y="455.00" width="108.10" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Avviksgjennomgang Q2" data-start="2026-05-27" data-end="2026-06-17" data-mid="2026-06-03" cx="605.31" cy="460.00" r="4.5"/>
+<text class="iv-span" x="946" y="465.00" text-anchor="end">27.05 – 17.06 · 21 d</text>
+<line class="iv-rule" x1="281" y1="496.00" x2="734" y2="496.00"/>
+<text class="iv-name" x="269" y="501.00" text-anchor="end">Skymigrering rapportlager</text>
+<rect class="iv-bar" data-label="Skymigrering rapportlager" data-start="2026-05-30" data-end="2026-06-26" data-mid="2026-06-16" x="584.72" y="491.00" width="138.99" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Skymigrering rapportlager" data-start="2026-05-30" data-end="2026-06-26" data-mid="2026-06-16" cx="672.23" cy="496.00" r="4.5"/>
+<text class="iv-span" x="946" y="501.00" text-anchor="end">30.05 – 26.06 · 27 d</text>
+<line class="iv-rule" x1="281" y1="532.00" x2="734" y2="532.00"/>
+<text class="iv-name" x="269" y="537.00" text-anchor="end">Sommerberedskap overlevering</text>
+<rect class="iv-bar" data-label="Sommerberedskap overlevering" data-start="2026-06-15" data-end="2026-06-28" data-mid="2026-06-25" x="667.08" y="527.00" width="66.92" height="10" rx="3"/>
+<circle class="iv-mid" data-label="Sommerberedskap overlevering" data-start="2026-06-15" data-end="2026-06-28" data-mid="2026-06-25" cx="718.56" cy="532.00" r="4.5"/>
+<text class="iv-span" x="946" y="537.00" text-anchor="end">15.06 – 28.06 · 13 d</text>
+</svg>
+    <figcaption>Én linje per enhet fra start til slutt på én felles akse. Sirkelen viser midtmerket, og tallene til høyre viser start, slutt og lengde.</figcaption>
+  </figure>
+  <div class="legend"><span><i class="iv-leg-bar" aria-hidden="true"></i>Intervall (start til slutt)</span><span><i class="iv-leg-mid" aria-hidden="true"></i>Midtmerke</span><span><i class="iv-leg-peak" aria-hidden="true"></i>Høyeste samtidige overlapp</span></div>
+  <p class="summary">14 enheter fra 01.04.2026 til 28.06.2026. Høyest samtidig belegg er 10 enheter ved 14.05.2026. Lengst er Plattformoppgradering (52 dager), kortest er Sikkerhetsrevisjon stikkprøve (0 dager).</p>
+  <ul class="notes"><li>Radene står sortert etter start, tidligst øverst. Rekkefølgen avgjør om overlapp er lesbart eller en haug.</li><li>Midtmerket i hver linje er hentet fra kolonnen Topp, ikke beregnet.</li><li>Samtidig belegg teller lukkede intervaller [start, slutt], slik at et endags- eller punktintervall teller med og har lengde 0. Overlapp per rad teller hvor mange andre enheter som berører eller overlapper raden.</li><li>Alle linjer deler én datoakse. Datoer leses bare som ÅÅÅÅ-MM-DD, slik at byggeren aldri gjetter dag mot måned.</li></ul>
+  <h2 id="tbl-h">Tallene bak bildet</h2>
+  <table aria-labelledby="tbl-h">
+    <caption>Én rad per enhet: start, midtmerke, slutt, lengde og antall andre enheter som overlapper intervallet.</caption>
+    <thead><tr><th scope="col">Enhet</th><th scope="col">Gruppe</th><th scope="col" class="num">Start</th><th scope="col" class="num">Midt</th><th scope="col" class="num">Slutt</th><th scope="col" class="num">Lengde</th><th scope="col" class="num">Overlapp</th></tr></thead>
+    <tbody>
+<tr><td>Kvartalsoppgjør regnskap</td><td>Fag</td><td class="num">01.04.2026</td><td class="num">16.04.2026</td><td class="num">22.04.2026</td><td class="num">21 dager</td><td class="num">3</td></tr>
+<tr><td>Plattformoppgradering</td><td>Plattform</td><td class="num">02.04.2026</td><td class="num">24.04.2026</td><td class="num">24.05.2026</td><td class="num">52 dager</td><td class="num">10</td></tr>
+<tr><td>Skjemamigrering portal</td><td>Plattform</td><td class="num">11.04.2026</td><td class="num">04.05.2026</td><td class="num">16.05.2026</td><td class="num">35 dager</td><td class="num">10</td></tr>
+<tr><td>Datavask kunderegister</td><td>Analyse</td><td class="num">16.04.2026</td><td class="num">24.04.2026</td><td class="num">14.05.2026</td><td class="num">28 dager</td><td class="num">10</td></tr>
+<tr><td>Opplæring nye saksbehandlere</td><td>Fag</td><td class="num">24.04.2026</td><td class="num">05.05.2026</td><td class="num">14.05.2026</td><td class="num">20 dager</td><td class="num">9</td></tr>
+<tr><td>Lasttest betalingstjeneste</td><td>Drift</td><td class="num">03.05.2026</td><td class="num">15.05.2026</td><td class="num">18.05.2026</td><td class="num">15 dager</td><td class="num">9</td></tr>
+<tr><td>Årsrapport tallgrunnlag</td><td>Analyse</td><td class="num">04.05.2026</td><td class="num">14.05.2026</td><td class="num">30.05.2026</td><td class="num">26 dager</td><td class="num">11</td></tr>
+<tr><td>Integrasjon arkivmotor</td><td>Plattform</td><td class="num">11.05.2026</td><td class="num">19.05.2026</td><td class="num">11.06.2026</td><td class="num">31 dager</td><td class="num">11</td></tr>
+<tr><td>Brukerundersøkelse felt</td><td>Fag</td><td class="num">12.05.2026</td><td class="num">28.05.2026</td><td class="num">04.06.2026</td><td class="num">23 dager</td><td class="num">11</td></tr>
+<tr><td>Kapasitetstest meldingskø</td><td>Drift</td><td class="num">13.05.2026</td><td class="num">23.05.2026</td><td class="num">25.05.2026</td><td class="num">12 dager</td><td class="num">9</td></tr>
+<tr><td>Sikkerhetsrevisjon stikkprøve</td><td>Drift</td><td class="num">14.05.2026</td><td class="num">14.05.2026</td><td class="num">14.05.2026</td><td class="num">0 dager</td><td class="num">9</td></tr>
+<tr><td>Avviksgjennomgang Q2</td><td>Fag</td><td class="num">27.05.2026</td><td class="num">03.06.2026</td><td class="num">17.06.2026</td><td class="num">21 dager</td><td class="num">5</td></tr>
+<tr><td>Skymigrering rapportlager</td><td>Plattform</td><td class="num">30.05.2026</td><td class="num">16.06.2026</td><td class="num">26.06.2026</td><td class="num">27 dager</td><td class="num">5</td></tr>
+<tr><td>Sommerberedskap overlevering</td><td>Drift</td><td class="num">15.06.2026</td><td class="num">25.06.2026</td><td class="num">28.06.2026</td><td class="num">13 dager</td><td class="num">2</td></tr>
+    </tbody>
+  </table>
+</main>
+<footer>
+  <p>Bildet viser varighet og overlapp på én felles akse. Det sier ikke hvor høy belastningen er i hver enkelt enhet, bare når de løper samtidig.</p>
+  <p>Start, midtmerke, slutt, lengde og antall overlapp står i tabellen, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.</p>
+  <p>Kilde: Syntetisk eksempeldata (belegg.csv) · 14 rader · Bygget 2026-10-24 10:00<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
+  <p></p>
+</footer>
+</body>
+</html>

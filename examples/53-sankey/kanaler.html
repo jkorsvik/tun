@@ -159,6 +159,20 @@ footer p{margin:.25rem 0}
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
+.sk-flow{fill:var(--brand);fill-opacity:.42}
+.sk-flow:hover{fill-opacity:.62}
+.sk-node{fill:var(--brand-dark)}
+.sk-label{fill:var(--ink);font-size:14px;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.sk-stage{fill:var(--muted);font-size:14px}
+table{margin-bottom:1.5rem}
+table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+  :root:not([data-theme]) .sk-node{fill:var(--ink)}
+}
 @media print{
   body{background:#fff}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
@@ -169,17 +183,6 @@ footer p{margin:.25rem 0}
   tr,figure{break-inside:avoid}
 
 }
-@media screen and (prefers-color-scheme: dark){
-  header{color:var(--ink)}
-  :root:not([data-theme]) .sk-node{fill:var(--ink)}
-}
-.sk-flow{fill:var(--brand);fill-opacity:.42}
-.sk-flow:hover{fill-opacity:.62}
-.sk-node{fill:var(--brand-dark)}
-.sk-label{fill:var(--ink);font-size:14px;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
-.sk-stage{fill:var(--muted);font-size:14px}
-table{margin-bottom:1.5rem}
-table{display:block;max-width:100%;overflow-x:auto}
 .tun-credit{font-size:inherit;font-weight:400;white-space:normal}.tun-credit a{color:inherit;text-decoration:underline;text-underline-offset:.15em}.tun-credit a:hover{color:inherit;text-decoration-thickness:.125em}.tun-credit a:focus-visible{outline:.125rem solid currentColor;outline-offset:.25rem}
 </style>
 </head>

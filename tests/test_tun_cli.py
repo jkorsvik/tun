@@ -1344,6 +1344,11 @@ def main() -> int:
                 "tun verify detects pack and passes core + verify_print + verify_a11y",
                 (rv_pk.stderr or rv_pk.stdout).strip())
 
+        section("17. Wave 10 CLI wiring: sparkline-register, interval-chart, dumbbell, and map")
+        for alias in ("sparkline", "sparkline-register", "interval", "interval-chart", "dumbbell", "map", "county-map", "region-map", "choropleth"):
+            r_w10 = run_tun("build", alias, "--help")
+            chk(r_w10.returncode == 0, f"tun build {alias!r} resolves cleanly", r_w10.stderr.strip())
+
     print(f"\n{CHECKS - len(FAILED)}/{CHECKS} checks passed.")
     if FAILED:
         print("FAILED:", ", ".join(FAILED), file=sys.stderr)

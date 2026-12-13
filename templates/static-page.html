@@ -63,6 +63,15 @@ footer p{margin:.25rem 0}
   .figure{padding:.5rem}
   th,td{padding:.4rem .5rem}
 }
+{{SHAPE_CSS}}
+table{display:block;max-width:100%;overflow-x:auto}
+@media screen{
+  :root[data-theme="dark"] header{color:var(--ink)}
+}
+@media screen and (prefers-color-scheme: dark){
+  header{color:var(--ink)}
+{{DARK_CSS}}
+}
 @media print{
   body{background:#fff}
   header{background:#fff;color:#000;border-bottom:2px solid #000}
@@ -73,12 +82,6 @@ footer p{margin:.25rem 0}
   tr,figure{break-inside:avoid}
 {{PRINT_CSS}}
 }
-@media screen and (prefers-color-scheme: dark){
-  header{color:var(--ink)}
-{{DARK_CSS}}
-}
-{{SHAPE_CSS}}
-table{display:block;max-width:100%;overflow-x:auto}
 {{TUN_CREDIT_CSS}}
 </style>
 </head>

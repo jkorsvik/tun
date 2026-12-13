@@ -202,6 +202,10 @@ recipes are split across [`shapes.md`](shapes.md), [`shapes-time.md`](shapes-tim
 | "When in the week or year does it peak?" | Calendar | `tools/build_calendar.py` | `shapes-time.md` |
 | "Was the plan kept vs actual dates?" | Gantt | `tools/build_gantt.py` | `shapes-time.md` |
 | "When does this happen, and what overlaps?" | Timeline | `tools/build_timeline.py` | `shapes-time.md` |
+| "How long is somebody busy (start, middle, end, overlap)?" | Interval chart | `tools/build_interval_chart.py` | `shapes-time.md` |
+| "The trend per row, beside the list" | Sparkline register | `tools/build_sparkline_register.py` | `shapes-time.md` |
+| "Before and after per unit, showing both positions & gap" | Dumbbell | `tools/build_dumbbell.py` | `shapes-spread.md` |
+| "Where is this (regions on a traced GeoJSON map)?" | County / region map | `tools/build_map.py` | `shapes-spread.md` |
 | "What if we change these assumptions?" | Scenario calculator | `tools/build_calculator.py` | `shapes.md` |
 | "Where does the project stand, what was decided, and why?" | Project room | `tools/build_project_room.py` | `shapes.md` |
 | "A local workspace connected to a folder of notes & extracts" | Connected folder workspace | `tools/build_folder_workspace.py` | `shapes.md` |
