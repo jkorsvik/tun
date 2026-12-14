@@ -20,7 +20,7 @@ byte-for-byte reproducible ZIP archives across Windows, macOS, and Linux. Stdlib
 Usage:
     python3 tools/package_plugins.py --check-only
     TZ=UTC SOURCE_DATE_EPOCH=1792836000 python3 tools/package_plugins.py --out-dir dist
-    python3 tools/package_plugins.py --version 0.2.1 --json --out-dir dist
+    python3 tools/package_plugins.py --version 0.2.2 --json --out-dir dist
 
 Exit codes:
     0  validation and (unless --check-only) packaging + ZIP audit passed
@@ -128,6 +128,35 @@ FORBIDDEN_SUFFIXES = (".pyc", ".pyo") + STRAY_FORBIDDEN_SUFFIXES
 
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$")
 WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+
+# Mirror of the RAIWork gateway's strict manifest schema (raicode.marketplace/v1): the gateway
+# decodes manifest.json with unknown fields refused, so a field it does not list fails the upload.
+RAIWORK_TOP_FIELDS = (
+    "schema", "name", "version", "title", "description", "license", "tags",
+    "min_raiwork", "min_raicode", "homepage", "platforms", "icon", "contents",
+)
+RAIWORK_CONTENTS_FIELDS = (
+    "event_sources", "skills", "mcp_servers", "scripts", "hooks", "automations",
+)
+RAIWORK_UNSUPPORTED_COMPONENTS = ("event_sources", "mcp_servers", "hooks", "automations")
+RAIWORK_SKILL_FIELDS = ("name", "path")
+RAIWORK_SCRIPT_FIELDS = ("name", "runtime", "entry", "description")
+RAIWORK_RUNTIMES = ("bun", "uv", "pwsh", "bash")
+RAIWORK_PLATFORMS = ("darwin", "linux", "win32")
+RAIWORK_SCRIPTS_PREFIX = "scripts/"
+RAIWORK_MAX_NAME_BYTES = 64
+RAIWORK_MAX_TITLE_BYTES = 120
+RAIWORK_MAX_DESCRIPTION_BYTES = 500
+RAIWORK_MAX_TAGS = 20
+RAIWORK_MAX_TAG_BYTES = 40
+RAIWORK_NAME_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?")
+_GO_SEMVER_IDENT = r"[0-9A-Za-z-]+"
+_GO_SEMVER_PRERELEASE = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+_GO_SEMVER_RE = re.compile(
+    r"v?(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)"
+    rf"(?:\.(?:0|[1-9][0-9]*)(?:-{_GO_SEMVER_PRERELEASE}(?:\.{_GO_SEMVER_PRERELEASE})*)?"
+    rf"(?:\+{_GO_SEMVER_IDENT}(?:\.{_GO_SEMVER_IDENT})*)?)?)?"
+)
 
 
 # ---------------------------------------------------------------------------
@@ -424,6 +453,260 @@ def _scan_tree_safety(
     return files
 
 
+def _utf8_len(text: str) -> int:
+    return len(text.encode("utf-8", errors="surrogatepass"))
+
+
+def _is_blank(value: Any) -> bool:
+    return not isinstance(value, str) or not value.strip()
+
+
+def _check_exact_keys(
+    obj: dict[str, Any],
+    allowed: tuple[str, ...],
+    where: str,
+    errors: list[str],
+) -> None:
+    """Refuse unknown keys, wrong-case spellings, and keys that collide under case folding."""
+    by_fold = {name.casefold(): name for name in allowed}
+    seen_fold: dict[str, str] = {}
+    for key in obj:
+        folded = key.casefold()
+        if folded in seen_fold:
+            errors.append(f"{where}: key {key!r} repeats key {seen_fold[folded]!r} with a different letter case")
+        seen_fold[folded] = key
+        if key in allowed:
+            continue
+        if folded in by_fold:
+            errors.append(f"{where}: key {key!r} must be written exactly as {by_fold[folded]!r}")
+        else:
+            errors.append(f"{where}: unknown field {key!r} (the RAIWork gateway rejects unknown fields)")
+
+
+def _is_go_semver(value: str) -> bool:
+    return _GO_SEMVER_RE.fullmatch(value) is not None
+
+
+def _check_icon_shape(icon: Any, where: str, errors: list[str]) -> None:
+    if not isinstance(icon, str):
+        errors.append(f"{where}: must be a string")
+        return
+    norm = icon.replace("\\", "/")
+    if norm.startswith("/") or WIN_DRIVE_RE.match(icon):
+        errors.append(f"{where}: {icon!r} must be a relative path inside the bundle")
+    elif ".." in norm.split("/"):
+        errors.append(f"{where}: {icon!r} must not contain '..' path segments")
+
+
+def _check_script_entry(entry: Any, where: str, errors: list[str]) -> None:
+    if _is_blank(entry):
+        errors.append(f"{where}.entry: required")
+        return
+    parts = entry.split("/")
+    if (
+        "\\" in entry
+        or entry.startswith("/")
+        or WIN_DRIVE_RE.match(entry)
+        or any(part in ("", ".", "..") for part in parts)
+    ):
+        errors.append(f"{where}.entry: unsafe path {entry!r}")
+    elif not entry.startswith(RAIWORK_SCRIPTS_PREFIX):
+        errors.append(
+            f"{where}.entry: {entry!r} must be under {RAIWORK_SCRIPTS_PREFIX!r} "
+            f"(the client keeps only {RAIWORK_SCRIPTS_PREFIX} paths as standalone scripts)"
+        )
+
+
+def _check_script_entries(
+    scripts: Any,
+    platforms: Any,
+    label: str,
+    errors: list[str],
+) -> None:
+    where_list = f"{label}.contents.scripts"
+    seen: set[str] = set()
+    win32 = isinstance(platforms, list) and "win32" in platforms
+    for idx, item in enumerate(scripts):
+        where = f"{where_list}[{idx}]"
+        if not isinstance(item, dict):
+            errors.append(f"{where}: expected object")
+            continue
+        _check_exact_keys(item, RAIWORK_SCRIPT_FIELDS, where, errors)
+        name = item.get("name")
+        if _is_blank(name):
+            errors.append(f"{where}.name: required")
+        elif not RAIWORK_NAME_RE.fullmatch(name):
+            errors.append(f"{where}.name: {name!r} must be lowercase alphanumeric with hyphens")
+        elif name in seen:
+            errors.append(f"{where}.name: duplicate script name {name!r}")
+        else:
+            seen.add(name)
+        _check_script_entry(item.get("entry"), where, errors)
+        runtime = item.get("runtime")
+        if _is_blank(runtime):
+            errors.append(f"{where}.runtime: required")
+        elif runtime not in RAIWORK_RUNTIMES:
+            errors.append(f"{where}.runtime: {runtime!r} must be one of {', '.join(RAIWORK_RUNTIMES)}")
+        elif runtime == "bash" and win32:
+            errors.append(f"{where}.runtime: runtime 'bash' is incompatible with platform 'win32'")
+        if "description" in item and not isinstance(item["description"], str):
+            errors.append(f"{where}.description: must be a string")
+
+
+def validate_raiwork_manifest(manifest: Any, label: str) -> list[str]:
+    """Check a RAIWork manifest.json against the gateway's strict schema, for a static plugin.
+
+    Pure schema: no file system, no expected names. Source preflight and both RAIWork ZIP
+    audits call this one function, so a manifest the gateway would refuse cannot pass either.
+    """
+    errors: list[str] = []
+    if not isinstance(manifest, dict):
+        return [f"{label}: expected a JSON object at top level"]
+    _check_exact_keys(manifest, RAIWORK_TOP_FIELDS, label, errors)
+
+    if manifest.get("schema") != RAIWORK_SCHEMA:
+        errors.append(f"{label}: 'schema' must be {RAIWORK_SCHEMA!r}, got {manifest.get('schema')!r}")
+
+    name = manifest.get("name")
+    if _is_blank(name):
+        errors.append(f"{label}: missing or empty 'name'")
+    elif not 2 <= _utf8_len(name) <= RAIWORK_MAX_NAME_BYTES or not RAIWORK_NAME_RE.fullmatch(name):
+        errors.append(
+            f"{label}: 'name' {name!r} must be 2 to {RAIWORK_MAX_NAME_BYTES} characters, "
+            "lowercase alphanumeric with hyphens"
+        )
+
+    for field, cap in (("title", RAIWORK_MAX_TITLE_BYTES), ("description", RAIWORK_MAX_DESCRIPTION_BYTES)):
+        value = manifest.get(field)
+        if _is_blank(value):
+            errors.append(f"{label}: missing or empty '{field}'")
+        elif _utf8_len(value) > cap:
+            errors.append(f"{label}: '{field}' is {_utf8_len(value)} UTF-8 bytes, the gateway allows {cap}")
+
+    if _is_blank(manifest.get("license")):
+        errors.append(f"{label}: missing or empty 'license'")
+
+    version = manifest.get("version")
+    if _is_blank(version):
+        errors.append(f"{label}: missing or empty 'version'")
+    elif not _is_go_semver(version):
+        errors.append(f"{label}: 'version' {version!r} must be semver (expected X.Y.Z)")
+
+    for field in ("min_raiwork", "min_raicode"):
+        if field not in manifest:
+            continue
+        value = manifest[field]
+        if not isinstance(value, str):
+            errors.append(f"{label}: '{field}' must be a string")
+        elif value and not _is_go_semver(value):
+            errors.append(f"{label}: '{field}' {value!r} must be semver when present")
+
+    if "homepage" in manifest and not isinstance(manifest["homepage"], str):
+        errors.append(f"{label}: 'homepage' must be a string")
+
+    platforms = manifest.get("platforms")
+    if "platforms" in manifest:
+        if not isinstance(platforms, list):
+            errors.append(f"{label}: 'platforms' must be a list")
+        else:
+            for idx, plat in enumerate(platforms):
+                if plat not in RAIWORK_PLATFORMS:
+                    errors.append(
+                        f"{label}.platforms[{idx}]: {plat!r} must be one of {', '.join(RAIWORK_PLATFORMS)}"
+                    )
+
+    if "tags" in manifest:
+        tags = manifest["tags"]
+        if not isinstance(tags, list):
+            errors.append(f"{label}: 'tags' must be a list")
+        else:
+            if len(tags) > RAIWORK_MAX_TAGS:
+                errors.append(f"{label}: 'tags' has {len(tags)} entries, the gateway allows {RAIWORK_MAX_TAGS}")
+            for idx, tag in enumerate(tags):
+                where = f"{label}.tags[{idx}]"
+                if not isinstance(tag, str) or not tag.strip():
+                    errors.append(f"{where}: must be a non-empty string")
+                elif tag != tag.strip():
+                    errors.append(f"{where}: must not have leading or trailing whitespace")
+                elif _utf8_len(tag) > RAIWORK_MAX_TAG_BYTES:
+                    errors.append(f"{where}: is {_utf8_len(tag)} UTF-8 bytes, the gateway allows {RAIWORK_MAX_TAG_BYTES}")
+
+    if "icon" in manifest:
+        _check_icon_shape(manifest["icon"], f"{label}.icon", errors)
+
+    contents = manifest.get("contents")
+    if not isinstance(contents, dict):
+        errors.append(f"{label}: missing 'contents' object")
+        return errors
+    _check_exact_keys(contents, RAIWORK_CONTENTS_FIELDS, f"{label}.contents", errors)
+    for key in RAIWORK_CONTENTS_FIELDS:
+        if key in contents and not isinstance(contents[key], list):
+            errors.append(f"{label}.contents.{key}: must be a list")
+    for key in RAIWORK_UNSUPPORTED_COMPONENTS:
+        value = contents.get(key)
+        if isinstance(value, list) and value:
+            errors.append(f"{label}.contents.{key}: a static plugin must not declare {key}")
+
+    skills = contents.get("skills")
+    if "skills" not in contents:
+        errors.append(f"{label}.contents.skills: a static plugin must declare its skills")
+    if isinstance(skills, list):
+        if not skills:
+            errors.append(f"{label}.contents.skills: a static plugin must declare at least one skill")
+        seen: set[str] = set()
+        for idx, item in enumerate(skills):
+            where = f"{label}.contents.skills[{idx}]"
+            if not isinstance(item, dict):
+                errors.append(f"{where}: expected object")
+                continue
+            _check_exact_keys(item, RAIWORK_SKILL_FIELDS, where, errors)
+            sname, spath = item.get("name"), item.get("path")
+            if _is_blank(sname):
+                errors.append(f"{where}.name: required")
+            elif not RAIWORK_NAME_RE.fullmatch(sname):
+                errors.append(f"{where}.name: {sname!r} must be lowercase alphanumeric with hyphens")
+            elif sname in seen:
+                errors.append(f"{where}.name: duplicate skill name {sname!r}")
+            else:
+                seen.add(sname)
+            if _is_blank(spath):
+                errors.append(f"{where}.path: required")
+
+    scripts = contents.get("scripts")
+    if isinstance(scripts, list):
+        _check_script_entries(scripts, platforms, label, errors)
+    return errors
+
+
+def declared_script_entries(manifest: dict[str, Any]) -> list[str]:
+    contents = manifest.get("contents")
+    scripts = contents.get("scripts") if isinstance(contents, dict) else None
+    if not isinstance(scripts, list):
+        return []
+    return [
+        item["entry"] for item in scripts
+        if isinstance(item, dict) and isinstance(item.get("entry"), str)
+    ]
+
+
+def check_archive_scripts(
+    manifest: dict[str, Any],
+    members: set[str],
+    label: str,
+    errors: list[str],
+) -> None:
+    """Every declared script is in the archive, and no scripts/ file goes undeclared."""
+    declared = set(declared_script_entries(manifest))
+    for entry in sorted(declared - members):
+        errors.append(f"{label}: manifest script missing from archive: {entry}")
+    for member in sorted(members):
+        if member.endswith("/"):
+            continue
+        in_scripts = member.casefold().startswith(RAIWORK_SCRIPTS_PREFIX) or member.casefold() == "scripts"
+        if in_scripts and member not in declared:
+            errors.append(f"{label}: undeclared script file in archive: {member!r}")
+
+
 def _check_raiwork_manifest(
     manifest_path: pathlib.Path,
     manifest: dict[str, Any],
@@ -433,50 +716,43 @@ def _check_raiwork_manifest(
     expected_skills: list[str],
     expected_prefix: str,
     forbidden_prefix: str,
-    required_excludes: tuple[str, ...],
     root: pathlib.Path,
     errors: list[str],
+    icon_anchor: pathlib.Path | None = None,
 ) -> pathlib.Path | None:
-    if manifest.get("schema") != RAIWORK_SCHEMA:
-        errors.append(f"{label}: 'schema' must be {RAIWORK_SCHEMA!r}, got {manifest.get('schema')!r}")
-    for field in ("name", "title", "description", "license"):
-        val = manifest.get(field)
-        if not isinstance(val, str) or not val.strip():
-            errors.append(f"{label}: missing or empty '{field}'")
+    """Check one source RAIWork manifest.
+
+    The manifest is uploaded as written, so it must pass the gateway schema as it stands.
+    icon_anchor is the file whose directory the icon resolves against; it defaults to manifest_path.
+    The dev manifest sits one level below the shared plugin/cover.png but ships it at the ZIP root,
+    so it names the icon 'cover.png' and anchors to plugin/manifest.json.
+    """
+    errors.extend(validate_raiwork_manifest(manifest, label))
     if manifest.get("name") != expected_name:
         errors.append(
             f"{label}: 'name' must be {expected_name!r} (RAIWork derives the marketplace slug "
             f"plugin/{expected_name} from it), got {manifest.get('name')!r}"
         )
     _check_https_url(manifest.get("homepage"), f"{label}.homepage", errors)
-    _check_https_url(manifest.get("repository"), f"{label}.repository", errors)
 
-    icon_path = _check_png_icon(manifest_path, manifest.get("icon"), f"{label}.icon", root, errors)
+    icon_path = _check_png_icon(
+        manifest_path if icon_anchor is None else icon_anchor, manifest.get("icon"), f"{label}.icon", root, errors
+    )
 
     contents = manifest.get("contents")
     if not isinstance(contents, dict):
-        errors.append(f"{label}: missing 'contents' object")
         return icon_path
 
     skills_list = contents.get("skills")
-    if not isinstance(skills_list, list):
-        errors.append(f"{label}: 'contents.skills' must be a list")
-    else:
+    if isinstance(skills_list, list):
         seen_names: set[str] = set()
-        for idx, item in enumerate(skills_list):
+        for item in skills_list:
             if not isinstance(item, dict):
-                errors.append(f"{label}.contents.skills[{idx}]: expected object")
                 continue
             sname = item.get("name")
             spath = item.get("path")
-            if not isinstance(sname, str) or not sname.strip():
-                errors.append(f"{label}.contents.skills[{idx}]: missing 'name'")
+            if _is_blank(sname) or _is_blank(spath):
                 continue
-            if not isinstance(spath, str) or not spath.strip():
-                errors.append(f"{label}.contents.skills[{idx}]: missing 'path'")
-                continue
-            if sname in seen_names:
-                errors.append(f"{label}: duplicate skill {sname!r}")
             seen_names.add(sname)
 
             if "\\" in spath or spath.startswith("/") or ".." in spath.split("/") or WIN_DRIVE_RE.match(spath):
@@ -499,33 +775,10 @@ def _check_raiwork_manifest(
         if extra_in_manifest:
             errors.append(f"{label}: unexpected skill(s) in manifest: {', '.join(extra_in_manifest)}")
 
-    scripts_list = contents.get("scripts", [])
-    if not isinstance(scripts_list, list):
-        errors.append(f"{label}: 'contents.scripts' must be a list")
-    else:
-        for idx, item in enumerate(scripts_list):
-            if not isinstance(item, dict):
-                errors.append(f"{label}.contents.scripts[{idx}]: expected object")
-                continue
-            spath = item.get("path")
-            if not isinstance(spath, str) or not spath.strip():
-                errors.append(f"{label}.contents.scripts[{idx}]: missing 'path'")
-                continue
-            if "\\" in spath or spath.startswith("/") or ".." in spath.split("/") or WIN_DRIVE_RE.match(spath):
-                errors.append(f"{label}.contents.scripts[{idx}]: unsafe path {spath!r}")
-                continue
-            resolved = root / spath
-            if _has_symlink_component(resolved, root) or not _is_within(resolved, root) or not resolved.is_file():
-                errors.append(f"{label}: declared script not found: {spath}")
-
-    tiers = manifest.get("tiers")
-    excludes = tiers.get("excludes") if isinstance(tiers, dict) else None
-    if not isinstance(excludes, list):
-        errors.append(f"{label}: missing 'tiers.excludes' list")
-    else:
-        for req in required_excludes:
-            if req not in excludes:
-                errors.append(f"{label}: 'tiers.excludes' must include {req!r}")
+    for entry in declared_script_entries(manifest):
+        resolved = root / entry
+        if _has_symlink_component(resolved, root) or not _is_within(resolved, root) or not resolved.is_file():
+            errors.append(f"{label}: declared script not found: {entry}")
 
     return icon_path
 
@@ -703,7 +956,6 @@ def inspect_repo(root: pathlib.Path, expected_version: str | None = None) -> dic
             expected_skills=user_skills,
             expected_prefix="skills/",
             forbidden_prefix="skills/dev/",
-            required_excludes=("plugins/", "skills/dev/"),
             root=root,
             errors=errors,
         )
@@ -716,9 +968,9 @@ def inspect_repo(root: pathlib.Path, expected_version: str | None = None) -> dic
             expected_skills=dev_skills,
             expected_prefix="skills/dev/",
             forbidden_prefix="skills/tun-",
-            required_excludes=("plugins/",),
             root=root,
             errors=errors,
+            icon_anchor=raiwork_path,
         )
 
     # 4. Validate Claude manifests and marketplace.
@@ -1042,13 +1294,6 @@ def build_portable_openai_manifest(codex_manifest: dict[str, Any]) -> dict[str, 
     }
 
 
-def build_dev_raiwork_manifest(dev_manifest: dict[str, Any]) -> dict[str, Any]:
-    """Normalize plugin/dev/manifest.json so its icon resolves at the ZIP root."""
-    out = dict(dev_manifest)
-    out["icon"] = "cover.png"
-    return out
-
-
 def _zip_datetime(epoch: int | None) -> tuple[int, int, int, int, int, int]:
     when = (
         dt.datetime.fromtimestamp(epoch, tz=dt.timezone.utc)
@@ -1211,8 +1456,8 @@ def verify_zip(
             if kind == "raiwork":
                 manifest = read_zip_json("manifest.json")
                 if manifest is not None:
-                    if manifest.get("schema") != RAIWORK_SCHEMA:
-                        errors.append(f"{label}: manifest.json schema must be {RAIWORK_SCHEMA!r}")
+                    errors.extend(validate_raiwork_manifest(manifest, f"{label}: manifest.json"))
+                    check_archive_scripts(manifest, name_set, label, errors)
                     if manifest.get("name") != RAIWORK_USER_PLUGIN_NAME:
                         errors.append(
                             f"{label}: manifest.json name must be {RAIWORK_USER_PLUGIN_NAME!r}, "
@@ -1235,10 +1480,6 @@ def verify_zip(
                                     errors.append(f"{label}: manifest skill missing from archive: {skill_entry}")
                         if sorted(declared_mds) != sorted(user_skill_mds):
                             errors.append(f"{label}: manifest skills disagree with archived skills")
-                        for item in contents.get("scripts", []):
-                            if isinstance(item, dict) and isinstance(item.get("path"), str):
-                                if item["path"] not in name_set:
-                                    errors.append(f"{label}: manifest script missing from archive: {item['path']}")
                 if "cover.png" not in name_set:
                     errors.append(f"{label}: missing cover.png")
                 elif not zf.read("cover.png").startswith(PNG_MAGIC):
@@ -1332,8 +1573,8 @@ def verify_zip(
                 errors.append(f"{label}: cover.png does not have PNG magic bytes")
             manifest = read_zip_json("manifest.json")
             if manifest is not None:
-                if manifest.get("schema") != RAIWORK_SCHEMA:
-                    errors.append(f"{label}: manifest.json schema must be {RAIWORK_SCHEMA!r}")
+                errors.extend(validate_raiwork_manifest(manifest, f"{label}: manifest.json"))
+                check_archive_scripts(manifest, name_set, label, errors)
                 if manifest.get("name") != RAIWORK_DEV_PLUGIN_NAME:
                     errors.append(f"{label}: manifest.json name must be {RAIWORK_DEV_PLUGIN_NAME!r}")
                 if manifest.get("version") != version:
@@ -1425,11 +1666,10 @@ def package_all(
         "cover.png": cover_bytes,
     }
 
-    dev_manifest = build_dev_raiwork_manifest(report["manifests"]["raiwork_dev"])
     dev_raiwork_entries = {
         **_collect_dev_skills(root),
         **_collect_root_files(root, DEV_ROOT_FILES),
-        "manifest.json": _json_bytes(dev_manifest),
+        "manifest.json": (root / "plugin" / "dev" / "manifest.json").read_bytes(),
         "cover.png": cover_bytes,
     }
 

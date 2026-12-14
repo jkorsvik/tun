@@ -175,6 +175,31 @@ def clone_zip_with_extra(
             zout.writestr(extra_name, extra_bytes)
 
 
+def _missing_validator(manifest: object, label: str) -> list[str]:
+    return []
+
+
+SCHEMA_VALIDATE = getattr(pkg, "validate_raiwork_manifest", _missing_validator)
+
+
+def load_live_manifest(rel: str) -> dict:
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def valid_script(**overrides: object) -> dict:
+    script = {"name": "hello", "runtime": "uv", "entry": "scripts/hello.py", "description": "Say hello."}
+    script.update(overrides)
+    return script
+
+
+def replace_zip_member(src_zip: pathlib.Path, dst_zip: pathlib.Path, member: str, data: bytes) -> None:
+    clone_zip_with_extra(src_zip, dst_zip, member, data, replace=True)
+
+
+def manifest_bytes(manifest: dict) -> bytes:
+    return (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+
+
 def main() -> int:
     expected_version = read_pyproject_version()
 
@@ -802,6 +827,366 @@ def main() -> int:
         chk(m20_zip_errs == [f"{m20_zip.name}: manifest.json name must be 'tun', got {wrong_user_name!r}"],
             f"M20c: built RAIWork ZIP with manifest name {wrong_user_name!r} refused by verify_zip for the name alone",
             str(m20_zip_errs[:3]))
+
+
+        # ------------------------------------------------------------------
+        # 7. RAIWork gateway schema (strict manifest.json) on source and ZIP
+        # ------------------------------------------------------------------
+        section("7. RAIWork manifests conform to the gateway's strict schema (source preflight and both ZIP audits)")
+        user_live = load_live_manifest("plugin/manifest.json")
+        dev_live = load_live_manifest("plugin/dev/manifest.json")
+        user_zip = dist_a / f"tun-raiwork-{expected_version}.zip"
+        dev_zip_path = dist_a / f"tun-dev-raiwork-{expected_version}.zip"
+
+        chk(callable(getattr(pkg, "validate_raiwork_manifest", None)),
+            "V0: one central validate_raiwork_manifest() exists")
+        chk(SCHEMA_VALIDATE(user_live, "user") == [] and SCHEMA_VALIDATE(dev_live, "dev") == [],
+            "V1: live source manifests pass the central schema validator as written",
+            str(SCHEMA_VALIDATE(user_live, "user") + SCHEMA_VALIDATE(dev_live, "dev")))
+        gateway_top = {"schema", "name", "version", "title", "description", "license", "tags",
+                       "min_raiwork", "min_raicode", "homepage", "platforms", "icon", "contents"}
+        for tag, live in (("user", user_live), ("dev", dev_live)):
+            extra = sorted(set(live) - gateway_top)
+            chk(not extra, f"V2 {tag}: source manifest has no top-level field the gateway rejects (was repository/requires/tiers)",
+                str(extra))
+            chk(live["version"] == expected_version, f"V2 {tag}: source manifest version is {expected_version}")
+            chk(live["contents"].get("scripts") == [],
+                f"V2 {tag}: contents.scripts is [] (tools/*.py are not standalone-script entries for the client)")
+            chk(live["contents"].get("mcp_servers") == [], f"V2 {tag}: contents.mcp_servers is []")
+        chk(len(user_live["description"].encode("utf-8")) <= 500,
+            "V2 user: description fits the gateway's 500 UTF-8 byte cap",
+            f"{len(user_live['description'].encode('utf-8'))} bytes")
+        chk(dev_live["icon"] == "cover.png", "V2 dev: source icon is the schema-valid 'cover.png'", dev_live["icon"])
+        chk(user_live["homepage"] == "https://tun.community" and dev_live["homepage"] == "https://tun.community",
+            "V2: homepage preserved on both manifests")
+        for tag, zp, rel in (("user", user_zip, "plugin/manifest.json"), ("dev", dev_zip_path, "plugin/dev/manifest.json")):
+            with zipfile.ZipFile(zp, "r") as zf:
+                chk(zf.read("manifest.json") == (ROOT / rel).read_bytes(),
+                    f"V2 {tag}: ZIP manifest.json is byte-identical to {rel}")
+            with zipfile.ZipFile(zp, "r") as zf:
+                chk(not any(n.lower().startswith("scripts") for n in zf.namelist()),
+                    f"V2 {tag}: ZIP carries no scripts/ member")
+
+        def schema_case(tag: str, base: dict, mutate, expect: str | None) -> None:
+            candidate = json.loads(json.dumps(base))
+            mutate(candidate)
+            errs = SCHEMA_VALIDATE(candidate, "m")
+            if expect is None:
+                chk(errs == [], f"{tag}: accepted", str(errs[:2]))
+            else:
+                chk(any(expect in e for e in errs), f"{tag}: refused with {expect!r}", str(errs[:3]))
+
+        def top_set(key: str, value: object):
+            return lambda m: m.__setitem__(key, value)
+
+        def top_del(key: str):
+            return lambda m: m.pop(key)
+
+        def contents_set(key: str, value: object):
+            return lambda m: m["contents"].__setitem__(key, value)
+
+        def skill_set(key: str, value: object):
+            return lambda m: m["contents"]["skills"][0].__setitem__(key, value)
+
+        def script_manifest(**overrides: object):
+            def apply(m: dict) -> None:
+                m["contents"]["scripts"] = [valid_script(**overrides)]
+            return apply
+
+        for tag, live in (("user", user_live), ("dev", dev_live)):
+            section_tag = f"V3 {tag}"
+            schema_case(f"{section_tag} unknown top-level 'repository'", live, top_set("repository", "https://x"),
+                        "unknown field 'repository'")
+            schema_case(f"{section_tag} unknown top-level 'requires'", live, top_set("requires", {}), "unknown field 'requires'")
+            schema_case(f"{section_tag} unknown top-level 'tiers'", live, top_set("tiers", {}), "unknown field 'tiers'")
+            schema_case(f"{section_tag} wrong-case key 'Description'", live,
+                        lambda m: m.__setitem__("Description", m.pop("description")), "written exactly as 'description'")
+            schema_case(f"{section_tag} keys equal under case folding", live, top_set("Title", "x"),
+                        "different letter case")
+            schema_case(f"{section_tag} unknown contents key", live, contents_set("tools", []), "unknown field 'tools'")
+            schema_case(f"{section_tag} missing schema", live, top_del("schema"), "'schema' must be")
+            schema_case(f"{section_tag} wrong schema", live, top_set("schema", "raicode.marketplace/v2"), "'schema' must be")
+            for field in ("name", "title", "description", "license", "version"):
+                schema_case(f"{section_tag} missing required '{field}'", live, top_del(field), f"'{field}'")
+            schema_case(f"{section_tag} name with underscore", live, top_set("name", "tun_dev"), "'name'")
+            schema_case(f"{section_tag} name too long", live, top_set("name", "a" * 65), "'name'")
+            schema_case(f"{section_tag} name one character", live, top_set("name", "t"), "'name'")
+            schema_case(f"{section_tag} title over 120 bytes", live, top_set("title", "t" * 121), "'title' is 121")
+            schema_case(f"{section_tag} title exactly 120 bytes", live, top_set("title", "t" * 120), None)
+            schema_case(f"{section_tag} description 500 ASCII bytes", live, top_set("description", "d" * 500), None)
+            schema_case(f"{section_tag} description 501 bytes", live, top_set("description", "d" * 501), "'description' is 501")
+            schema_case(f"{section_tag} description 251 two-byte characters = 502 bytes", live,
+                        top_set("description", "ú" * 251), "'description' is 502")
+            schema_case(f"{section_tag} version not semver", live, top_set("version", "latest"), "'version'")
+            schema_case(f"{section_tag} shorthand version 1.0 (the gateway accepts it)", live, top_set("version", "1.0"), None)
+            schema_case(f"{section_tag} version leading zero", live, top_set("version", "01.2.3"), "'version'")
+            schema_case(f"{section_tag} prerelease numeric leading zero", live, top_set("version", "1.2.3-01"), "'version'")
+            schema_case(f"{section_tag} v-prefixed version (the gateway accepts it)", live, top_set("version", "v1.2.3"), None)
+            schema_case(f"{section_tag} prerelease and build version (the gateway accepts it)", live,
+                        top_set("version", "1.2.3-alpha.1+build.5"), None)
+            schema_case(f"{section_tag} min_raiwork not semver", live, top_set("min_raiwork", "latest"), "'min_raiwork'")
+            schema_case(f"{section_tag} min_raicode semver accepted", live, top_set("min_raicode", "1.2.3"), None)
+            for invalid_short in ("1.2-rc1", "1.2+b"):
+                schema_case(f"{section_tag} min_raicode {invalid_short} rejected", live, top_set("min_raicode", invalid_short), "'min_raicode'")
+            for invalid_short in ("1.2-rc1", "1.2+b"):
+                schema_case(f"{section_tag} min_raiwork {invalid_short} rejected", live, top_set("min_raiwork", invalid_short), "'min_raiwork'")
+            schema_case(f"{section_tag} platform not allowed", live, top_set("platforms", ["darwin", "freebsd"]),
+                        "platforms[1]")
+            schema_case(f"{section_tag} platforms not a list", live, top_set("platforms", "darwin"), "'platforms' must be a list")
+            schema_case(f"{section_tag} 21 tags", live, top_set("tags", [f"t{i}" for i in range(21)]), "'tags' has 21")
+            schema_case(f"{section_tag} tag over 40 bytes", live, top_set("tags", ["t" * 41]), "tags[0]")
+            schema_case(f"{section_tag} tag with surrounding space", live, top_set("tags", [" x"]), "whitespace")
+            schema_case(f"{section_tag} empty tag", live, top_set("tags", [""]), "non-empty")
+            schema_case(f"{section_tag} icon with '..'", live, top_set("icon", "../cover.png"), "'..'")
+            schema_case(f"{section_tag} absolute icon", live, top_set("icon", "/cover.png"), "relative path")
+            schema_case(f"{section_tag} backslash-traversal icon", live, top_set("icon", "..\\cover.png"), "'..'")
+            schema_case(f"{section_tag} drive-letter icon", live, top_set("icon", "C:cover.png"), "relative path")
+            schema_case(f"{section_tag} contents not an object", live, top_set("contents", []), "'contents' object")
+
+            schema_case(f"V4 {tag} skill with extra field 'title'", live, skill_set("title", "x"), "unknown field 'title'")
+            schema_case(f"V4 {tag} skill missing 'path'", live, lambda m: m["contents"]["skills"][0].pop("path"), ".path: required")
+            schema_case(f"V4 {tag} skill missing 'name'", live, lambda m: m["contents"]["skills"][0].pop("name"), ".name: required")
+            schema_case(f"V4 {tag} skill name with underscore", live, skill_set("name", "bad_name"), "lowercase alphanumeric")
+            schema_case(f"V4 {tag} skill name not a string", live, skill_set("name", 7), ".name: required")
+            schema_case(f"V4 {tag} skill entry not an object", live, lambda m: m["contents"]["skills"].append("x"), "expected object")
+            schema_case(f"V4 {tag} duplicate skill name", live,
+                        lambda m: m["contents"]["skills"].append(dict(m["contents"]["skills"][0])), "duplicate skill name")
+            schema_case(f"V4 {tag} skills empty", live, contents_set("skills", []), "at least one skill")
+            schema_case(f"V4 {tag} skills missing", live, lambda m: m["contents"].pop("skills"), "must declare its skills")
+            schema_case(f"V4 {tag} skills not a list", live, contents_set("skills", {}), "contents.skills: must be a list")
+
+            schema_case(f"V5 {tag} empty mcp_servers and scripts", live, lambda m: None, None)
+            schema_case(f"V5 {tag} mcp_servers declared", live, contents_set("mcp_servers", [{"name": "x"}]), "must not declare mcp_servers")
+            schema_case(f"V5 {tag} hooks declared", live, contents_set("hooks", [{"name": "x"}]), "must not declare hooks")
+            schema_case(f"V5 {tag} automations declared", live, contents_set("automations", [{"name": "x"}]),
+                        "must not declare automations")
+            schema_case(f"V5 {tag} event_sources declared", live, contents_set("event_sources", [{"name": "x"}]),
+                        "must not declare event_sources")
+            schema_case(f"V5 {tag} empty hooks list accepted", live, contents_set("hooks", []), None)
+            schema_case(f"V5 {tag} scripts not a list", live, contents_set("scripts", {}), "contents.scripts: must be a list")
+
+            schema_case(f"V6 {tag} fully valid script", live, script_manifest(), None)
+            schema_case(f"V6 {tag} script without description", live,
+                        lambda m: m["contents"].__setitem__("scripts", [{k: v for k, v in valid_script().items() if k != "description"}]), None)
+            schema_case(f"V6 {tag} script uses 'path' instead of 'entry'", live,
+                        lambda m: m["contents"].__setitem__("scripts", [{"name": "hello", "runtime": "uv", "path": "scripts/hello.py"}]),
+                        "unknown field 'path'")
+            schema_case(f"V6 {tag} script missing 'entry'", live,
+                        lambda m: m["contents"].__setitem__("scripts", [{"name": "hello", "runtime": "uv"}]), ".entry: required")
+            schema_case(f"V6 {tag} script missing 'runtime'", live,
+                        lambda m: m["contents"].__setitem__("scripts", [{"name": "hello", "entry": "scripts/hello.py"}]),
+                        ".runtime: required")
+            schema_case(f"V6 {tag} script missing 'name'", live,
+                        lambda m: m["contents"].__setitem__("scripts", [{"runtime": "uv", "entry": "scripts/hello.py"}]),
+                        ".name: required")
+            schema_case(f"V6 {tag} script runtime 'python'", live, script_manifest(runtime="python"), "must be one of bun, uv, pwsh, bash")
+            for runtime in ("bun", "uv", "pwsh"):
+                schema_case(f"V6 {tag} script runtime {runtime} with win32", live, script_manifest(runtime=runtime), None)
+            schema_case(f"V6 {tag} bash script with win32 platform", live, script_manifest(runtime="bash"),
+                        "incompatible with platform 'win32'")
+            schema_case(f"V6 {tag} bash script without win32 platform", live,
+                        lambda m: (m.__setitem__("platforms", ["darwin", "linux"]), script_manifest(runtime="bash")(m)), None)
+            schema_case(f"V6 {tag} script name with underscore", live, script_manifest(name="build_dashboard"), "lowercase alphanumeric")
+            schema_case(f"V6 {tag} script entry outside scripts/", live, script_manifest(entry="tools/tun.py"), "must be under 'scripts/'")
+            schema_case(f"V6 {tag} script entry traversal", live, script_manifest(entry="scripts/../tools/tun.py"), "unsafe path")
+            schema_case(f"V6 {tag} script entry absolute", live, script_manifest(entry="/scripts/x.py"), "unsafe path")
+            schema_case(f"V6 {tag} script entry backslash", live, script_manifest(entry="scripts\\x.py"), "unsafe path")
+            schema_case(f"V6 {tag} script entry is the bare directory", live, script_manifest(entry="scripts/"), "unsafe path")
+            schema_case(f"V6 {tag} script extra field", live,
+                        lambda m: m["contents"].__setitem__("scripts", [dict(valid_script(), tier="x")]), "unknown field 'tier'")
+            schema_case(f"V6 {tag} script description not a string", live, script_manifest(description=5), "description: must be a string")
+            schema_case(f"V6 {tag} duplicate script names", live,
+                        lambda m: m["contents"].__setitem__("scripts", [valid_script(), valid_script(entry="scripts/two.py")]),
+                        "duplicate script name")
+            schema_case(f"V6 {tag} script entry not an object", live, contents_set("scripts", ["x"]), "expected object")
+
+        # --- source preflight (--check-only) -------------------------------------------------
+        def source_run(tag: str, rel: str, mutate, extra=None):
+            repo = clone_validation_tree(tmp_path / f"v7_{tag}")
+            path = repo / rel
+            data = json.loads(path.read_text(encoding="utf-8"))
+            mutate(data)
+            path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            if extra is not None:
+                extra(repo)
+            return call_main_inproc(["--repo", str(repo), "--check-only"])
+
+        for tag, rel in (("user", "plugin/manifest.json"), ("dev", "plugin/dev/manifest.json")):
+            for field in ("repository", "requires", "tiers"):
+                rc, _, err = source_run(f"{tag}_unknown_{field}", rel, top_set(field, {} if field != "repository" else "https://x"))
+                chk(rc == 2 and f"unknown field '{field}'" in err and f"{rel}" in err,
+                    f"V7 {tag}: source preflight refuses top-level '{field}' (exit 2)", f"rc={rc} {err.strip()[:160]}")
+            rc, _, err = source_run(f"{tag}_case", rel, lambda m: m.__setitem__("Description", m.pop("description")))
+            chk(rc == 2 and "written exactly as 'description'" in err,
+                f"V7 {tag}: source preflight refuses a wrong-case key (exit 2)", f"rc={rc} {err.strip()[:160]}")
+            rc, _, err = source_run(f"{tag}_desc", rel, top_set("description", "ú" * 251))
+            chk(rc == 2 and "502 UTF-8 bytes" in err,
+                f"V7 {tag}: source preflight refuses a description over 500 UTF-8 bytes (exit 2)", f"rc={rc} {err.strip()[:160]}")
+            rc, _, err = source_run(f"{tag}_skillfield", rel, skill_set("title", "x"))
+            chk(rc == 2 and "unknown field 'title'" in err,
+                f"V7 {tag}: source preflight refuses an unknown skill field (exit 2)", f"rc={rc} {err.strip()[:160]}")
+            rc, _, err = source_run(f"{tag}_script", rel, lambda m: m["contents"].__setitem__(
+                "scripts", [{"name": "build_dashboard", "path": "tools/build_dashboard.py"}]))
+            chk(rc == 2 and "unknown field 'path'" in err and ".entry: required" in err and ".runtime: required" in err,
+                f"V7 {tag}: source preflight refuses the 0.2.1 script shape (path, underscore name, no runtime) (exit 2)",
+                f"rc={rc} {err.strip()[:200]}")
+            rc, _, err = source_run(f"{tag}_mcp", rel, contents_set("mcp_servers", [{"name": "x"}]))
+            chk(rc == 2 and "must not declare mcp_servers" in err,
+                f"V7 {tag}: source preflight refuses a declared MCP server (exit 2)", f"rc={rc} {err.strip()[:160]}")
+            rc, _, err = source_run(f"{tag}_noscript_file", rel, script_manifest())
+            chk(rc == 2 and "declared script not found: scripts/hello.py" in err,
+                f"V7 {tag}: source preflight refuses a declared script that is not on disk (exit 2)", f"rc={rc} {err.strip()[:160]}")
+
+            def add_script_file(repo: pathlib.Path) -> None:
+                (repo / "scripts").mkdir()
+                (repo / "scripts" / "hello.py").write_text("print('hi')\n", encoding="utf-8")
+
+            rc, _, err = source_run(f"{tag}_script_ok", rel, script_manifest(), extra=add_script_file)
+            chk(rc == 0, f"V7 {tag}: source preflight accepts a valid declared script that exists", f"rc={rc} {err.strip()[:160]}")
+
+            dup_repo = clone_validation_tree(tmp_path / f"v7_{tag}_dup")
+            dup_path = dup_repo / rel
+            dup_text = dup_path.read_text(encoding="utf-8")
+            dup_path.write_text(dup_text.replace('"license": "AGPL-3.0-or-later",',
+                                                 '"license": "AGPL-3.0-or-later",\n  "license": "AGPL-3.0-or-later",', 1), encoding="utf-8")
+            rc, _, err = call_main_inproc(["--repo", str(dup_repo), "--check-only"])
+            chk(rc == 2 and "duplicate JSON key" in err, f"V7 {tag}: source preflight refuses a duplicate JSON key (exit 2)",
+                f"rc={rc} {err.strip()[:160]}")
+
+        rc, _, err = source_run("dev_old_icon", "plugin/dev/manifest.json", top_set("icon", "../cover.png"))
+        chk(rc == 2 and "'..'" in err, "V7 dev: source preflight refuses the old '../cover.png' icon (exit 2)",
+            f"rc={rc} {err.strip()[:160]}")
+        rc, _, err = source_run("dev_missing_icon", "plugin/dev/manifest.json", top_set("icon", "nope.png"))
+        chk(rc == 2 and "nope.png" in err and "not found" in err,
+            "V7 dev: source preflight resolves the dev icon against plugin/ and refuses a missing file (exit 2)",
+            f"rc={rc} {err.strip()[:160]}")
+        rc, _, err = source_run("user_missing_icon", "plugin/manifest.json", top_set("icon", "nope.png"))
+        chk(rc == 2 and "nope.png" in err and "not found" in err,
+            "V7 user: source preflight refuses a missing icon file (exit 2)", f"rc={rc} {err.strip()[:160]}")
+
+        no_skill_rc, _, no_skill_err = source_run("user_no_skills", "plugin/manifest.json", contents_set("skills", []))
+        chk(no_skill_rc == 2 and "at least one skill" in no_skill_err,
+            "V7 user: source preflight refuses a plugin with no skills (exit 2)", f"rc={no_skill_rc}")
+
+        # --- a package build refuses a declared script that the packager cannot ship ---------
+        build_repo = clone_validation_tree(tmp_path / "v7_declared_not_shipped")
+        build_manifest_path = build_repo / "plugin" / "manifest.json"
+        build_manifest = json.loads(build_manifest_path.read_text(encoding="utf-8"))
+        build_manifest["contents"]["scripts"] = [valid_script()]
+        build_manifest_path.write_text(json.dumps(build_manifest, indent=2) + "\n", encoding="utf-8")
+        (build_repo / "scripts").mkdir()
+        (build_repo / "scripts" / "hello.py").write_text("print('hi')\n", encoding="utf-8")
+        rc_build, _, err_build = call_main_inproc(["--repo", str(build_repo), "--out-dir", str(tmp_path / "v7_declared_out")])
+        chk(rc_build == 2 and "manifest script missing from archive: scripts/hello.py" in err_build,
+            "V7 user: a build whose declared script is not in the archive fails the ZIP audit (exit 2)",
+            f"rc={rc_build} {err_build.strip()[:200]}")
+        out_leftovers = sorted(p.name for p in (tmp_path / "v7_declared_out").iterdir()) if (tmp_path / "v7_declared_out").exists() else []
+        chk(out_leftovers == [], "V7 user: the failed audit promoted nothing", str(out_leftovers))
+
+        # --- ZIP audits ----------------------------------------------------------------------
+        zip_cases = (
+            ("user", user_zip, "raiwork", user_live, pkg.RAIWORK_USER_PLUGIN_NAME),
+            ("dev", dev_zip_path, "dev-raiwork", dev_live, pkg.RAIWORK_DEV_PLUGIN_NAME),
+        )
+
+        def zip_audit(tag: str, case: str, zip_src: pathlib.Path, kind: str, mutate=None, raw: bytes | None = None,
+                      base_manifest: dict | None = None) -> list[str]:
+            out_zip = tmp_path / f"v8_{tag}_{case}.zip"
+            if raw is None:
+                data = json.loads(json.dumps(base_manifest))
+                mutate(data)
+                raw = manifest_bytes(data)
+            replace_zip_member(zip_src, out_zip, "manifest.json", raw)
+            return pkg.verify_zip(out_zip, kind, expected_version, private_plugins=["eksempel"])
+
+        for tag, zip_src, kind, live, _good_name in zip_cases:
+            for field in ("repository", "requires", "tiers"):
+                errs = zip_audit(tag, f"unknown_{field}", zip_src, kind, top_set(field, "x" if field == "repository" else {}),
+                                 base_manifest=live)
+                chk(any(f"unknown field '{field}'" in e for e in errs),
+                    f"V8 {tag}: ZIP audit refuses top-level '{field}'", str(errs[:2]))
+            errs = zip_audit(tag, "case", zip_src, kind, lambda m: m.__setitem__("Contents", m.pop("contents")), base_manifest=live)
+            chk(any("written exactly as 'contents'" in e for e in errs), f"V8 {tag}: ZIP audit refuses a wrong-case key", str(errs[:2]))
+            errs = zip_audit(tag, "desc", zip_src, kind, top_set("description", "d" * 501), base_manifest=live)
+            chk(any("501 UTF-8 bytes" in e for e in errs), f"V8 {tag}: ZIP audit refuses an oversized description", str(errs[:2]))
+            errs = zip_audit(tag, "skillfield", zip_src, kind, skill_set("version", "1"), base_manifest=live)
+            chk(any("unknown field 'version'" in e for e in errs), f"V8 {tag}: ZIP audit refuses an unknown skill field", str(errs[:2]))
+            errs = zip_audit(tag, "script_shape", zip_src, kind, lambda m: m["contents"].__setitem__(
+                "scripts", [{"name": "tun", "path": "tools/tun.py"}]), base_manifest=live)
+            chk(any("unknown field 'path'" in e for e in errs) and any(".entry: required" in e for e in errs)
+                and any(".runtime: required" in e for e in errs),
+                f"V8 {tag}: ZIP audit refuses the 0.2.1 script shape", str(errs[:4]))
+            errs = zip_audit(tag, "script_runtime", zip_src, kind, script_manifest(runtime="python"), base_manifest=live)
+            chk(any("must be one of bun, uv, pwsh, bash" in e for e in errs), f"V8 {tag}: ZIP audit refuses a wrong script runtime", str(errs[:2]))
+            errs = zip_audit(tag, "bash_win32", zip_src, kind, script_manifest(runtime="bash"), base_manifest=live)
+            chk(any("incompatible with platform 'win32'" in e for e in errs), f"V8 {tag}: ZIP audit refuses bash with win32", str(errs[:2]))
+            errs = zip_audit(tag, "platform", zip_src, kind, top_set("platforms", ["darwin", "linux", "plan9"]), base_manifest=live)
+            chk(any("platforms[2]" in e for e in errs), f"V8 {tag}: ZIP audit refuses an unknown platform", str(errs[:2]))
+            errs = zip_audit(tag, "mcp", zip_src, kind, contents_set("mcp_servers", [{"name": "x"}]), base_manifest=live)
+            chk(any("must not declare mcp_servers" in e for e in errs), f"V8 {tag}: ZIP audit refuses a declared MCP server", str(errs[:2]))
+            errs = zip_audit(tag, "noskills", zip_src, kind, contents_set("skills", []), base_manifest=live)
+            chk(any("at least one skill" in e for e in errs), f"V8 {tag}: ZIP audit refuses a plugin with no skills", str(errs[:2]))
+
+            raw_text = manifest_bytes(live).decode("utf-8").replace(
+                '"license": "AGPL-3.0-or-later",', '"license": "AGPL-3.0-or-later",\n  "license": "AGPL-3.0-or-later",', 1)
+            errs = zip_audit(tag, "dupkey", zip_src, kind, raw=raw_text.encode("utf-8"))
+            chk(any("duplicate JSON key" in e for e in errs), f"V8 {tag}: ZIP audit refuses a duplicate JSON key", str(errs[:2]))
+            folded = manifest_bytes(live).decode("utf-8").replace('"title":', '"title": "x",\n  "TITLE":', 1)
+            errs = zip_audit(tag, "foldkey", zip_src, kind, raw=folded.encode("utf-8"))
+            chk(any("different letter case" in e or "written exactly" in e for e in errs),
+                f"V8 {tag}: ZIP audit refuses keys that collide under case folding", str(errs[:2]))
+
+            chk(zip_audit(tag, "clean", zip_src, kind, lambda m: None, base_manifest=live) == [],
+                f"V8 {tag}: an unmodified manifest still passes the ZIP audit")
+
+            undeclared = tmp_path / f"v8_{tag}_undeclared.zip"
+            clone_zip_with_extra(zip_src, undeclared, "scripts/evil.sh", b"#!/bin/sh\n")
+            errs = pkg.verify_zip(undeclared, kind, expected_version, private_plugins=["eksempel"])
+            chk(any("undeclared script file in archive: 'scripts/evil.sh'" in e for e in errs),
+                f"V8 {tag}: ZIP audit refuses an undeclared scripts/ file", str(errs[:2]))
+            folded_scripts = tmp_path / f"v8_{tag}_undeclared_case.zip"
+            clone_zip_with_extra(zip_src, folded_scripts, "Scripts/evil.sh", b"#!/bin/sh\n")
+            errs = pkg.verify_zip(folded_scripts, kind, expected_version, private_plugins=["eksempel"])
+            chk(any("undeclared script file in archive: 'Scripts/evil.sh'" in e for e in errs),
+                f"V8 {tag}: ZIP audit refuses an undeclared Scripts/ file spelled with other case", str(errs[:2]))
+            bare_scripts = tmp_path / f"v8_{tag}_bare.zip"
+            clone_zip_with_extra(zip_src, bare_scripts, "scripts", b"x")
+            errs = pkg.verify_zip(bare_scripts, kind, expected_version, private_plugins=["eksempel"])
+            chk(any("undeclared script file in archive: 'scripts'" in e for e in errs),
+                f"V8 {tag}: ZIP audit refuses a member named 'scripts'", str(errs[:2]))
+
+            declared_zip = tmp_path / f"v8_{tag}_declared.zip"
+            declared_manifest = json.loads(json.dumps(live))
+            declared_manifest["contents"]["scripts"] = [valid_script()]
+            replace_zip_member(zip_src, declared_zip, "manifest.json", manifest_bytes(declared_manifest))
+            errs = pkg.verify_zip(declared_zip, kind, expected_version, private_plugins=["eksempel"])
+            chk(any("manifest script missing from archive: scripts/hello.py" in e for e in errs),
+                f"V8 {tag}: ZIP audit refuses a declared script that is absent from the archive", str(errs[:2]))
+            both_zip = tmp_path / f"v8_{tag}_declared_present.zip"
+            clone_zip_with_extra(declared_zip, both_zip, "scripts/hello.py", b"print('hi')\n")
+            errs = pkg.verify_zip(both_zip, kind, expected_version, private_plugins=["eksempel"])
+            chk(errs == [], f"V8 {tag}: ZIP audit accepts a declared script that is present under scripts/", str(errs[:3]))
+            other_zip = tmp_path / f"v8_{tag}_declared_other.zip"
+            clone_zip_with_extra(both_zip, other_zip, "scripts/other.py", b"print('x')\n")
+            errs = pkg.verify_zip(other_zip, kind, expected_version, private_plugins=["eksempel"])
+            chk(any("undeclared script file in archive: 'scripts/other.py'" in e for e in errs),
+                f"V8 {tag}: ZIP audit still refuses a second, undeclared scripts/ file next to a declared one", str(errs[:2]))
+
+        errs = zip_audit("dev", "wrongname", dev_zip_path, "dev-raiwork", top_set("name", "tun"), base_manifest=dev_live)
+        chk(any("manifest.json name must be 'tun-dev'" in e for e in errs),
+            "V8 dev: ZIP audit refuses a dev manifest named 'tun'", str(errs[:2]))
+        errs = zip_audit("dev", "wrongname2", dev_zip_path, "dev-raiwork", top_set("name", "tun-dev-renamed"), base_manifest=dev_live)
+        chk(any("manifest.json name must be 'tun-dev'" in e for e in errs),
+            "V8 dev: ZIP audit refuses a renamed dev plugin", str(errs[:2]))
+        errs = zip_audit("dev", "oldicon", dev_zip_path, "dev-raiwork", top_set("icon", "../cover.png"), base_manifest=dev_live)
+        chk(any("icon must be normalized to 'cover.png'" in e for e in errs) and any("'..'" in e for e in errs),
+            "V8 dev: ZIP audit refuses an icon other than cover.png (and the schema '..' rule)", str(errs[:3]))
+        errs = zip_audit("user", "wrongicon", user_zip, "raiwork", top_set("icon", "other.png"), base_manifest=user_live)
+        chk(any("icon must be 'cover.png'" in e for e in errs), "V8 user: ZIP audit refuses an icon other than cover.png", str(errs[:2]))
+        errs = zip_audit("user", "wrongversion", user_zip, "raiwork", top_set("version", "9.9.9"), base_manifest=user_live)
+        chk(any("version '9.9.9'" in e for e in errs), "V8 user: ZIP audit refuses a manifest version that differs from the package", str(errs[:2]))
+        errs = zip_audit("user", "notobject", user_zip, "raiwork", raw=b"[]\n")
+        chk(any("must be a JSON object" in e for e in errs), "V8 user: ZIP audit refuses a manifest that is not an object", str(errs[:2]))
 
     print()
     if FAILURES:

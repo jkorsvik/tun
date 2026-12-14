@@ -1,6 +1,6 @@
 {
   "name": "tun-dev",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Contributor workflow skills for developing and maintaining Tún: adding artefact kinds, dark-mode colour seam, refreshing committed artefacts, Magnus & Linus PR review, writing agent documents, and hotshot PR automation.",
   "author": {
     "name": "The Tún authors"

@@ -3,7 +3,7 @@ name: tun-powerbi-escape
 description: Get a report out of Power BI and turn it into a standalone interactive dashboard that anyone can open — no licence, no workspace, no capacity. Use when someone wants to move, replace, retire or escape a Power BI report, is frustrated with licence or sharing friction, or asks whether a report could just be a file.
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
   author: The Tún authors
   homepage: "https://tun.community"
 ---

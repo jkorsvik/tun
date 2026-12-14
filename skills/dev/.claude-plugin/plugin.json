@@ -1,7 +1,7 @@
 {
   "name": "tun-dev",
   "displayName": "Tún Dev",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Contributor skills for developing and maintaining Tún: adding artefact kinds, putting templates on the colour seam, refreshing committed artefacts, adversarial Magnus & Linus PR review, writing agent documents, and hotshot PR automation. Licensed AGPL-3.0-or-later.",
   "author": {
     "name": "The Tún authors"

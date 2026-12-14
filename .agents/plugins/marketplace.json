@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "tun",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": {
         "source": "local",
         "path": "./"
@@ -21,7 +21,7 @@
     },
     {
       "name": "tun-dev",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "source": {
         "source": "local",
         "path": "./skills/dev"

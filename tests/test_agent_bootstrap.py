@@ -165,8 +165,8 @@ def main() -> int:
             skill_md = ROOT / entry["path"] / "SKILL.md"
             chk(skill_md.is_file(), f"manifest skill path resolves: {entry['path']}")
         icon = mdoc.get("icon", "")
-        chk(bool(icon) and (mpath.parent / icon).is_file(),
-            f"{mpath.relative_to(ROOT)} icon resolves on disk: {icon}")
+        chk(bool(icon) and (manifest_path.parent / icon).is_file(),
+            f"{mpath.relative_to(ROOT)} icon resolves on disk (the shared plugin/ cover, shipped at the ZIP root): {icon}")
 
     print("\n3b. templates/CATALOG.md links resolve, skills fit Copilot 20 KB limit, and Claude/OpenAI plugin manifests are valid")
     catalog_path = ROOT / "templates" / "CATALOG.md"

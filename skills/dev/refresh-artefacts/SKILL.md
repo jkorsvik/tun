@@ -3,7 +3,7 @@ name: refresh-artefacts
 description: "Rebuild committed example artefacts, re-pin i18n SHA-256 baselines, and refresh the Tún Explorer after editing a template, token file, or builder. Use when template or builder edits make test_examples_are_current, test_i18n, or check_showcase_fresh go red, or before opening a PR that modifies shared templates or tools/."
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
   title: Refresh committed artefacts and Explorer
   tags: "workflow, templates, builders, i18n, explorer, gates"
   platforms: "darwin, linux, win32"
