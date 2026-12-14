@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tun"
-version = "0.2.0"
+version = "0.2.1"
 description = "Standalone interactive dashboards, calculators, project rooms, and 35 zero-server data shapes as single self-contained HTML files"
 requires-python = ">=3.9"
 

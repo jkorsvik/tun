@@ -3,7 +3,7 @@ name: template-on-the-seam
 description: "Put a Tún chart or page template onto the shared colour seam so it follows the reader's system dark setting, and keep it there. Covers the mapping rules (which role goes to the seam, which stays template-local), the seven defects that recur on every template, the before/after gates, the blast radius when the seam itself moves, and the i18n pair protocol that a rebuilt artefact forces. Use when adding a template to the dark rollout, when a page or chart renders white for a reader whose system is dark, when a colour variable in a template collides with a seam name, or when the seam's token files change and every artefact has to be rebuilt."
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   title: Template on the seam
   tags: "theming, tokens, dark-mode, template, workflow"
   platforms: "darwin, linux, win32"

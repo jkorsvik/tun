@@ -200,6 +200,14 @@ def main() -> int:
     rc_bad, _, err_bad = call_main_inproc(["--check-only", "--version", "9.9.9"])
     chk(rc_bad == 2, "--version mismatch refused with exit 2", f"rc={rc_bad} {err_bad.strip()[:80]}")
 
+    source_user_name = json.loads((ROOT / "plugin" / "manifest.json").read_text(encoding="utf-8")).get("name")
+    source_dev_name = json.loads((ROOT / "plugin" / "dev" / "manifest.json").read_text(encoding="utf-8")).get("name")
+    chk(source_user_name == "tun" == pkg.RAIWORK_USER_PLUGIN_NAME,
+        "source plugin/manifest.json name is 'tun' (preserves the live RAIWork plugin/tun listing)",
+        f"name={source_user_name!r}")
+    chk(source_dev_name == "tun-dev" == pkg.RAIWORK_DEV_PLUGIN_NAME,
+        "source plugin/dev/manifest.json name is 'tun-dev'", f"name={source_dev_name!r}")
+
     with tempfile.TemporaryDirectory(prefix="tun-pkg-test-") as tmp:
         tmp_path = pathlib.Path(tmp)
         dist_a = tmp_path / "dist_a"
@@ -320,6 +328,9 @@ def main() -> int:
                     m = json.loads(zf.read("manifest.json").decode("utf-8"))
                     chk(m.get("version") == expected_version and m.get("icon") == "cover.png",
                         f"{zname}: manifest.json version={expected_version} and icon=cover.png")
+                    chk(m.get("name") == "tun",
+                        f"{zname}: manifest.json name is 'tun' (RAIWork slug plugin/tun)",
+                        f"name={m.get('name')!r}")
                     chk(zf.read("cover.png").startswith(PNG_MAGIC), f"{zname}: cover.png has PNG magic bytes")
 
                 if kind == "dev-raiwork":
@@ -742,6 +753,55 @@ def main() -> int:
         m19_tools_errs = pkg.verify_zip(m19_tools, "dev-raiwork", expected_version)
         chk(any("tools/templates" in e.lower() for e in m19_tools_errs),
             "M19g: verify_zip catches stray tools/ leaked into dev-raiwork ZIP", str(m19_tools_errs[:2]))
+
+        # M20: RAIWork derives the marketplace slug from manifest.json "name"; any other user name
+        # (e.g. the v0.2.0 'tun-standalone-artefacts') would create a duplicate of live plugin/tun.
+        wrong_user_name = "tun-standalone-artefacts"
+
+        m20_repo = clone_validation_tree(tmp_path / "m20_wrong_name")
+        m20_p = m20_repo / "plugin" / "manifest.json"
+        m20_data = json.loads(m20_p.read_text(encoding="utf-8"))
+        m20_data["name"] = wrong_user_name
+        m20_p.write_text(json.dumps(m20_data, indent=2) + "\n", encoding="utf-8")
+        rc_m20, _, err_m20 = call_main_inproc(["--repo", str(m20_repo), "--check-only"])
+        chk(rc_m20 == 2 and err_m20.strip().splitlines() == [
+                "error: plugin/manifest.json: 'name' must be 'tun' (RAIWork derives the marketplace slug "
+                f"plugin/tun from it), got {wrong_user_name!r}",
+                "error: pre-flight validation failed with 1 error(s)",
+            ],
+            f"M20a: source plugin/manifest.json name {wrong_user_name!r} is the ONLY preflight refusal (exit 2)",
+            f"rc={rc_m20}, stderr={err_m20.strip()[:300]}")
+
+        m20_dev_repo = clone_validation_tree(tmp_path / "m20_wrong_dev_name")
+        m20_dev_p = m20_dev_repo / "plugin" / "dev" / "manifest.json"
+        m20_dev_data = json.loads(m20_dev_p.read_text(encoding="utf-8"))
+        m20_dev_data["name"] = "tun-dev-renamed"
+        m20_dev_p.write_text(json.dumps(m20_dev_data, indent=2) + "\n", encoding="utf-8")
+        rc_m20d, _, err_m20d = call_main_inproc(["--repo", str(m20_dev_repo), "--check-only"])
+        chk(rc_m20d == 2 and err_m20d.strip().splitlines() == [
+                "error: plugin/dev/manifest.json: 'name' must be 'tun-dev' (RAIWork derives the marketplace slug "
+                "plugin/tun-dev from it), got 'tun-dev-renamed'",
+                "error: pre-flight validation failed with 1 error(s)",
+            ],
+            "M20b: source plugin/dev/manifest.json name 'tun-dev-renamed' is the ONLY preflight refusal (exit 2)",
+            f"rc={rc_m20d}, stderr={err_m20d.strip()[:300]}")
+
+        m20_zip = tmp_path / "m20_wrong_name_raiwork.zip"
+        raiwork_zip = dist_a / f"tun-raiwork-{expected_version}.zip"
+        with zipfile.ZipFile(raiwork_zip, "r") as zin:
+            wrong_manifest = json.loads(zin.read("manifest.json").decode("utf-8"))
+        wrong_manifest["name"] = wrong_user_name
+        clone_zip_with_extra(
+            raiwork_zip,
+            m20_zip,
+            "manifest.json",
+            (json.dumps(wrong_manifest, indent=2) + "\n").encode("utf-8"),
+            replace=True,
+        )
+        m20_zip_errs = pkg.verify_zip(m20_zip, "raiwork", expected_version, private_plugins=["eksempel"])
+        chk(m20_zip_errs == [f"{m20_zip.name}: manifest.json name must be 'tun', got {wrong_user_name!r}"],
+            f"M20c: built RAIWork ZIP with manifest name {wrong_user_name!r} refused by verify_zip for the name alone",
+            str(m20_zip_errs[:3]))
 
     print()
     if FAILURES:

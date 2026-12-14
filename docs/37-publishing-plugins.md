@@ -10,7 +10,7 @@ Tún publishes **two separate plugins** from the same repository so end-users ne
 
 | Plugin | Audience | Skills included | Marketplace manifests |
 |---|---|---|---|
-| **`tun`** (RAIWork name: `tun-standalone-artefacts`) | End-users building and sharing self-contained HTML artefacts | **11 user skills** (`skills/tun-*`) + stdlib runtime (`tools/`, `templates/`, `VERSION`, licence & docs) | `plugin/manifest.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` |
+| **`tun`** (RAIWork slug `plugin/tun`, from `plugin/manifest.json` `name`) | End-users building and sharing self-contained HTML artefacts | **11 user skills** (`skills/tun-*`) + stdlib runtime (`tools/`, `templates/`, `VERSION`, licence & docs) | `plugin/manifest.json`, `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` |
 | **`tun-dev`** | Toolkit contributors and reviewers | **6 contributor skills** (`skills/dev/*`: `adding-an-artefact-kind`, `hotshot`, `magnus-review`, `refresh-artefacts`, `template-on-the-seam`, `writing-for-agents`) | `plugin/dev/manifest.json`, `skills/dev/.claude-plugin/plugin.json`, `skills/dev/.codex-plugin/plugin.json` |
 
 ### Hard exclusions (tier boundary)
@@ -19,8 +19,8 @@ As defined in [21 — Tiers: core, community, third party](21-plugin-architectur
 
 `tools/package_plugins.py` scans every `plugins/*/manifest.json` at run time to discover any plugin declaring `"private": true` and enforces two independent gates:
 
-1. **Pre-flight validation** refuses the build (exit `2`) if any version disagrees across `pyproject.toml`, the 6 plugin manifests, the 4 marketplace entries, or the 17 `SKILL.md` `metadata.version` fields; if any JSON manifest has duplicate keys or non-standard constants; if any `SKILL.md` fails strict Agent Skills YAML frontmatter rules (via [`tools/skill_frontmatter.py`](../tools/skill_frontmatter.py)) or is unreadable UTF-8; if any `.md` under `skills/` is `>= 20,000` bytes; if `plugin/cover.png` is missing or not a valid PNG; if any skill list drifts from disk; if any symlink or stray file (`*.verify.png`, `*.xlsx`, `*.zip`, `*.tmp`, `.installed-by-*`) appears inside the packaged source trees; if `--out-dir` targets a regular file or source subtree; or if a marketplace or Claude `skills` path uses `..` or omits `./`.
-2. **Staged audit-before-promote (`verify_zip`)** writes all four archives to temporary files in `--out-dir`, re-opens and audits every staged ZIP, and promotes them (plus `SHA256SUMS.txt`) **only** when every audit passes. On any failure, all staged temporary files are deleted so zero tainted ZIPs ever land in `dist/`. The audit rejects `plugins/`, any discovered `private: true` plugin id, `work/`, `.git/`, `__pycache__/`, `dist/`, `tools/hooks/`, maintainer-only repo gates (`check_core_is_generic.py`, `check_no_real_data.py`, `check_all.py`, `release_check.py`, `ai_recipe.py`, `package_plugins.py`, etc.), `*.pyc`, `.DS_Store`, stray verify/spreadsheet files, `.installed-by-*`, path traversal (`..`, leading `/`, `\`, `./`, or Windows drive prefixes), duplicate entries, and cross-tier skill leakage (`skills/dev/` or rogue skills inside a user ZIP; `skills/tun-*`, `tools/`, `templates/`, or hidden plugin dirs inside the dev ZIP).
+1. **Pre-flight validation** refuses the build (exit `2`) if the RAIWork user manifest `name` is anything other than `tun` (or the contributor manifest `name` anything other than `tun-dev`), because RAIWork derives the marketplace slug from that field and any other name creates a duplicate listing; if any version disagrees across `pyproject.toml`, the 6 plugin manifests, the 4 marketplace entries, or the 17 `SKILL.md` `metadata.version` fields; if any JSON manifest has duplicate keys or non-standard constants; if any `SKILL.md` fails strict Agent Skills YAML frontmatter rules (via [`tools/skill_frontmatter.py`](../tools/skill_frontmatter.py)) or is unreadable UTF-8; if any `.md` under `skills/` is `>= 20,000` bytes; if `plugin/cover.png` is missing or not a valid PNG; if any skill list drifts from disk; if any symlink or stray file (`*.verify.png`, `*.xlsx`, `*.zip`, `*.tmp`, `.installed-by-*`) appears inside the packaged source trees; if `--out-dir` targets a regular file or source subtree; or if a marketplace or Claude `skills` path uses `..` or omits `./`.
+2. **Staged audit-before-promote (`verify_zip`)** writes all four archives to temporary files in `--out-dir`, re-opens and audits every staged ZIP, and promotes them (plus `SHA256SUMS.txt`) **only** when every audit passes. On any failure, all staged temporary files are deleted so zero tainted ZIPs ever land in `dist/`. The audit rejects a RAIWork ZIP whose `manifest.json` name is not `tun` (or a dev ZIP whose name is not `tun-dev`), `plugins/`, any discovered `private: true` plugin id, `work/`, `.git/`, `__pycache__/`, `dist/`, `tools/hooks/`, maintainer-only repo gates (`check_core_is_generic.py`, `check_no_real_data.py`, `check_all.py`, `release_check.py`, `ai_recipe.py`, `package_plugins.py`, etc.), `*.pyc`, `.DS_Store`, stray verify/spreadsheet files, `.installed-by-*`, path traversal (`..`, leading `/`, `\`, `./`, or Windows drive prefixes), duplicate entries, and cross-tier skill leakage (`skills/dev/` or rogue skills inside a user ZIP; `skills/tun-*`, `tools/`, `templates/`, or hidden plugin dirs inside the dev ZIP).
 
 ## Reproducible build (`tools/package_plugins.py`)
 
@@ -29,7 +29,7 @@ As defined in [21 — Tiers: core, community, third party](21-plugin-architectur
 ### 1. Pre-flight check (no files written)
 
 ```bash
-python3 tools/package_plugins.py --check-only --version 0.2.0
+python3 tools/package_plugins.py --check-only --version 0.2.1
 ```
 
 Add `--json` for machine-readable CI output.
@@ -59,7 +59,7 @@ py -3 tools/package_plugins.py --out-dir dist
 | `tun-openai-<ver>.zip` | OpenAI ChatGPT Web Plugin Submission Portal | Generated portable `plugin.json` (`$schema: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`), `.codex-plugin/plugin.json`, `VERSION`, 11 `skills/tun-*`, runtime `tools/` + `templates/`, licence & root docs |
 | `SHA256SUMS.txt` | GitHub Release integrity check | Sorted `sha256  filename` lines for all four ZIPs |
 
-Each user ZIP carries a root `VERSION` file so `tools/tun_feedback.py` reports the packaged version (e.g. `0.2.0`) rather than `"unknown"` when run outside a git checkout.
+Each user ZIP carries a root `VERSION` file so `tools/tun_feedback.py` reports the packaged version (e.g. `0.2.1`) rather than `"unknown"` when run outside a git checkout.
 
 ## Pre-release checklist
 
@@ -70,7 +70,7 @@ Before tagging a release commit on `main`:
 3. Run the packager suite and repository gates:
 
    ```bash
-   python3 tools/package_plugins.py --check-only --version 0.2.0
+   python3 tools/package_plugins.py --check-only --version 0.2.1
    python3 tests/test_package_plugins.py
    python3 tests/test_skill_frontmatter.py --mutation-check
    python3 tools/check_all.py
@@ -94,38 +94,78 @@ Before tagging a release commit on `main`:
 
 ### 1. GitHub Release (canonical source and tags)
 
-Create the repository release tag alongside both plugin-scoped tags (`tun--v0.2.0` and `tun-dev--v0.2.0`) so Claude Code marketplace version resolution can pin either plugin release cleanly:
+Create the repository release tag alongside both plugin-scoped tags (`tun--v0.2.1` and `tun-dev--v0.2.1`) so Claude Code marketplace version resolution can pin either plugin release cleanly:
 
 ```bash
-git tag -a v0.2.0 -m "Tún v0.2.0"
-git tag -a tun--v0.2.0 -m "Tún user plugin v0.2.0"
-git tag -a tun-dev--v0.2.0 -m "Tún contributor plugin v0.2.0"
-git push origin v0.2.0 tun--v0.2.0 tun-dev--v0.2.0
+git tag -a v0.2.1 -m "Tún v0.2.1"
+git tag -a tun--v0.2.1 -m "Tún user plugin v0.2.1"
+git tag -a tun-dev--v0.2.1 -m "Tún contributor plugin v0.2.1"
+git push origin v0.2.1 tun--v0.2.1 tun-dev--v0.2.1
 ```
 
 Attach all four ZIPs and `SHA256SUMS.txt` to the GitHub Release:
 
 ```bash
-gh release create v0.2.0 \
-  dist/tun-raiwork-0.2.0.zip \
-  dist/tun-dev-raiwork-0.2.0.zip \
-  dist/tun-claude-0.2.0.zip \
-  dist/tun-openai-0.2.0.zip \
+gh release create v0.2.1 \
+  dist/tun-raiwork-0.2.1.zip \
+  dist/tun-dev-raiwork-0.2.1.zip \
+  dist/tun-claude-0.2.1.zip \
+  dist/tun-openai-0.2.1.zip \
   dist/SHA256SUMS.txt \
-  --title "Tún v0.2.0" \
-  --notes "See CHANGELOG.md for the full v0.2.0 release notes. Licensed AGPL-3.0-or-later with the Tún Artefact Exception v1.1."
+  --title "Tún v0.2.1" \
+  --notes "See CHANGELOG.md for the full v0.2.1 release notes. Licensed AGPL-3.0-or-later with the Tún Artefact Exception v1.1."
 ```
 
 ### 2. RAIWork Marketplace
 
-1. Upload `dist/tun-raiwork-0.2.0.zip` to update the public **Tún: standalone artefacts** (`tun-standalone-artefacts`) listing.
-2. Upload `dist/tun-dev-raiwork-0.2.0.zip` as the companion **Tún Dev: contributor & review skills** (`tun-dev`) listing.
-3. Verify the live listing once published (`raicode manage marketplace info plugin/tun` and a clean install check confirming `cover.png`, all 11 user skills, and `version: 0.2.0`).
-4. **Only after live confirmation**, update the pinned RAIWork version string in [INSTALL.md](../INSTALL.md) and [docs/ai-recipes/raiwork.md](ai-recipes/raiwork.md) in a follow-up commit so install commands never point at an unpublished version.
+RAIWork derives the marketplace slug from the root `manifest.json` `name`. The user plugin is `plugin/tun` (live as `plugin/tun@0.1.9`) and the contributor plugin is `plugin/tun-dev`. The preflight and `verify_zip` refuse any other name, because a different name creates a duplicate listing instead of a new version of `plugin/tun`. A published version is immutable: never re-upload the `0.2.0` assets.
+
+The CLI uploads an unpacked directory, not a ZIP. Unpack each RAIWork ZIP into its own **new** directory, check the name, then upload that directory. The extraction command below uses only the Python standard library, so it behaves the same on macOS, Linux and Windows. It **refuses** a target that already exists (`mkdir` without `exist_ok`), so stale files from an earlier unpack can never be overlaid. If it fails with `FileExistsError`, inspect the directory and remove it yourself before you run it again.
+
+On Windows, use `py -3` instead of `python3`. The commands use single quotes inside the double-quoted program, which works in PowerShell and `cmd`.
+
+1. Unpack the **user** bundle into `dist/unpacked-tun` and check the name and version:
+
+   ```bash
+   python3 -c "import pathlib, sys, zipfile; z, d = map(pathlib.Path, sys.argv[1:]); d.mkdir(parents=True); zipfile.ZipFile(z).extractall(d)" dist/tun-raiwork-0.2.1.zip dist/unpacked-tun
+   python3 -c "import json, sys; m = json.load(open(sys.argv[1])); print(m['name'], m['version'])" dist/unpacked-tun/manifest.json
+   ```
+
+   Expected output of the second command: `tun 0.2.1`. Stop if it prints anything else.
+
+2. Upload the directory. The upload is **private by default** and prints the gateway's `202 Accepted` response (item id, status, `status_poll_url`). It does not wait for the scan:
+
+   ```bash
+   raicode manage marketplace upload dist/unpacked-tun
+   ```
+
+3. Monitor the item until the scan finishes (`raicode manage marketplace info plugin/tun` and the RAIWork GUI) and confirm the new private version `0.2.1` sits under `plugin/tun`, with no second `tun-standalone-artefacts` item.
+4. **Only after explicit approval**, promote the version. `make-public` is one-way (there is no make-private):
+
+   ```bash
+   raicode manage marketplace make-public plugin/tun@0.2.1
+   ```
+
+5. When the contributor listing (**Tún Dev: contributor & review skills**) should also move, unpack the **dev** bundle into a separate directory, `dist/unpacked-tun-dev`, and check its name and version:
+
+   ```bash
+   python3 -c "import pathlib, sys, zipfile; z, d = map(pathlib.Path, sys.argv[1:]); d.mkdir(parents=True); zipfile.ZipFile(z).extractall(d)" dist/tun-dev-raiwork-0.2.1.zip dist/unpacked-tun-dev
+   python3 -c "import json, sys; m = json.load(open(sys.argv[1])); print(m['name'], m['version'])" dist/unpacked-tun-dev/manifest.json
+   ```
+
+   Expected output of the second command: `tun-dev 0.2.1`. Stop if it prints anything else. Then upload the directory (private by default), monitor `plugin/tun-dev` with `raicode manage marketplace info plugin/tun-dev`, and **only after explicit approval** promote it:
+
+   ```bash
+   raicode manage marketplace upload dist/unpacked-tun-dev
+   raicode manage marketplace make-public plugin/tun-dev@0.2.1
+   ```
+
+6. Verify the live listing (`raicode manage marketplace info plugin/tun` and a clean install check confirming `cover.png`, all 11 user skills, and `version: 0.2.1`).
+7. **Only after live confirmation**, update the pinned RAIWork version string in [INSTALL.md](../INSTALL.md) and [docs/ai-recipes/raiwork.md](ai-recipes/raiwork.md) in a follow-up commit so install commands never point at an unpublished version.
 
 ### 3. Claude Code and Claude.ai / Cowork Directory
 
-- **Claude Code** reads `.claude-plugin/marketplace.json` directly from GitHub once `main` and tags (`v0.2.0`, `tun--v0.2.0`, `tun-dev--v0.2.0`) are pushed. Validate with `claude plugin validate --strict .` first, then confirm install:
+- **Claude Code** reads `.claude-plugin/marketplace.json` directly from GitHub once `main` and tags (`v0.2.1`, `tun--v0.2.1`, `tun-dev--v0.2.1`) are pushed. Validate with `claude plugin validate --strict .` first, then confirm install:
 
   ```bash
   claude plugin marketplace add jkorsvik/tun
@@ -134,7 +174,7 @@ gh release create v0.2.0 \
   claude plugin install tun-dev@tun
   ```
 
-- **Claude.ai / Cowork Directory**: open `https://claude.ai/directory/manage` and submit or update the **Tún** user plugin listing using the public GitHub repository (or upload `dist/tun-claude-0.2.0.zip`). Confirm the description, `homepage` (`https://tun.community`), `repository` (`https://github.com/jkorsvik/tun`), and AGPL-3.0-or-later + [Tún Artefact Exception v1.1](../COPYING.ARTEFACT-EXCEPTION) licence note match `.claude-plugin/plugin.json`.
+- **Claude.ai / Cowork Directory**: open `https://claude.ai/directory/manage` and submit or update the **Tún** user plugin listing using the public GitHub repository (or upload `dist/tun-claude-0.2.1.zip`). Confirm the description, `homepage` (`https://tun.community`), `repository` (`https://github.com/jkorsvik/tun`), and AGPL-3.0-or-later + [Tún Artefact Exception v1.1](../COPYING.ARTEFACT-EXCEPTION) licence note match `.claude-plugin/plugin.json`.
 
 ### 4. OpenAI ChatGPT and Codex
 
@@ -144,7 +184,7 @@ gh release create v0.2.0 \
   codex plugin marketplace add jkorsvik/tun
   ```
 
-- **OpenAI ChatGPT Web (Plugin Submission Portal)**: upload `dist/tun-openai-0.2.0.zip` as a **skills-only plugin** (no remote endpoints, no MCP servers). The archive carries both the portable Agent Plugins `plugin.json` (`$schema: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`) and `.codex-plugin/plugin.json`. Before finalising submission, verify `dist/tun-openai-0.2.0.zip` against the live portal validator (confirming whether the portal accepts the dual `plugin.json` + `.codex-plugin/plugin.json` layout cleanly or prefers a single root manifest). OpenAI retired Custom GPTs on **11 December 2026** in favour of Plugins, so `tun-openai-<ver>.zip` is the primary ChatGPT Web distribution channel.
+- **OpenAI ChatGPT Web (Plugin Submission Portal)**: upload `dist/tun-openai-0.2.1.zip` as a **skills-only plugin** (no remote endpoints, no MCP servers). The archive carries both the portable Agent Plugins `plugin.json` (`$schema: https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`) and `.codex-plugin/plugin.json`. Before finalising submission, verify `dist/tun-openai-0.2.1.zip` against the live portal validator (confirming whether the portal accepts the dual `plugin.json` + `.codex-plugin/plugin.json` layout cleanly or prefers a single root manifest). OpenAI retired Custom GPTs on **11 December 2026** in favour of Plugins, so `tun-openai-<ver>.zip` is the primary ChatGPT Web distribution channel.
 
 ### 5. Agent Skills open directories and zero-clone routes
 
@@ -170,4 +210,4 @@ Once the release commit is on `main`, open Agent Skills directories and direct C
 
 ## Verification suite
 
-[`tests/test_package_plugins.py`](../tests/test_package_plugins.py) covers `--check-only`, full packaging + `SHA256SUMS.txt`, cross-timezone `SOURCE_DATE_EPOCH` determinism, archive content/isolation checks (including `VERSION` and maintainer-gate exclusions), an isolated runtime smoke test extracted from `tun-claude-<ver>.zip` with no repository checkout, and mutation/regression controls proving version drift, missing `cover.png`, audit-before-promote rollback, symlink escapes and dangling symlinks, stray verify/spreadsheet files, hazardous `--out-dir` targets, invalid `SOURCE_DATE_EPOCH` bounds, non-UTF-8 skill files, duplicate JSON keys, strict Claude `skills` paths, synthetic `private: true` plugin leaks, duplicate/traversal ZIP members, and cross-tier skill leakage are all refused.
+[`tests/test_package_plugins.py`](../tests/test_package_plugins.py) covers `--check-only`, full packaging + `SHA256SUMS.txt`, cross-timezone `SOURCE_DATE_EPOCH` determinism, archive content/isolation checks (including `VERSION` and maintainer-gate exclusions), an isolated runtime smoke test extracted from `tun-claude-<ver>.zip` with no repository checkout, and mutation/regression controls proving version drift, a RAIWork plugin name other than `tun` (in the source manifest and in the built ZIP), missing `cover.png`, audit-before-promote rollback, symlink escapes and dangling symlinks, stray verify/spreadsheet files, hazardous `--out-dir` targets, invalid `SOURCE_DATE_EPOCH` bounds, non-UTF-8 skill files, duplicate JSON keys, strict Claude `skills` paths, synthetic `private: true` plugin leaks, duplicate/traversal ZIP members, and cross-tier skill leakage are all refused.

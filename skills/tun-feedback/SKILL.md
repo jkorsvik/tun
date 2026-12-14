@@ -3,7 +3,7 @@ name: tun-feedback
 description: Record feedback (tilbakemelding) or an idea (forslag) about a Tún skill or a built dashboard to a local log, and offer to file it as an issue on the public Tún repository. Use when the user says "this was wrong", "feedback", "tilbakemelding", "det funket ikke", "the dashboard looks wrong", "I have an idea", "forslag", "it would be nice if", or when any tun-* skill finishes. Also covers the --feedback-to build flag that puts a "Gi tilbakemelding" link inside an artefact.
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: The Tún authors
   homepage: "https://tun.community"
 ---

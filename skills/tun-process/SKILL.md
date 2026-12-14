@@ -3,7 +3,7 @@ name: tun-process
 description: "Draw a process as a swimlane diagram in one self-contained HTML file: who does what, in which order, where it branches, and where it goes wrong. Use when someone wants a process diagram, flowchart, swimlane or workflow drawn, wants to map how work really flows between people or teams, or wants to show where a process should improve."
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: The Tún authors
   homepage: "https://tun.community"
 ---
