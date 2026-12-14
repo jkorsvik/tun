@@ -234,12 +234,12 @@ def install_skills(check_only: bool, use_symlinks: bool = False,
     # project produces, skills/dev/ is how any project gets built. See skills/README.md.
     sources = []
     for p in sorted((REPO / "skills").iterdir()):
-        if p.is_dir() and p.name != "dev":
+        if p.is_dir() and p.name != "dev" and not p.name.startswith(".") and (p / "SKILL.md").is_file():
             sources.append(("project", p))
     dev_dir = REPO / "skills" / "dev"
     if dev_dir.is_dir():
         for p in sorted(dev_dir.iterdir()):
-            if p.is_dir():
+            if p.is_dir() and not p.name.startswith(".") and (p / "SKILL.md").is_file():
                 sources.append(("dev", p))
 
     _cleanup_renamed(sources, check_only, skills_dir)

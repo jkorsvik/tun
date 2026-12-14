@@ -42,91 +42,10 @@ import re
 import sys
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-SPEC_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
-NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
-INDICATORS = tuple("[]{}&*!|>%@`'\"#,?:") + ("- ",)
-
-
-def check_value(where: str, raw: str) -> tuple[str | None, str | None]:
-    """Return (value, error) for one scalar as written after 'key: '."""
-    if raw.startswith('"'):
-        if len(raw) < 2 or not raw.endswith('"'):
-            return None, f"{where}: double-quoted value is not closed on its line"
-        inner = raw[1:-1]
-        if '"' in inner or "\\" in inner:
-            return None, f"{where}: a double-quoted value may not hold '\"' or '\\'"
-        return inner, None
-    if raw in (">", ">-", "|", "|-", ">+", "|+"):
-        return None, f"{where}: block scafagfelle are not read correctly by every harness; use one double-quoted line"
-    if raw.startswith(("[", "{")):
-        return None, f"{where}: flow collections are refused by the reference validator; write a string"
-    if raw.startswith(INDICATORS):
-        return None, f"{where}: a plain value may not start with a YAML indicator; double-quote it"
-    if ": " in raw or raw.endswith(":"):
-        return None, f"{where}: a plain value may not contain ': ' (strict YAML reads a mapping); double-quote it"
-    if " #" in raw:
-        return None, f"{where}: a plain value may not contain ' #' (YAML reads a comment); double-quote it"
-    return raw, None
-
-
-def check_frontmatter(text: str, folder: str) -> list[str]:
-    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
-    if not m:
-        return ["no frontmatter between two '---' lines at the top"]
-    errors: list[str] = []
-    fields: dict[str, str] = {}
-    lines = m.group(1).split("\n")
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        i += 1
-        if not line.strip():
-            continue
-        top = re.match(r"([A-Za-z][A-Za-z0-9_-]*):(?: (.*))?$", line)
-        if not top:
-            errors.append(f"line not understood as 'key: value': {line[:60]!r}")
-            continue
-        key, raw = top.group(1), (top.group(2) or "").strip()
-        if key not in SPEC_KEYS:
-            errors.append(f"key '{key}' is not in the Agent Skills spec")
-            continue
-        if key == "metadata":
-            if raw:
-                errors.append("metadata: must be a map on the following lines")
-            while i < len(lines) and lines[i].startswith("  "):
-                sub = re.match(r"  ([A-Za-z][A-Za-z0-9_-]*): (.+)$", lines[i])
-                if not sub:
-                    errors.append(f"metadata: line not understood as '  key: value': {lines[i][:60]!r}")
-                else:
-                    _, err = check_value(f"metadata.{sub.group(1)}", sub.group(2).strip())
-                    if err:
-                        errors.append(err)
-                i += 1
-            continue
-        value, err = check_value(key, raw)
-        if err:
-            errors.append(err)
-            while i < len(lines) and lines[i].startswith("  "):  # the refused block's own lines
-                i += 1
-        else:
-            fields[key] = value or ""
-    name = fields.get("name")
-    if "name" not in fields and not any(e.startswith("name:") for e in errors):
-        errors.append("name: required")
-    elif name is not None:
-        if not NAME.fullmatch(name) or len(name) > 64:
-            errors.append(f"name: '{name}' must be lowercase letters, digits and single hyphens, at most 64")
-        elif name != folder:
-            errors.append(f"name: '{name}' must equal the folder name '{folder}'")
-    if "description" not in fields and not any(e.startswith("description:") for e in errors):
-        errors.append("description: required")
-    elif "description" in fields:
-        d = fields["description"]
-        if not d.strip():
-            errors.append("description: must not be empty")
-        elif len(d) > 1024:
-            errors.append(f"description: {len(d)} characters, the spec allows 1024")
-    return errors
+if str(REPO / "tools") not in sys.path:
+    sys.path.append(str(REPO / "tools"))
+import skill_frontmatter as _sf  # noqa: E402
+from skill_frontmatter import check_frontmatter  # noqa: E402
 
 
 GOOD = '---\nname: demo\ndescription: "Do a thing: carefully. Use when asked."\n---\n'
@@ -135,7 +54,7 @@ SELF_TEST = [  # (frontmatter, folder, the one message it must produce)
      "a plain value may not contain ': '"),
     ("---\nname: demo\ndescription: ok\nmetadata:\n  tags: [a, b]\n---\n", "demo",
      "flow collections are refused"),
-    ("---\nname: demo\ndescription: >-\n  folded\n---\n", "demo", "block scafagfelle are not read"),
+    ("---\nname: demo\ndescription: >-\n  folded\n---\n", "demo", "block scalars are not read"),
     ("---\nname: demo\ndescription: \"say \"hi\" now\"\n---\n", "demo", "may not hold '\"'"),
     ("---\nname: Demo\ndescription: ok\n---\n", "Demo", "must be lowercase"),
     ("---\nname: demo\ndescription: ok\n---\n", "other", "must equal the folder name"),
@@ -156,21 +75,38 @@ SELF_TEST = [  # (frontmatter, folder, the one message it must produce)
 
 
 def mutation_check() -> int:
-    """Delete each rule in turn; the self-test must notice every one."""
-    import subprocess, tempfile
-    lines = pathlib.Path(__file__).read_text(encoding="utf-8").split("\n")
-    end = next(k for k, l in enumerate(lines) if l.startswith("GOOD = "))
-    rules = [k for k, l in enumerate(lines[:end]) if 'return None, f"' in l or "errors.append(" in l]
+    """Delete each rule in tools/skill_frontmatter.py in turn; the self-test must notice every one."""
+    import os, subprocess, tempfile
+    sf_path = pathlib.Path(_sf.__file__)
+    lines = sf_path.read_text(encoding="utf-8").split("\n")
+    rules = [k for k, l in enumerate(lines) if 'return None, f"' in l or "errors.append(" in l or 'return {}, {}, ["' in l]
     survived = []
     with tempfile.TemporaryDirectory() as tmp:
+        tmp_dir = pathlib.Path(tmp)
         for k in rules:
             mutant = lines[:]
             indent = mutant[k][: len(mutant[k]) - len(mutant[k].lstrip())]
-            mutant[k] = indent + ("return raw, None" if "return None" in mutant[k] else "pass")
-            f = pathlib.Path(tmp) / "mutant.py"
-            f.write_text("\n".join(mutant).replace(
-                "REPO = pathlib.Path(__file__).resolve().parents[1]", f"REPO = pathlib.Path({str(REPO)!r})"))
-            if subprocess.run([sys.executable, str(f)], capture_output=True).returncode == 0:
+            if "return None" in mutant[k]:
+                mutant[k] = indent + "return raw, None"
+            elif "return {}, {}," in mutant[k]:
+                mutant[k] = indent + "return {'name': folder, 'description': 'ok'}, {}, []"
+            else:
+                mutant[k] = indent + "pass"
+            (tmp_dir / "skill_frontmatter.py").write_text("\n".join(mutant), encoding="utf-8")
+            # Run this test script with the mutated module injected ahead of tools/ via PYTHONPATH
+            probe = tmp_dir / "run_mutant.py"
+            probe.write_text(
+                f"import pathlib, sys\n"
+                f"sys.path.insert(0, {str(tmp_dir)!r})\n"
+                f"import importlib.util\n"
+                f"spec = importlib.util.spec_from_file_location('tsf', {str(pathlib.Path(__file__).resolve())!r})\n"
+                f"mod = importlib.util.module_from_spec(spec)\n"
+                f"spec.loader.exec_module(mod)\n"
+                f"raise SystemExit(mod.main())\n",
+                encoding="utf-8",
+            )
+            env = {**os.environ, "PYTHONPATH": str(tmp_dir)}
+            if subprocess.run([sys.executable, str(probe)], capture_output=True, env=env).returncode == 0:
                 survived.append(f"line {k + 1}: {lines[k].strip()[:70]}")
     print(f"rules deleted one at a time: {len(rules)}, noticed: {len(rules) - len(survived)}")
     for s in survived:

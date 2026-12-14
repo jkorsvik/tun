@@ -1,0 +1,66 @@
+{
+  "schema": "raicode.marketplace/v1",
+  "name": "tun-dev",
+  "version": "0.2.0",
+  "title": "Tún Dev: contributor & review skills",
+  "description": "Contributor workflow skills for developing and maintaining Tún: adding new artefact kinds end to end, putting templates on the colour seam, refreshing committed artefacts, adversarial Magnus & Linus PR review, writing agent documents, and hotshot PR automation. Licensed AGPL-3.0-or-later.",
+  "license": "AGPL-3.0-or-later",
+  "homepage": "https://tun.community",
+  "repository": "https://github.com/jkorsvik/tun",
+  "tags": [
+    "developer-tools",
+    "code-review",
+    "workflow",
+    "agent-skills",
+    "tun"
+  ],
+  "platforms": [
+    "darwin",
+    "linux",
+    "win32"
+  ],
+  "icon": "../cover.png",
+  "contents": {
+    "skills": [
+      {
+        "name": "adding-an-artefact-kind",
+        "path": "skills/dev/adding-an-artefact-kind"
+      },
+      {
+        "name": "hotshot",
+        "path": "skills/dev/hotshot"
+      },
+      {
+        "name": "magnus-review",
+        "path": "skills/dev/magnus-review"
+      },
+      {
+        "name": "refresh-artefacts",
+        "path": "skills/dev/refresh-artefacts"
+      },
+      {
+        "name": "template-on-the-seam",
+        "path": "skills/dev/template-on-the-seam"
+      },
+      {
+        "name": "writing-for-agents",
+        "path": "skills/dev/writing-for-agents"
+      }
+    ],
+    "mcp_servers": [],
+    "scripts": []
+  },
+  "requires": {
+    "python": ">=3.9",
+    "mcp_servers": [],
+    "optional_python_packages": [
+      "playwright"
+    ]
+  },
+  "tiers": {
+    "note": "Contributor skills for the Tún toolkit repository. Kept separate from plugin/manifest.json so end-users installing Tún only see the 11 user-facing tun-* skills.",
+    "excludes": [
+      "plugins/"
+    ]
+  }
+}

@@ -1,6 +1,11 @@
 ---
 name: tun-help
 description: Introduce Tún, show its verbs, and figure out which skill or artefact shape fits a situation and what it costs in approvals and effort. Use when someone is new to Tún, asks what Tún can do or which verbs exist, wants to share data interactively without knowing where to start, asks whether this can replace a Power BI report, or asks what is possible in SharePoint, OneDrive, Confluence or Atlassian Artifacts.
+license: AGPL-3.0-or-later
+metadata:
+  version: "0.2.0"
+  author: The Tún authors
+  homepage: "https://tun.community"
 ---
 
 # Which dashboard path fits?

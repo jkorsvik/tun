@@ -1,0 +1,40 @@
+{
+  "name": "tun",
+  "description": "Tún: standalone interactive HTML artefacts (35 zero-server shapes) and contributor workflow skills",
+  "plugins": [
+    {
+      "name": "tun",
+      "version": "0.2.0",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "Tún",
+        "shortDescription": "Build self-contained interactive HTML dashboards, calculators, maps, and reports from CSV/Excel/JSON."
+      }
+    },
+    {
+      "name": "tun-dev",
+      "version": "0.2.0",
+      "source": {
+        "source": "local",
+        "path": "./skills/dev"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "Tún Dev",
+        "shortDescription": "Contributor and adversarial PR review workflow skills for the Tún toolkit."
+      }
+    }
+  ]
+}

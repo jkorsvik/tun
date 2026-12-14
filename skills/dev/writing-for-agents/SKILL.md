@@ -1,6 +1,9 @@
 ---
 name: writing-for-agents
 description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
+license: AGPL-3.0-or-later
+metadata:
+  version: "0.2.0"
 ---
 
 **Tier and cost, for the first reply:** none. It edits documents in the working tree;

@@ -1,12 +1,22 @@
 {
   "name": "tun",
   "displayName": "Tún",
-  "version": "0.1.0",
-  "description": "Turn any data file into an interactive artefact that is just a file: filters, charts, sortable tables, shareable through any substrate with no licence, no workspace and no admin approval. Includes skills to build, refresh, verify and publish artefacts, and to move reports off the incumbent tools. Licensed AGPL-3.0-or-later with the Tún Artefact Exception v1.1, see COPYING.ARTEFACT-EXCEPTION.",
+  "version": "0.2.0",
+  "description": "Turn CSV, Excel (.xlsx), or JSON into an interactive dashboard, scenario calculator, project room, printable A4 briefing pack, GeoJSON county map, process diagram, or slide deck (35 zero-server shapes) in one self-contained HTML file. Includes 11 user skills to build, split per audience, diff, refresh, verify, and publish artefacts with no licence, no server, and no installs. Licensed AGPL-3.0-or-later with the Tún Artefact Exception v1.1 (see COPYING.ARTEFACT-EXCEPTION).",
   "author": {
-    "name": "vedlikeholderen"
+    "name": "The Tún authors"
   },
+  "homepage": "https://tun.community",
+  "repository": "https://github.com/jkorsvik/tun",
   "license": "AGPL-3.0-or-later",
-  "keywords": ["dashboards", "reporting", "visualisation", "portable", "standalone", "portable-html"],
-  "skills": ["./skills/dev"]
+  "keywords": [
+    "dashboards",
+    "reporting",
+    "visualisation",
+    "portable",
+    "standalone",
+    "portable-html",
+    "charts",
+    "accessibility"
+  ]
 }

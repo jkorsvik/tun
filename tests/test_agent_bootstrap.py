@@ -148,17 +148,27 @@ def main() -> int:
         and "README INSTALL START-HERE" in pages,
         "pages.yml copies llms.txt, START-HERE.md and INSTALL.md (plus .txt mirrors) to _site/")
 
-    print("\n3. plugin/manifest.json stays in lockstep with skills/ and skills/dev/")
-    want_all = set(verbs) | set(devs)
-    absent, extra = manifest_missing(manifest, want_all)
-    chk(not absent and not extra,
-        "plugin/manifest.json lists every project and dev skill",
-        f"missing={absent}, extra={extra}")
-    for entry in manifest["contents"]["skills"]:
-        skill_md = ROOT / entry["path"] / "SKILL.md"
-        chk(skill_md.is_file(), f"manifest skill path resolves: {entry['path']}")
+    print("\n3. plugin/manifest.json (user) and plugin/dev/manifest.json (contributor) stay in lockstep with skills/ and skills/dev/")
+    dev_manifest_path = ROOT / "plugin" / "dev" / "manifest.json"
+    chk(dev_manifest_path.is_file(), "plugin/dev/manifest.json exists")
+    dev_manifest = json.loads(dev_manifest_path.read_text(encoding="utf-8"))
+    absent_u, extra_u = manifest_missing(manifest, set(verbs))
+    chk(not absent_u and not extra_u,
+        "plugin/manifest.json lists every user-facing tun-* skill and no dev skills",
+        f"missing={absent_u}, extra={extra_u}")
+    absent_d, extra_d = manifest_missing(dev_manifest, set(devs))
+    chk(not absent_d and not extra_d,
+        "plugin/dev/manifest.json lists every dev skill and no user skills",
+        f"missing={absent_d}, extra={extra_d}")
+    for mpath, mdoc in ((manifest_path, manifest), (dev_manifest_path, dev_manifest)):
+        for entry in mdoc["contents"]["skills"]:
+            skill_md = ROOT / entry["path"] / "SKILL.md"
+            chk(skill_md.is_file(), f"manifest skill path resolves: {entry['path']}")
+        icon = mdoc.get("icon", "")
+        chk(bool(icon) and (mpath.parent / icon).is_file(),
+            f"{mpath.relative_to(ROOT)} icon resolves on disk: {icon}")
 
-    print("\n3b. templates/CATALOG.md links resolve, skills fit Copilot 20 KB limit, and .claude-plugin/plugin.json is valid")
+    print("\n3b. templates/CATALOG.md links resolve, skills fit Copilot 20 KB limit, and Claude/OpenAI plugin manifests are valid")
     catalog_path = ROOT / "templates" / "CATALOG.md"
     chk(catalog_path.is_file(), "templates/CATALOG.md exists")
     catalog = catalog_path.read_text(encoding="utf-8")
@@ -181,13 +191,27 @@ def main() -> int:
         "every Markdown file under skills/ fits Copilot's 20,000-byte limit",
         ", ".join(oversized_skills))
 
-    claude_plugin_path = ROOT / ".claude-plugin" / "plugin.json"
-    chk(claude_plugin_path.is_file(), ".claude-plugin/plugin.json exists")
-    claude_plugin = json.loads(claude_plugin_path.read_text(encoding="utf-8"))
-    for sp in claude_plugin.get("skills", []):
-        chk((ROOT / sp).is_dir(), f".claude-plugin/plugin.json skill path exists: {sp}")
+    for rel_mp in (
+        ".claude-plugin/plugin.json",
+        ".claude-plugin/marketplace.json",
+        "skills/dev/.claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        "skills/dev/.codex-plugin/plugin.json",
+        ".agents/plugins/marketplace.json",
+    ):
+        mp = ROOT / rel_mp
+        chk(mp.is_file(), f"{rel_mp} exists")
+        if mp.is_file():
+            doc = json.loads(mp.read_text(encoding="utf-8"))
+            if "version" in doc:
+                chk(doc["version"] == manifest["version"],
+                    f"{rel_mp} version matches plugin/manifest.json ({manifest['version']})",
+                    f"got {doc['version']}")
+            for sp in (doc.get("skills") if isinstance(doc.get("skills"), list) else ([doc["skills"]] if isinstance(doc.get("skills"), str) else [])):
+                base = mp.parent.parent
+                chk((base / sp).is_dir(), f"{rel_mp} skill path exists: {sp}")
     chk(len(verbs) >= 11 and all((ROOT / "skills" / v / "SKILL.md").is_file() for v in verbs),
-        "default ./skills/ root holds every user-facing tun-* skill for Claude Code auto-discovery")
+        "default ./skills/ root holds every user-facing tun-* skill for Claude Code / Codex auto-discovery")
 
     for rel in ("templates/nocode/dashboard-nb.html", "templates/nocode/dashboard-en.html",
                 "templates/nocode/register-nb.html"):
@@ -207,7 +231,7 @@ def main() -> int:
     mutated_manifest = {
         "contents": {"skills": [s for s in manifest["contents"]["skills"] if s["name"] != "tun-host"]}
     }
-    chk(manifest_missing(mutated_manifest, want_all) == (["tun-host"], []),
+    chk(manifest_missing(mutated_manifest, set(verbs)) == (["tun-host"], []),
         "mutation c: omitting a skill from plugin/manifest.json is caught")
     chk(catalog_missing_paths(catalog + "\n`templates/does-not-exist.html`\n") == ["templates/does-not-exist.html"],
         "mutation d: a deleted template link in CATALOG.md is caught")
