@@ -1,6 +1,11 @@
 ---
 name: tun-host
 description: "Choose and publish a hosting route for a functional app: a read-only snapshot, a static interactive app, or an app with shared writes, sign-in, persistence or scheduled jobs. Use when someone asks to host a Tún artefact or app on GitHub Pages, Cloudflare static assets, Azure Static Web Apps or an ordinary static file server, asks whether it needs a backend, or proposes a static front end with a JSON API."
+license: AGPL-3.0-or-later
+metadata:
+  version: "0.2.0"
+  author: The Tún authors
+  homepage: "https://tun.community"
 ---
 
 # Host a functional app

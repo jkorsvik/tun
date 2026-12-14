@@ -35,7 +35,16 @@ The toolkit runs from that folder. It does not need Node, a server, an account, 
 
 ## Copy Tún skills to your assistant
 
-This is optional. Do not use the toolkit script to install the RAIWork Marketplace plugin.
+**Plugin marketplaces (one command, auto-updatable):**
+
+| Platform | Install command |
+|---|---|
+| **Claude Code** (`tun` user plugin; add `tun-dev@tun` for contributor skills) | `claude plugin marketplace add jkorsvik/tun` then `claude plugin install tun@tun` |
+| **OpenAI Codex / ChatGPT Desktop** (repo marketplace `.agents/plugins/marketplace.json`, per [OpenAI Plugins docs](https://developers.openai.com/plugins/build/plugins)) | `codex plugin marketplace add jkorsvik/tun` |
+| **Vercel `skills.sh`** (Claude Code, Codex, Cursor, Copilot, OpenCode) | `npx skills add jkorsvik/tun` |
+| **Claude.ai / Cowork & ChatGPT Web** | Download the platform release ZIP from [GitHub Releases](https://github.com/jkorsvik/tun/releases) or use [docs/ai-recipes/README.md](docs/ai-recipes/README.md); directory listings are submitted per [docs/37-publishing-plugins.md](docs/37-publishing-plugins.md) |
+
+**Local copy from the toolkit folder (zero Node/npm, works offline):** Do not use the toolkit script to install the RAIWork Marketplace plugin.
 
 | Assistant | Windows PowerShell | macOS or Linux |
 |---|---|---|

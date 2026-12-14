@@ -186,10 +186,20 @@ ALLOWED_DATA: dict[str, str] = {
         "deterministic from the build_example.py beside it",
     "plugin/manifest.json":
         "configuration, not data",
+    "plugin/dev/manifest.json":
+        "configuration, not data: RAIWork contributor plugin manifest",
     ".claude-plugin/plugin.json":
         "configuration, not data: Claude Code requires this exact path",
     ".claude-plugin/marketplace.json":
         "configuration, not data: Claude Code requires this exact path",
+    "skills/dev/.claude-plugin/plugin.json":
+        "configuration, not data: Claude Code contributor plugin manifest",
+    ".codex-plugin/plugin.json":
+        "configuration, not data: OpenAI Codex and ChatGPT plugin manifest",
+    "skills/dev/.codex-plugin/plugin.json":
+        "configuration, not data: OpenAI Codex and ChatGPT contributor plugin manifest",
+    ".agents/plugins/marketplace.json":
+        "configuration, not data: OpenAI Codex and ChatGPT repo marketplace manifest",
     "tools/core_generic_baseline.json":
         "gate state: file paths and match counts for the core boundary ratchet, no content",
 }

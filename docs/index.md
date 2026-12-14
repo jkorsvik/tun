@@ -55,7 +55,7 @@ reader and marked as another fails the suite.
 |---|---|
 | [START-HERE](../START-HERE.md) | **The shortest route.** Build an example, install the Agent Skills, or use the chat-bot prompt |
 | [Onboarding](04-onboarding.md) | Windows details, verification, publishing and the data boundary |
-| [Which shape answers which question](33-artefact-shapes.md) | Thirty artefact shapes (thirty-four builders including workbook, Studio, Explorer and microapp), the question each answers in the words people use, what to do when two shapes compete, and the five questions this format does not answer |
+| [Which shape answers which question](33-artefact-shapes.md) | Thirty-five artefact shapes (forty builders including workbook, Studio, Explorer, microapp and preview-card), the question each answers in the words people use, what to do when two shapes compete, and the five questions this format does not answer |
 | [The skill tree](03-skill-tree.md) | What you can ask for, in your own words: build, check, ship, and the honest exit |
 | [Vision](00-vision.md) | Why an information tool should be a document, and who that serves |
 | [What was built](27-what-was-built.md) | Applications made this way, by pattern, and the one lesson each taught |
@@ -77,6 +77,7 @@ reader and marked as another fails the suite.
 |---|---|
 | [Artefact ideas: what to build next](34-artefact-ideas.md) | The gaps the shipped shapes leave, each with the trap that makes it harder than it looks, plus the ideas that are not a chart, and the five things every new shape has to pay for |
 | [Visual identity and style guide](35-visual-identity.md) | The shared Tún mark, measured palette, typography and component rules for the home page and Explorer |
+| [Publishing plugins and marketplaces](37-publishing-plugins.md) | How the `tun` (user) and `tun-dev` (contributor) plugins are versioned, packaged with `tools/package_plugins.py`, and published to RAIWork, Claude, OpenAI ChatGPT/Codex, `skills.sh`, and GitHub Releases |
 | [Printable artefacts: one sheet, measured](32-printable-artefacts.md) | Why a one-pager is a different artefact rather than a print stylesheet, why its failure mode is growth rather than breakage, and how the page box, the HTML bars and the 9 pt floor are measured |
 | [Tenant constraints](01-tenant-constraints.md) | **Read this first.** What SharePoint and OneDrive actually do with an HTML file: measured in our tenant, not assumed, and one row retracted when a better test contradicted it |
 | [Architecture](02-architecture.md) | The three delivery tiers, and what each one costs |

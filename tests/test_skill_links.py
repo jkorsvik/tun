@@ -67,9 +67,14 @@ def main() -> int:
 
         print("--- 1. fresh: every repo skill is installed as a copy, both groups ---")
         out = run_setup(tmp)
-        want = {p.name for p in (REPO / "skills").iterdir() if p.is_dir() and p.name != "dev"}
-        want |= {p.name for p in (REPO / "skills" / "dev").iterdir() if p.is_dir()}
-        chk("all installed", {p.name for p in skills.iterdir()}, want)
+        want = {p.name for p in (REPO / "skills").iterdir()
+                if p.is_dir() and p.name != "dev" and not p.name.startswith(".") and (p / "SKILL.md").is_file()}
+        want |= {p.name for p in (REPO / "skills" / "dev").iterdir()
+                 if p.is_dir() and not p.name.startswith(".") and (p / "SKILL.md").is_file()}
+        installed = {p.name for p in skills.iterdir()}
+        chk("all installed", installed, want)
+        chk("no hidden plugin manifest dirs copied as skills",
+            sorted(name for name in installed if name.startswith(".")), [])
         chk("installed as a real directory, not a symlink",
             (skills / "hotshot").is_dir() and not (skills / "hotshot").is_symlink(), True)
         chk("marker written so a later run knows it is ours",

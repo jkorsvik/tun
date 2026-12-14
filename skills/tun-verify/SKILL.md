@@ -1,6 +1,11 @@
 ---
 name: tun-verify
 description: Prove a built dashboard actually renders and works before it is shared — opens it in a real browser from a file:// URL, checks it is self-contained, confirms charts and interactivity work, checks the size budget, and produces a screenshot for review. Use before publishing any dashboard, or when checking whether a dashboard file is broken or safe to share.
+license: AGPL-3.0-or-later
+metadata:
+  version: "0.2.0"
+  author: The Tún authors
+  homepage: "https://tun.community"
 ---
 
 # Verify a dashboard before it ships

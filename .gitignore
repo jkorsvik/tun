@@ -78,3 +78,7 @@ uv.lock
 # Per-engine screenshots (--engines); chromium keeps the committed name
 *.firefox.png
 *.webkit.png
+
+# Generated marketplace release ZIP bundles (reproducible via tools/package_plugins.py)
+dist/
+

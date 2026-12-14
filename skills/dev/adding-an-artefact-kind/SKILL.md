@@ -1,10 +1,10 @@
 ---
 name: adding-an-artefact-kind
 description: "Add a new kind of artefact to Tún end to end: a builder in tools/, a template on the colour seam, two languages, a pinned example, a suite that re-derives the drawing and can fail, and the eight registration points that keep the gates honest. Use when adding a new chart or page shape, when a documented shape has no builder, when a new artefact must ship through every gate, or when the count of kinds in the docs has to move."
-license: Internal
+license: AGPL-3.0-or-later
 metadata:
+  version: "0.2.0"
   title: Adding an artefact kind
-  version: 1.0.0
   tags: "workflow, artefact-kind, gates, tdd, i18n"
   platforms: "darwin, linux, win32"
 ---
