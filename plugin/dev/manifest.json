@@ -1,12 +1,11 @@
 {
   "schema": "raicode.marketplace/v1",
   "name": "tun-dev",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "title": "Tún Dev: contributor & review skills",
   "description": "Contributor workflow skills for developing and maintaining Tún: adding new artefact kinds end to end, putting templates on the colour seam, refreshing committed artefacts, adversarial Magnus & Linus PR review, writing agent documents, and hotshot PR automation. Licensed AGPL-3.0-or-later.",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://tun.community",
-  "repository": "https://github.com/jkorsvik/tun",
   "tags": [
     "developer-tools",
     "code-review",
@@ -19,7 +18,7 @@
     "linux",
     "win32"
   ],
-  "icon": "../cover.png",
+  "icon": "cover.png",
   "contents": {
     "skills": [
       {
@@ -49,18 +48,5 @@
     ],
     "mcp_servers": [],
     "scripts": []
-  },
-  "requires": {
-    "python": ">=3.9",
-    "mcp_servers": [],
-    "optional_python_packages": [
-      "playwright"
-    ]
-  },
-  "tiers": {
-    "note": "Contributor skills for the Tún toolkit repository. Kept separate from plugin/manifest.json so end-users installing Tún only see the 11 user-facing tun-* skills.",
-    "excludes": [
-      "plugins/"
-    ]
   }
 }

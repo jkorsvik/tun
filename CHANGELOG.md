@@ -5,6 +5,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-14
+
+### Fixed
+
+- Fixed RAIWork marketplace manifest compatibility: removed unsupported fields, shortened the user description, and declared script entry points and runtimes in the gateway's schema. Packaging now rejects incompatible RAIWork manifests.
+  - No standalone script entries remain (`contents.scripts` is `[]` in both manifests). The RAIWork client keeps only `scripts/` paths as standalone scripts, so the `tools/*.py` entries from `0.2.1` were outside its contract. The tools stay bundled and the skills still run them with Python.
+  - The contributor manifest now names its icon `cover.png`; pre-flight resolves it against `plugin/`.
+  - The `0.2.1` upload was refused with `invalid_manifest ... unknown field "repository"`, so no version was accepted. The published `0.2.0` and `0.2.1` assets are unchanged.
+
 ## [0.2.1] - 2026-12-14
 
 ### Fixed

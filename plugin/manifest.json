@@ -1,12 +1,11 @@
 {
   "schema": "raicode.marketplace/v1",
   "name": "tun",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "title": "Tún: standalone artefacts",
-  "description": "Turn CSV, Excel (.xlsx), or JSON into an interactive dashboard, scenario calculator, project room, printable A4 briefing pack, GeoJSON county map, process diagram, or slide deck (35 zero-server shapes) in one self-contained HTML file. Share through SharePoint, OneDrive, Teams, or email with zero Power BI licence, zero workspace, and zero installs. Includes 11 user skills to build, split per audience, diff, refresh, verify (including CVD accessibility), export editable PowerPoint (.pptx), and publish. Licensed AGPL-3.0-or-later with the Tún Artefact Exception v1.1.",
+  "description": "Turn CSV, Excel (.xlsx), or JSON into an interactive dashboard, scenario calculator, project room, printable A4 briefing pack, GeoJSON county map, process diagram, or slide deck in one self-contained HTML file. Share through SharePoint, OneDrive, Teams, or email with no Power BI licence, workspace, or install. Includes 11 user skills to build, split, diff, refresh, verify (including CVD accessibility), export PowerPoint, and publish. AGPL-3.0-or-later with the Tún Artefact Exception v1.1.",
   "license": "AGPL-3.0-or-later",
   "homepage": "https://tun.community",
-  "repository": "https://github.com/jkorsvik/tun",
   "tags": [
     "dashboards",
     "reporting",
@@ -71,33 +70,6 @@
       }
     ],
     "mcp_servers": [],
-    "scripts": [
-      {
-        "name": "tun",
-        "path": "tools/tun.py"
-      },
-      {
-        "name": "build_dashboard",
-        "path": "tools/build_dashboard.py"
-      },
-      {
-        "name": "verify_dashboard",
-        "path": "tools/verify_dashboard.py"
-      }
-    ]
-  },
-  "requires": {
-    "python": ">=3.9",
-    "mcp_servers": [],
-    "optional_python_packages": [
-      "playwright"
-    ]
-  },
-  "tiers": {
-    "note": "This manifest describes CORE user skills only (contributor skills live in plugin/dev/manifest.json). Organisation-specific material lives in separate private plugins under plugins/<id>/ and must not be packaged with core; see docs/21-plugin-architecture.md and docs/22-plugin-contract.md. A packaging step refuses any plugin whose manifest sets private: true. Core names no plugin by id, which is invariant 1 of the contract.",
-    "excludes": [
-      "plugins/",
-      "skills/dev/"
-    ]
+    "scripts": []
   }
 }
