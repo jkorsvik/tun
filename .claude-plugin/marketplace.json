@@ -8,13 +8,13 @@
     {
       "name": "tun",
       "source": "./",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Turn any CSV, Excel (.xlsx), or JSON file into a self-contained interactive HTML dashboard, calculator, project room, map, briefing pack, or slide deck. 11 user skills."
     },
     {
       "name": "tun-dev",
       "source": "./skills/dev",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Contributor skills for developing Tún: adversarial Magnus & Linus review, hotshot PR pipeline, adding artefact kinds, dark-mode colour seam, and artefact refreshes. 6 dev skills."
     }
   ]

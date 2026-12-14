@@ -3,7 +3,7 @@ name: tun-publish
 description: Publish a built standalone dashboard to SharePoint, OneDrive or Atlassian Artifacts, confirm who can see it, produce a shareable link or a Confluence embed, and draft the announcement. Use when someone wants to share, publish, distribute, or send out a dashboard, asks where to put it so colleagues can open it, or wants it in Artifacts or on a Confluence page.
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: The Tún authors
   homepage: "https://tun.community"
 ---

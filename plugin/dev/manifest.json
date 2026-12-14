@@ -1,7 +1,7 @@
 {
   "schema": "raicode.marketplace/v1",
   "name": "tun-dev",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "title": "Tún Dev: contributor & review skills",
   "description": "Contributor workflow skills for developing and maintaining Tún: adding new artefact kinds end to end, putting templates on the colour seam, refreshing committed artefacts, adversarial Magnus & Linus PR review, writing agent documents, and hotshot PR automation. Licensed AGPL-3.0-or-later.",
   "license": "AGPL-3.0-or-later",

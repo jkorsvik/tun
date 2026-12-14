@@ -5,6 +5,12 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
+### Fixed
+
+- Preserved the existing RAIWork `plugin/tun` identity. RAIWork derives the marketplace slug from the root `manifest.json` `name`, and the live listing `plugin/tun@0.1.9` is named `tun`. The `0.2.0` candidate named the plugin `tun-standalone-artefacts`, which would have created a duplicate listing. `plugin/manifest.json` now has `"name": "tun"`. `tools/package_plugins.py` pre-flight validation and `verify_zip` refuse any other RAIWork user plugin name, and `tests/test_package_plugins.py` proves both refusals. The `0.2.0` release assets are unchanged and are not uploaded to RAIWork.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

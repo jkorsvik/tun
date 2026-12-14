@@ -1,7 +1,7 @@
 {
   "schema": "raicode.marketplace/v1",
-  "name": "tun-standalone-artefacts",
-  "version": "0.2.0",
+  "name": "tun",
+  "version": "0.2.1",
   "title": "Tún: standalone artefacts",
   "description": "Turn CSV, Excel (.xlsx), or JSON into an interactive dashboard, scenario calculator, project room, printable A4 briefing pack, GeoJSON county map, process diagram, or slide deck (35 zero-server shapes) in one self-contained HTML file. Share through SharePoint, OneDrive, Teams, or email with zero Power BI licence, zero workspace, and zero installs. Includes 11 user skills to build, split per audience, diff, refresh, verify (including CVD accessibility), export editable PowerPoint (.pptx), and publish. Licensed AGPL-3.0-or-later with the Tún Artefact Exception v1.1.",
   "license": "AGPL-3.0-or-later",

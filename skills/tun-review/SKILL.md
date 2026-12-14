@@ -3,7 +3,7 @@ name: tun-review
 description: Close the loop on a built Tún artefact, so a reader who disagrees with a number can say which row and hand it back. Use when someone says "the numbers look wrong", "tallet stemmer ikke", "I got comments back on the dashboard", "here is feedback on the file", "hvordan får jeg tilbakemelding", "can a reader comment on this", or after sending out a dashboard and the recipient replies with a screenshot. Also covers the --annotate build flag and tools/read_review.py, which turns one pasted text block into a report.
 license: AGPL-3.0-or-later
 metadata:
-  version: "0.2.0"
+  version: "0.2.1"
   author: The Tún authors
   homepage: "https://tun.community"
 ---

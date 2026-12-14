@@ -20,7 +20,7 @@ byte-for-byte reproducible ZIP archives across Windows, macOS, and Linux. Stdlib
 Usage:
     python3 tools/package_plugins.py --check-only
     TZ=UTC SOURCE_DATE_EPOCH=1792836000 python3 tools/package_plugins.py --out-dir dist
-    python3 tools/package_plugins.py --version 0.2.0 --json --out-dir dist
+    python3 tools/package_plugins.py --version 0.2.1 --json --out-dir dist
 
 Exit codes:
     0  validation and (unless --check-only) packaging + ZIP audit passed
@@ -55,6 +55,10 @@ PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 MAX_SKILL_MD_BYTES = 20_000
 AGENT_PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
 RAIWORK_SCHEMA = "raicode.marketplace/v1"
+# RAIWork derives the marketplace slug (plugin/<name>) from the root manifest.json "name".
+# The live listing is plugin/tun, so any other user name would create a duplicate listing.
+RAIWORK_USER_PLUGIN_NAME = "tun"
+RAIWORK_DEV_PLUGIN_NAME = "tun-dev"
 
 # DOS ZIP timestamps represent years 1980..2107 (2107-12-31 23:59:59 UTC == 4354819199).
 _DOS_EPOCH = (1980, 1, 1, 0, 0, 0)
@@ -425,6 +429,7 @@ def _check_raiwork_manifest(
     manifest: dict[str, Any],
     *,
     label: str,
+    expected_name: str,
     expected_skills: list[str],
     expected_prefix: str,
     forbidden_prefix: str,
@@ -438,6 +443,11 @@ def _check_raiwork_manifest(
         val = manifest.get(field)
         if not isinstance(val, str) or not val.strip():
             errors.append(f"{label}: missing or empty '{field}'")
+    if manifest.get("name") != expected_name:
+        errors.append(
+            f"{label}: 'name' must be {expected_name!r} (RAIWork derives the marketplace slug "
+            f"plugin/{expected_name} from it), got {manifest.get('name')!r}"
+        )
     _check_https_url(manifest.get("homepage"), f"{label}.homepage", errors)
     _check_https_url(manifest.get("repository"), f"{label}.repository", errors)
 
@@ -689,6 +699,7 @@ def inspect_repo(root: pathlib.Path, expected_version: str | None = None) -> dic
             raiwork_path,
             raiwork_m,
             label="plugin/manifest.json",
+            expected_name=RAIWORK_USER_PLUGIN_NAME,
             expected_skills=user_skills,
             expected_prefix="skills/",
             forbidden_prefix="skills/dev/",
@@ -701,6 +712,7 @@ def inspect_repo(root: pathlib.Path, expected_version: str | None = None) -> dic
             raiwork_dev_path,
             raiwork_dev_m,
             label="plugin/dev/manifest.json",
+            expected_name=RAIWORK_DEV_PLUGIN_NAME,
             expected_skills=dev_skills,
             expected_prefix="skills/dev/",
             forbidden_prefix="skills/tun-",
@@ -1201,6 +1213,11 @@ def verify_zip(
                 if manifest is not None:
                     if manifest.get("schema") != RAIWORK_SCHEMA:
                         errors.append(f"{label}: manifest.json schema must be {RAIWORK_SCHEMA!r}")
+                    if manifest.get("name") != RAIWORK_USER_PLUGIN_NAME:
+                        errors.append(
+                            f"{label}: manifest.json name must be {RAIWORK_USER_PLUGIN_NAME!r}, "
+                            f"got {manifest.get('name')!r}"
+                        )
                     if manifest.get("version") != version:
                         errors.append(
                             f"{label}: manifest.json version {manifest.get('version')!r} != {version!r}"
@@ -1317,8 +1334,8 @@ def verify_zip(
             if manifest is not None:
                 if manifest.get("schema") != RAIWORK_SCHEMA:
                     errors.append(f"{label}: manifest.json schema must be {RAIWORK_SCHEMA!r}")
-                if manifest.get("name") != "tun-dev":
-                    errors.append(f"{label}: manifest.json name must be 'tun-dev'")
+                if manifest.get("name") != RAIWORK_DEV_PLUGIN_NAME:
+                    errors.append(f"{label}: manifest.json name must be {RAIWORK_DEV_PLUGIN_NAME!r}")
                 if manifest.get("version") != version:
                     errors.append(
                         f"{label}: manifest.json version {manifest.get('version')!r} != {version!r}"
