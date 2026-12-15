@@ -18,9 +18,12 @@ finds no commands checks nothing and still exits 0. These assertions catch both.
 from __future__ import annotations
 
 import argparse
+from contextlib import redirect_stdout
+from io import StringIO
 import pathlib
 import re
 import sys
+from unittest.mock import patch
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
@@ -122,6 +125,44 @@ chk("job key keeps distinct flags separate",
     != documented._job_key("/t/verify_viewports.py", ["a.html", "--text-floor", "14"], "/r"),
     True)
 
-print("\n" + "-" * 66)
-print(f"{passed} passed, {failed} failed")
-raise SystemExit(1 if failed else 0)
+
+def mutation_jobs(engine: str) -> dict[str, list[str]]:
+    with patch.object(documented.concurrent.futures, "ProcessPoolExecutor") as executor:
+        submit = executor.return_value.__enter__.return_value.submit
+        submit.return_value.result.return_value = (0, "stubbed verifier")
+        with redirect_stdout(StringIO()) as output:
+            result = documented.main(["--engines", engine, "--skip-a11y"])
+        assert result == 0, output.getvalue()
+    jobs = [call.args[1:] for call in submit.call_args_list]
+    return {pathlib.Path(tool).name: args for tool, args, _ in jobs if "--mutation-check" in args}
+
+
+def test_engine_parsing_and_documented_commands():
+    assert failed == 0
+
+
+def test_firefox_mutation_jobs():
+    assert mutation_jobs("firefox") == {
+        "verify_idea_picture.py": ["--mutation-check", "--engines", "firefox"],
+    }
+
+
+def test_webkit_mutation_jobs():
+    assert mutation_jobs("webkit") == {
+        "verify_idea_picture.py": ["--mutation-check", "--engines", "webkit"],
+    }
+
+
+def test_chromium_mutation_jobs():
+    assert set(mutation_jobs("chromium")) >= {
+        "verify_idea_picture.py", "verify_xlsx_from_file.py", "verify_editable_document.py",
+    }
+
+
+if __name__ == "__main__":
+    print("\n" + "-" * 66)
+    print(f"{passed} passed, {failed} failed")
+    test_engine_parsing_and_documented_commands()
+    test_chromium_mutation_jobs()
+    test_firefox_mutation_jobs()
+    test_webkit_mutation_jobs()
