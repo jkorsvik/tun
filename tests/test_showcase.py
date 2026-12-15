@@ -8,7 +8,7 @@ The freshness mutation uses a different valid gzip representation of the SAME pa
 pass, proving that the gate compares decoded content rather than compressed bytes. A changed
 source, a missing card and a corrupt payload must then fail. In both installed engines the
 native path opens and advances the dialog; with DecompressionStream removed, the inline
-fallback must reproduce every selected source document exactly.
+fallback must reproduce every selected source document exactly, with the preview-only base tag.
 """
 from __future__ import annotations
 
@@ -139,6 +139,8 @@ def _check_engine(engine: str, expected: list[str]) -> list[tuple[bool, str, str
         results.append((ok, what, detail))
 
     url = SHOWCASE.resolve().as_uri()
+    # Only the preview gets a base URL. The decoded files checked above remain byte-exact.
+    preview = [doc.replace("<head>", '<head><base href="about:srcdoc">', 1) for doc in expected]
     with sync_playwright() as pw:
         browser = getattr(pw, engine).launch()
         try:
@@ -154,7 +156,7 @@ def _check_engine(engine: str, expected: list[str]) -> list[tuple[bool, str, str
                     f"{engine}: first-example action starts in Norwegian")
                 page.locator("#start-example").click()
                 frame = page.locator("#stage-frame")
-                rec(frame.evaluate("f => f.srcdoc") == expected[0], f"{engine}: first stage equals its source")
+                rec(frame.evaluate("f => f.srcdoc") == preview[0], f"{engine}: first stage equals its source plus the preview base")
                 mismatches = page.evaluate("""(expected) => {
                   const frame = document.getElementById('stage-frame');
                   const next = document.getElementById('stage-next');
@@ -164,7 +166,7 @@ def _check_engine(engine: str, expected: list[str]) -> list[tuple[bool, str, str
                     if (frame.srcdoc !== expected[i]) bad.push(String(i + 1));
                   }
                   return bad;
-                }""", expected)
+                }""", preview)
                 rec(not mismatches, f"{engine}: all {len(expected)} pages decode through the stage (fallback={fallback})", str(mismatches))
                 page.locator('[data-lang="en"]').click()
                 rec(page.locator("#start-example").inner_text() == "Open the first example", f"{engine}: action switches to English")

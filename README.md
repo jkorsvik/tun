@@ -1,31 +1,41 @@
 # Tún
 
-**Interactive dashboards that are files, not services.** Built as single self-contained
-HTML artefacts, distributed through SharePoint and OneDrive, openable by anyone who can
-open the folder, with no Power BI licence, no workspace, no capacity and no admin approval.
+**A frameworkless framework.** What is the smallest thing that does the whole job?
+Tún is a collection of plain-text recipes, builders and checks for making documents,
+interactive tools and small apps. Often the whole result fits in one HTML file.
+The reader only needs a browser.
 
-**New here? [Install Tún](INSTALL.md) · [Choose an AI recipe](docs/ai-recipes/README.md) · [Start here](START-HERE.md).** Try the [live Explorer](https://jkorsvik.github.io/tun/).
+[Explore 60 examples](https://jkorsvik.github.io/tun/?example=55#en) · [Norsk galleri](https://jkorsvik.github.io/tun/?example=59#nb) · [Start here](START-HERE.md) · [Contribute an idea or example](CONTRIBUTING.md)
 
-| What you use | How to start |
+Try rotating a [workflow in 3D](https://jkorsvik.github.io/tun/?example=55#en),
+editing a [shift plan](https://jkorsvik.github.io/tun/?example=57#en) or following a
+[milestone back to a decision](https://jkorsvik.github.io/tun/?example=59#en).
+Choose **Download HTML**, open the file in a browser and try it offline.
+
+## Start with what you have
+
+| What you have | What to try |
 |---|---|
-| Browser only | Download the `.html` file and open it. Nothing to install. |
-| RAIWork | Search for **Tún** in Marketplace and select **Install**. |
-| Windows, macOS or Linux | [Download the toolkit ZIP and use Python](INSTALL.md#get-the-toolkit). |
-| AI chat or coding assistant | [Choose your tool](docs/ai-recipes/README.md). Follow a recipe that produces and checks the same reference dashboard. |
-
----
+| A browser | Open [Tún Studio](https://jkorsvik.github.io/tun/studio-en.html), load the sample, choose a register and download the HTML. No installation or AI needed. |
+| Any AI chat | [Copy a prompt](START-HERE.md#any-ai-chat). Describe your task and ask for the complete file. A chat can help design it even when it cannot run code. |
+| File attachments or pasted text | Add a reusable Tún recipe in [English](docs/ai-recipes/tun-chat-en.txt) or [Norwegian](docs/ai-recipes/tun-chat-nb.txt), then describe your task. |
+| Python | [Download the toolkit](INSTALL.md#get-the-toolkit) and run `python3 tools/ai_recipe.py build` or `py -3 tools/ai_recipe.py build` on Windows. |
+| A coding assistant | [Choose your AI recipe](docs/ai-recipes/README.md) or [install the skills](INSTALL.md). A tool with file and terminal access can run Tún builders and checks. |
+| A folder, database or API | Explore a [connected folder](https://jkorsvik.github.io/tun/?example=60#en) or run the [local decision log](examples/56-functional-app/README.md) and export a snapshot. |
 
 ## The idea in one paragraph
 
-Building a dashboard is easy. *Sharing* one is where teams lose weeks. It takes licences per
-viewer, a workspace, a capacity, a publish step, and still no way to show it to someone
-without a Pro seat. So people fall back to a screenshot in PowerPoint, which is dead on
-arrival. Instead: make the dashboard **a document**. One `.html` file with the data,
-charts and interaction logic inside it. Drop it in a SharePoint library. Everyone
-already knows how to share a document, and SharePoint already handles permissions,
-versioning, audit, sync and offline. Reuse that machinery instead of fighting it.
+Keep the reusable method in the recipe. Put only the HTML, CSS, data and JavaScript that
+the reader needs in the file. A standalone file works offline without external libraries.
+Open it from a folder, share it through OneDrive, SharePoint or Google Drive, send a link
+by email, or serve it over HTTP. Some previews restrict scripts, so test the downloaded
+copy in a browser. When several people must update the same records, choose a backend
+and enforce access there. [Compare ways to share](docs/26-hosting.md).
 
 ## Status
+
+The sharing observations below describe [the environment where they were measured](docs/01-tenant-constraints.md).
+Policies and preview support vary by organization.
 
 | | |
 |---|---|
@@ -57,7 +67,7 @@ python3 tools/build_dashboard.py \
   --out work/demo.html
 ```
 
-Open `work/demo.html` in a browser. That is the whole product: one file, no server.
+Open `work/demo.html` in a browser and try a filter with the network off.
 
 Before you share a file, prove it in a real browser. This needs
 [uv](https://docs.astral.sh/uv/):
@@ -67,8 +77,7 @@ uv sync --extra verify && uv run playwright install chromium   # once
 uv run python tools/verify_dashboard.py work/demo.html
 ```
 
-**Use it from any AI tool.** Point your coding assistant at this repository or at
-`https://jkorsvik.github.io/tun/` and say:
+**Use a coding assistant.** If it can read files and run commands, give it this request.
 
 > *"Set up Tún from https://github.com/jkorsvik/tun for this tool, check that it works, and introduce me to the Tún verbs."*
 

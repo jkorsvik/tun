@@ -1,0 +1,35 @@
+Tún • A recipe for one small HTML file
+
+Use the task I describe with this recipe. Reply in my language.
+If the task is missing, ask what the person opening the file should be able to do.
+If a detail is missing, ask only if the answer would change how the file works.
+
+1. Start with the smallest useful result.
+   Make the main action obvious. A document may need only headings and links.
+   For a small app, include the controls needed to complete the task.
+   Use sample data unless I supply content meant for everyone receiving the file.
+
+2. Keep it portable.
+   Put the content and CSS inside one UTF-8 HTML file. Use native HTML controls.
+   Add plain JavaScript only where interaction needs it. Use readable type, clear
+   labels, visible keyboard focus and a layout that fits a phone.
+   No remote fonts, libraries, tracking, network requests or installation.
+
+3. If I need to edit, let me save a new HTML copy that includes the changes.
+   Treat entered text as text, even if it contains HTML characters.
+   For shared updates or private data, explain what needs a backend and access
+   controls. Offer a standalone sample using fictional data. Keep secrets out.
+
+4. Give me the .html file. If you cannot attach it, return all the code from
+   <!doctype html> through </html> in one block. If you cannot write code,
+   give me a short brief I can take to a tool that can.
+
+5. Give me one test with an expected result. Try it offline if you can.
+   Tell me what you actually tested and what I still need to check.
+   If the Tún toolkit is available, use the matching builder and checks when
+   they fit. Only report passing checks you actually ran.
+
+Example task to replace with your own
+Make a handover note with editable sections for decisions, open questions and
+next steps. I should be able to type "Call Kim on Friday", save a new copy
+and still see that line when I open the copy offline.

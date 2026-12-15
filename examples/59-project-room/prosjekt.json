@@ -163,32 +163,32 @@
   ],
   "artefacts": [
     {
-      "title": "Månedlig styringskort (Q2 2026)",
-      "kind": "Styringskort",
-      "href": "vedlegg/styringskort-q2.html",
+      "title": "Status for andre kvartal",
+      "kind": "Prosjektstatus",
+      "href": "#exec-h",
       "updated": "2026-05-08",
-      "note": "Nøkkeltall for oppetid, responstid og programkostnad mot mål."
+      "note": "Se fase, ansvarlig, milepæler og åpne risikoer."
     },
     {
-      "title": "Detaljert migreringsplan og testprotokoll",
-      "kind": "Tidslinje",
-      "href": "vedlegg/migreringsplan.html",
+      "title": "Flytting av overgangsdatoen",
+      "kind": "Beslutning",
+      "href": "#dec-B-04",
       "updated": "2026-05-05",
-      "note": "Oppdatert med ny overgangsdato 18. juni etter beslutning B-04."
+      "note": "Se hvorfor overgangen ble flyttet til 18. juni, og hvilke alternativer som ble vurdert."
     },
     {
-      "title": "Teknisk referansearkitektur v2.1",
-      "kind": "Arkitektur",
-      "href": "https://example.org/plattformskifte-2026/arkitektur-v2",
+      "title": "Målarkitektur og grensesnitt",
+      "kind": "Milepæl",
+      "href": "#ms-M-01",
       "updated": "2026-02-12",
-      "note": "Låste API-kontrakter, hendelsesformat og tilgangsmodell."
+      "note": "Følg milepælen til beslutningen om hendelsesstrøm mellom plattformene."
     },
     {
-      "title": "Kildedata for prosjektrommet (JSON)",
-      "kind": "Datagrunnlag",
-      "href": "prosjekt.json",
+      "title": "Forsinket testmiljø",
+      "kind": "Risiko",
+      "href": "#risk-R-01",
       "updated": "2026-05-11",
-      "note": "Strukturert og sporbar kildedata for milepæler, beslutninger og risikoer."
+      "note": "Se konsekvens, ansvarlig og tiltak før overgangen."
     }
   ]
 }

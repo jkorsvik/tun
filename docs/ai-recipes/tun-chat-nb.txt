@@ -1,0 +1,36 @@
+Tún • En oppskrift på én liten HTML-fil
+
+Bruk oppgaven jeg beskriver sammen med oppskriften. Svar på mitt språk.
+Hvis oppgaven mangler, spør hva den som åpner filen skal kunne gjøre.
+Spør bare om detaljer som påvirker hvordan filen skal fungere.
+
+1. Lag den minste løsningen som gjør hele jobben.
+   Gjør det lett å se hvor man skal begynne. Et dokument kan klare seg med
+   overskrifter og lenker. Gi en liten app knappene som trengs for oppgaven.
+   Bruk eksempeldata med mindre jeg gir deg innhold som alle mottakerne kan se.
+
+2. Sørg for at filen kan flyttes og brukes uten nett.
+   Samle innhold og CSS i én HTML-fil med UTF-8. Bruk vanlige HTML-elementer.
+   Legg bare til JavaScript der samhandling krever det. Bruk lesbar skrift,
+   tydelige ledetekster, synlig tastaturfokus og en layout som passer på mobil.
+   Ingen eksterne skrifter, biblioteker, sporing, nettverkskall eller installasjon.
+
+3. Hvis jeg skal redigere, la meg lagre en ny HTML-kopi med endringene.
+   Behandle det jeg skriver som tekst, også når det inneholder HTML-tegn.
+   Hvis flere skal oppdatere de samme dataene eller innhold krever tilgangsstyring,
+   forklar hva som trenger en backend. Tilby et frittstående eksempel med
+   oppdiktede data. Hold passord og nøkler utenfor filen.
+
+4. Gi meg .html-filen. Hvis du ikke kan legge den ved, gi meg all koden fra
+   <!doctype html> til </html> i én blokk. Kan du ikke skrive kode, gi meg
+   en kort oppgavebeskrivelse jeg kan ta med til et verktøy som kan det.
+
+5. Gi meg én test med forventet resultat. Prøv den uten nett hvis du kan.
+   Fortell hva du faktisk har testet og hva jeg selv må sjekke.
+   Har du tilgang til Tún, bruk byggeverktøy og tester som passer til oppgaven.
+   Oppgi bare at en test er bestått når du faktisk har kjørt den.
+
+Eksempel på en oppgave du kan bytte ut med din egen
+Lag et redigerbart notat til neste vakt med beslutninger, åpne spørsmål og
+neste steg. Jeg skal kunne skrive «Ring Kim på fredag», lagre en ny kopi og
+fortsatt se setningen når jeg åpner kopien uten nett.

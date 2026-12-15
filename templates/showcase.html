@@ -153,7 +153,15 @@ dialog .bar #fs[aria-pressed="true"]{background:var(--accent);color:var(--accent
 .agent-guide p{margin:.5rem 0;font-size:.875rem;color:var(--sage)}
 .agent-guide code{background:var(--night);color:var(--on-night);border:1px solid var(--slate)}
 .agent-guide a:hover{color:var(--on-night)}
+.agent-guide a{display:inline-flex;min-height:2.75rem;align-items:center;text-underline-offset:.2em}
 .agent-guide .agent-links{padding-bottom:.5rem}
+.routes>div,.agent-setup{border-top:1px solid var(--slate);padding:.75rem 0 .5rem}
+.routes h2{font-size:1rem;line-height:1.4;margin:0;color:var(--on-night)}
+.routes code{user-select:all;white-space:normal;overflow-wrap:anywhere}
+.join{margin:.5rem 0 0;font-size:.9375rem}
+.join a{display:inline-block;min-height:2.75rem;padding:.7rem 0;color:var(--mint);text-underline-offset:.2em}
+.join a:focus-visible,.agent-guide a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.top.explorer .join+.chips{margin-top:.35rem}
 @media(max-width:70rem){.hero{grid-template-columns:1fr;gap:1.5rem}.hero-copy{max-width:50rem}.stage-frame,.stage-empty{height:24rem}}
 @media(max-width:40rem){dialog[open]{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}dialog .bar{display:flex;flex-wrap:wrap;gap:.5rem;padding:.5rem}dialog .bar p{flex:1 0 100%;order:-1;text-align:center;white-space:normal}dialog .bar button{flex:1 1 auto;min-width:4.5rem;padding:.5rem .625rem}.top.explorer .wrap{padding:1rem}.hero{margin-top:1.25rem;gap:1.25rem}.hero-copy h1{font-size:2.25rem}.stage-top{padding:.75rem;flex-direction:column;gap:.35rem}#stage-pos{white-space:normal}.stage-frame,.stage-empty{height:22rem}.stage-bottom{padding:.75rem}.stage-actions button{flex:1 1 auto}.stage-kicker{font-size:.875rem}}
 @media print{.finder,.lang,.stage,.paths,.agent-guide{display:none}.card{break-inside:avoid}}
@@ -175,13 +183,35 @@ dialog .bar #fs[aria-pressed="true"]{background:var(--accent);color:var(--accent
         <h1 data-i18n="explorer_title">{{T:explorer_title}}</h1>
         <p class="sub" data-i18n="explorer_intro">{{T:explorer_intro}}</p>
         <p class="hero-actions"><a class="primary" href="{{T:start_url}}" data-i18n="hero_start" data-i18n-href="start_url">{{T:hero_start}}</a><a id="start-example" href="#example-01" data-i18n="start_example">{{T:start_example}}</a><a href="https://github.com/jkorsvik/tun">GitHub&nbsp;↗</a></p>
-        <details class="agent-guide">
-          <summary data-i18n="agent_summary">{{T:agent_summary}}</summary>
-          <p data-i18n="agent_lead">{{T:agent_lead}}</p>
-          <code data-i18n="agent_prompt">{{T:agent_prompt}}</code>
-          <p data-i18n="agent_steps">{{T:agent_steps}}</p>
-          <p class="agent-links"><a href="https://github.com/jkorsvik/tun/blob/main/START-HERE.md" data-i18n="agent_docs">{{T:agent_docs}}</a> · <a href="https://github.com/jkorsvik/tun/blob/main/INSTALL.md" data-i18n="agent_install">{{T:agent_install}}</a> · <a href="https://github.com/jkorsvik/tun/blob/main/docs/ai-recipes/README.md" data-i18n="agent_recipes">{{T:agent_recipes}}</a> · <a href="https://github.com/jkorsvik/tun/blob/main/llms.txt">llms.txt</a></p>
+        <details class="agent-guide" id="start">
+          <summary data-i18n="use_title">{{T:use_title}}</summary>
+          <div class="routes">
+            <div><h2 data-i18n="use_browser">{{T:use_browser}}</h2>
+              <p><span data-i18n="use_browser_steps">{{T:use_browser_steps}}</span> <a data-i18n-href="studio_url" href="{{T:studio_url}}">Tún Studio</a></p></div>
+            <div><h2 data-i18n="use_chat">{{T:use_chat}}</h2>
+              <p data-i18n="use_chat_steps">{{T:use_chat_steps}}</p>
+              <code data-i18n="use_prompt">{{T:use_prompt}}</code>
+              <p data-i18n="use_chat_check">{{T:use_chat_check}}</p>
+              <p><a href="{{T:use_recipe_url}}" data-i18n-href="use_recipe_url" data-i18n="use_recipe_link">{{T:use_recipe_link}}</a></p>
+              <p data-i18n="use_recipe_hint">{{T:use_recipe_hint}}</p></div>
+            <div><h2 data-i18n="use_code">{{T:use_code}}</h2>
+              <p data-i18n="use_code_steps">{{T:use_code_steps}}</p>
+              <code>python3 tools/ai_recipe.py build</code>
+              <p data-i18n="use_python">{{T:use_python}}</p>
+              <p><a href="https://github.com/jkorsvik/tun/blob/main/docs/ai-recipes/README.md" data-i18n="agent_recipes">{{T:agent_recipes}}</a> · <a href="https://github.com/jkorsvik/tun/blob/main/INSTALL.md" data-i18n="agent_install">{{T:agent_install}}</a></p></div>
+            <div><h2 data-i18n="use_app">{{T:use_app}}</h2>
+              <p data-i18n="use_app_steps">{{T:use_app_steps}}</p>
+              <p><a href="https://github.com/jkorsvik/tun/tree/main/examples/56-functional-app" data-i18n="use_app_link">{{T:use_app_link}}</a> · <a href="https://github.com/jkorsvik/tun/blob/main/docs/26-hosting.md" data-i18n="use_share_link">{{T:use_share_link}}</a></p></div>
+          </div>
+          <details class="agent-setup">
+            <summary data-i18n="agent_summary">{{T:agent_summary}}</summary>
+            <p data-i18n="agent_lead">{{T:agent_lead}}</p>
+            <code data-i18n="agent_prompt">{{T:agent_prompt}}</code>
+            <p data-i18n="agent_steps">{{T:agent_steps}}</p>
+            <p class="agent-links"><a href="https://github.com/jkorsvik/tun/blob/main/START-HERE.md" data-i18n="agent_docs">{{T:agent_docs}}</a> · <a href="https://github.com/jkorsvik/tun/blob/main/llms.txt">llms.txt</a></p>
+          </details>
         </details>
+        <p class="join"><a href="https://github.com/jkorsvik/tun/blob/main/CONTRIBUTING.md" data-i18n="use_contribute">{{T:use_contribute}}</a></p>
         <ul class="chips">{{CHIPS}}</ul>
         <div class="paths" role="group" aria-label="{{T:explorer_eyebrow}}">
           <button type="button" class="active" data-path="all" data-i18n="path_all">{{T:path_all}}</button>
@@ -497,14 +527,20 @@ dialog .bar #fs[aria-pressed="true"]{background:var(--accent);color:var(--accent
     if (payload.indexOf("gzip:") !== 0) { throw new Error("unsupported live payload"); }
     return new TextDecoder("utf-8").decode(gunzipFallback(base64Bytes(payload.slice(5))));
   }
-  function withDialogEscape(doc) {
+  function previewDocument(payload, dialog) {
+    var doc = decode(payload);
+    // A fragment in srcdoc normally resolves against the containing gallery URL.
+    // Give the preview its own base, leaving the downloadable bytes untouched.
+    var headExtra = '<base href="about:srcdoc">';
     // A sandboxed artefact owns its own keyboard events. Relay only Escape back to this
     // dialog; arrows and Page keys still belong to the artefact (notably slide decks).
-    var relay = '<scr' + 'ipt>document.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();parent.postMessage("tun-dialog-close","*");}});<\/scr' + 'ipt>';
-    if (/<head(?:\s[^>]*)?>/i.test(doc)) {
-      return doc.replace(/<head(?:\s[^>]*)?>/i, function (head) { return head + relay; });
+    if (dialog) {
+      headExtra += '<scr' + 'ipt>document.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();parent.postMessage("tun-dialog-close","*");}});<\/scr' + 'ipt>';
     }
-    return relay + doc;
+    if (/<head(?:\s[^>]*)?>/i.test(doc)) {
+      return doc.replace(/<head(?:\s[^>]*)?>/i, function (head) { return head + headExtra; });
+    }
+    return headExtra + doc;
   }
 
   function visibleCards() {
@@ -549,7 +585,7 @@ dialog .bar #fs[aria-pressed="true"]{background:var(--accent);color:var(--accent
     dialogAt = Math.max(0, Math.min(order.length - 1, i));
     var card = order[dialogAt];
     var payload = card.getAttribute("data-live") || "";
-    big.srcdoc = payload ? withDialogEscape(decode(payload)) : "";
+    big.srcdoc = payload ? previewDocument(payload, true) : "";
     updateDialogPos();
   }
 
@@ -645,7 +681,7 @@ dialog .bar #fs[aria-pressed="true"]{background:var(--accent);color:var(--accent
     stage.classList.add("switching");
     var error = document.getElementById("decode-error");
     try {
-      frame.srcdoc = decode(card.getAttribute("data-live") || "");
+      frame.srcdoc = previewDocument(card.getAttribute("data-live") || "", false);
       error.hidden = true;
     } catch (e) {
       frame.srcdoc = "";

@@ -1,13 +1,53 @@
 # Start here
 
-Tún turns a CSV, spreadsheet or query result into an interactive dashboard, report, process
-diagram or slide deck in **one self-contained HTML file**. Drop the file in SharePoint,
-OneDrive, Teams, Confluence or an email. Anyone who can open the folder opens it in their
-browser — offline too — with no server, no workspace and no Power BI licence.
+Start with the task. A note you can edit, a shift plan you can pass on, a map and a
+small app can all use the same approach. A recipe describes what to build and how to
+check it. Often an ordinary HTML file is enough.
 
-[See the live Explorer (60 runnable examples)](https://jkorsvik.github.io/tun/) · [tun.community](https://tun.community) · [Install guide](INSTALL.md) · [AI bootstrap (`llms.txt`)](llms.txt)
+[Explore the gallery (60 runnable examples)](https://jkorsvik.github.io/tun/?example=57#en) · [Norsk](https://jkorsvik.github.io/tun/?example=59#nb) · [tun.community](https://tun.community) · [Install guide](INSTALL.md) · [AI bootstrap (`llms.txt`)](llms.txt)
 
-## Fastest start: tell your AI assistant
+## Just a browser
+
+Choose **Download HTML** on any gallery example. Open the file directly in your browser,
+turn off the network and try it again. A document preview may disable editing.
+To build a register or dashboard, open [Tún Studio in English](https://jkorsvik.github.io/tun/studio-en.html)
+or [norsk](https://jkorsvik.github.io/tun/studio.html). Select **Load synthetic demo**, try
+a different layout, then choose **Download standalone HTML**. The sample has 12 rows.
+
+## Any AI chat
+
+Copy this into the tool you already use. Replace the checklist with a task of your own.
+
+> Make an editable checklist in one HTML file. Let me add tasks, check them off and save a new
+> copy. Use plain HTML and CSS with just enough JavaScript. It must work offline. Give me
+> the file, or the complete code if you cannot attach a file.
+
+For code only, copy everything from `<!DOCTYPE html>` to `</html>` into a plain-text editor
+and save it as `list.html`. Open it in a browser. Check an item, save a copy and reopen
+that copy offline. Is it still checked? A chat can also draft the brief if it cannot generate files.
+To use the maintained builders and checks, pick a route with Python or use Studio for data files.
+
+## Give your chat a recipe
+
+Attach the short Tún recipe in [English](docs/ai-recipes/tun-chat-en.txt) or
+[Norwegian](docs/ai-recipes/tun-chat-nb.txt), or paste it above your request.
+Try asking for a handover note. Type a line, save a new copy, then reopen it
+offline. Only put content in the chat that you may share with that service.
+
+## More ways to build
+
+- **Python only.** In the extracted toolkit folder run `python3 tools/ai_recipe.py build`
+  or `py -3 tools/ai_recipe.py build` on Windows. Open `work/ai-recipes/tun-recipe.html`.
+  The total should be 10, then 5 when you filter to Traffic.
+- **An assistant with file access and a terminal.** Follow the setup request below.
+- **An app with saved changes.** Try the [local decision log](examples/56-functional-app/README.md).
+  Share the exported HTML with readers. For shared writes, connect a backend of your choice
+  and check permissions on the server. See [hosting and preview support](docs/26-hosting.md).
+
+If an example is missing, [suggest a task or contribute a recipe](CONTRIBUTING.md).
+A clear description of what you need helps even if you never write code.
+
+## Set up a coding assistant
 
 Paste this single sentence into Claude Code, GitHub Copilot, VS Code, Cursor, Codex,
 Gemini CLI, Windsurf, OpenCode or RAIWork:

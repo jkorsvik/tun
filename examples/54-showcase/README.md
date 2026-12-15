@@ -4,9 +4,17 @@ A self-contained Explorer for the whole toolkit. Six guided paths connect a read
 large live stage, the example's own build recipe, a full-screen view, a byte-exact HTML download
 and a shareable example link. The full visual card collection remains below for browsing.
 
-The page carries every built example and a real browser photograph of each. The live stage opens
-example 55, the raw-WebGL task space, so the first view is itself an artefact rather than a video
-or a marketing illustration. No library, framework, server or runtime request is added.
+The page contains the examples and their screenshots. It opens on the first example by
+default. Link directly to an example and a language with [a 3D workflow in the English
+gallery](https://jkorsvik.github.io/tun/?example=55#en) or [a project room in the Norwegian
+gallery](https://jkorsvik.github.io/tun/?example=59#nb). The gallery controls change language.
+Each example retains the language in which it was built.
+
+Open **How do I use Tún with the tools I have?** for browser, chat, Python, coding assistant
+and backend options. [Suggest an idea or contribute a file](../../CONTRIBUTING.md).
+
+The preview uses `about:srcdoc` as its base so links to sections stay in the example.
+Downloads retain the original bytes, including any files folded into the example during assembly.
 
 ## Build it
 
