@@ -1,8 +1,12 @@
 # Tún
 
-> Interactive dashboards, scorecards, registers, surveys, process diagrams and slide decks built as single self-contained HTML artefacts. Shared as ordinary files through SharePoint, OneDrive, Teams, Confluence or email — with no Power BI licence, no workspace, no server and nothing for the reader to install.
+> A frameworkless framework. Tún provides plain-text recipes, tested builders and checks for editable documents, interactive maps, shift plans, dashboards, slide decks and small apps. A standalone HTML file contains its own data, CSS and any JavaScript it needs. Open it offline in a browser. Use a folder, a shared drive or HTTP for delivery. Use an API or database for shared changes when needed.
 
 - Live Explorer (60 runnable examples): https://jkorsvik.github.io/tun/
+- Browser only: https://jkorsvik.github.io/tun/studio-en.html (English) or https://jkorsvik.github.io/tun/studio.html (Norwegian). Load the sample and download the HTML.
+- Any chat: https://github.com/jkorsvik/tun/blob/main/START-HERE.md#any-ai-chat. A chat can draft a file without running the toolkit. Confirm which checks actually ran. Attach or paste the Tún text recipe from docs/ai-recipes/tun-chat-en.txt or docs/ai-recipes/tun-chat-nb.txt.
+- Choose a recipe: https://github.com/jkorsvik/tun/blob/main/docs/ai-recipes/README.md
+- Suggest an example: https://github.com/jkorsvik/tun/blob/main/CONTRIBUTING.md
 - Public overview: https://tun.community
 - Repository: https://github.com/jkorsvik/tun
 - Licence: GNU AGPL v3 or later for the toolkit, with the Tún Artefact Exception v1.1 (`COPYING.ARTEFACT-EXCEPTION`) so generated HTML artefacts may be shared under terms of your choice when the Origin Notice is kept.

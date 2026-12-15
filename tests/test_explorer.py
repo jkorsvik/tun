@@ -131,6 +131,38 @@ def _check_engine(engine: str, url: str) -> int:
                 "the example source link is wrong")
             chk(not page.locator("#clear-filters").is_visible(),
                 "clear-filters should be hidden when no filter is active")
+            page.goto(url + "?example=59#en", wait_until="domcontentloaded")
+            guide = page.locator(".agent-guide")
+            guide.locator(":scope > summary").click()
+            for language, studio in (("en", "studio-en.html"), ("nb", "studio.html")):
+                page.locator(f'.lang [data-lang="{language}"]').click()
+                chk(guide.locator(".routes > div").count() == 4, "missing a way to use Tún")
+                chk(guide.locator('[data-i18n-href="studio_url"]').get_attribute("href")
+                    == "https://jkorsvik.github.io/tun/" + studio, "wrong Studio language")
+                chk(guide.locator('[data-i18n="use_prompt"]').is_visible(), "no chat prompt")
+                chk(guide.locator('[data-i18n-href="use_recipe_url"]').get_attribute("href")
+                    == f"https://jkorsvik.github.io/tun/docs/ai-recipes/tun-chat-{language}.txt",
+                    "wrong text recipe for this language")
+                chk(page.locator(".join a").is_visible(), "no contribution invitation")
+            guide.locator(":scope > summary").click()
+
+            # A srcdoc frame inherits the gallery URL. Following a #decision link must
+            # move inside the project room rather than load a second Explorer inside it.
+            for selector in ("#stage-frame", "#big"):
+                if selector == "#big":
+                    page.locator("#stage-expand").click()
+                room = page.locator(selector).content_frame
+                room.locator('#ms-M-01 a[href="#dec-B-01"]').click()
+                room.locator("#dec-B-01 summary").click(timeout=5000)
+                chk(room.locator("#dec-B-01 details").get_attribute("open") is not None,
+                    f"decision details did not open in {selector}")
+                chk(room.locator("#dec-B-01").evaluate("el => location.hash") == "#dec-B-01",
+                    f"decision link left its own document in {selector}")
+                chk(room.locator("a.art-link").evaluate_all("""links => links.length > 0 &&
+                    links.every(a => a.hash && document.getElementById(a.hash.slice(1)))"""),
+                    "the project room links to missing supporting material")
+                if selector == "#big":
+                    page.locator("#shut").click()
             page.goto(url + "?example=55", wait_until="domcontentloaded")
             labels = page.locator("#stage-frame").content_frame.locator(".task-label")
             labels.first.wait_for()

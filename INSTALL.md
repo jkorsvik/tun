@@ -1,8 +1,11 @@
 # Install and use Tún
 
-**Just opening a dashboard?** Download the HTML file and open it in your browser. There is nothing to install. A SharePoint or OneDrive preview is not the browser view.
+**Opening a file?** Download the HTML and open it in your browser. No installation is required.
+Some previews limit the controls. Try the [gallery](https://jkorsvik.github.io/tun/?example=55#en).
 
-**Building a dashboard?** Choose your route:
+**Making something?** Use [Studio](https://jkorsvik.github.io/tun/studio-en.html) for spreadsheet
+data in the browser or [copy a prompt into any AI chat](START-HERE.md#any-ai-chat).
+For the Python builders or reusable assistant skills, choose the route that fits your tool.
 
 | I use… | Start here |
 |---|---|

@@ -1,7 +1,8 @@
 # 59. Project Room: where the project stands, what was decided, and why
 
-A timeline shows dates. A scorecard shows numbers. Neither answers the question stakeholders ask
-every week: **"Where is the project right now, what was decided, and why?"**
+Follow a milestone to the decision behind it. Open the alternatives and compare the
+consequences. The four supporting links in this example stay inside the same file, so
+you can explore them offline.
 
 A **Project Room** gathers four linked parts into one self-contained HTML snapshot that travels
 as a single file in OneDrive or SharePoint:

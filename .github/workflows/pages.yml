@@ -5,10 +5,8 @@ name: pages
 # to itself opens its file directly, and both work because the site is the repository's
 # own built output, not a second build of it.
 #
-# Nothing here compiles anything. The examples are committed as built artefacts on
-# purpose (see docs/12-maintainability-conventions.md), so the site is an assembly step
-# and a copy. If an example is broken, it is broken in the repository, and the verify
-# gates are what catch that, not this workflow.
+# Examples are committed as built files. Assemble those exact bytes and
+# build the two localised Studio pages from the same template.
 
 on:
   push:
@@ -41,11 +39,15 @@ jobs:
           cp -r templates _site/templates
           cp -r skills _site/skills
           python3 tools/build_studio.py --title "Tún Studio" --requested-by "Tún" --out _site/studio.html
+          python3 tools/build_studio.py --lang en --title "Tún Studio" --requested-by "Tún" --out _site/studio-en.html
           cp README.md INSTALL.md START-HERE.md llms.txt LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS.md _site/
           test -f _site/INSTALL.md
           test -f _site/START-HERE.md
           test -f _site/llms.txt
           test -f _site/studio.html
+          test -f _site/studio-en.html
+          test -s _site/docs/ai-recipes/tun-chat-en.txt
+          test -s _site/docs/ai-recipes/tun-chat-nb.txt
           test -f _site/docs/ai-recipes/fixtures/tun-recipe.html
           # A reader should not need a Markdown viewer to read the licence, install guide, start guide or README.
           for f in README INSTALL START-HERE LICENSE COPYING.ARTEFACT-EXCEPTION AUTHORS; do
@@ -57,6 +59,7 @@ jobs:
           <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
             <url><loc>https://jkorsvik.github.io/tun/</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/studio.html</loc></url>
+            <url><loc>https://jkorsvik.github.io/tun/studio-en.html</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/templates/CATALOG.md</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/llms.txt</loc></url>
             <url><loc>https://jkorsvik.github.io/tun/START-HERE.txt</loc></url>
