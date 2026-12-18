@@ -5,6 +5,12 @@ Tún is a collection of plain-text recipes, builders and checks for making docum
 interactive tools and small apps. Often the whole result fits in one HTML file.
 The reader only needs a browser.
 
+**[Try the payments dashboard](https://jkorsvik.github.io/tun/examples/03-cube-dashboard/transaksjoner.html)**
+
+Once it loads, switch off Wi-Fi and select **Oslo** and **Vipps**. Look for **79 859**
+under *Rader i utvalg* (rows selected). The 0.83 MB HTML file holds grouped totals
+from 4 million synthetic transactions. Individual payments stay out of the file.
+
 [Explore 60 examples](https://jkorsvik.github.io/tun/?example=55#en) · [Norsk galleri](https://jkorsvik.github.io/tun/?example=59#nb) · [Start here](START-HERE.md) · [Contribute an idea or example](CONTRIBUTING.md)
 
 Try rotating a [workflow in 3D](https://jkorsvik.github.io/tun/?example=55#en),
@@ -44,7 +50,7 @@ Policies and preview support vary by organization.
 | **Update with no tooling** | ✅ drag a CSV onto the dashboard, click *Lagre datafil*, drop the result in the folder |
 | Internal sharing (SharePoint link) | ✅ works (`scope: organization`) |
 | **External sharing** | ✅ **as a file** (email/attach), but ❌ *not* via SharePoint links (anonymous sharing blocked tenant-wide) |
-| **Cube mode** (millions of rows, one file) | ✅ **working, verified**. 4 M rows → 0.81 MB, 0.10 ms per filter click |
+| **Cube mode** (millions of rows, one file) | ✅ **working, verified**. The 0.83 MB demo groups 4 million rows into 115,200 cells. |
 | **[Portable slide deck](examples/18-portable-slide-deck/README.md)** (one file, offline) | ✅ **working**. Responsive portrait/landscape controls, Chromium/WebKit matrix, guarded fullscreen, plus editable 16:9 `.pptx` export (`tun export-pptx` / `--pptx`) |
 | In-page embedding (SPFx) | 🔶 designed, **blocked** on proving SPFx is approvable at Eksempel AS |
 | Tier 3 (Parquet + DuckDB-WASM) | 🔶 designed. HTTP Range **measured and confirmed**, but it **cannot run from a portable file** and needs Tier 2 to host it |
@@ -148,11 +154,10 @@ The reframe that makes it work:
 > **The download is not a failure. It is the delivery mechanism.**
 > SharePoint is a permissioned document CDN, not a web server.
 
-And the finding that opens up the ceiling: a **dense OLAP cube**, gzipped and inlined,
-inflated by the browser's native `DecompressionStream`. **Measured: 4 000 000 rows in a
-0.81 MB single file**, filter clicks at a median of 0.10 ms, exact against DuckDB on the
-raw data. Row count stops being the constraint. See
-**[`docs/07-portable-cube.md`](docs/07-portable-cube.md)**.
+For larger datasets, Tún groups the rows into a **dense OLAP cube** and embeds it
+in the HTML file. The browser unpacks it with `DecompressionStream`. In the
+[original benchmark](docs/07-portable-cube.md), filter clicks took a median of
+0.10 ms and the totals matched DuckDB queries on the raw data.
 
 SharePoint also honours HTTP `Range` requests (`206 Partial Content`, confirmed), which
 makes Parquet + DuckDB-WASM real, but **only from a hosted origin.** DuckDB-WASM cannot
@@ -221,9 +226,10 @@ measured, and a file you have sent cannot be recalled, so check what is in it fi
 ([docs/01](docs/01-tenant-constraints.md), row 11).
 
 **How much data fits?**
-A bundled dashboard carries its rows. For large data, the cube mode put 4 000 000 rows into
-a 0.81 MB file, at a median of 0.10 ms per filter click
-([docs/07](docs/07-portable-cube.md)).
+A bundled dashboard carries its rows. In [cube mode](docs/07-portable-cube.md),
+file size depends on how many combinations of filters you need. The payments demo
+stores one set of totals per region, category, payment method, age group and month.
+You can compare regions offline, but you cannot look up an individual payment.
 
 **Does the file load anything from the internet?**
 No. `tools/verify_dashboard.py` fails any file that references an outside http(s) resource,
