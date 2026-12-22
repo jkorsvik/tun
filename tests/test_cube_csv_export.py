@@ -170,8 +170,8 @@ def main() -> int:
 
         # 4. shape: header, every value of every dimension, one total
         head = rows_nb[4]
-        check("the header names the five columns",
-              len(head) == 5 and head[0] == "Dimensjon" and head[2] == "Belop", ";".join(head))
+        check("the header names the six columns",
+              head == ["Dimensjon", "Verdi", "Mål", "Belop", "Rader", "Snitt"], ";".join(head))
         table = rows_nb[5:]
         for dim in DIMS.split(",") + [TIME]:
             got = {r[1] for r in table if r[0] == dim}
@@ -230,8 +230,9 @@ def main() -> int:
         name_en, text_en = take(en)
         rows_en = lines_of(text_en)
         check("en names the file for the cube too", name_en.startswith("cube-"), name_en)
-        check("en separates with commas and writes a decimal point",
-              ";" not in rows_en[4] and rows_en[4][0] == "Dimension", ",".join(rows_en[4]))
+        check("en names all six columns and separates them with commas",
+              rows_en[4] == ["Dimension", "Value", "Measure", "Belop", "Rows", "Average"]
+              and ";" not in text_en.splitlines()[4], ",".join(rows_en[4]))
         en_table = rows_en[5:]
         check("en values use a point, never a comma",
               not [r[3] for r in en_table if not NUM_EN.match(r[3])],
