@@ -213,7 +213,10 @@ Formerly `16-licensing-layers.md`, folded in here because two documents that ans
 does the licence cover" is one document too many (`ROADMAP.md` B3). The layer split below
 is the part that decides which licence a file, a skill and a plugin each fall under.
 
-Status: local research note. Nothing published. No licence file added anywhere. No name adopted.
+> **Archival note:** This folded section preserves the pre-adoption layer analysis. The
+> adopted licence governing this repository is **GNU AGPL v3 or later** plus the
+> **Tún Artefact Exception v1.1** — see the decision at the top of this file, `LICENSE`,
+> and `COPYING.ARTEFACT-EXCEPTION`.
 
 ### 1. The proposed split
 
@@ -274,7 +277,7 @@ Without an explicit exception, a plain GPL/AGPL toolkit makes each generated rep
 
 Required: a Bison-style / GCC-runtime-style additional permission under GPLv3 §7 covering the embedded runtime and templates, so artefacts carry no copyleft obligation. Alternative: licence the runtime and templates permissively and keep copyleft on the generator and platform.
 
-Second consequence: AGPL §13 would also bind the organisation running a **modified** Tún that colleagues reach over a network. That is a real internal obligation, not only an anti-Amazon clause; unmodified operation does not trigger it. This consequence is one reason the adopted licence is plain GPLv3, which has no section 13 (see `docs/17`).
+Second consequence: AGPL §13 would also bind the organisation running a **modified** Tún that colleagues reach over a network. That is a real internal obligation, not only an anti-Amazon clause; unmodified operation does not trigger it. This consequence was explicitly weighed when adopting `AGPL-3.0-or-later` (Decision, 2026-09-24 above).
 
 Third consequence: the plug-in boundary is an architecture decision. If closed or internal-only plug-ins must be possible, define a separate-process or data-file boundary rather than in-process linking.
 

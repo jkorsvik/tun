@@ -50,7 +50,7 @@ check it, put it somewhere people can see it."*
 | Skill | One-liner | Who runs it | Status |
 |---|---|---|---|
 | **`tun-help`** | Router. Describes what you want in plain language, picks the skill, explains the tier and its cost. | anyone, first | ✅ built |
-| **`tun-new`** | Scaffold a new single-file dashboard from an Excel/CSV/query. Picks charts, inlines data, applies Eksempel AS styling. Two modes: inline the **rows**, or inline a **dense cube** for millions of rows ([`07-portable-cube.md`](07-portable-cube.md)). | anyone | ✅ built |
+| **`tun-new`** | Scaffold a new single-file dashboard from an Excel/CSV/query. Picks charts, inlines data, applies the shared token palette. Two modes: inline the **rows**, or inline a **dense cube** for millions of rows ([`07-portable-cube.md`](07-portable-cube.md)). | anyone | ✅ built |
 | **`tun-data`** | Add a data source to an existing dashboard, or refresh its snapshot from source. | anyone | ✅ built |
 | **`tun-verify`** | Open the file in a real headless browser, confirm it renders and JS runs, screenshot it, check the size budget. **Gate before publish.** | anyone (auto) | ✅ built |
 | **`tun-publish`** | Upload to a SharePoint library or OneDrive folder, set/confirm permissions, produce a shareable link, draft the announcement. | anyone | ✅ built |
@@ -59,6 +59,7 @@ check it, put it somewhere people can see it."*
 | **`tun-powerbi-escape`** | Get a report out of Power BI. Answers the "but it needs RLS/refresh/alerts" objections instead of sending it back. | anyone | ✅ built |
 | **`tun-process`** | Draw a process as a swimlane diagram from a short interview, with improvement points flagged. One static HTML file. | anyone | ✅ built |
 | **`tun-review`** | Close the loop: a reader comments on a row inside the file and hands back one text block; `tools/read_review.py` finds the row and shows the file's number beside theirs. `--annotate` on the rows builder, and the block can be written by hand when scripting is off ([`31-review-roundtrip.md`](31-review-roundtrip.md)). | anyone, after someone has read the file | ✅ built (`tools/read_review.py`, example 36) |
+| **`tun-for-communicators`** | Explain Tún's vocabulary and translate incoming technical messages for communications advisers, press officers, and editors using plain-language analogies. | anyone writing for comms | ✅ built |
 | **`dashboard-embed`** | Tier 2. Build an SPFx web part to render in-page. Explains the admin approval chain up front. | with a developer | 🔶 planned — blocked on SPFx approvability |
 | **`dashboard-bigdata`** | Tier 3. Convert a large dataset to Parquet, wire DuckDB-WASM over Range requests. | with a developer | 🔶 planned — needs `dashboard-embed` |
 | **`tenant-probe`** | Re-run the tenant constraint probe and diff against the documented findings. | quarterly / on breakage | ✅ script built (`probe/tenant-probe.py`) |
@@ -110,18 +111,19 @@ first real user fastest:
   will believe the Power BI framing.
 - **Phase 4 (extends the ceiling):** `dashboard-embed`, `dashboard-bigdata`. Blocked
   on validating SPFx approvability at Eksempel AS. Note the row-count ceiling was **already**
-  lifted inside Tier 1 by cube mode (4 M rows in 0.81 MB, measured); what Phase 4 adds
+  lifted inside Tier 1 by cube mode (4 M rows in 0.83 MB, measured); what Phase 4 adds
   is in-page embedding and row-level detail over huge tables, not scale per se.
 - **Continuous:** `tenant-probe`.
 
 ## Where the skills live
 
-Skills in [`../skills/`](../skills/) are the source of truth. Install them with:
+Skills in [`../skills/`](../skills/) are the source of truth. Install them for your
+assistant with:
 
 ```bash
-python3 setup.py
+python3 setup.py --tool <auto|claude|agents|cursor|windsurf>   # py -3 on Windows
 ```
 
-That links them into `~/.raiwork/skills/` (or copies them on Windows without Developer
-Mode — it tells you which, and copies mean you re-run after editing a skill). RAIWork then
+That copies the skills into your tool's skills folder (re-run `setup.py` after editing a
+skill, or pass `--link` on macOS/Linux when editing skills in place). Your assistant then
 discovers them automatically, by name or matched from a plain-language request.

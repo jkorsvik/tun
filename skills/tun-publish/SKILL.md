@@ -75,8 +75,8 @@ exactly where the user already navigates.
 
 **Find the synced folder — the location differs per OS.** `python3 setup.py` prints it (`py -3 setup.py` on Windows), or:
 
-- **Windows:** `%OneDriveCommercial%`, or `C:\Users\<user>\Eksempel AS Bank ASA\<site>`
-- **macOS:** `~/Library/CloudStorage/OneDrive-SharedLibraries-Eksempel ASBankASA/<site>`
+- **Windows:** `%OneDriveCommercial%`, or `C:\Users\<user>\<Organisation>\<site>`
+- **macOS:** `~/Library/CloudStorage/OneDrive-SharedLibraries-<Organisation>/<site>`
 
 Then copy the file there with whatever the platform uses (`copy` / `cp`, or just drag it
 in Explorer/Finder — this step does not need a terminal at all).

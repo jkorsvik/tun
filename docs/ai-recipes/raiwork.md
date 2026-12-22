@@ -9,8 +9,8 @@ Two routes, and they are not the same thing:
 2. **The repository's own commands** — `tools/ai_recipe.py`. This is the baseline, and it is
    what every other recipe in this directory uses.
 
-The skill bundle does **not** ship `tools/ai_recipe.py`. It carries the engine, templates,
-tokens and docs; the root CLI in this repository is a separate thing. So: use the repo
+The skill bundle does **not** ship `tools/ai_recipe.py` or `docs/`. It carries the engine, templates
+and tokens; the root CLI and docs in this repository are separate. So: use the repo
 command for the build, and use the skills to make the assistant behave sensibly around it.
 
 ## Capability line
