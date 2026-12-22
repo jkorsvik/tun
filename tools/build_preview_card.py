@@ -1573,8 +1573,9 @@ def build_card(
     }
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     ap = argparse.ArgumentParser(
+        prog=prog,
         description="Build a 1200x630 social / link preview card (.svg or .png) for a Tún HTML artefact."
     )
     ap.add_argument("artefact", type=pathlib.Path, help="path to a built Tún .html artefact")

@@ -46,6 +46,15 @@ SAMPLE_REG_NB = (
 )
 
 
+SAMPLE_REG_EN = (
+    "ID,Unit,Status,Days\n"
+    "CASE-001,Ops,Open,14\n"
+    "CASE-002,Sales,In progress,7\n"
+    "CASE-003,Ops,Closed,3\n"
+    "CASE-004,IT,Open,21\n"
+)
+
+
 def annotate_shell(html_text: str, data_marker: str) -> str:
     """Insert 4 explicit NOCODE:SLOT markers without breaking HTML/CSS/JS syntax."""
     out = html_text
@@ -95,7 +104,7 @@ def build_all(out_dir: pathlib.Path = OUT_DIR) -> list[pathlib.Path]:
             "--requested-by", "Rolle (bytt ut)",
             "--lang", "nb", "--out", str(dash_nb),
         ], env=env, check=True, capture_output=True, text=True)
-        dash_nb.write_text(annotate_shell(dash_nb.read_text("utf-8"), "const DATA = "), encoding="utf-8")
+        dash_nb.write_text(annotate_shell(dash_nb.read_text("utf-8"), "window.DASHBOARD_DATA="), encoding="utf-8")
         written.append(dash_nb)
 
         # 2. Dashboard (en)
@@ -112,7 +121,7 @@ def build_all(out_dir: pathlib.Path = OUT_DIR) -> list[pathlib.Path]:
             "--requested-by", "Role (replace)",
             "--lang", "en", "--out", str(dash_en),
         ], env=env, check=True, capture_output=True, text=True)
-        dash_en.write_text(annotate_shell(dash_en.read_text("utf-8"), "const DATA = "), encoding="utf-8")
+        dash_en.write_text(annotate_shell(dash_en.read_text("utf-8"), "window.DASHBOARD_DATA="), encoding="utf-8")
         written.append(dash_en)
 
         # 3. Register (nb)
@@ -129,8 +138,25 @@ def build_all(out_dir: pathlib.Path = OUT_DIR) -> list[pathlib.Path]:
             "--requested-by", "Rolle (bytt ut)",
             "--lang", "nb", "--out", str(reg_nb),
         ], env=env, check=True, capture_output=True, text=True)
-        reg_nb.write_text(annotate_shell(reg_nb.read_text("utf-8"), "const ROWS = "), encoding="utf-8")
+        reg_nb.write_text(annotate_shell(reg_nb.read_text("utf-8"), "const META = "), encoding="utf-8")
         written.append(reg_nb)
+
+        # 4. Register (en)
+        csv_reg_en = tmp / "cases.csv"
+        csv_reg_en.write_text(SAMPLE_REG_EN, encoding="utf-8")
+        reg_en = out_dir / "register-en.html"
+        subprocess.run([
+            sys.executable, str(ROOT / "tools" / "build_register.py"),
+            "--data", str(csv_reg_en),
+            "--title", "Example register (replace title and data)",
+            "--columns", "ID,Unit,Status,Days",
+            "--numeric", "Days", "--sort", "Days", "--desc",
+            "--source", "Example data (replace with your source)",
+            "--requested-by", "Role (replace)",
+            "--lang", "en", "--out", str(reg_en),
+        ], env=env, check=True, capture_output=True, text=True)
+        reg_en.write_text(annotate_shell(reg_en.read_text("utf-8"), "const META = "), encoding="utf-8")
+        written.append(reg_en)
 
     return written
 

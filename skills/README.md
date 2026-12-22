@@ -5,7 +5,7 @@ Two groups, and the split is the point.
 ```
 skills/                 what this project produces (11 verb skills)
   tun-help/               orient, introduce Tún, and pick the right path
-  tun-new/                build any of the 35 shapes (recipes in shapes.md, shapes-time.md, shapes-spread.md)
+  tun-new/                build any of the 35 shapes (recipes in shapes.md, shapes-time.md, shapes-spread.md, shapes-apps.md)
   tun-data/
   tun-verify/
   tun-publish/

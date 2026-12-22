@@ -66,12 +66,49 @@ PROBE_JS = r"""() => {
     return bg;
   };
   const SVGNS = 'http://www.w3.org/2000/svg'; let checked = 0;
+  const svgBgOf = (el, baseBg) => {
+    const svg = el.ownerSVGElement;
+    if (!svg) return baseBg;
+    const er = el.getBoundingClientRect();
+    const cx = er.left + er.width / 2, cy = er.top + er.height / 2;
+    let bg = baseBg;
+    for (const sh of svg.querySelectorAll('rect, circle, ellipse, polygon, path')) {
+      if (!(sh.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+      const sr = sh.getBoundingClientRect();
+      if (cx < sr.left || cx > sr.right || cy < sr.top || cy > sr.bottom) continue;
+      const scs = getComputedStyle(sh);
+      if (scs.visibility === 'hidden' || scs.display === 'none') continue;
+      const rawFill = (scs.fill || '').trim();
+      if (!rawFill || rawFill === 'none') continue;
+      if (rawFill.startsWith('url(')) return {gradient: true};
+      const c = parse(rawFill); if (!c) continue;
+      let eff = c.a * parseFloat(scs.fillOpacity || '1');
+      for (let p = sh; p && p !== svg; p = p.parentElement) eff *= parseFloat(getComputedStyle(p).opacity || '1');
+      if (eff <= 0) continue;
+      if ((sh.tagName === 'path' || sh.tagName === 'polygon') && typeof sh.isPointInFill === 'function') {
+        const ctm = sh.getScreenCTM();
+        if (ctm) {
+          try {
+            const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy;
+            const local = pt.matrixTransform(ctm.inverse());
+            if (!sh.isPointInFill(local)) continue;
+          } catch (e) {}
+        }
+      }
+      const layer = {r: c.r, g: c.g, b: c.b, a: eff};
+      bg = eff >= 0.999 ? {r: c.r, g: c.g, b: c.b, a: 1} : over(layer, bg);
+    }
+    return bg;
+  };
   for (const el of document.querySelectorAll('body *')) {
     const owns = el.tagName === 'SELECT' ? Boolean(el.selectedOptions && el.selectedOptions.length && el.selectedOptions[0].textContent.trim()) : Array.from(el.childNodes).some(n => n.nodeType === 3 && n.textContent.trim());
     if (!owns || !visible(el)) continue;
-    const cs = getComputedStyle(el), fgRaw = parse(cs.color); if (!fgRaw) continue;
-    const bg = bgOf(el); if (bg.gradient) { checked++; continue; }
-    const fg = fgRaw.a < 1 ? over(fgRaw, bg) : fgRaw, m = el.namespaceURI === SVGNS ? el.getScreenCTM() : null;
+    const cs = getComputedStyle(el);
+    const isSvg = el.namespaceURI === SVGNS;
+    const fgRaw = parse(isSvg ? (cs.fill || cs.color) : cs.color); if (!fgRaw) continue;
+    let bg = bgOf(el); if (bg.gradient) continue;
+    if (isSvg) { bg = svgBgOf(el, bg); if (bg.gradient) continue; }
+    const fg = fgRaw.a < 1 ? over(fgRaw, bg) : fgRaw, m = isSvg ? el.getScreenCTM() : null;
     const px = parseFloat(cs.fontSize) * (m ? Math.hypot(m.a, m.b) : 1), weight = parseInt(cs.fontWeight, 10) || 400;
     const need = (px >= 24 || (px >= 18.66 && weight >= 700)) ? 3.0 : 4.5, got = ratio(fg, bg); checked++;
     if (got + 0.01 < need) add('contrast', describe(el) + ' ' + got.toFixed(2) + ':1, needs ' + need.toFixed(1) + ':1 at ' + px.toFixed(1) + ' px ' + weight + ' on rgb(' + Math.round(bg.r) + ',' + Math.round(bg.g) + ',' + Math.round(bg.b) + ')');

@@ -68,8 +68,8 @@ laptops. Confirm the audience before continuing.
 
 Read the source file. Do not guess at its shape.
 
-- `.xlsx` / `.xlsm` → convert to CSV first (see `tun-data`), then read
-- `.csv` / `.tsv` / `.json` → read directly
+- `.csv` / `.tsv` / `.json` / `.xlsx` → read directly (stdlib XML reader handles `.xlsx`)
+- `.xlsm` (macro-enabled Excel) → save as CSV first (see `tun-data`), then read
 - a database/Snowflake query → run it, save the result as CSV
 
 Then report back what you found, concretely:
@@ -211,16 +211,16 @@ recipes are split across [`shapes.md`](shapes.md), [`shapes-time.md`](shapes-tim
 | "The trend per row, beside the list" | Sparkline register | `tools/build_sparkline_register.py` | `shapes-time.md` |
 | "Before and after per unit, showing both positions & gap" | Dumbbell | `tools/build_dumbbell.py` | `shapes-spread.md` |
 | "Where is this (regions on a traced GeoJSON map)?" | County / region map | `tools/build_map.py` | `shapes-spread.md` |
-| "What if we change these assumptions?" | Scenario calculator | `tools/build_calculator.py` | `shapes.md` |
-| "Where does the project stand, what was decided, and why?" | Project room | `tools/build_project_room.py` | `shapes.md` |
-| "A local workspace connected to a folder of notes & extracts" | Connected folder workspace | `tools/build_folder_workspace.py` | `shapes.md` |
+| "What if we change these assumptions?" | Scenario calculator | `tools/build_calculator.py` | `shapes-apps.md` |
+| "Where does the project stand, what was decided, and why?" | Project room | `tools/build_project_room.py` | `shapes-apps.md` |
+| "A local workspace connected to a folder of notes & extracts" | Connected folder workspace | `tools/build_folder_workspace.py` | `shapes-apps.md` |
 | "What did respondents answer?" | Survey board | `tools/build_survey_dashboard.py` | `shapes.md` |
 | "One A4 sheet to hand over on paper / PDF" | One-pager | `tools/build_onepager.py` | `shapes.md` |
 | "Multi-sheet A4 briefing pack with contents page & provenance" | Printable briefing pack | `tools/build_pack.py` | `shapes-spread.md` |
 | "A front page for a folder of artefacts" | Folder index | `tools/build_index.py` | `shapes.md` |
 | "Present in a meeting, not explore" (+ editable `.pptx`) | Slide deck (`--pptx` / `tun export-pptx`) | `tools/build_slide_deck.py` | `shapes.md` |
 | "Millions of rows, aggregates only" | Cube | `tools/build_cube_dashboard.py` | `shapes.md` |
-| "Show every built example in one page" | Explorer | `tools/build_showcase.py` | `shapes.md` |
+| "Show every built example in one page" | Explorer | `tools/build_showcase.py` | `shapes-apps.md` |
 | "Who does what in which order?" | Swimlane process | see `tun-process` (`tools/build_process_diagram.py`) | `tun-process` |
 
 ## Step 4b — Visual direction, in five decisions

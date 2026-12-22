@@ -345,8 +345,8 @@ table{display:block;max-width:100%;overflow-x:auto}
        wrong answer in a page like this, so the build marks the numeric columns and the
        comparator reads them as numbers (and an empty cell sorts last in either direction,
        because "no value" is not "zero"). */
-const META = {"columns":["ID","Enhet","Status","Dager"],"numeric":[3],"pageSize":50,"pageSizes":[25,50,100,250],"sortCol":3,"sortDir":-1,"rows":4};
 /* NOCODE:SLOT 4: DATA (replace rows below; keep column names matching config) */
+const META = {"columns":["ID","Enhet","Status","Dager"],"numeric":[3],"pageSize":50,"pageSizes":[25,50,100,250],"sortCol":3,"sortDir":-1,"rows":4};
 const ROWS = [["SAK-001","Drift","Apen",14.0],["SAK-002","Salg","Under behandling",7.0],["SAK-003","Drift","Lukket",3.0],["SAK-004","IT","Apen",21.0]];
 const T = {"rows_shown":"{shown} av {total} rader","rows_empty":"Ingen rader med dette søket.","sort_label":"Sorter etter","sort_asc":"Stigende","sort_desc":"Synkende","locale":"nb-NO"};
 const tb = document.querySelector("#tbl tbody");

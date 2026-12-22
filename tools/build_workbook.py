@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import html
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -74,8 +75,8 @@ def build_nojs_list(tabs: list[tuple[str, pathlib.Path, str]]) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
+    ap = argparse.ArgumentParser(prog=prog, description=__doc__)
     ap.add_argument("--title", required=True, help="workbook title shown in the header and <title>")
     ap.add_argument("--tab", action="append", default=[], metavar="[LABEL=]PATH",
                     help="repeatable input HTML artefact (at least 2 required); "
@@ -100,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         if path.suffix.lower() != ".html":
             die(f"tab input must be an .html file: {path}")
         content = path.read_text(encoding="utf-8")
+        if re.search(r'<script[^>]+src=["\'](?:\./)?data\.js["\']', content, re.I):
+            die(f"{path}: paired-mode dashboard references sibling data.js, which cannot load inside a workbook srcdoc iframe. Rebuild it in bundled mode first.")
         loaded_tabs.append((label, path, content))
 
     newest = max((p for _, p, _ in loaded_tabs), key=lambda p: p.stat().st_mtime)

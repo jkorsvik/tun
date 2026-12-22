@@ -489,9 +489,9 @@ footer a{color:inherit}
         if (raw === "") return;
         const v = Number(raw);
         if (!Number.isFinite(v)) return;
-        const clamped = Math.min(Math.max(v, inp.min), inp.max);
-        state[inp.id] = clamped;
-        if (rng) rng.value = String(clamped);
+        if (v < inp.min || v > inp.max) return;
+        state[inp.id] = v;
+        if (rng) rng.value = String(v);
         recalculate();
       });
       num.addEventListener("change", function () {

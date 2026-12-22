@@ -194,7 +194,7 @@ table{display:block;max-width:100%;overflow-x:auto}
 <main>
   <figure class="figure">
 <svg viewBox="0 0 860 556" role="img" aria-labelledby="sk-t sk-d">
-<title id="sk-t">Overføringningsdiagram</title>
+<title id="sk-t">Overføringsdiagram</title>
 <desc id="sk-d">8 noder og 11 overføringer av Antall, til sammen 1 720. Hver node har like mye inn som ut, bortsett fra start og slutt.</desc>
 <path class="sk-flow" data-src="Telefon" data-dst="Svart" data-value="620" data-y0="58.00" data-y1="62.00" data-thick="155.00" d="M22.00,58.00 C222.00,58.00 222.00,62.00 422.00,62.00 L422.00,217.00 C222.00,217.00 222.00,213.00 22.00,213.00 Z"><title>Telefon → Svart: 620</title></path>
 <path class="sk-flow" data-src="Telefon" data-dst="Videresendt" data-value="180" data-y0="213.00" data-y1="359.50" data-thick="45.00" d="M22.00,213.00 C222.00,213.00 222.00,359.50 422.00,359.50 L422.00,404.50 C222.00,404.50 222.00,258.00 22.00,258.00 Z"><title>Telefon → Videresendt: 180</title></path>
@@ -227,13 +227,13 @@ table{display:block;max-width:100%;overflow-x:auto}
 <text class="sk-stage" x="430.00" y="34" text-anchor="middle">Trinn 2</text>
 <text class="sk-stage" x="826.00" y="34" text-anchor="end">Trinn 3</text>
 </svg>
-    <figcaption>Hver bånd er en kollega, og bredden er mengden. Båndet har samme bredde ved begge ender, og hele bildet bruker én skala, så en node som tar imot mindre, er synlig kortere. Tallene står i tabellene.</figcaption>
+    <figcaption>Hvert bånd er en strøm, og bredden er mengden. Båndet har samme bredde ved begge ender, og hele bildet bruker én skala, så en node som tar imot mindre, er synlig kortere. Tallene står i tabellene.</figcaption>
   </figure>
   <p class="summary">8 noder i 11 overføringer: 4 starter, 2 slutter, og 1 720 er mengden som går inn. Største enkeltoverføring er Svart til Løst med 980. Hver node i midten har like mye inn som ut; det er kontrollert til siste enhet.</p>
-  <ul class="notes"><li>En kollega som ikke går opp, er pynt. Byggeren regner inn og ut for hver node, og stopper hvis en node midt i bildet ikke har like mye inn som ut: da ser det ut som om mengder oppstår eller forsvinner mellom to trinn.</li><li>Hele bildet bruker én skala. En skala per trinn ville latt et bånd betyde én ting i den ene enden og noe annet i den andre, uten at noe på siden sa det.</li><li>Trinnene er regnet ut som lengste vei fra en startnode, og en syklus blir avvist: kan mengden komme tilbake til et tidligere trinn, finnes det ingen trinn, og en tegning med trinn ville dikte opp en rekkefølge.</li><li>Bare positive overføringer. En kollega på null tegner en hårfin strek ingen kan se, og en negativ har ingen bredde i det hele tatt.</li><li>Hver kollega står i tabellen med mengde og andel, og hver node med hvor mye som kom inn og gikk ut. En leser kan legge sammen en kolonne i stedet for å tro på en bredde.</li></ul>
+  <ul class="notes"><li>En strøm som ikke går opp, er pynt. Byggeren regner inn og ut for hver node, og stopper hvis en node midt i bildet ikke har like mye inn som ut: da ser det ut som om mengder oppstår eller forsvinner mellom to trinn.</li><li>Hele bildet bruker én skala. En skala per trinn ville latt et bånd betyde én ting i den ene enden og noe annet i den andre, uten at noe på siden sa det.</li><li>Trinnene er regnet ut som lengste vei fra en startnode, og en syklus blir avvist: kan mengden komme tilbake til et tidligere trinn, finnes det ingen trinn, og en tegning med trinn ville dikte opp en rekkefølge.</li><li>Bare positive overføringer. En strøm på null tegner en hårfin strek ingen kan se, og en negativ har ingen bredde i det hele tatt.</li><li>Hver strøm står i tabellen med mengde og andel, og hver node med hvor mye som kom inn og gikk ut. En leser kan legge sammen en kolonne i stedet for å tro på en bredde.</li></ul>
   <h2 id="fl-h">Overføringene</h2>
   <table aria-labelledby="fl-h">
-    <caption>Én rad per kollega, største først, med andel av den samlede mengden.</caption>
+    <caption>Én rad per strøm, største først, med andel av den samlede mengden.</caption>
     <thead><tr><th scope="col">Fra</th><th scope="col">Til</th><th scope="col" class="num">Mengde</th><th scope="col" class="num">Andel</th></tr></thead>
     <tbody>
 <tr><td>Svart</td><td>Løst</td><td class="num">980</td><td class="num">57,0</td></tr>
@@ -266,7 +266,7 @@ table{display:block;max-width:100%;overflow-x:auto}
   </table>
 </main>
 <footer>
-  <p>Bildet viser hvor mengden gikk, ikke hvorfor. En bred kollega er et faktum, ikke en forklaring.</p>
+  <p>Bildet viser hvor mengden gikk, ikke hvorfor. En bred strøm er et faktum, ikke en forklaring.</p>
   <p>Alle overføringer, andeler og nodetotaler står i tabellene, så bildet kan kontrolleres i stedet for å bli trodd. Filen har ingen skript.</p>
   <p>Kilde: Syntetisk eksempeldata (kanaler.csv) · 11 overføringer · Bygget 2026-10-24 10:00<span class="tun-credit"> <a href="https://tun.community" rel="noreferrer">Tún · tun.community</a></span></p>
   <p></p>

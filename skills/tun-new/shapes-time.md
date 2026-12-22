@@ -1,6 +1,6 @@
 # Specialised artefact shapes: change, flow and dates (`tun-new` recipes)
 
-The second of three recipe files; [`shapes.md`](shapes.md) explains the split.
+The second of four recipe files; [`shapes.md`](shapes.md) explains the split.
 
 - **Toolkit path:** Commands below run from the Tún checkout (`tools/...`). If your current
   working directory is another folder, read `repo:` from `.installed-by-tun` next to

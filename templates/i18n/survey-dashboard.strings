@@ -46,4 +46,4 @@ cross_answered = answered both
 cross_total = Total
 cross_note = Two questions asked against each other. The table is shown only when every combination has at least 5 answers: the row and column totals are on the page, so a single hidden cell could be worked out from the others. The whole table is shown, or none of it.
 cross_dropped = Not shown. At least one combination has fewer than 5 answers, and because the row and column totals are on the page, that one cell could be worked out. So none of them are shown.
-cross_filtered = The cross-tabs cover the whole selection. Reset the filter to see them again.
+cross_filtered = The cross-tabs cover the entire dataset. Reset the filter to see them again.

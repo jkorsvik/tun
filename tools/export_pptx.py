@@ -2052,8 +2052,9 @@ def export_html_to_pptx(
     return write_pptx(deck, out, include_provenance_notes=include_provenance_notes)
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     ap = argparse.ArgumentParser(
+        prog=prog,
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )

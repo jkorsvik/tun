@@ -156,7 +156,7 @@ main{padding:1.25rem 1.5rem;max-width:1400px;margin:0 auto}
 .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
 .fg label{display:block;font-size:.875rem;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.4rem}
 .chips{display:flex;flex-wrap:wrap;gap:.3rem}
-.chip{border:1px solid var(--bd);background:var(--panel);border-radius:14px;padding:.2rem .6rem;font-size:.875rem;cursor:pointer;user-select:none;transition:.12s}
+.chip{border:1px solid var(--bd);background:var(--panel);color:var(--ink);font:inherit;border-radius:14px;padding:.2rem .6rem;min-height:2.75rem;min-width:2.75rem;font-size:.875rem;cursor:pointer;user-select:none;transition:.12s}
 .chip:hover{border-color:var(--gr)}
 .chip.on{background:var(--gr);border-color:var(--gr);color:var(--on-brand)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem}
@@ -177,7 +177,7 @@ th{font-size:.875rem;text-transform:uppercase;letter-spacing:.05em;color:var(--m
 td.n,th.n{text-align:right}
 .bar{fill:var(--gr)}.bar:hover{fill:var(--gr2)}
 .dot{pointer-events:all}
-.axis{stroke:var(--bd);stroke-width:1}.gl{stroke:#eef1f2;stroke-width:1}
+.axis{stroke:var(--bd);stroke-width:1}.gl{stroke:var(--rule,var(--line));stroke-width:1}
 .lbl{font-size:14px;fill:var(--mut)}
 .vlbl{font-size:14px;fill:var(--mut);font-variant-numeric:tabular-nums}
 /* color: the browser's own button text is CanvasText, which does not follow the theme:
@@ -213,7 +213,7 @@ html:not(.js) #boot,html:not(.js) #app{display:none}
 .nojs h2{font-size:.875rem;line-height:1.5rem;color:var(--mut);text-transform:uppercase;
   letter-spacing:.04em;margin:0 0 .5rem}
 .nojs ul{margin:0;padding-left:1.25rem;line-height:1.5rem}
-#boot.err{color:#b00020}
+#boot.err{color:var(--down,#b00020)}
 /* Print, copied from the dashboard's tested rules (docs/11 §8): the paper copy is
    the numbers, not the controls. The header keeps #scope, so the applied selection
    still prints even though the controls do not. */
@@ -428,7 +428,7 @@ function csvText(){
     d + " = " + (sel[d].size ? [...sel[d]].sort((a,b)=>a-b).map(i => META.labels[d][i]).join(", ")
                             : "alle")).join("; ")));
   lines.push("");
-  const head = ["Dimensjon", "Verdi", name, "Rader", "Snitt"];
+  const head = ["Dimensjon", "Verdi", "Mål", name, "Rader", "Snitt"];
   lines.push(head.map(csvField).join(SEP));
 
   const base = rollup(TIME || D[0], MI);
@@ -480,17 +480,19 @@ function buildChrome(){
 
   document.getElementById("filters").innerHTML = D.map(d =>
     `<div class="fg"><label>${esc(d)}</label><div class="chips" data-dim="${esc(d)}">`
-    + META.labels[d].map((l,i) => `<span class="chip" data-i="${i}">${esc(l)}</span>`).join("")
+    + META.labels[d].map((l,i) => `<button type="button" class="chip" aria-pressed="false" data-i="${i}">${esc(l)}</button>`).join("")
     + `</div></div>`).join("");
   document.getElementById("filters").addEventListener("click", e => {
     const c = e.target.closest(".chip"); if (!c) return;
     const dim = c.parentElement.dataset.dim, i = +c.dataset.i;
     sel[dim].has(i) ? sel[dim].delete(i) : sel[dim].add(i);
-    c.classList.toggle("on"); render();
+    c.classList.toggle("on");
+    c.setAttribute("aria-pressed", String(c.classList.contains("on")));
+    render();
   });
   document.getElementById("csv").onclick = downloadCSV;
   document.getElementById("reset").onclick = () => { D.forEach(d => sel[d].clear());
-    document.querySelectorAll(".chip.on").forEach(c => c.classList.remove("on")); render(); };
+    document.querySelectorAll(".chip.on").forEach(c => { c.classList.remove("on"); c.setAttribute("aria-pressed", "false"); }); render(); };
   if (TIME){ document.getElementById("trendPanel").hidden = false;
     document.getElementById("trendTitle").textContent = "Utvikling per " + TIME; }
 }

@@ -292,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"built {args.out}  ({size_mb:.2f} MB  {len(rows)} keys, "
           f"{moved} moved, {added} new, {gone} gone)")
-    print(f"  next: python3 {ROOT / 'tools' / 'verify_dashboard.py'} {args.out}")
+    print(f"  next: python3 {ROOT / 'tools' / 'verify_standalone_core.py'} {args.out}")
     return 0
 
 
