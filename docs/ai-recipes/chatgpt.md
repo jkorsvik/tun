@@ -40,7 +40,7 @@ When you do have a local terminal for real data after the canonical fixture pass
 1. **Get the toolkit** — [Install and use Tún](../../INSTALL.md#get-the-toolkit). Python 3, and the
    folder containing `setup.py`.
 2. **Start a chat** with data analysis / file creation enabled. Without **Code Interpreter &
-   Data Analysis** in the session or the GPT, downloads are documented to fail.
+   Data Analysis** in the session, downloads are documented to fail.
 3. **Attach the fixture** — [`fixtures/excuses.csv`](fixtures/excuses.csv), 4 rows, total 10,
    Traffic 5 — or paste its four lines. OpenAI's guidance is the same as ours: structured data,
    clear column names, one record per row.

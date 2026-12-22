@@ -18,9 +18,9 @@ node_modules, nothing for a non-developer to set up.
         --filters Region,Produkt \
         --out dashboards/salg.html
 
-Input formats: .csv, .tsv, .json (array of objects). For .xlsx, convert first
-(`tun-data` handles that) — we deliberately avoid an Excel dependency here
-so the Tier 1 path stays prerequisite-free.
+Input formats: .csv, .tsv, .json (array of objects), and .xlsx (stdlib XML reader;
+macro-enabled .xlsm is refused). No third-party Excel dependency is needed, so the
+Tier 1 path stays prerequisite-free.
 """
 from __future__ import annotations
 

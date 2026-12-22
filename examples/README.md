@@ -11,7 +11,7 @@ the claim you need to believe, and rebuild that one.
 |---|---|---|
 | [01](01-hello-dashboard/) | The default dashboard end to end: one CSV, four filters, two charts, a sortable table, provenance a reader can audit | `tools/build_dashboard.py` — command in [AGENTS.md](../AGENTS.md) |
 | [02](02-paired-dashboard/) | Paired mode: `dash.html` plus a sibling `data.js`, so a synced folder updates the numbers without rebuilding the page | `tools/build_dashboard.py --mode paired` |
-| [03](03-cube-dashboard/) | Four million rows in a 0.81 MB file, exact, answered in under a millisecond by pre-aggregating into a cube | `examples/03-cube-dashboard/generate_data.py`, then `build_cube_dashboard.py` |
+| [03](03-cube-dashboard/) | Four million rows in a 0.83 MB file, exact, answered in under a millisecond by pre-aggregating into a cube | `examples/03-cube-dashboard/generate_data.py`, then `build_cube_dashboard.py` |
 | [04](04-generic-standalone-demo/) | The generic half of the model works with no dashboard vocabulary at all: no rows, no dimension, no measure | `examples/04-generic-standalone-demo/build_standalone_demo.py` |
 | [05](05-theme-toggle-demo/) | Three navigation decisions from `docs/09` on a throwaway artefact, before they touch a template | `examples/05-theme-toggle-demo/build_theme_toggle_demo.py` |
 | [06](06-chart-palette-demo/) | The eight chart types and every colour family in `docs/10`, side by side with a palette switcher | `examples/06-chart-palette-demo/build_chart_palette_demo.py` |

@@ -10,7 +10,7 @@ For the Python builders or reusable assistant skills, choose the route that fits
 | I use… | Start here |
 |---|---|
 | RAIWork | [Install from Marketplace](#raiwork-marketplace) |
-| Claude Code or an assistant that reads Agent Skills | [Get the toolkit and copy the skills](#copy-tun-skills-to-your-assistant) |
+| Claude Code or an assistant that reads Agent Skills | [Get the toolkit and copy the skills](#copy-tún-skills-to-your-assistant) |
 | Python only | [Get the toolkit](#get-the-toolkit), then [make your first file](#make-your-first-file) |
 | Copilot Chat, ChatGPT, Claude.ai or another web assistant | [Find your recipe](docs/ai-recipes/README.md). A web preview alone is not a Tún file. |
 

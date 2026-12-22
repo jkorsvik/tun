@@ -18,7 +18,7 @@ The primary user works on Windows without a developer toolchain, virtualenv work
 ## Consequences
 
 - **Positive:** Cloning the repo plus `python3` (or `py -3` on Windows) is sufficient to build every artefact shape offline and reproducibly.
-- **Trade-offs:** Complex data formats (`.xlsx`, `.parquet`) are converted to CSV/JSON upstream (`tun-data` skill) rather than parsed inside Tier 1 builders.
+- **Trade-offs:** Standard `.xlsx` workbooks are read directly with Python stdlib (`zipfile` + `xml.etree.ElementTree` in `tools/tun_core.py`); macro-enabled `.xlsm` and binary `.parquet` stay outside stdlib Tier 1 builders and must be converted upstream.
 - **When to revisit:** Only if Python drops a required stdlib module or the target audience universally has a managed build environment.
 
 ## Enforcement

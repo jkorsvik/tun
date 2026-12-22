@@ -120,7 +120,7 @@ channel that survives.
 | cube raw | 1.38 MB |
 | gzipped | 0.60 MB |
 | base64 inlined | 0.80 MB |
-| **finished `.html`** | **0.81 MB** |
+| **finished `.html`** | **0.81 MB** *(original benchmark; current committed `transaksjoner.html` is 0.83 MB / 830,826 bytes)* |
 | build time | 21.7 s (stdlib Python, no dependencies) |
 
 In the browser, opened from `file://`:

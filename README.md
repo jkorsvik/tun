@@ -274,7 +274,7 @@ See [`ROADMAP.md`](ROADMAP.md) for what's next.
 ## Project files
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): how to run the gates and the tests
-- [`SECURITY.md`](SECURITY.md): what is in scope and how to report a problem privately
+- [`SECURITY.md`](SECURITY.md): scope, private reporting, and the enterprise security & OSS FAQ
 - [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md): Contributor Covenant 2.1
 - [`CHANGELOG.md`](CHANGELOG.md): what changed
 

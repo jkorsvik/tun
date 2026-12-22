@@ -174,7 +174,7 @@ uv sync --extra verify && uv run playwright install chromium
 uv run playwright install firefox webkit   # only for --engines all
 ```
 
-`uv` only — never `pip`. Sources (PyPI + Eksempel AS Nexus) are in `pyproject.toml`.
+`uv` only — never `pip`. Sources are declared in `pyproject.toml`.
 
 ## Notes
 

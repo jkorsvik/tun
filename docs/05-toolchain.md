@@ -14,10 +14,9 @@ toolchain — see rule 5 in [`../AGENTS.md`](../AGENTS.md).
 
 | | What | Why |
 |---|---|---|
-| **1 MCP server** | `ms365` | this *is* the SharePoint/OneDrive backend — upload, permissions, share links |
-| **2 CLI tools** | `python3`, `playwright` + chromium | build the dashboard; prove it renders |
-| **6 skills** | this repo's `skills/` | the workflow itself |
-| **1 skill** | `xlsx` (marketplace) | because real data arrives as Excel |
+| **1 MCP server (optional)** | `ms365` | SharePoint/OneDrive upload, permissions, share links — optional for local building |
+| **2 CLI tools** | `python3`, `playwright` + chromium | build the artefact (stdlib only); prove it renders (`verify` extra) |
+| **11 user skills + 6 dev skills** | this repo's `skills/` | the workflow itself (standard `.xlsx` reading is built in via stdlib XML) |
 
 Everything else below is optional and clearly marked.
 
@@ -116,23 +115,24 @@ shell, so `uv` "is not installed" there. Use `zsh -lc '...'` (or `bash -lc`), or
 ### `bun` — only if JS ever appears
 
 There is no JavaScript dependency in this repo and that is deliberate. If one ever
-appears, it goes through `bun`. **Never `npm`.** `bunfig.toml` already points at Eksempel AS
-Nexus.
+appears, it goes through `bun`. **Never `npm`.** Private registries can be added in local
+corporate config when needed.
 
-### `playwright` + chromium — REQUIRED (in practice)
+### `playwright` + chromium — REQUIRED (for verification)
 
 This is what opens the finished dashboard in a real browser, from a real `file://` URL,
-and proves it works before anyone sends it out. Technically optional — `verify` degrades
-to static checks and says so — but the render checks are the valuable ones, and
-publishing without them defeats the point.
+and proves it works before anyone sends it out. Both `verify_dashboard.py` and
+`verify_standalone_core.py` **fail** without Playwright rather than skipping browser
+checks — a gate that reports success without opening the file is worse than one that
+reports nothing.
 
 ```bash
 uv sync --extra verify && uv run playwright install chromium
 ```
 
-`uv` handles it. **Never `pip`.** Sources are declared in `pyproject.toml`: PyPI as the
-default, plus **Eksempel AS Nexus** as an extra internal source (verified reachable from a
-Eksempel AS laptop — faster, and the route that works when public PyPI is blocked).
+`uv` handles it. **Never `pip`.** Sources are declared in `pyproject.toml` (PyPI by
+default; organisations may configure an internal mirror separately if public PyPI is
+blocked).
 
 ### Windows vs macOS
 
@@ -146,25 +146,26 @@ Two Windows-specific things to know:
   `setup.py` copies and tells you. The consequence: **re-run `py -3 setup.py` after editing
   a `SKILL.md`**, or the change won't reach the assistant.
 - **The OneDrive sync folder is somewhere else** — `%OneDriveCommercial%` or
-  `C:\Users\<user>\Eksempel AS Bank ASA\...`, not the macOS `~/Library/CloudStorage/...` path.
+  `C:\Users\<user>\<Organisation>\<site>`, not the macOS `~/Library/CloudStorage/...` path.
   `setup.py` finds and prints it.
 
-### `git` — REQUIRED
+### `git` — REQUIRED (for contributing)
 
-To clone this repo and to contribute skill improvements back.
+To clone this repo and contribute skill improvements back. Downloading the ZIP also works
+for running builders locally.
 
 ### `gh` (GitHub CLI) — OPTIONAL
 
-Only for opening PRs against `example.com`. Not needed to use the dashboards.
+Only for opening issues or PRs on GitHub. Not needed to use the dashboards.
 
 ```bash
-GH_HOST=example.com gh auth login
+gh auth login
 ```
 
 ### Deliberately NOT required
 
 No Node, no framework, no bundler, no Docker. And **never `pip` or `npm`** — `uv` and
-`bun` only, both pointed at Eksempel AS Nexus as an extra source.
+`bun` only if optional packages are ever used.
 
 If you ever find yourself needing to install something to *use* a dashboard skill, that
 is a bug in the skill — report it.
@@ -175,17 +176,21 @@ is a bug in the skill — report it.
 
 ### This repo's skills — REQUIRED
 
-Installed by `python3 setup.py` (`py -3 setup.py` on Windows), which copies them into
-`~/.raiwork/skills/`:
+Installed by `python3 setup.py --tool <auto|claude|agents|cursor|windsurf>` (`py -3 setup.py` on Windows), which copies them into your assistant's skills directory:
 
 | Skill | Job |
 |---|---|
-| `tun-help` | router — "what can you do with dashboards?" |
-| `tun-new` | build one from a data file |
-| `tun-data` | refresh or repoint the data |
-| `tun-verify` | prove it renders (the gate) |
-| `tun-publish` | put it in SharePoint, confirm access, draft the message |
+| `tun-help` | router — "what can you do with Tún?" |
+| `tun-new` | build an artefact from a data file (35 shapes) |
+| `tun-data` | refresh, inspect, diff, or repoint data |
+| `tun-verify` | prove it renders in a real browser (the gate) |
+| `tun-publish` | put it in SharePoint/OneDrive/Atlassian, confirm access, draft the message |
+| `tun-host` | choose static hosting or a separate backend when a file is not enough |
+| `tun-process` | draw a swimlane process diagram from an interview |
+| `tun-review` | add row-level comments (`--annotate`) and read returned blocks back |
+| `tun-feedback` | record feedback locally or prepare a GitHub issue |
 | `tun-powerbi-escape` | port a Power BI report, or refuse with reasons |
+| `tun-for-communicators` | explain Tún vocabulary for comms advisers and editors |
 
 Because they are copies, editing `skills/*/SKILL.md` in this repo does **not** reach the
 installed skill until you re-run `setup.py`. That is the intended trade: a symlink would make
@@ -197,10 +202,10 @@ running session. `setup.py --check` reports a copy that has fallen behind, and
 
 | Skill | Why | Priority | Where from |
 |---|---|---|---|
-| **`xlsx`** | Real data arrives as Excel. Reads, cleans and converts spreadsheets properly — including merged cells and the formula-vs-value trap that breaks naive conversion. | **strongly recommended** | `eksempel-office-pack` plugin |
-| `eksempel-brand` | the design system design system — the authoritative source for the Eksempel AS palette used in the template. Reach for this before inventing a colour. | recommended | marketplace |
+| **`xlsx`** | Optional extra for complex Excel cleanup beyond stdlib `.xlsx` reading (formulas/merged cells). | optional | `eksempel-office-pack` plugin |
+| `eksempel-brand` | Optional design-system reference for corporate palettes. | optional | marketplace |
 | `outlook-cli` | Sends the announcement `tun-publish` drafts, from your real mailbox. | optional | marketplace |
-| `pptx` | For when someone insists on a screenshot in a deck. Sometimes the honest answer. | optional | `eksempel-office-pack` plugin |
+| `pptx` | Optional PowerPoint helper alongside built-in `tun export-pptx`. | optional | `eksempel-office-pack` plugin |
 | `research` | Investigating a tenant or tooling question against primary sources. | optional | marketplace |
 
 Install from RAIWork's marketplace UI. Note `xlsx` and `pptx` arrive together as part of
@@ -231,14 +236,14 @@ change, not a pipeline.
 
 ## Permissions and access
 
-What en kollega needs from other people — deliberately close to nothing, which is the
+What a colleague needs from other people — deliberately close to nothing, which is the
 point of Tier 1:
 
 | Access | Needed for | Who grants it |
 |---|---|---|
-| Normal Eksempel AS M365 sign-in | everything | already have it |
+| Normal M365 sign-in (only if publishing to SharePoint/OneDrive) | publishing | already have it |
 | Write access to one SharePoint library | publishing dashboards | whoever owns the team site |
-| Read access to `example.com/tun` | cloning this repo | vedlikeholderen |
+| Access to `https://github.com/jkorsvik/tun` | cloning or downloading the ZIP | public repository |
 
 **No Power BI licence. No workspace. No Fabric capacity. No app registration. No admin
 consent. No tenant change.** If a step ever seems to need one of those, you have drifted
