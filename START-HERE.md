@@ -1,31 +1,37 @@
 # Start here
 
-Start with the task. A note you can edit, a shift plan you can pass on, a map and a
-small app can all use the same approach. A recipe describes what to build and how to
-check it. Often an ordinary HTML file is enough.
+Tún turns tables, notes and briefs into standalone offline HTML files: dashboards, slide
+decks and printable reports that anyone can open in a browser with no server or login.
+A recipe describes what to build and how to check it.
 
 [Explore the gallery (60 runnable examples)](https://jkorsvik.github.io/tun/?example=57#en) · [Norsk](https://jkorsvik.github.io/tun/?example=59#nb) · [tun.community](https://tun.community) · [Install guide](INSTALL.md) · [AI bootstrap (`llms.txt`)](llms.txt)
 
 ## Just a browser
 
-Choose **Download HTML** on any gallery example. Open the file directly in your browser,
+Start with one of the three core examples: the
+[payments dashboard](https://jkorsvik.github.io/tun/examples/03-cube-dashboard/transaksjoner.html),
+the [portable slide deck](https://jkorsvik.github.io/tun/examples/18-portable-slide-deck/maalebandet.html),
+or the [printable one-pager](https://jkorsvik.github.io/tun/examples/37-printable-onepager/ett-ark.html).
+On any gallery example, choose **Download HTML**, open the file directly in your browser,
 turn off the network and try it again. A document preview may disable editing.
-To build a register or dashboard, open [Tún Studio in English](https://jkorsvik.github.io/tun/studio-en.html)
-or [norsk](https://jkorsvik.github.io/tun/studio.html). Select **Load synthetic demo**, try
-a different layout, then choose **Download standalone HTML**. The sample has 12 rows.
 
 ## Any AI chat
 
-Copy this into the tool you already use. Replace the checklist with a task of your own.
+Copy this into the tool you already use, and paste your own data underneath:
 
-> Make an editable checklist in one HTML file. Let me add tasks, check them off and save a new
-> copy. Use plain HTML and CSS with just enough JavaScript. It must work offline. Give me
-> the file, or the complete code if you cannot attach a file.
+> Turn the table or CSV below into one self-contained HTML overview I can filter by team
+> and month. Show clear totals that add up, a chart, and the rows behind the numbers.
+> Use plain HTML, CSS, and minimal JavaScript with zero external dependencies so it works
+> offline. Give me the complete file, or the complete code if you cannot attach a file.
+
+Two other prompts that work well:
+- **Meeting notes -> decision log:** *"Turn these meeting notes into one clean offline HTML page with decisions made, owners, dates, and what is still open."*
+- **Status update -> slide deck:** *"Turn this status update into a 6-slide offline HTML presentation I can step through with arrow keys and read cleanly on a phone."*
 
 For code only, copy everything from `<!DOCTYPE html>` to `</html>` into a plain-text editor
-and save it as `list.html`. Open it in a browser. Check an item, save a copy and reopen
-that copy offline. Is it still checked? A chat can also draft the brief if it cannot generate files.
-To use the maintained builders and checks, pick a route with Python or use Studio for data files.
+and save it as `overview.html`. Open it in a browser, switch off the network, and test a filter.
+A chat can also draft the brief if it cannot generate files.
+To use the maintained builders and checks, pick a coding assistant or Python route below.
 
 ## Give your chat a recipe
 
@@ -150,8 +156,8 @@ Give me the complete HTML file and tell me to open it in a browser.
 
 This is an unverified draft for small datasets (under ~100 rows): the bot writes its own code
 (or adapts a reference from [the template catalog](templates/CATALOG.md)), not the tested Tún builders.
-For larger tables or anything you intend to publish, drop the CSV into offline **Tún Studio**
-(`tools/build_studio.py`) or use route 1 or 2 for the full toolkit and verification.
+For larger tables or anything you intend to publish, use route 1 or 2 above for the full
+toolkit and browser verification.
 
 ## Check before you share
 

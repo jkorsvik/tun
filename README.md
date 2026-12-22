@@ -1,33 +1,41 @@
 # Tún
 
-**A frameworkless framework.** What is the smallest thing that does the whole job?
-Tún is a collection of plain-text recipes, builders and checks for making documents,
-interactive tools and small apps. Often the whole result fits in one HTML file.
-The reader only needs a browser.
+**Turn spreadsheets, notes and data into one offline HTML file.**
+Tún is a collection of plain-text AI recipes, stdlib-only Python builders and browser checks.
+Give your AI assistant a table or a brief, and it produces a standalone report, dashboard or
+presentation that opens in any browser with no server, no login and no external network calls.
+Think of it as an interactive PDF shared like any ordinary file.
 
-**[Try the payments dashboard](https://jkorsvik.github.io/tun/examples/03-cube-dashboard/transaksjoner.html)**
+### What Tún is (and what it is not)
 
-Once it loads, switch off Wi-Fi and select **Oslo** and **Vipps**. Look for **79 859**
-under *Rader i utvalg* (rows selected). The 0.83 MB HTML file holds grouped totals
-from 4 million synthetic transactions. Individual payments stay out of the file.
+- **What it is:** Plain-text recipes (Agent Skills) and zero-dependency Python scripts that build self-contained, offline HTML files.
+- **What it is not:** No cloud service, no SaaS platform, no server, no login, no connection to internal systems and no data sent anywhere. Access control stays on the folder: split data into separate files per audience instead of hiding rows behind browser filters. See [`SECURITY.md`](SECURITY.md).
 
-[Explore 60 examples](https://jkorsvik.github.io/tun/?example=55#en) · [Norsk galleri](https://jkorsvik.github.io/tun/?example=59#nb) · [Start here](START-HERE.md) · [Contribute an idea or example](CONTRIBUTING.md)
+### Three things you can replace today
 
-Try rotating a [workflow in 3D](https://jkorsvik.github.io/tun/?example=55#en),
-editing a [shift plan](https://jkorsvik.github.io/tun/?example=57#en) or following a
-[milestone back to a decision](https://jkorsvik.github.io/tun/?example=59#en).
-Choose **Download HTML**, open the file in a browser and try it offline.
+- **Heavy spreadsheet -> filterable dashboard:** Try the [4M-row payments dashboard](https://jkorsvik.github.io/tun/examples/03-cube-dashboard/transaksjoner.html) or the [simple sales dashboard](https://jkorsvik.github.io/tun/examples/01-hello-dashboard/salg-dashboard.html). Once the payments dashboard loads, switch off Wi-Fi and select **Oslo** and **Vipps**. Look for **79 859** under *Rader i utvalg* (rows selected). The 0.83 MB HTML file holds grouped totals from 4 million synthetic transactions, while individual payments stay out of the file.
+- **Slide deck -> presentation that works on phones:** Try the [portable slide deck](https://jkorsvik.github.io/tun/examples/18-portable-slide-deck/maalebandet.html). One offline file with keyboard and touch navigation, plus editable 16:9 `.pptx` export.
+- **Word report -> clean, printable page:** Try the [printable one-pager](https://jkorsvik.github.io/tun/examples/37-printable-onepager/ett-ark.html). Reads cleanly in any browser and prints directly to A4 or PDF.
+
+Not sure which format fits? See **[What are you trying to show? Pick the right file](docs/33-artefact-shapes.md)**.
+
+### Don't use Tún for this
+
+- Multiple people editing the same live numbers at once (use a database or shared web app instead).
+- Hiding sensitive rows behind browser filters (split the data into separate folders per audience; anyone who opens a file can read every row inside it).
+- Features inside SharePoint's preview that try to save or print out of the sandbox (download the file and open it locally when you need export or print).
+
+[Explore 60 examples](https://jkorsvik.github.io/tun/?example=55#en) · [Norsk galleri](https://jkorsvik.github.io/tun/?example=59#nb) · [Start here](START-HERE.md) · [Security FAQ](SECURITY.md) · [Contribute an idea or example](CONTRIBUTING.md)
 
 ## Start with what you have
 
 | What you have | What to try |
 |---|---|
-| A browser | Open [Tún Studio](https://jkorsvik.github.io/tun/studio-en.html), load the sample, choose a register and download the HTML. No installation or AI needed. |
-| Any AI chat | [Copy a prompt](START-HERE.md#any-ai-chat). Describe your task and ask for the complete file. A chat can help design it even when it cannot run code. |
-| File attachments or pasted text | Add a reusable Tún recipe in [English](docs/ai-recipes/tun-chat-en.txt) or [Norwegian](docs/ai-recipes/tun-chat-nb.txt), then describe your task. |
-| Python | [Download the toolkit](INSTALL.md#get-the-toolkit) and run `python3 tools/ai_recipe.py build` or `py -3 tools/ai_recipe.py build` on Windows. |
-| A coding assistant | [Choose your AI recipe](docs/ai-recipes/README.md) or [install the skills](INSTALL.md). A tool with file and terminal access can run Tún builders and checks. |
-| A folder, database or API | Explore a [connected folder](https://jkorsvik.github.io/tun/?example=60#en) or run the [local decision log](examples/56-functional-app/README.md) and export a snapshot. |
+| Just a browser | Open the [gallery](https://jkorsvik.github.io/tun/?example=55#en), choose **Download HTML**, switch off Wi-Fi and open the file from your folder to test it offline. |
+| Any AI chat | [Copy a starter prompt](START-HERE.md#any-ai-chat) or attach a Tún recipe in [English](docs/ai-recipes/tun-chat-en.txt) or [Norwegian](docs/ai-recipes/tun-chat-nb.txt), then describe your task. |
+| A coding assistant | [Install the skills](INSTALL.md) or [choose your AI recipe](docs/ai-recipes/README.md). A tool with file and terminal access runs the tested builders and browser checks locally. |
+| Python | [Download the toolkit](INSTALL.md#get-the-toolkit) and run `python3 tools/ai_recipe.py build` (`py -3 tools/ai_recipe.py build` on Windows). |
+| A folder or local data | Explore a [connected folder](https://jkorsvik.github.io/tun/?example=60#en) or the [local decision log](examples/56-functional-app/README.md) and export a snapshot. |
 
 ## The idea in one paragraph
 
@@ -136,23 +144,18 @@ licence to open.
 
 ---
 
-## The awkward fact we had to design around
+## How SharePoint actually handles HTML
 
-SharePoint and OneDrive **will not render your HTML as a web page.** Every file comes
-back with `Content-Disposition: attachment`. Renaming it to `.aspx` gets the MIME type
-downgraded to `application/octet-stream`. Anonymous embed links are blocked. The
-`/preview` endpoint returns SharePoint's own viewer chrome with a Download button, not
-your page.
+In the measured tenant ([`docs/01-tenant-constraints.md`](docs/01-tenant-constraints.md)), two behaviours matter (policies and preview support vary by organization):
 
-All of this was **measured against the live Eksempel AS tenant**, not read in a doc. Microsoft's
-documentation was materially incomplete on the two facts that mattered most.
-See **[`docs/01-tenant-constraints.md`](docs/01-tenant-constraints.md)** for the full
-header dumps.
+- **Inline preview works (row 28):** Opening an `.html` file in SharePoint's file preview ("hurtigvisning") **renders the page and runs JavaScript** inside a sandboxed `blob:` iframe (`sandbox="allow-scripts"`). What it blocks is leaving that frame: export/download buttons, `window.print()`, `allow-same-origin`, and `#hash`/`:target` navigation (rows 24 to 26 also note that literal `<script` text in comments breaks preview execution and `position: sticky`/`fixed` overlap on scroll).
+- **Direct file URLs download instead of rendering (row 1):** Requesting the raw file URL returns `Content-Disposition: attachment` (and `.aspx` is downgraded to `application/octet-stream`). That is a deliberate XSS control, and Tún never tries to bypass it.
 
 The reframe that makes it work:
 
 > **The download is not a failure. It is the delivery mechanism.**
-> SharePoint is a permissioned document CDN, not a web server.
+> SharePoint's preview is great for reading and filtering. When a reader wants to print,
+> export, or keep an offline copy, they download the file and open it in their browser.
 
 For larger datasets, Tún groups the rows into a **dense OLAP cube** and embeds it
 in the HTML file. The browser unpacks it with `DecompressionStream`. In the
