@@ -91,12 +91,12 @@ Lead with the payoff, not the mechanism:
 
 ## Set the SharePoint expectation early
 
-Be accurate about how SharePoint handles HTML (measured in `docs/01-tenant-constraints.md`, rows 1 and 28):
+Be accurate about how SharePoint handled HTML in the measured tenant (`docs/01-tenant-constraints.md`, rows 1 and 28; behaviour can vary by tenant policy):
 
-> "SharePoint's inline preview opens and runs the file right in the browser (inside a
-> sandboxed frame). If you need to print, export CSV, or save a new copy, click Download
-> and open the file locally. Direct links to the raw file also download it (`Content-Disposition:
-> attachment`), which is a security rule we respect and never bypass."
+> "In our measured SharePoint tenant, inline preview opens and runs the file right in the
+> browser (inside a sandboxed frame). If you need to print, export CSV, or save a new copy,
+> click Download and open the file locally. Direct links to the raw file download it
+> (`Content-Disposition: attachment`), which is a security rule we respect and never bypass."
 
 ## Say the limits before they hit them
 
@@ -139,6 +139,7 @@ and is currently either stuck behind licences or flattened into a screenshot.*
 - Full reasoning: `docs/00-vision.md`. Tiers and their costs: `docs/02-architecture.md`.
   Measured tenant behaviour: `docs/01-tenant-constraints.md`.
 - If asked "why do direct links download instead of hosting on the SharePoint origin":
-  the answer is measured, not theoretical. Direct URLs send `Content-Disposition: attachment`
-  and `.aspx` gets its MIME type downgraded (rows 1 and 2). Inline preview runs the file
-  inside a sandboxed `blob:` iframe (row 28).
+  in the measured tenant (`docs/01-tenant-constraints.md`, rows 1, 2 and 28), this is
+  observed behaviour, not theory. Direct URLs return `Content-Disposition: attachment`
+  and `.aspx` gets its MIME type downgraded, while inline preview runs the file inside a
+  sandboxed `blob:` iframe.

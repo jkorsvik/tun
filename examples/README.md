@@ -12,7 +12,7 @@ real everyday outputs first, start with these seven:
 - **Filterable dashboard from a spreadsheet:** [01-hello-dashboard](01-hello-dashboard/) (one CSV, filters, charts, sortable table, provenance)
 - **Millions of rows, still one small file:** [03-cube-dashboard](03-cube-dashboard/) (4M synthetic rows grouped into 0.83 MB, exact totals)
 - **Presentation that works on phones:** [18-portable-slide-deck](18-portable-slide-deck/) (offline deck with keyboard/touch controls and `.pptx` export)
-- **Survey results without leaking small groups:** [27-survey-board](27-survey-board/) (built-in k-anonymity floor, stacked distributions)
+- **Survey results with small-group display suppression:** [27-survey-board](27-survey-board/) (stacked distributions; hides small-group counts in the display while response rows stay inside the file, so share only with the intended audience)
 - **Searchable, sortable list of records:** [32-rows-register](32-rows-register/) (no chart needed, just the rows)
 - **Two periods side by side:** [33-comparison](33-comparison/) (what changed, plus what is new or gone)
 - **One A4 sheet to print or send as PDF:** [37-printable-onepager](37-printable-onepager/) (verified to stay on exactly one page)

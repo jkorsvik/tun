@@ -31,7 +31,7 @@ Not sure which format fits? See **[What are you trying to show? Pick the right f
 
 | What you have | What to try |
 |---|---|
-| Just a browser | Open any example above, choose **Download HTML**, switch off Wi-Fi and open the file from your folder to test it offline. |
+| Just a browser | Open the [gallery](https://jkorsvik.github.io/tun/?example=55#en), choose **Download HTML**, switch off Wi-Fi and open the file from your folder to test it offline. |
 | Any AI chat | [Copy a starter prompt](START-HERE.md#any-ai-chat) or attach a Tún recipe in [English](docs/ai-recipes/tun-chat-en.txt) or [Norwegian](docs/ai-recipes/tun-chat-nb.txt), then describe your task. |
 | A coding assistant | [Install the skills](INSTALL.md) or [choose your AI recipe](docs/ai-recipes/README.md). A tool with file and terminal access runs the tested builders and browser checks locally. |
 | Python | [Download the toolkit](INSTALL.md#get-the-toolkit) and run `python3 tools/ai_recipe.py build` (`py -3 tools/ai_recipe.py build` on Windows). |
@@ -146,10 +146,10 @@ licence to open.
 
 ## How SharePoint actually handles HTML
 
-Two measured behaviours matter ([`docs/01-tenant-constraints.md`](docs/01-tenant-constraints.md)):
+In the measured tenant ([`docs/01-tenant-constraints.md`](docs/01-tenant-constraints.md)), two behaviours matter (policies and preview support vary by organization):
 
 - **Inline preview works (row 28):** Opening an `.html` file in SharePoint's file preview ("hurtigvisning") **renders the page and runs JavaScript** inside a sandboxed `blob:` iframe (`sandbox="allow-scripts"`). What it blocks is leaving that frame: export/download buttons, `window.print()`, `allow-same-origin`, and `#hash`/`:target` navigation (rows 24 to 26 also note that literal `<script` text in comments breaks preview execution and `position: sticky`/`fixed` overlap on scroll).
-- **Direct file URLs always download (row 1):** Requesting the raw file URL returns `Content-Disposition: attachment` (and `.aspx` is downgraded to `application/octet-stream`). That is a deliberate XSS control, and Tún never tries to bypass it.
+- **Direct file URLs download instead of rendering (row 1):** Requesting the raw file URL returns `Content-Disposition: attachment` (and `.aspx` is downgraded to `application/octet-stream`). That is a deliberate XSS control, and Tún never tries to bypass it.
 
 The reframe that makes it work:
 
