@@ -17,15 +17,20 @@ turn off the network and try it again. A document preview may disable editing.
 
 ## Any AI chat
 
-Copy this into the tool you already use. Replace the checklist with a task of your own.
+Copy this into the tool you already use, and paste your own data underneath:
 
-> Make an editable checklist in one HTML file. Let me add tasks, check them off and save a new
-> copy. Use plain HTML and CSS with just enough JavaScript. It must work offline. Give me
-> the file, or the complete code if you cannot attach a file.
+> Turn the table or CSV below into one self-contained HTML overview I can filter by team
+> and month. Show clear totals that add up, a chart, and the rows behind the numbers.
+> Use plain HTML, CSS, and minimal JavaScript with zero external dependencies so it works
+> offline. Give me the complete file, or the complete code if you cannot attach a file.
+
+Two other prompts that work well:
+- **Meeting notes -> decision log:** *"Turn these meeting notes into one clean offline HTML page with decisions made, owners, dates, and what is still open."*
+- **Status update -> slide deck:** *"Turn this status update into a 6-slide offline HTML presentation I can step through with arrow keys and read cleanly on a phone."*
 
 For code only, copy everything from `<!DOCTYPE html>` to `</html>` into a plain-text editor
-and save it as `list.html`. Open it in a browser. Check an item, save a copy and reopen
-that copy offline. Is it still checked? A chat can also draft the brief if it cannot generate files.
+and save it as `overview.html`. Open it in a browser, switch off the network, and test a filter.
+A chat can also draft the brief if it cannot generate files.
 To use the maintained builders and checks, pick a coding assistant or Python route below.
 
 ## Give your chat a recipe

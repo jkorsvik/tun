@@ -4,8 +4,23 @@ Every directory here is a working artefact with the command that made it. Nothin
 in this folder is a mock-up: if a file is here, it was built by a builder in
 `tools/` and opened in a browser.
 
-The numbering is chronological, not a curriculum. Read the "proves" column, pick
-the claim you need to believe, and rebuild that one.
+The full table below is chronological, not a curriculum. If you just want to see the
+real everyday outputs first, start with these seven:
+
+## Start here (the ones people actually use)
+
+- **Filterable dashboard from a spreadsheet:** [01-hello-dashboard](01-hello-dashboard/) (one CSV, filters, charts, sortable table, provenance)
+- **Millions of rows, still one small file:** [03-cube-dashboard](03-cube-dashboard/) (4M synthetic rows grouped into 0.83 MB, exact totals)
+- **Presentation that works on phones:** [18-portable-slide-deck](18-portable-slide-deck/) (offline deck with keyboard/touch controls and `.pptx` export)
+- **Survey results without leaking small groups:** [27-survey-board](27-survey-board/) (built-in k-anonymity floor, stacked distributions)
+- **Searchable, sortable list of records:** [32-rows-register](32-rows-register/) (no chart needed, just the rows)
+- **Two periods side by side:** [33-comparison](33-comparison/) (what changed, plus what is new or gone)
+- **One A4 sheet to print or send as PDF:** [37-printable-onepager](37-printable-onepager/) (verified to stay on exactly one page)
+
+## Full chronological index
+
+Everything else is either a specialized chart shape, a workflow pattern, or an isolated
+proof/experiment.
 
 | # | Proves | Rebuild |
 |---|---|---|

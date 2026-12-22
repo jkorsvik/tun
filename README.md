@@ -17,6 +17,14 @@ Think of it as an interactive PDF shared like any ordinary file.
 - **Slide deck -> presentation that works on phones:** Try the [portable slide deck](https://jkorsvik.github.io/tun/examples/18-portable-slide-deck/maalebandet.html). One offline file with keyboard and touch navigation, plus editable 16:9 `.pptx` export.
 - **Word report -> clean, printable page:** Try the [printable one-pager](https://jkorsvik.github.io/tun/examples/37-printable-onepager/ett-ark.html). Reads cleanly in any browser and prints directly to A4 or PDF.
 
+Not sure which format fits? See **[What are you trying to show? Pick the right file](docs/33-artefact-shapes.md)**.
+
+### Don't use Tún for this
+
+- Multiple people editing the same live numbers at once (use a database or shared web app instead).
+- Hiding sensitive rows behind browser filters (split the data into separate folders per audience; anyone who opens a file can read every row inside it).
+- Features inside SharePoint's preview that try to save or print out of the sandbox (download the file and open it locally when you need export or print).
+
 [Explore 60 examples](https://jkorsvik.github.io/tun/?example=55#en) · [Norsk galleri](https://jkorsvik.github.io/tun/?example=59#nb) · [Start here](START-HERE.md) · [Security FAQ](SECURITY.md) · [Contribute an idea or example](CONTRIBUTING.md)
 
 ## Start with what you have
@@ -136,23 +144,18 @@ licence to open.
 
 ---
 
-## The awkward fact we had to design around
+## How SharePoint actually handles HTML
 
-SharePoint and OneDrive **will not render your HTML as a web page.** Every file comes
-back with `Content-Disposition: attachment`. Renaming it to `.aspx` gets the MIME type
-downgraded to `application/octet-stream`. Anonymous embed links are blocked. The
-`/preview` endpoint returns SharePoint's own viewer chrome with a Download button, not
-your page.
+Two measured behaviours matter ([`docs/01-tenant-constraints.md`](docs/01-tenant-constraints.md)):
 
-All of this was **measured against the live Eksempel AS tenant**, not read in a doc. Microsoft's
-documentation was materially incomplete on the two facts that mattered most.
-See **[`docs/01-tenant-constraints.md`](docs/01-tenant-constraints.md)** for the full
-header dumps.
+- **Inline preview works (row 28):** Opening an `.html` file in SharePoint's file preview ("hurtigvisning") **renders the page and runs JavaScript** inside a sandboxed `blob:` iframe (`sandbox="allow-scripts"`). What it blocks is leaving that frame: export/download buttons, `window.print()`, `allow-same-origin`, and `#hash`/`:target` navigation (rows 24 to 26 also note that literal `<script` text in comments breaks preview execution and `position: sticky`/`fixed` overlap on scroll).
+- **Direct file URLs always download (row 1):** Requesting the raw file URL returns `Content-Disposition: attachment` (and `.aspx` is downgraded to `application/octet-stream`). That is a deliberate XSS control, and Tún never tries to bypass it.
 
 The reframe that makes it work:
 
 > **The download is not a failure. It is the delivery mechanism.**
-> SharePoint is a permissioned document CDN, not a web server.
+> SharePoint's preview is great for reading and filtering. When a reader wants to print,
+> export, or keep an offline copy, they download the file and open it in their browser.
 
 For larger datasets, Tún groups the rows into a **dense OLAP cube** and embeds it
 in the HTML file. The browser unpacks it with `DecompressionStream`. In the

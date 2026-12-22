@@ -21,22 +21,17 @@ started.
 
 Give a short, warm introduction in their language:
 
-1. **The idea in two sentences:** Tún turns a CSV, spreadsheet or query extract into **one
+1. **The idea in two sentences:** Tún turns a CSV, spreadsheet or notes into **one
    self-contained HTML file** with interactive charts, filters, sortable tables and
-   provenance. Drop it in SharePoint, OneDrive or Teams (or attach it to an email) — anyone
-   who can open the folder opens it in their browser, offline too, with no Power BI licence,
-   no workspace and nothing to install.
-2. **The verbs you can invoke from any folder** (as `/tun-...` or in plain words):
-   - **`tun-new`** — *build* a dashboard, scorecard, register, sparkline register, interval chart, dumbbell, county map, survey board, timeline, printable briefing pack, slide deck (with editable `.pptx` via `tun export-pptx`), connected folder workspace, or any of the 35 shapes from a file
-   - **`tun-data`** — *refresh* an existing artefact in place (one-off, live `--watch`, OS `--emit-schedule`, or drag-and-drop), compare builds (`tun diff`), and maintain `tun.json` manifests
-   - **`tun-verify`** — *prove* a file in a real browser (including `--cvd` colour-vision simulation and `tun manifest --check`) and inspect its screenshot before sharing
-   - **`tun-publish`** — *share* via SharePoint, OneDrive or Atlassian Artifacts, generate a 1200×630 preview card (`tun preview-card`), and draft the message
-   - **`tun-process`** — *map* how work flows across people or teams as a swimlane HTML file
-   - **`tun-review`** — *collect & read back* row-level comments from recipients with no server
-   - **`tun-host`** — *decide* between a portable file, a static web host, or a real backend
-   - **`tun-powerbi-escape`** — *move* a report stuck behind licences into a portable file
-   - **`tun-for-communicators`** — *translate* technical terms into plain communications language
-   - **`tun-feedback`** — *log* what worked or broke locally, or prepare a GitHub issue
+   provenance. Drop it in SharePoint, OneDrive or Teams (or attach it to an email): anyone
+   who can open the folder can open it in their browser, offline too, with no licence and
+   nothing to install.
+2. **Start with one of three choices** (in plain words or as `/tun-...`):
+   - **Build a file from data or notes** (`tun-new`): dashboard, slide deck, survey board, register, comparison, printable one-pager, or any of the other shapes.
+   - **Refresh an existing file** (`tun-data`): swap in new data in place, compare builds (`tun diff`), or keep a `tun.json` manifest current.
+   - **Check if a file is safe to share** (`tun-verify`): open it in a real browser, check accessibility/layout, and review the screenshot before sharing.
+
+   *Other verbs exist when you ask for them: `tun-publish` (sharing + preview card), `tun-process` (swimlane diagram), `tun-review` (row comments with no server), `tun-host` (file vs static host vs backend), `tun-powerbi-escape`, `tun-for-communicators`, and `tun-feedback`.*
 3. **The one rule to know up front:** the **folder** is the access control, not a browser
    filter. Everyone who can open the file can read every row inside it; when audiences differ,
    Tún splits the data first and builds one file per folder.
@@ -94,14 +89,14 @@ Lead with the payoff, not the mechanism:
 > The trade-off: the numbers are a snapshot from when we build it. Refreshing means
 > rebuilding, which I can do any time you ask."
 
-## Set the download expectation early
+## Set the SharePoint expectation early
 
-This surprises everyone, so get ahead of it:
+Be accurate about how SharePoint handles HTML (measured in `docs/01-tenant-constraints.md`, rows 1 and 28):
 
-> "One quirk: SharePoint always *downloads* HTML files rather than showing them in the
-> page — that's a security rule we can't change and shouldn't try to. So clicking the
-> link downloads the file and it opens in the browser. It's also why it keeps working
-> offline afterwards."
+> "SharePoint's inline preview opens and runs the file right in the browser (inside a
+> sandboxed frame). If you need to print, export CSV, or save a new copy, click Download
+> and open the file locally. Direct links to the raw file also download it (`Content-Disposition:
+> attachment`), which is a security rule we respect and never bypass."
 
 ## Say the limits before they hit them
 
@@ -116,13 +111,13 @@ surprised. Each one is cheap to hear up front and expensive to discover late.
   there is no API, no refresh button that can work.
 - **Everything in one file is readable by anyone who can open it.** Never rely on a browser
   filter to hide rows. When different groups need different rows, split first with
-  `python3 tools/tun.py split --data <file> --by <col> --out <dir>` (`py -3` on Windows, or
-  Studio's *Split by audience* ZIP) so each audience gets its own permissioned folder; use
-  Power BI only when you need dynamic row-level security over hundreds of individual users.
-- **Download, not preview, is the normal path** on SharePoint and OneDrive. Expect the
-  browser to save the file rather than render it, and say so before you send the link.
-  Atlassian Artifacts is the exception: it shows the file in the browser
-  (`docs/29-atlassian-artifacts.md`).
+  `python3 tools/tun.py split --data <file> --by <col> --out <dir>` (`py -3` on Windows)
+  so each audience gets its own permissioned folder; use Power BI only when you need
+  dynamic row-level security over hundreds of individual users.
+- **Nothing can leave SharePoint's preview sandbox.** Downloads, exports, and print buttons
+  are blocked inside the preview frame (row 28), so tell readers to download the file and
+  open it locally when they need those actions. Atlassian Artifacts is an alternative when
+  you want a link that opens outside SharePoint (`docs/29-atlassian-artifacts.md`).
 
 ## If they are comparing against Power BI
 
@@ -135,7 +130,7 @@ version-controlled like a document, minutes not weeks.
 warehouse, alerts and subscriptions, certified datasets and lineage, paginated print
 reports.
 
-The honest framing: *this is not a Power BI replacement for everything — it's for the
+The honest framing: *this is not a Power BI replacement for everything: it is for the
 large amount of reporting that only ever needed to be a shareable, explorable snapshot,
 and is currently either stuck behind licences or flattened into a screenshot.*
 
@@ -143,6 +138,7 @@ and is currently either stuck behind licences or flattened into a screenshot.*
 
 - Full reasoning: `docs/00-vision.md`. Tiers and their costs: `docs/02-architecture.md`.
   Measured tenant behaviour: `docs/01-tenant-constraints.md`.
-- If asked "why can't we just host the HTML in SharePoint" — the answer is measured, not
-  theoretical: every file comes back `Content-Disposition: attachment`, and `.aspx` gets
-  its MIME type downgraded. Both were tested. Constraints doc, rows 1 and 2.
+- If asked "why do direct links download instead of hosting on the SharePoint origin":
+  the answer is measured, not theoretical. Direct URLs send `Content-Disposition: attachment`
+  and `.aspx` gets its MIME type downgraded (rows 1 and 2). Inline preview runs the file
+  inside a sandboxed `blob:` iframe (row 28).
