@@ -859,6 +859,8 @@ def inspect_repo(root: pathlib.Path, expected_version: str | None = None) -> dic
                 rel = file_path.relative_to(root).as_posix()
                 if size >= MAX_SKILL_MD_BYTES:
                     errors.append(f"{rel}: size is {size} bytes, must be < {MAX_SKILL_MD_BYTES} bytes")
+                elif size >= MAX_SKILL_MD_BYTES - 2_500:
+                    print(f"warning: {rel} is {size:,} bytes ({MAX_SKILL_MD_BYTES - size:,} B headroom under {MAX_SKILL_MD_BYTES:,} B Copilot cap)", file=sys.stderr)
 
         user_dirs, dev_dirs = discover_skill_dirs(root)
         user_dir_set = {d for d in user_dirs if is_skill_dir(d) and not _has_symlink_component(d, root)}

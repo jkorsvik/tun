@@ -518,6 +518,8 @@ def verifier_commands(
 
     if not no_a11y:
         cmds.append([sys.executable, str(TOOLS_DIR / "verify_a11y.py"), str(html_file), *eng_args])
+    if kind in ("dashboard", "cube", "register", "comparison", "survey"):
+        cmds.append([sys.executable, str(TOOLS_DIR / "verify_nojs_fallback.py"), str(html_file), *eng_args])
     return cmds
 
 

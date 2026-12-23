@@ -45,7 +45,8 @@ CLEAN = """<!doctype html>
 RULES = ("lang", "title", "heading", "control-name", "img-name", "svg-name",
          "contrast", "duplicate-id", "tabindex", "aria-hidden-focusable")
 RULE_MAP = {"heading-levels": "heading", "label-gone": "control-name",
-            "contrast-brand": "contrast", "contrast-select": "contrast"}
+            "contrast-brand": "contrast", "contrast-select": "contrast",
+            "svg-text-contrast": "contrast"}
 
 
 CVD_EXAMPLES = (
@@ -86,6 +87,10 @@ def main() -> int:
             "control-name": CLEAN.replace('<button class="btn">Oppdater</button>', '<button class="btn"></button>'),
             "label-gone": CLEAN.replace('<label for="region">Region</label>', ""),
             "svg-name": CLEAN.replace(' role="img" aria-label="Søylediagram"', ""),
+            "svg-text-contrast": CLEAN.replace(
+                '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+                '<text x="10" y="25" font-size="14" fill="#cccccc">Lav kontrast</text>',
+            ),
             "contrast": CLEAN.replace("color:#10161a", "color:#bbbbbb"),
             "contrast-brand": CLEAN.replace('class="btn">Oppdater', 'class="btn" style="background:#ffffff;color:#ffffff">Oppdater'),
             "contrast-select": CLEAN.replace(
@@ -109,6 +114,23 @@ def main() -> int:
             "h1 { font-size:24px; }\n  .tint { background:rgba(0,52,62,.07); padding:8px; }",
         ).replace("<h2>Tabell</h2>", '<h2 class="tint">Tabell</h2>')
         s.eq("a 7% tint behind dark text is not a contrast finding", run_check(tinted, tmp, "tinted.html")[0], 0)
+
+        svg_white_on_blue = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>'
+            '<text x="60" y="25" text-anchor="middle" font-size="14" fill="#ffffff">Hvit</text>',
+        )
+        s.eq("white SVG text over dark #2F5D9E rect passes contrast",
+             run_check(svg_white_on_blue, tmp, "svg-white-blue.html")[0], 0)
+
+        svg_dark_on_navy = CLEAN.replace(
+            '<rect width="120" height="40" fill="#2F5D9E"></rect>',
+            '<rect width="120" height="40" fill="#1B2A4A"></rect>'
+            '<text x="60" y="25" text-anchor="middle" font-size="14" fill="#10161a">Mørk</text>',
+        )
+        dn_code, dn_out = run_check(svg_dark_on_navy, tmp, "svg-dark-navy.html")
+        s.eq("dark SVG text over dark #1B2A4A rect exits 1", dn_code, 1)
+        s.eq("dark SVG text over dark #1B2A4A rect reported under 'contrast'", "contrast" in dn_out, True)
 
         icon = '<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"></circle></svg>'
         hidden = CLEAN.replace(

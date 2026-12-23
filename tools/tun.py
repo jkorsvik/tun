@@ -738,17 +738,21 @@ def cmd_build(argv: list[str]) -> int:
         return 2
 
     forwarded, theme_arg, out_arg = _extract_theme_and_out(argv[1:])
+    if theme_arg:
+        theme_path = pathlib.Path(theme_arg)
+        if not theme_path.is_file():
+            tun_core.die(f"{theme_path}: theme file not found")
+        import theme  # noqa: E402
+        theme.load_theme(theme_path)
+
     proc = subprocess.run([sys.executable, str(builder), *forwarded])
     if proc.returncode != 0:
         return proc.returncode
 
     if theme_arg and out_arg:
         out_path = pathlib.Path(out_arg)
-        theme_path = pathlib.Path(theme_arg)
-        if not theme_path.is_file():
-            tun_core.die(f"{theme_path}: theme file not found")
         if out_path.is_file():
-            tun_split.apply_theme(out_path, theme_path)
+            tun_split.apply_theme(out_path, pathlib.Path(theme_arg))
     return 0
 
 
@@ -930,11 +934,8 @@ def cmd_verify(argv: list[str]) -> int:
 
 
 def cmd_compose(argv: list[str]) -> int:
-    composer = TOOLS_DIR / "build_workbook.py"
-    if not composer.is_file():
-        tun_core.die(f"{composer}: workbook builder not found")
-    proc = subprocess.run([sys.executable, str(composer), *argv])
-    return proc.returncode
+    import build_workbook  # noqa: E402
+    return build_workbook.main(argv, prog="tun.py compose")
 
 
 def _run_auto_index(
@@ -1291,7 +1292,7 @@ def cmd_split(argv: list[str]) -> int:
 
 def cmd_export_pptx(argv: list[str]) -> int:
     """Export a Tún HTML slide deck to an editable 16:9 PowerPoint (.pptx) file."""
-    return export_pptx.main(argv)
+    return export_pptx.main(argv, prog="tun.py export-pptx")
 
 
 def cmd_refresh(argv: list[str]) -> int:
@@ -1363,17 +1364,17 @@ def cmd_refresh(argv: list[str]) -> int:
 
 def cmd_diff(argv: list[str]) -> int:
     """Compare two builds of a Tún HTML artefact and report what changed."""
-    return tun_diff.main(argv)
+    return tun_diff.main(argv, prog="tun.py diff")
 
 
 def cmd_manifest(argv: list[str]) -> int:
     """Write or verify a SHA-256 sidecar manifest (tun.json) beside built artefacts."""
-    return tun_manifest.main(argv)
+    return tun_manifest.main(argv, prog="tun.py manifest")
 
 
 def cmd_preview_card(argv: list[str]) -> int:
     """Generate a 1200x630 social/link preview card (.svg or .png) from a built Tún artefact."""
-    return build_preview_card.main(argv)
+    return build_preview_card.main(argv, prog="tun.py preview-card")
 
 
 def _usage() -> str:

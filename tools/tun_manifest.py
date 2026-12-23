@@ -386,8 +386,8 @@ def load_verified_entries(folder: pathlib.Path) -> dict[str, dict[str, Any]]:
     return verified
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
+    ap = argparse.ArgumentParser(prog=prog, description=__doc__.splitlines()[0])
     ap.add_argument("target", type=pathlib.Path, help="an .html artefact, a folder of artefacts, or a tun.json file")
     ap.add_argument("--out", type=pathlib.Path, default=None, help="manifest path (default: <dir>/tun.json)")
     ap.add_argument("--check", action="store_true", help="verify an existing manifest against files on disk")

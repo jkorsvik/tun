@@ -214,7 +214,7 @@ def main() -> int:
         "default ./skills/ root holds every user-facing tun-* skill for Claude Code / Codex auto-discovery")
 
     for rel in ("templates/nocode/dashboard-nb.html", "templates/nocode/dashboard-en.html",
-                "templates/nocode/register-nb.html"):
+                "templates/nocode/register-nb.html", "templates/nocode/register-en.html"):
         sp = ROOT / rel
         chk(sp.is_file(), f"no-code shell exists: {rel}")
         if sp.is_file():

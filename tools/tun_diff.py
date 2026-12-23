@@ -2016,8 +2016,9 @@ def write_diff_html(
 # CLI entrypoint
 # ---------------------------------------------------------------------------
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, prog: str | None = None) -> int:
     ap = argparse.ArgumentParser(
+        prog=prog,
         description="Compare two builds of a Tún HTML artefact and report what changed."
     )
     ap.add_argument("old", type=pathlib.Path, help="earlier Tún .html artefact")

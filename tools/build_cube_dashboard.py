@@ -27,14 +27,14 @@ _BUCKET_MEMO: dict[tuple, str] = {}
 _DATE_FMTS = ("%Y-%m-%d", "%d.%m.%Y", "%Y/%m/%d", "%d/%m/%Y", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S")
 
 
-def bucket_time(raw, grain: str) -> str:
+def bucket_time(raw, grain: str, unknown_label: str = "(ukjent)") -> str:
     """Normalise a date-ish value to a sortable bucket label (memoised)."""
-    key = (raw, grain)
+    key = (raw, grain, unknown_label)
     if key in _BUCKET_MEMO:
         return _BUCKET_MEMO[key]
     s = str(raw or "").strip()
     if not s:
-        out = "(ukjent)"
+        out = unknown_label
     else:
         d = None
         for fmt in _DATE_FMTS:
@@ -72,10 +72,13 @@ class Measure:
 
 
 def build_cube_table(header: list[str], raw_rows: list[list], dim_fields: list[str],
-                     time_field: str | None, grain: str, measures: list[Measure], max_cells: int):
+                     time_field: str | None, grain: str, measures: list[Measure], max_cells: int,
+                     lang: str = "nb"):
     dims = list(dim_fields) + ([time_field] if time_field else [])
     if not dims:
         die("need at least one --dims entry or a --time field")
+    empty_label = "(empty)" if lang == "en" else "(tom)"
+    unknown_label = "(unknown)" if lang == "en" else "(ukjent)"
     col_ix = {name: i for i, name in enumerate(header)}
     dim_ix = [col_ix[d] for d in dims]
     time_pos, n_meas = (len(dim_fields) if time_field else -1), len(measures)
@@ -83,7 +86,8 @@ def build_cube_table(header: list[str], raw_rows: list[list], dim_fields: list[s
     count_ix = [m_i for m_i, m in enumerate(measures) if m.agg == "count"]
 
     raw_groups: dict[tuple, list] = {}
-    get_group, num_parse = raw_groups.get, to_number
+    get_group, num_parse, parse_strict = raw_groups.get, to_number, tun_core.to_number
+    skipped_rows = 0
     for r in raw_rows:
         n_r = len(r)
         coord = tuple(r[ix] if ix < n_r else "" for ix in dim_ix)
@@ -93,6 +97,7 @@ def build_cube_table(header: list[str], raw_rows: list[list], dim_fields: list[s
         slot[0] += 1
         for m_i in count_ix:
             slot[m_i + 1] += 1.0
+        row_bad = False
         for m_i, c_i in sum_ix:
             v = r[c_i] if c_i < n_r else ""
             if type(v) is str and v and "," not in v and " " not in v and "\u00a0" not in v and not v.endswith("%"):
@@ -101,12 +106,20 @@ def build_cube_table(header: list[str], raw_rows: list[list], dim_fields: list[s
                     continue
                 except ValueError:
                     pass
+            if v is not None and not (type(v) is str and not v.strip()) and parse_strict(v) is None:
+                row_bad = True
             slot[m_i + 1] += num_parse(v)
+        if row_bad:
+            skipped_rows += 1
 
     norm_groups: list[tuple[tuple[str, ...], list]] = []
     seen: list[set[str]] = [set() for _ in dims]
     for coord, slot in raw_groups.items():
-        norm = tuple(bucket_time(v, grain) if k == time_pos else str(v or "(tom)") for k, v in enumerate(coord))
+        norm = tuple(
+            bucket_time(v, grain, unknown_label) if k == time_pos
+            else (empty_label if (v is None or v == "") else str(v))
+            for k, v in enumerate(coord)
+        )
         for k, val in enumerate(norm):
             seen[k].add(val)
         norm_groups.append((norm, slot))
@@ -157,14 +170,14 @@ def build_cube_table(header: list[str], raw_rows: list[list], dim_fields: list[s
     return {
         "dims": dims, "shape": shape, "labels": labels, "n": n_cells,
         "measures": [{"field": m.field, "agg": m.agg, "unit": m.unit, "scale": m.scale, "dtype": m.dtype} for m in measures],
-        "time_dim": time_field or None, "source_rows": len(raw_rows), "skipped_rows": 0,
+        "time_dim": time_field or None, "source_rows": len(raw_rows), "skipped_rows": skipped_rows,
         "density": round(density, 4), "raw_bytes": len(payload),
     }, bytes(payload)
 
 
-def build_cube(rows, dim_fields, time_field, grain, measures, max_cells):
+def build_cube(rows, dim_fields, time_field, grain, measures, max_cells, lang: str = "nb"):
     hdr = list(rows[0].keys()) if rows else []
-    return build_cube_table(hdr, [[r.get(c, "") for c in hdr] for r in rows], dim_fields, time_field, grain, measures, max_cells)
+    return build_cube_table(hdr, [[r.get(c, "") for c in hdr] for r in rows], dim_fields, time_field, grain, measures, max_cells, lang=lang)
 
 
 def deterministic_gzip(data: bytes) -> bytes:
@@ -207,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
         if m.agg == "sum" and m.field not in have:
             die(f"measure column {m.field!r} not in {args.data.name}")
 
-    meta, payload = build_cube_table(header, raw_rows, dim_fields, args.time or None, args.time_grain, measures, args.max_cells)
+    meta, payload = build_cube_table(header, raw_rows, dim_fields, args.time or None, args.time_grain, measures, args.max_cells, lang=args.lang)
     gz = deterministic_gzip(payload)
     b64 = base64.b64encode(gz).decode("ascii")
     meta.update(title=args.title, built=build_stamp.naive(), requested_by=args.requested_by, source=args.source or args.data.name)

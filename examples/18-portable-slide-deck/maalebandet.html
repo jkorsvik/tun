@@ -43,7 +43,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;background:var(--ink)}
 body{font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 
 main{position:relative;height:100vh;height:100dvh;width:100vw}
-.slide{position:absolute;inset:0;padding:7vh 6vw 10vh 14vw;background:var(--paper);
+.slide{position:absolute;inset:0;padding:7vh 6vw 10vh max(14vw,205px);background:var(--paper);
   opacity:0;transform:translateX(3%);pointer-events:none;
   transition:opacity .45s ease,transform .45s ease;
   display:flex;flex-direction:column;justify-content:center;overflow:hidden}
@@ -100,7 +100,8 @@ body.on-dark #controls{background:rgba(0,34,41,.88);border-color:rgba(247,245,24
   display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--ink);
   font:600 12px/1 var(--body);letter-spacing:.02em;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body.on-dark .control-btn{color:var(--paper)}
-.control-btn:hover,.control-btn:focus-visible{background:rgba(0,114,114,.13);outline:none}
+.control-btn:hover{background:rgba(0,114,114,.13)}
+.control-btn:focus-visible{background:rgba(0,114,114,.13);outline:2px solid currentColor;outline-offset:2px}
 .control-btn:active{transform:scale(.96)}
 .control-btn[disabled]{opacity:.28;cursor:default;transform:none}
 .control-icon{font-size:20px;line-height:1}
@@ -200,7 +201,7 @@ ol.ask li{padding:1.9vh 0;border-top:1px solid rgba(247,245,240,.16);
 ol.ask li span.n{color:var(--accent);font-family:var(--display);flex:none;min-width:1.6ch}
 
 @media(max-width:1400px){
-  .slide{padding:6vh 5vw 11vh 17.5vw}
+  .slide{padding:6vh 5vw 11vh max(17.5vw,205px)}
   .tiles{gap:.5vw}
 }
 @media(hover:hover) and (pointer:fine){

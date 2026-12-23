@@ -42,7 +42,7 @@ html,body{height:100%;height:100dvh;overflow:hidden;background:var(--ink)}
 body{font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;overscroll-behavior:none}
 main{position:relative;width:100vw;height:100vh;height:100dvh}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
-  padding:7vh 7vw 12vh 15vw;overflow:hidden;background:var(--paper);
+  padding:7vh 7vw 12vh max(15vw,195px);overflow:hidden;background:var(--paper);
   opacity:0;transform:translateX(3%);pointer-events:none;
   transition:opacity .35s ease,transform .35s ease}
 .slide.active{z-index:2;opacity:1;transform:none;pointer-events:auto}
@@ -79,7 +79,9 @@ p{max-width:62ch;color:var(--muted);font-size:clamp(14px,1.3vw,20px);line-height
 .card span{font-size:clamp(12px,1vw,16px);line-height:1.4}
 
 #rail{position:fixed;z-index:10;left:2.2vw;top:50%;width:145px;transform:translateY(-50%)}
-.rail-sec{display:flex;align-items:center;gap:9px;padding:5px 0;opacity:.7;cursor:pointer}  /* .35 put 9px labels at 2.8:1 */
+.rail-sec{display:flex;align-items:center;gap:9px;width:100%;padding:5px 0;border:0;background:none;
+  color:inherit;font:inherit;text-align:left;opacity:.7;cursor:pointer}  /* .35 put 9px labels at 2.8:1 */
+.rail-sec:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px;opacity:1}
 .rail-sec.on{opacity:1}
 .rail-sec .tick{width:13px;height:2px;flex:none;background:currentColor}
 .rail-sec.on .tick{width:28px;background:var(--accent)}
@@ -96,7 +98,8 @@ body.on-dark #controls{border-color:rgba(247,245,240,.2);background:rgba(0,34,41
   display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;color:var(--ink);
   font:600 14px/1 var(--body);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body.on-dark .control-btn{color:var(--paper)}
-.control-btn:hover,.control-btn:focus-visible{outline:none;background:rgba(0,114,114,.13)}
+.control-btn:hover{background:rgba(0,114,114,.13)}
+.control-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;background:rgba(0,114,114,.13)}
 .control-btn:active{transform:scale(.96)}
 .control-btn[disabled]{opacity:.28;cursor:default;transform:none}
 .control-icon{font-size:20px;line-height:1}
@@ -256,9 +259,10 @@ html:not(.js) .deck-credit{color:var(--paper)}
     sections[seen[name]].slides.push(index);
   });
   sections.forEach(function(section){
-    var item = document.createElement('div');
+    var item = document.createElement('button');
+    item.type = 'button';
     item.className = 'rail-sec';
-    item.innerHTML = '<div class="tick"></div><div class="label"></div>';
+    item.innerHTML = '<span class="tick" aria-hidden="true"></span><span class="label"></span>';
     item.querySelector('.label').textContent = section.name;
     item.onclick = function(){ show(section.first); };
     railnav.appendChild(item);

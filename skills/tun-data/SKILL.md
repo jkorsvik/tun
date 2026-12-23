@@ -74,23 +74,9 @@ The rebuild only works if the new extract has the **same column names**. If colu
 were renamed or dropped upstream, the build will fail its own checks — that is the
 intended behaviour, not a bug to work around. Tell the user what changed.
 
-**Excel (`.xlsx`)** — convert to CSV. Prefer stdlib-free options in this order:
-
-```bash
-# 1. if the file is simple, ask the user to "Save As CSV" — zero tooling, zero risk
-# 2. otherwise, a converter (only if already available):
-python3 -c "
-import openpyxl, csv, sys
-wb = openpyxl.load_workbook(sys.argv[1], data_only=True)   # data_only: values, not formulas
-ws = wb[sys.argv[3]] if len(sys.argv) > 3 else wb.active
-with open(sys.argv[2], 'w', newline='', encoding='utf-8') as f:
-    csv.writer(f).writerows(ws.values)
-" input.xlsx output.csv [SheetName]
-```
-
-⚠️ `data_only=True` matters — without it you get formula strings instead of values and
-every numeric column silently becomes text. If openpyxl is not installed, do not
-install a toolchain on the user's behalf for a one-off; ask them to Save As CSV.
+**Excel (`.xlsx`)** — read directly by Tún's built-in stdlib XML reader (`tools/tun_core.py`).
+Only macro-enabled `.xlsm` workbooks or formula cells without cached values need to be saved
+as CSV first (*File → Save As CSV*, zero tooling).
 
 **A query (Snowflake etc.)** — re-run it and write the result to CSV. Record the query
 text in `--source` so the next refresh is reproducible.
@@ -99,16 +85,20 @@ text in `--source` so the next refresh is reproducible.
 time? If it dropped by 90%, something upstream broke — say so instead of shipping a
 dashboard that quietly shows a tenth of the business.
 
-## Step 3 — Rebuild in place
+## Step 3 — Rebuild in place (keep a backup for diffing)
+
+If you want to diff the numbers in Step 4, copy the current file first — `tun refresh`
+overwrites `<dashboard.html>` atomically in place:
+
+```bash
+cp <dashboard.html> work/prev.html   # Windows PowerShell: Copy-Item <dashboard.html> work/prev.html
+python3 tools/tun.py refresh <dashboard.html | split-dir/> --data <fresh.xlsx> --verify
+```
 
 For any dashboard (bundled or paired), register, or `tun split` directory, **`tun refresh`**
 reads the existing artefact's embedded columns, filters, language, provenance, and theme,
 rebuilds atomically in a staging folder, runs `--verify`, swaps in place only on success,
-and prints the exact before/after row and headline deltas (warning loudly if rows drop >50%):
-
-```bash
-python3 tools/tun.py refresh <dashboard.html | split-dir/> --data <fresh.xlsx> --verify
-```
+and prints the exact before/after row and headline deltas (warning loudly if rows drop >50%).
 
 On Windows, `python3` is `py -3`. Without cloning (`uv` installed):
 `uvx --from git+https://github.com/jkorsvik/tun tun refresh <target> --data <fresh.xlsx>`.
@@ -130,11 +120,12 @@ python3 tools/build_dashboard.py \
 Overwriting the same path is deliberate: the share link keeps working and SharePoint
 keeps the old version in its version history.
 
-## Step 4 — Verify, then compare
+## Step 4 — Compare against the backup
+
+*(If you ran `build_dashboard.py` directly without `--verify`, run `python3 tools/verify_dashboard.py <dashboard.html>` first.)*
 
 ```bash
-python3 tools/verify_dashboard.py <dashboard.html>
-python3 tools/tun.py diff <old.html> <new.html> --threshold 10 --out work/endringer.html
+python3 tools/tun.py diff work/prev.html <dashboard.html> --threshold 10 --out work/endringer.html
 ```
 
 Then do the thing that catches real errors: **compare the new headline number to the

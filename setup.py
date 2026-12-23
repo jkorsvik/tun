@@ -85,10 +85,10 @@ PY_CMD = "py -3" if IS_WIN else "python3"
 fixes: list[str] = []
 blocking = 0
 
-# Windows terminals handle ANSI fine on modern builds; degrade gracefully anyway.
-if IS_WIN:
+_USE_COLOR = sys.stdout.isatty() or bool(os.environ.get("FORCE_COLOR"))
+if _USE_COLOR and IS_WIN:
     os.system("")  # enables VT100 processing on Windows 10+
-G, Y, R, B, D, Z = "\033[32m", "\033[33m", "\033[31m", "\033[1m", "\033[2m", "\033[0m"
+G, Y, R, B, D, Z = ("\033[32m", "\033[33m", "\033[31m", "\033[1m", "\033[2m", "\033[0m") if _USE_COLOR else ("",) * 6
 
 
 def section(t): print(f"\n{B}{t}{Z}")
@@ -432,8 +432,10 @@ def check_tools() -> None:
 
     if which("git"):
         ok("git")
+    elif not (REPO / ".git").exists():
+        warn("git", "not found (optional for ZIP installs)")
     else:
-        bad("git", "NOT FOUND"); fix("Install git"); blocking += 1
+        warn("git", "NOT FOUND (needed to contribute; builders still work)")
 
     if which("uv"):
         ok("uv")
@@ -763,8 +765,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.install:
         chosen = TOOL_ALIASES.get(args.tool[0], args.tool[0]) if len(args.tool) == 1 else ""
         if args.hooks or args.link or chosen not in TOOLS or chosen == "raiwork":
-            ap.error("use --install --tool claude or --install --tool agents (aliases "
-                     "such as codex are accepted); --install takes one explicit "
+            ap.error("use --install --tool <claude|agents|cursor|windsurf|copilot|gemini> "
+                     "(aliases such as codex are accepted); --install takes one explicit "
                      "assistant, not auto or raiwork. For RAIWork, use Marketplace "
                      "(see INSTALL.md)")
         return install_project_skills(chosen, args.check)
